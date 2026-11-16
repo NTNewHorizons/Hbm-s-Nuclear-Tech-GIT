@@ -27,14 +27,19 @@ import net.minecraft.world.WorldServer;
 public class EntitySpidertron extends Entity implements IBufPacketReceiver, IEntityAdditionalSpawnData {
 
 	private static final double ACCELERATION = 0.1D;
+	private static final double JUMP = 1.0D;
+	private static final int    MIN_JUMP_SUPPORT_LEGS = 4;
+	private static final double GRAVITY = 0.08D;
 	private static final double MAX_SPEED = 0.75D;
-	private static final double HEIGHT = 3.0D;
+	private static final double LEG_REST_HEIGHT = 3.0D;
 	private static final double KNEE_HEIGHT = 3.0D;
 	private static final double KNEE_REST_FRACTION = 0.35D;
 	private static final double FOOT_REST_OFFSET_MULTIPLIER = 4.0D;
 	private static final double STEP_THRESHOLD = 2.0D;
 	private static final double STEP_SIZE = 1.5D;
-	private static final double RAYCAST_MARGIN = 10.0D;
+	private static final double FOOT_VERTICAL_THRESHOLD = 2.0D;
+	private static final double FOOT_RETURN_SPEED = 0.25D;
+	private static final double RAYCAST_MARGIN = 5.0D;
 
 	public final Leg[] legs = new Leg[] {
 			new Leg(new Vec3NT( 0.75D, 0.0D,  1.0D)),
@@ -49,6 +54,9 @@ public class EntitySpidertron extends Entity implements IBufPacketReceiver, IEnt
 
 	// Update packets publish a complete snapshot; the client tick applies it.
 	private final AtomicReference<PoseSnapshot> pendingPose = new AtomicReference<>();
+	private boolean jumpHeld;
+	private boolean airborne;
+	private int supportingLegCount;
 
 	public EntitySpidertron(World world) {
 		super(world);
@@ -120,6 +128,9 @@ public class EntitySpidertron extends Entity implements IBufPacketReceiver, IEnt
 	}
 
 	private void updateMovement() {
+		boolean jumpPressed = false;
+		double jumpX = 0.0D;
+		double jumpZ = 0.0D;
 		if (this.riddenByEntity instanceof EntityLivingBase) {
 			EntityLivingBase rider = (EntityLivingBase) this.riddenByEntity;
 			this.rotationYaw = rider.rotationYaw;
@@ -131,37 +142,71 @@ public class EntitySpidertron extends Entity implements IBufPacketReceiver, IEnt
 				forward /= inputLength;
 				strafe /= inputLength;
 			}
-			this.motionX += (strafe * Math.cos(heading) - forward * Math.sin(heading)) * ACCELERATION;
-			this.motionZ += (forward * Math.cos(heading) + strafe * Math.sin(heading)) * ACCELERATION;
+			double acceleration = ACCELERATION * this.supportingLegCount / this.legs.length;
+			this.motionX += (strafe * Math.cos(heading) - forward * Math.sin(heading)) * acceleration;
+			this.motionZ += (forward * Math.cos(heading) + strafe * Math.sin(heading)) * acceleration;
+			jumpPressed = rider.isJumping && !this.jumpHeld;
+			this.jumpHeld = rider.isJumping;
+			if (inputLength > 0.0D) {
+				// Normalize again so partial movement input still gives a 45 degree impulse.
+				double directionLength = Math.sqrt(forward * forward + strafe * strafe);
+				jumpX = (strafe * Math.cos(heading) - forward * Math.sin(heading)) / directionLength;
+				jumpZ = (forward * Math.cos(heading) + strafe * Math.sin(heading)) / directionLength;
+			}
+		} else {
+			this.jumpHeld = false;
 		}
 
 		double speed = Math.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
-		if (speed > MAX_SPEED) {
+		if (!this.airborne && speed > MAX_SPEED) {
 			this.motionX *= MAX_SPEED / speed;
 			this.motionZ *= MAX_SPEED / speed;
 		}
 
-		this.motionY = 0.0D;
+		this.motionY = this.airborne ? this.motionY - GRAVITY : 0.0D;
+		if (jumpPressed && !this.airborne && this.supportingLegCount >= MIN_JUMP_SUPPORT_LEGS) {
+			double impulse = jumpX != 0.0D || jumpZ != 0.0D ? JUMP / Math.sqrt(2.0D) : JUMP;
+			this.motionX += jumpX * impulse;
+			this.motionY += impulse;
+			this.motionZ += jumpZ * impulse;
+			this.airborne = true;
+		}
 		this.fallDistance = 0.0F;
-		this.moveEntity(this.motionX, 0.0D, this.motionZ);
-		this.snapToGround();
-		this.motionX *= 0.9D;
-		this.motionZ *= 0.9D;
+		this.moveEntity(this.motionX, this.motionY, this.motionZ);
+		this.motionY *= 0.98D;
+		this.motionX *= 0.98D;
+		this.motionZ *= 0.98D;
 		this.setRotation(this.rotationYaw, 0.0F);
 	}
 
-	private void snapToGround() {
-		Vec3 start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
-		Vec3 end = Vec3.createVectorHelper(this.posX, this.posY - 128, this.posZ);
-		MovingObjectPosition hit = this.worldObj.func_147447_a(start, end, false, true, false);
-		if (hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
-			this.setPosition(this.posX, hit.hitVec.yCoord + HEIGHT, this.posZ);
-		}
-	}
-
 	private void solveLegs() {
+		Vec3NT position = new Vec3NT(this.posX, this.posY, this.posZ);
+		double supportedHeight = 0.0D;
+		int supportingLegs = 0;
 		for (Leg leg : this.legs) {
-			leg.solve(this.worldObj, new Vec3NT(this.posX, this.posY, this.posZ), this.rotationYaw);
+			leg.solve(this.worldObj, position, this.rotationYaw);
+			if (leg.grounded) {
+				supportedHeight += leg.foot.yCoord - leg.footRestOffset.yCoord;
+				supportingLegs++;
+			}
+		}
+		this.supportingLegCount = supportingLegs;
+		if (this.onGround) {
+			this.airborne = false;
+			this.motionY = 0.0D;
+		}
+		if (supportingLegs > 0 && (!this.airborne
+				|| (this.motionY <= 0.0D && this.posY <= supportedHeight / supportingLegs))) {
+			// Follow the planted feet, stopping at floors and ceilings along the way.
+			this.moveEntity(0.0D, supportedHeight / supportingLegs - this.posY, 0.0D);
+			position.yCoord = this.posY;
+			this.airborne = false;
+			this.motionY = 0.0D;
+		} else if (supportingLegs == 0) {
+			this.airborne = true;
+		}
+		for (Leg leg : this.legs) {
+			leg.updateBodyPose(position, this.rotationYaw);
 		}
 	}
 
@@ -258,12 +303,15 @@ public class EntitySpidertron extends Entity implements IBufPacketReceiver, IEnt
 		public Vec3NT prevHip;
 		public Vec3NT prevKnee;
 		public Vec3NT prevFoot;
+		private boolean initialized;
+		private boolean grounded;
 
 		public Leg(Vec3NT hipOffset) {
 			this.hipOffset = hipOffset;
 			this.hip = new Vec3NT(this.hipOffset);
 
 			this.footRestOffset = new Vec3NT(this.hipOffset).multiply(FOOT_REST_OFFSET_MULTIPLIER);
+			this.footRestOffset.yCoord = -LEG_REST_HEIGHT;
 			this.foot = new Vec3NT(this.footRestOffset);
 
 			this.kneeRestOffset = new Vec3NT(this.footRestOffset).multiply(KNEE_REST_FRACTION);
@@ -282,27 +330,39 @@ public class EntitySpidertron extends Entity implements IBufPacketReceiver, IEnt
 		 * Solve the IK for the leg
 		 */
 		public void solve(World world,Vec3NT position, double yaw) {
-			this.hip = new Vec3NT(position).add(new Vec3NT(this.hipOffset).rotateAroundYDeg(-yaw));
-			this.knee = new Vec3NT(position).add(new Vec3NT(this.kneeRestOffset).rotateAroundYDeg(-yaw));		
-			
+			this.updateBodyPose(position, yaw);
+
 			Vec3NT footTarget = new Vec3NT(position).add(new Vec3NT(this.footRestOffset).rotateAroundYDeg(-yaw));
 			
 			Vec3NT footHorizontal = new Vec3NT(footTarget.xCoord, 0, footTarget.zCoord);
 			Vec3NT footTargetHorizontal = new Vec3NT(this.foot.xCoord, 0, this.foot.zCoord);
 			double footDistance = footHorizontal.distanceTo(footTargetHorizontal);
 
+			if (!this.initialized) {
+				this.foot = new Vec3NT(footTarget);
+				this.initialized = true;
+			}
+			Vec3NT plantedFoot = new Vec3NT(this.foot);
 			if (footDistance > STEP_THRESHOLD) {
 				Vec3NT footDir = new Vec3NT(new Vec3NT(footHorizontal).subtract(footTargetHorizontal)).normalizeSelf();
-				this.foot = new Vec3NT(footTarget).add(footDir.multiply(-STEP_SIZE));
+				plantedFoot = new Vec3NT(footTarget).add(footDir.multiply(-STEP_SIZE));
 			}
 
 			// Ground the feet
-			Vec3NT rayStart = new Vec3NT(this.foot.xCoord, this.foot.yCoord + RAYCAST_MARGIN, this.foot.zCoord);
-			Vec3NT rayEnd = new Vec3NT(this.foot.xCoord, this.foot.yCoord - RAYCAST_MARGIN, this.foot.zCoord);
+			Vec3NT rayStart = new Vec3NT(plantedFoot.xCoord, footTarget.yCoord + RAYCAST_MARGIN, plantedFoot.zCoord);
+			Vec3NT rayEnd = new Vec3NT(plantedFoot.xCoord, footTarget.yCoord - RAYCAST_MARGIN, plantedFoot.zCoord);
 			//                               raycast       start     end     stopOnLiquid  ignoreBlockWithoutBoundingBox  returnLastUncollidableBlock
 			MovingObjectPosition hit = world.func_147447_a(rayStart, rayEnd, false       , true                         , false);
-			if (hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
+			this.grounded = hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK
+					&& Math.abs(hit.hitVec.yCoord - footTarget.yCoord) <= FOOT_VERTICAL_THRESHOLD;
+			if (this.grounded) {
+				this.foot = plantedFoot;
 				this.foot.yCoord = hit.hitVec.yCoord;
+			} else {
+				// Retract toward the moving rest pose without letting unreachable ground support the body.
+				this.foot.add((footTarget.xCoord - this.foot.xCoord) * FOOT_RETURN_SPEED,
+						(footTarget.yCoord - this.foot.yCoord) * FOOT_RETURN_SPEED,
+						(footTarget.zCoord - this.foot.zCoord) * FOOT_RETURN_SPEED);
 			}
 
 			/* Vec3NT footTarget = new Vec3NT(position).add(this.footRestOffset);
@@ -321,6 +381,11 @@ public class EntitySpidertron extends Entity implements IBufPacketReceiver, IEnt
 			Vec3NT kneeOffset = new Vec3NT(-hipToFootDir.zCoord, 0, hipToFootDir.xCoord).normalizeSelf().multiply(kneeHeight);
 			this.knee = new Vec3NT(this.hip).add(new Vec3NT(hipToFoot).multiply(0.5D)).add(kneeOffset);
 			this.foot = footTarget; */
+		}
+
+		public void updateBodyPose(Vec3NT position, double yaw) {
+			this.hip = new Vec3NT(position).add(new Vec3NT(this.hipOffset).rotateAroundYDeg(-yaw));
+			this.knee = new Vec3NT(position).add(new Vec3NT(this.kneeRestOffset).rotateAroundYDeg(-yaw));		
 		}
 	}
 
