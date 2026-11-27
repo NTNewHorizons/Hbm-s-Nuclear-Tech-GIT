@@ -175,9 +175,28 @@ public class CustomFuelMix {
 		int[] bred = new int[amounts.length];
 		if(potential <= 0) return bred;
 		double scale = fissioned > 0 ? Math.min(1D, CONVERSION_RATIO * fissioned / potential) : 1D;
+		int total = 0;
 		for(EnumCustomFuel fuel : EnumCustomFuel.values()) {
 			if(fuel.fissile || fuel.breedsInto() == null) continue;
 			bred[fuel.ordinal()] = (int) Math.round(amounts[fuel.ordinal()] * BREED_RATE * depletion * scale);
+			total += bred[fuel.ordinal()];
+		}
+
+		// rounding each fertile isotope up can add up to more than the quanta that actually fission (burnUp rounds those
+		// per isotope too), which would leave more fissile material than the fuel started with. Hold the total to the budget.
+		if(fissioned > 0) {
+			int fissionedQuanta = 0;
+			for(EnumCustomFuel fuel : EnumCustomFuel.values()) {
+				if(fuel.fissile) fissionedQuanta += (int) Math.round(amounts[fuel.ordinal()] * FISSION_BURN * depletion);
+			}
+			int budget = (int) Math.floor(CONVERSION_RATIO * fissionedQuanta);
+			while(total > budget) {
+				int largest = -1;
+				for(int i = 0; i < bred.length; i++) if(bred[i] > 0 && (largest < 0 || bred[i] > bred[largest])) largest = i;
+				if(largest < 0) break;
+				bred[largest]--;
+				total--;
+			}
 		}
 		return bred;
 	}

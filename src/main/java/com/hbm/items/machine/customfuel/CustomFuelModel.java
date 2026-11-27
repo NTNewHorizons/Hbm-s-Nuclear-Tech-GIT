@@ -343,9 +343,14 @@ public class CustomFuelModel {
 		public boolean breeding;
 	}
 
+	// share of the undiluted lifetime a ZIRNOX rod of this mix gets
+	public static double zirnoxLifetime(CustomFuelMix mix) {
+		return lifetime(mix, current() == Model.WEIGHTED ? 1D : HYBRID_ENRICHMENT_EXP);
+	}
+
 	public static ZirnoxProfile zirnox(CustomFuelMix mix, double depletion) {
 		Model model = current();
-		double lifetime = lifetime(mix, model == Model.WEIGHTED ? 1D : HYBRID_ENRICHMENT_EXP);
+		double lifetime = zirnoxLifetime(mix);
 		if(model == Model.HYBRID) mix = mix.withBreeding(depletion);
 
 		ZirnoxProfile p = new ZirnoxProfile();

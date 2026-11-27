@@ -358,8 +358,8 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 					above.decrStackSize(i, stackTop.stackSize);
 				}
 
-				/* items switch places if the top slot is depleted */
-				if(isFreshPellet(stackBottom) && isSpentPellet(stackTop)) {
+				/* items switch places if the top slot is depleted (spent pellets, or the waste direct-vanilla mode leaves when no vanilla pellet matches) */
+				if(isFreshPellet(stackBottom) && stackTop != null && !isFreshPellet(stackTop)) {
 					ItemStack buf = stackTop.copy();
 					above.slots[i] = stackBottom.copy();
 					slots[i] = buf;

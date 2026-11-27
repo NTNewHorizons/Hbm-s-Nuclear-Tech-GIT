@@ -368,6 +368,8 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 		}
 	}
 
+	private static final String KEY_LIFE_SCALED = "lifeScaled";
+
 	private void decayCustom(int id) {
 		CustomFuelMix mix = CustomFuelMix.fromStack(slots[id]);
 		if(mix == null) return;
@@ -377,6 +379,15 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 		ZirnoxProfile fresh = CustomFuelModel.zirnox(mix, 0D);
 		int maxLife = fresh.maxLife;
 		boolean breeding = fresh.breeding;
+
+		// rods that were burning before dilute fuel got shorter lifetimes counted their life against the longer one,
+		// scale it once so they keep their burned fraction instead of finishing on the next tick
+		if(!breeding && (!slots[id].hasTagCompound() || !slots[id].stackTagCompound.getBoolean(KEY_LIFE_SCALED))) {
+			int life = ItemCustomFuel.getLife(slots[id]);
+			if(life > 0) ItemCustomFuel.setLife(slots[id], (int) Math.round(life * CustomFuelModel.zirnoxLifetime(mix)));
+			if(!slots[id].hasTagCompound()) slots[id].stackTagCompound = new net.minecraft.nbt.NBTTagCompound();
+			slots[id].stackTagCompound.setBoolean(KEY_LIFE_SCALED, true);
+		}
 		ZirnoxProfile profile = CustomFuelModel.zirnox(mix, ItemCustomFuel.getZirnoxDepletion(slots[id]));
 		int decay = getNeighbourCount(id);
 
