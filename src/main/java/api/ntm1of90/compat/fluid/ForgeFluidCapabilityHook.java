@@ -52,17 +52,12 @@ public class ForgeFluidCapabilityHook {
             return;
         }
 
-        // Identifier is read-only; foreign tanks (ae2fc Certus Tank) would fill from it for free
-        net.minecraft.item.ItemStack held = event.entityPlayer == null ? null : event.entityPlayer.getHeldItem();
-        if (held != null && held.getItem() instanceof com.hbm.items.machine.ItemFluidIDMulti && tileEntity instanceof IFluidHandler) {
-            Object blockName = net.minecraft.block.Block.blockRegistry.getNameForObject(event.world.getBlock(event.x, event.y, event.z));
-            if (blockName == null || !blockName.toString().startsWith("hbm:")) {
-                event.setCanceled(true);
-                return;
-            }
-        }
-
         if (tileEntity instanceof IFluidHandler) {
+            if (!event.world.isRemote && wouldLoseOrDupeFluid(event, (IFluidHandler) tileEntity)) {
+                // DENY instead of cancelling: a cancelled client click falls through to onItemRightClick
+                event.useBlock = Result.DENY;
+                event.useItem = Result.DENY;
+            }
             return;
         }
 
@@ -79,6 +74,52 @@ public class ForgeFluidCapabilityHook {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Foreign tanks (e.g. the AE2FC Certus Quartz Tank) move fluid between themselves and a held IFluidContainerItem
+     * without checking what the item actually accepted or gave up. NTM containers are all-or-nothing (canisters,
+     * tanks, barrels), refuse some fluids (pipettes) or never take fluid (infinite sources), so a partial transfer
+     * either duplicates or voids fluid. Refuse the click when the item side can't match what the block side would move.
+     */
+    private static boolean wouldLoseOrDupeFluid(PlayerInteractEvent event, IFluidHandler handler) {
+        net.minecraft.item.ItemStack held = event.entityPlayer == null ? null : event.entityPlayer.getHeldItem();
+        if (held == null || !(held.getItem() instanceof net.minecraftforge.fluids.IFluidContainerItem)) return false;
+
+        String itemClass = held.getItem().getClass().getName();
+        if (!itemClass.startsWith("com.hbm.") && !itemClass.startsWith("api.ntm1of90.")) return false;
+
+        // NTM's own blocks handle NTM items themselves
+        Object blockName = net.minecraft.block.Block.blockRegistry.getNameForObject(event.world.getBlock(event.x, event.y, event.z));
+        if (blockName != null && blockName.toString().startsWith("hbm:")) return false;
+
+        net.minecraftforge.fluids.IFluidContainerItem container = (net.minecraftforge.fluids.IFluidContainerItem) held.getItem();
+        net.minecraft.item.ItemStack single = held.copy();
+        single.stackSize = 1;
+        net.minecraftforge.common.util.ForgeDirection side = net.minecraftforge.common.util.ForgeDirection.UNKNOWN;
+
+        try {
+            net.minecraftforge.fluids.FluidStack content = container.getFluid(single);
+
+            if (content != null && content.amount > 0) {
+                // infinite sources are meant to give fluid away
+                if (held.getItem() instanceof com.hbm.items.machine.ItemInfiniteFluid) return false;
+                int accepted = handler.fill(side, content.copy(), false);
+                if (accepted <= 0) return false;
+                net.minecraftforge.fluids.FluidStack given = container.drain(single.copy(), accepted, false);
+                return given == null || given.amount < accepted;
+            }
+
+            int capacity = container.getCapacity(single);
+            if (capacity <= 0) return false;
+
+            net.minecraftforge.fluids.FluidStack available = handler.drain(side, capacity, false);
+            if (available == null || available.amount <= 0) return false;
+            return container.fill(single.copy(), available.copy(), false) < available.amount;
+
+        } catch (Exception ex) {
+            return false;
         }
     }
 
