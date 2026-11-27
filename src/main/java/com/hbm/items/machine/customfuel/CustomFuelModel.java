@@ -229,10 +229,10 @@ public class CustomFuelModel {
 
 		case DERIVED:
 			double q = potency(mix);
-			if(e < 0.2D) {
+			if(e > 0D && e < 0.2D) { // no fissile share: falls through to the per-isotope branch, which adds no terms
 				p.terms.add(new RBMKTerm(EnumBurnFunc.LOG_TEN, 20D * q * derivedLowScale(e, 0.1D), 1D));
 				p.heat = 0.65D * (0.8D + 0.2D * q);
-			} else if(e < 0.5D) {
+			} else if(e > 0D && e < 0.5D) {
 				p.terms.add(new RBMKTerm(EnumBurnFunc.SQUARE_ROOT, 35D * q * derivedLowScale(e, 0.35D), 1D));
 				p.heat = 0.85D * (0.8D + 0.2D * q);
 			} else {
@@ -305,7 +305,7 @@ public class CustomFuelModel {
 
 		case DERIVED:
 			double q = potency(mix);
-			if(e < 0.3D) {
+			if(e > 0D && e < 0.3D) { // no fissile share: no fission terms
 				p.terms.add(new FuncTerm(new FunctionLogarithmic(600D * q * derivedLowScale(e, 0.1D)).withDiv(2_500), 1D));
 				p.heat = 5D + 2.5D * (q - 1D);
 			} else {
@@ -450,7 +450,7 @@ public class CustomFuelModel {
 
 		case DERIVED:
 			double q = potency(mix);
-			if(e < 0.3D) {
+			if(e > 0D && e < 0.3D) { // no fissile share: no fission terms
 				p.burn.add(new FuncTerm(new FunctionSqrt(75D * q * derivedLowScale(e, 0.1D)), 1D));
 				p.heatEmission = 10D;
 			} else {

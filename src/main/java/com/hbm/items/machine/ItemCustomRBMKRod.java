@@ -86,10 +86,9 @@ public class ItemCustomRBMKRod extends ItemRBMKRod implements ICustomFuelItem {
 	}
 
 	@Override
-	public double provideHeat(World world, ItemStack stack, double heat, double mod) {
+	public double getMeltingPoint(ItemStack stack) {
 		RBMKProfile p = getProfile(stack);
-		this.meltingPoint = p != null ? p.meltingPoint : 2865D;
-		return super.provideHeat(world, stack, heat, mod);
+		return p != null ? p.meltingPoint : 2865D;
 	}
 
 	@Override

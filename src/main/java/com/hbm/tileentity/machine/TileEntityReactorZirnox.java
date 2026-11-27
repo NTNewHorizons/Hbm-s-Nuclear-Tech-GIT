@@ -372,11 +372,15 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 		CustomFuelMix mix = CustomFuelMix.fromStack(slots[id]);
 		if(mix == null) return;
 
-		int maxLife = CustomFuelModel.zirnox(mix, 0D).maxLife;
+		// whether the rod is a breeder is fixed when it goes in (same as hasFuelRod), otherwise a hybrid-model
+		// breeder that has bred past 1% fissile would switch to the fission branch and come out spent
+		ZirnoxProfile fresh = CustomFuelModel.zirnox(mix, 0D);
+		int maxLife = fresh.maxLife;
+		boolean breeding = fresh.breeding;
 		ZirnoxProfile profile = CustomFuelModel.zirnox(mix, ItemCustomFuel.getZirnoxDepletion(slots[id]));
 		int decay = getNeighbourCount(id);
 
-		if(!profile.breeding)
+		if(!breeding)
 			decay++;
 
 		for(int i = 0; i < decay; i++) {
@@ -386,7 +390,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 			if(life > maxLife) {
 				// a bred rod comes out as fresh fuel, everything else is spent
-				if(profile.breeding) {
+				if(breeding) {
 					CustomFuelMix bred = mix.withBreeding(1D);
 					bred.fresh = bred.total();
 					slots[id] = bred.writeTo(new ItemStack(ModItems.custom_fuel_zirnox));
@@ -578,10 +582,34 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 	public Object[] getFuel(Context context, Arguments args) {
 		int i = args.checkInteger(0);
 		if (i >= 0 && i < 24 && hasFuelRod(i)) {
-			final EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[i].getItemDamage());
-			return new Object[] { num.name(), ItemZirnoxRod.getLifeTime(slots[i]), num.maxLife };
+			return new Object[] { getRodTypeName(i), getRodLife(i), getRodMaxLife(i) };
 		}
 		return new Object[] { "", 0, 0 };
+	}
+
+	// readouts for OC and ROR, custom rods keep their life and composition in NBT instead of the metadata enum
+	private boolean isCustomRod(int id) {
+		return slots[id] != null && slots[id].getItem() == ModItems.custom_fuel_zirnox;
+	}
+
+	private String getRodTypeName(int id) {
+		if(isCustomRod(id)) return "CUSTOM";
+		EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[id].getItemDamage());
+		return num.name();
+	}
+
+	private int getRodLife(int id) {
+		if(isCustomRod(id)) return ItemCustomFuel.getLife(slots[id]);
+		return ItemZirnoxRod.getLifeTime(slots[id]);
+	}
+
+	private int getRodMaxLife(int id) {
+		if(isCustomRod(id)) {
+			CustomFuelMix mix = CustomFuelMix.fromStack(slots[id]);
+			return mix != null ? CustomFuelModel.zirnox(mix, 0D).maxLife : 0;
+		}
+		EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[id].getItemDamage());
+		return num.maxLife;
 	}
 
 	@Callback(direct = true)
@@ -705,20 +733,18 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 		if((PREFIX_VALUE + "slottype").equals(name)) {
 			if (hasFuelRod(rorSlot)) {
-				final EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[rorSlot].getItemDamage());
-				return num.name();
+				return getRodTypeName(rorSlot);
 			} else {
 				return "";
 			}
 		}
 		if((PREFIX_VALUE + "slotmaxdep").equals(name)) {
 			if (hasFuelRod(rorSlot)) {
-				final EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[rorSlot].getItemDamage());
-				return "" + num.maxLife;
+				return "" + getRodMaxLife(rorSlot);
 			}
 		}
 		if((PREFIX_VALUE + "slotdep").equals(name)) {
-			if (hasFuelRod(rorSlot)) return "" + ItemZirnoxRod.getLifeTime(slots[rorSlot]);
+			if (hasFuelRod(rorSlot)) return "" + getRodLife(rorSlot);
 		}
 
 		return null;

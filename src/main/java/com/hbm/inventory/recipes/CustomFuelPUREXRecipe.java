@@ -2,6 +2,7 @@ package com.hbm.inventory.recipes;
 
 import java.util.List;
 
+import com.hbm.config.MachineConfig;
 import com.hbm.items.machine.customfuel.CustomFuelMix;
 import com.hbm.items.machine.customfuel.CustomFuelSpent;
 
@@ -16,7 +17,9 @@ public class CustomFuelPUREXRecipe extends PUREXRecipe {
 		super(name);
 	}
 
+	// the recipes are always registered so client and server agree on the recipe list, the config only switches them off here
 	public static List<ItemStack> getOutputs(ItemStack input) {
+		if(!MachineConfig.customFuelPUREX()) return null;
 		CustomFuelMix mix = CustomFuelMix.fromStack(input);
 		return mix == null ? null : CustomFuelSpent.purexOutputs(mix);
 	}

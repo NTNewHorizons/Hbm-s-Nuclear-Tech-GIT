@@ -478,7 +478,11 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 	public boolean isItemValidForSlot(int i, ItemStack stack) {
 		if(stack.getItem() == ModItems.custom_fuel_watz) {
 			if(!CustomFuelMix.hasMix(stack)) return false;
-			return !this.isLocked || (this.locks[i] != null && this.locks[i].getItem() == stack.getItem());
+			if(!this.isLocked) return true;
+			// every custom mix is the same item, so lock on the composition (ignoring burn-up data like the yield)
+			if(this.locks[i] == null || this.locks[i].getItem() != stack.getItem()) return false;
+			CustomFuelMix locked = CustomFuelMix.fromStack(this.locks[i]);
+			return locked != null && locked.equals(CustomFuelMix.fromStack(stack));
 		}
 		if(stack.getItem() != ModItems.watz_pellet) return false;
 		if(!this.isLocked) return true;
