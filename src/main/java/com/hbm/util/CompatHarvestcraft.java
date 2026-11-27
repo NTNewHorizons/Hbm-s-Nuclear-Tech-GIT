@@ -1,6 +1,7 @@
 package com.hbm.util;
 
 import cpw.mods.fml.common.Loader;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
@@ -26,6 +27,8 @@ public class CompatHarvestcraft {
 	public static String fishRawDict() {
 		if(!fishDictRegistered) {
 			fishDictRegistered = true;
+			// every vanilla fish, whatever Pam tags, so salmon, clownfish and pufferfish keep their fish oil recipes
+			OreDictionary.registerOre(KEY_FISH_RAW, new ItemStack(Items.fish, 1, OreDictionary.WILDCARD_VALUE));
 			Item tofu = item("firmtofuItem");
 			for(ItemStack stack : OreDictionary.getOres("listAllfishraw")) {
 				if(stack != null && stack.getItem() != null && stack.getItem() != tofu) OreDictionary.registerOre(KEY_FISH_RAW, stack.copy());
