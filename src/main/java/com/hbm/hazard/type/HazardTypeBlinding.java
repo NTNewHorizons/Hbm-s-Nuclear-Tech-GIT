@@ -21,7 +21,7 @@ public class HazardTypeBlinding extends HazardTypeBase {
 	@Override
 	public void onUpdate(EntityLivingBase target, float level, ItemStack stack) {
 		
-		if(RadiationConfig.disableBlinding)
+		if(RadiationConfig.disableBlinding || level <= 0)
 			return;
 
 		if(!ArmorRegistry.hasProtection(target, 3, HazardClass.LIGHT)) {
@@ -34,7 +34,11 @@ public class HazardTypeBlinding extends HazardTypeBase {
 
 	@Override
 	public void addHazardInformation(EntityPlayer player, List list, float level, ItemStack stack, List<HazardModifier> modifiers) {
-		list.add(EnumChatFormatting.DARK_AQUA + "[" + I18nUtil.resolveKey("trait.blinding") + "]");
+
+		level = HazardModifier.evalAllModifiers(stack, player, level, modifiers);
+
+		if(level > 0)
+			list.add(EnumChatFormatting.DARK_AQUA + "[" + I18nUtil.resolveKey("trait.blinding") + "]");
 	}
 
 }
