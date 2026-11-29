@@ -1,6 +1,7 @@
 package com.hbm.handler.imc;
 
 import codechicken.nei.recipe.TemplateRecipeHandler;
+import com.hbm.handler.nei.CustomFuelRecipeHandler;
 import com.hbm.lib.RefStrings;
 import com.hbm.main.NEIRegistry;
 
@@ -25,6 +26,12 @@ public class IMCHandlerNHNEI {
 				}
 			}
 		}
+
+		// custom fuel crafting has its own handler ID, without handler info NEI shows one recipe per page
+		String customFuel = new CustomFuelRecipeHandler().getHandlerId();
+		sendHandler(customFuel, customFuel, "minecraft:crafting_table");
+		sendHandler(CustomFuelRecipeHandler.class.getName(), customFuel, "minecraft:crafting_table");
+		sendCatalyst(customFuel, "minecraft:crafting_table");
 	}
 
 	private static void sendHandler(String aName, String handlerID, String aBlock) {
