@@ -241,7 +241,8 @@ public class BlockBobble extends BlockContainer implements IGUIProvider, INBTBlo
 		FELIX(			"Felix228_1",	                    "Shamans_Jackal_2000",	    "bobble.felix.contribution",			 "bobble.felix.inscription",										                                            true,	ScrapType.CPU_SOCKET),
 		ANIVIA(			"AniviaTai",	                    "AniviaFlome",	    "bobble.anivia.contribution",							         "bobble.anivia.inscription",										                            true,	ScrapType.CPU_SOCKET),
 		SKIPPY(			"_SkippyPlaysMc_",	                "Skippy",	        "bobble.skippy.contribution",			 "balls",										                                                    true,	ScrapType.CPU_SOCKET),
-		VITYA2127(		"Vitya2127",						"Vitya2127",		"bobble.vitya2127.contribution",				 "bobble.vitya2127.inscription",																						false,	ScrapType.BOARD_BLANK);
+		VITYA2127(		"Vitya2127",						"Vitya2127",		"bobble.vitya2127.contribution",				 "bobble.vitya2127.inscription",																						false,	ScrapType.BOARD_BLANK),
+		WOLF(			"Wolf",							"WolfEclipses",	"bobble.wolf.contribution",						"bobble.wolf.inscription",												true,	ScrapType.GRAPHICAL_CARD);
 
 
 		public String name;			//the title of the tooltip

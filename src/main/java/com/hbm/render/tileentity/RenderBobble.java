@@ -71,6 +71,7 @@ public class RenderBobble extends TileEntitySpecialRenderer {
 	private long glitchTimer = 0;
 	private boolean isGlitching = false;
 	private long lastGlitchTime = 0;
+	public static final ResourceLocation bobble_wolf = new ResourceLocation(RefStrings.MODID, "textures/models/trinkets/wolfeclipses.png");
 
 	private long time;
 
@@ -139,6 +140,7 @@ public class RenderBobble extends TileEntitySpecialRenderer {
 		case ANIVIA:	bindTexture(bobble_anivia); break;
 		case SKIPPY:	bindTexture(bobble_skippy); break;
 		case VITYA2127:	bindTexture(bobble_vitya); break;
+		case WOLF:		bindTexture(bobble_wolf); break;
 		default:		bindTexture(ResourceManager.universal);
 		}
 
