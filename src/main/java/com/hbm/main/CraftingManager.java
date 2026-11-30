@@ -38,6 +38,7 @@ import com.hbm.items.special.ItemCircuitStarComponent.CircuitComponentType;
 import com.hbm.items.special.ItemHolotapeImage.EnumHoloImage;
 import com.hbm.items.special.ItemPlasticScrap.ScrapType;
 import com.hbm.items.special.ItemSingularity.EnumSingularityType;
+import com.hbm.items.special.ItemSingularityLegacy;
 import com.hbm.items.tool.ItemConveyorWand.ConveyorType;
 import com.hbm.items.tool.ItemDrone.EnumDroneType;
 import com.hbm.items.tool.ItemGuideBook.BookType;
@@ -729,6 +730,9 @@ public class CraftingManager {
 
 		addRecipeAuto(new ItemStack(ModItems.rune_blank, 1), new Object[] { "PSP", "SDS", "PSP", 'P', ModItems.powder_magic, 'S', STAR.ingot(), 'D', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.BISMOID) });
 		addShapelessAuto(new ItemStack(ModItems.rune_isa, 1), new Object[] { ModItems.rune_blank, ModItems.powder_spark_mix, ModItems.crystal_xen });
+		for(Item legacy : new Item[] { ModItems.singularity_counter_resonant, ModItems.singularity_super_heated, ModItems.black_hole, ModItems.singularity_spark }) {
+			addShapelessAuto(((ItemSingularityLegacy) legacy).convert(new ItemStack(legacy)), new Object[] { legacy });
+		}
 		addShapelessAuto(new ItemStack(ModItems.rune_dagaz, 1), new Object[] { ModItems.rune_blank, ModItems.powder_spark_mix, DictFrame.fromOne(ModItems.singularity, EnumSingularityType.STANDARD) });
 		addShapelessAuto(new ItemStack(ModItems.rune_hagalaz, 1), new Object[] { ModItems.rune_blank, ModItems.powder_spark_mix, DictFrame.fromOne(ModItems.singularity, EnumSingularityType.PROTO) });
 		addShapelessAuto(new ItemStack(ModItems.rune_jera, 1), new Object[] { ModItems.rune_blank, ModItems.powder_spark_mix, DictFrame.fromOne(ModItems.singularity, EnumSingularityType.SPARK) });

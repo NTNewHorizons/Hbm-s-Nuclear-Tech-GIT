@@ -1145,13 +1145,13 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 						new ComparableStack(ModItems.part_generic, 16, EnumPartType.LDE),
 						new ComparableStack(ModItems.circuit, 3, EnumCircuitType.CONTROLLER_ADVANCED)));
 
-		this.register(new GenericRecipe("ass.asat").setup(1_200, 25_000).outputItems(new ItemStack(ModItems.satellite, 1, EnumSatType.ASAT.ordinal()))
+		this.register(new GenericRecipe("ass.asat").setup(1_200, 25_000).outputItems(new ItemStack(ModItems.sat_asat))
 				.inputItems(new OreDictStack(BIGMT.shell(), 24),
 						new OreDictStack(PURG.billet(), 12),
 						new ComparableStack(ModItems.satellite, 1, EnumSatType.SCIENCE_SENSOR),
 						new ComparableStack(ModItems.part_generic, 16, EnumPartType.LDE),
 						new ComparableStack(ModItems.circuit, 5, EnumCircuitType.CONTROLLER_ADVANCED)));
-		this.register(new GenericRecipe("ass.asatmissile").setup(600, 25_000).outputItems(new ItemStack(ModItems.satellite, 1, EnumSatType.ASAT_AMMO.ordinal()))
+		this.register(new GenericRecipe("ass.asatmissile").setup(600, 25_000).outputItems(new ItemStack(ModItems.sat_asat_ammo))
 				.inputItems(new OreDictStack(WEAPONSTEEL.shell(), 12),
 						new ComparableStack(ModItems.rocket_fuel, 32),
 						new ComparableStack(ModItems.part_generic, 16, EnumPartType.ALCLAD),

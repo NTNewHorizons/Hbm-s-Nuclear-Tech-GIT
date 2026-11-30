@@ -64,10 +64,11 @@ public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIP
 			this.setupFluidPorts(getPorts());
 			this.updateAllPorts();
 			
+			// a sending crate fills up from pipes for drones to pick up, a receiving crate empties into pipes
 			if(this.sendingMode) {
-				this.provideFluid(((IFluidStandardSenderMK2) this).getSendingTanks());
-			} else {
 				this.receiveFluid(((IFluidStandardReceiverMK2) this).getReceivingTanks());
+			} else {
+				this.provideFluid(((IFluidStandardSenderMK2) this).getSendingTanks());
 			}
 			
 			BlockPos pos = getCoord();
@@ -287,6 +288,6 @@ public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIP
 	}
 
 	@Override public FluidTank[] getAllTanks() { return new FluidTank[] { tank }; }
-	@Override public FluidTank[] getSendingTanks() { return new FluidTank[] { tank }; }
-	@Override public FluidTank[] getReceivingTanks() { return new FluidTank[] { tank }; }
+	@Override public FluidTank[] getSendingTanks() { return !sendingMode && !itemType ? new FluidTank[] { tank } : FluidTank.EMPTY_ARRAY; }
+	@Override public FluidTank[] getReceivingTanks() { return sendingMode && !itemType ? new FluidTank[] { tank } : FluidTank.EMPTY_ARRAY; }
 }

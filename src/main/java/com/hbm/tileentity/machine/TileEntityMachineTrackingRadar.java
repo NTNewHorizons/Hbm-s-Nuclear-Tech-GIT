@@ -173,7 +173,7 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 	
 	public void discoverNewSat() {
 		
-		SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+		SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 		List<Entry<Integer, SatelliteBase>> sats = new ArrayList(dat.sats.entrySet());
 		
 		if(sats.isEmpty()) return;
@@ -200,17 +200,17 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 		buf.writeFloat((float) progress); // client doesn't need as much precision
 		buf.writeBoolean(wasActive);
 		
-		SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+		SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 		
-		buf.writeInt(knownSats.size());
-		for(int i = 0; i < knownSats.size(); i++) {
-			int[] values = knownSats.get(i);
+		List<int[]> visible = new ArrayList();
+		for(int[] values : knownSats) {
 			SatelliteBase sat = dat.sats.get(values[0]);
-			if(sat == null) continue;
-			buf.writeInt(sat.getID()); // convert frequency to ID for the icon
-			buf.writeInt(values[1]);
-			buf.writeInt(values[2]);
-			buf.writeInt(values[3]);
+			if(sat != null) visible.add(new int[] {sat.getID(), values[1], values[2], values[3]}); // convert frequency to ID for the icon
+		}
+		
+		buf.writeInt(visible.size());
+		for(int[] values : visible) {
+			for(int v : values) buf.writeInt(v);
 		}
 	}
 

@@ -43,6 +43,7 @@ import com.hbm.items.machine.ItemSatellite;
 import com.hbm.items.machine.ItemStamp.StampType;
 import com.hbm.items.special.*;
 import com.hbm.items.special.ItemPlasticScrap.ScrapType;
+import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 import com.hbm.items.tool.*;
 import com.hbm.items.tool.ItemToolAbility.EnumToolType;
 import com.hbm.items.weapon.BSword;
@@ -981,6 +982,10 @@ public class ModItems {
 
 	public static Item pellet_antimatter;
 	public static Item singularity;
+	public static Item singularity_counter_resonant;
+	public static Item singularity_super_heated;
+	public static Item black_hole;
+	public static Item singularity_spark;
 	public static Item crystal_xen;
 	public static Item inf_water;
 	public static Item inf_water_mk2;
@@ -1583,6 +1588,8 @@ public class ModItems {
 	public static Item sat_detector;
 	public static Item sat_ray_scan;
 	public static Item sat_science;
+	public static Item sat_asat;
+	public static Item sat_asat_ammo;
 
 	public static Item sat_coord;
 	public static Item sat_designator;
@@ -3113,6 +3120,10 @@ public class ModItems {
 		particle_lutece = new Item().setUnlocalizedName("particle_lutece").setCreativeTab(MainRegistry.controlTab).setContainerItem(ModItems.particle_empty).setTextureName(RefStrings.MODID + ":particle_lutece");
 
 		singularity = new ItemSingularity().setUnlocalizedName("singularity").setMaxStackSize(1).setCreativeTab(MainRegistry.controlTab).setContainerItem(ModItems.nuclear_waste).setTextureName(RefStrings.MODID + ":singularity");
+		singularity_counter_resonant = new ItemSingularityLegacy(EnumSingularityType.STANDARD).setUnlocalizedName("singularity_counter_resonant").setTextureName(RefStrings.MODID + ":singularity.standard");
+		singularity_super_heated = new ItemSingularityLegacy(EnumSingularityType.STANDARD).setUnlocalizedName("singularity_super_heated").setTextureName(RefStrings.MODID + ":singularity.standard");
+		black_hole = new ItemSingularityLegacy(EnumSingularityType.BHOLE).setUnlocalizedName("black_hole").setTextureName(RefStrings.MODID + ":singularity.bhole");
+		singularity_spark = new ItemSingularityLegacy(EnumSingularityType.SPARK).setUnlocalizedName("singularity_spark").setTextureName(RefStrings.MODID + ":singularity.spark");
 		pellet_antimatter = new ItemDrop().setUnlocalizedName("pellet_antimatter").setCreativeTab(MainRegistry.controlTab).setContainerItem(ModItems.cell_empty).setTextureName(RefStrings.MODID + ":pellet_antimatter");
 		crystal_xen = new ItemDrop().setUnlocalizedName("crystal_xen").setMaxStackSize(1).setCreativeTab(MainRegistry.controlTab).setTextureName(RefStrings.MODID + ":crystal_xen");
 
@@ -3926,6 +3937,8 @@ public class ModItems {
 		sat_detector = new ItemSatellite(24_000).setUnlocalizedName("sat_detector").setMaxStackSize(1).setCreativeTab(MainRegistry.missileTab).setTextureName(RefStrings.MODID + ":sat_detector");
 		sat_ray_scan = new ItemSatellite(34_000).setUnlocalizedName("sat_ray_scan").setMaxStackSize(1).setCreativeTab(MainRegistry.missileTab).setTextureName(RefStrings.MODID + ":sat_ray_scan");
 		sat_science = new ItemSatellite(28_000).setUnlocalizedName("sat_science").setMaxStackSize(1).setCreativeTab(MainRegistry.missileTab).setTextureName(RefStrings.MODID + ":sat_science");
+		sat_asat = new ItemSatellite(32_000).setUnlocalizedName("sat_asat").setMaxStackSize(1).setCreativeTab(MainRegistry.missileTab).setTextureName(RefStrings.MODID + ":satellite.asat");
+		sat_asat_ammo = new ItemSatellite(12_000).setUnlocalizedName("sat_asat_ammo").setMaxStackSize(1).setCreativeTab(MainRegistry.missileTab).setTextureName(RefStrings.MODID + ":satellite.asat_ammo");
 
 		sat_coord = new ItemSatInterface().setUnlocalizedName("sat_coord").setMaxStackSize(1).setCreativeTab(MainRegistry.missileTab).setTextureName(RefStrings.MODID + ":sat_coord");
 		sat_designator = new ItemSatDesignator().setUnlocalizedName("sat_designator").setFull3D().setMaxStackSize(1).setCreativeTab(MainRegistry.missileTab).setTextureName(RefStrings.MODID + ":sat_designator");
@@ -5763,6 +5776,10 @@ public class ModItems {
 
 		//Singularities, black holes and other cosmic horrors
 		GameRegistry.registerItem(singularity, singularity.getUnlocalizedName());
+		GameRegistry.registerItem(singularity_counter_resonant, singularity_counter_resonant.getUnlocalizedName());
+		GameRegistry.registerItem(singularity_super_heated, singularity_super_heated.getUnlocalizedName());
+		GameRegistry.registerItem(black_hole, black_hole.getUnlocalizedName());
+		GameRegistry.registerItem(singularity_spark, singularity_spark.getUnlocalizedName());
 		GameRegistry.registerItem(crystal_xen, crystal_xen.getUnlocalizedName());
 		GameRegistry.registerItem(pellet_antimatter, pellet_antimatter.getUnlocalizedName());
 
@@ -6417,6 +6434,8 @@ public class ModItems {
 		GameRegistry.registerItem(sat_detector, sat_detector.getUnlocalizedName());
 		GameRegistry.registerItem(sat_ray_scan, sat_ray_scan.getUnlocalizedName());
 		GameRegistry.registerItem(sat_science, sat_science.getUnlocalizedName());
+		GameRegistry.registerItem(sat_asat, sat_asat.getUnlocalizedName());
+		GameRegistry.registerItem(sat_asat_ammo, sat_asat_ammo.getUnlocalizedName());
 
 		GameRegistry.registerItem(sat_dyson_relay, sat_dyson_relay.getUnlocalizedName());
 		GameRegistry.registerItem(sat_war, sat_war.getUnlocalizedName());

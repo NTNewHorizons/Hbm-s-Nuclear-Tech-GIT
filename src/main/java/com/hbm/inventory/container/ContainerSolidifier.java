@@ -2,6 +2,7 @@ package com.hbm.inventory.container;
 
 import com.hbm.inventory.SlotCraftingOutput;
 import com.hbm.inventory.SlotNonRetarded;
+import com.hbm.inventory.SlotUpgrade;
 import com.hbm.tileentity.machine.oil.TileEntityMachineSolidifier;
 
 import net.minecraft.entity.player.InventoryPlayer;
@@ -16,8 +17,8 @@ public class ContainerSolidifier extends ContainerBase {
 		//Battery
 		this.addSlotToContainer(new SlotNonRetarded(tile, 1, 134, 72));
 		//Upgrades
-		this.addSlotToContainer(new SlotNonRetarded(tile, 2, 98, 36));
-		this.addSlotToContainer(new SlotNonRetarded(tile, 3, 98, 54));
+		this.addSlotToContainer(new SlotUpgrade(tile, 2, 98, 36));
+		this.addSlotToContainer(new SlotUpgrade(tile, 3, 98, 54));
 		//ID
 		this.addSlotToContainer(new SlotNonRetarded(tile, 4, 71, 72));
 

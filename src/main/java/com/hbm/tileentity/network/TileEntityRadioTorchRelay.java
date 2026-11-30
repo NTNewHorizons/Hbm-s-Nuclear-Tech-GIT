@@ -49,10 +49,17 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase implements I
 				
 				// if at least once value has changed, either through polling or actual state change, caluculate and send the result
 				if(sendUpdate) {
-					this.lastState = Calculator.evaluateExpression(this.generateExpression());
+					// expressions come from players, a malformed one must not crash the tick
+					try {
+						this.lastState = Calculator.evaluateExpression(this.generateExpression());
+					} catch(Exception ex) {
+						this.lastState = 0D;
+					}
 					RTTYSystem.broadcast(worldObj, channel, "" + this.lastState);
 				}
 			}
+			
+			this.forceUpdate = false;
 
 			networkPackNT(15);
 		}

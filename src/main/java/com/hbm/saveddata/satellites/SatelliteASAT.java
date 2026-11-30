@@ -1,7 +1,6 @@
 package com.hbm.saveddata.satellites;
 
 import com.hbm.items.ModItems;
-import com.hbm.items.special.ItemSatellite.EnumSatType;
 import com.hbm.particle.helper.ASATCreator;
 import com.hbm.saveddata.SatelliteSavedData;
 
@@ -25,7 +24,7 @@ public class SatelliteASAT extends SatelliteBase {
 	public IChatComponent[] getInfo(World world) {
 		
 		return new IChatComponent[] {
-				new ChatComponentTranslation(ModItems.satellite.getUnlocalizedName(new ItemStack(ModItems.satellite, 1, EnumSatType.ASAT.ordinal())) + ".name"),
+				new ChatComponentTranslation(ModItems.sat_asat.getUnlocalizedName() + ".name"),
 				new ChatComponentTranslation("satellite.missilesLoaded", missilesLoaded),
 		};
 	}
@@ -33,8 +32,8 @@ public class SatelliteASAT extends SatelliteBase {
 	@Override
 	public void onPartDelivered(World world, ItemStack part) {
 		
-		if(part.getItem() == ModItems.satellite) {
-			if(part.getItemDamage() == EnumSatType.ASAT_AMMO.ordinal()) this.missilesLoaded = MathHelper.clamp_int(this.missilesLoaded + 2, 0, 4);
+		if(part.getItem() == ModItems.sat_asat_ammo) {
+			this.missilesLoaded = MathHelper.clamp_int(this.missilesLoaded + 2, 0, 4);
 			this.markDirty();
 		}
 	}

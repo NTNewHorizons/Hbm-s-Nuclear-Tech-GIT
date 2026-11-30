@@ -28,7 +28,8 @@ public class ItemSingularity extends ItemEnumMulti {
 	}
 	
 	public static enum EnumSingularityType {
-		PROTO, STANDARD, BHOLE, SPARK
+		// STANDARD stays at 0 so singularities saved before the rework keep their type
+		STANDARD, PROTO, BHOLE, SPARK
 	}
 
 	@Override

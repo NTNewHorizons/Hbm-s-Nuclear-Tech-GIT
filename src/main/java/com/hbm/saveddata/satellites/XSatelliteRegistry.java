@@ -4,7 +4,6 @@ import com.google.common.collect.HashBiMap;
 import com.hbm.dim.SolarSystem;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.items.ModItems;
-import com.hbm.items.special.ItemSatellite.EnumSatType;
 import com.hbm.saveddata.SatelliteSavedData;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -12,6 +11,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map.Entry;
 
 public class XSatelliteRegistry {
@@ -22,6 +22,7 @@ public class XSatelliteRegistry {
 	public static final HashMap<ComparableStack, Class<? extends SatelliteBase>> itemToClass = new HashMap<>();
 	private static final HashMap<Class<? extends SatelliteBase>, float[]> satelliteColors = new HashMap<>();
 
+	private static final HashSet<Item> payloadItems = new HashSet<>();
 	private static final float[] DEFAULT_COLOR = new float[] { 1.0F, 1.0F, 1.0F };
 
 	public static void register() {
@@ -42,7 +43,10 @@ public class XSatelliteRegistry {
 		registerLaunchable(12, SatelliteDetector.class,			new ItemStack(ModItems.sat_detector),			0.1F, 0.2F, 0.3F);
 		registerLaunchable(13, SatelliteRayScan.class,			new ItemStack(ModItems.sat_ray_scan),			0.1F, 0.2F, 0.3F);
 		registerLaunchable(14, SatelliteScience.class,			new ItemStack(ModItems.sat_science),			0.2F, 0.64F, 0.8F);
-		registerLaunchable(15, SatelliteASAT.class,				new ItemStack(ModItems.satellite, 1, EnumSatType.ASAT.ordinal()), 0.8F, 0.2F, 0.2F);
+		registerLaunchable(15, SatelliteASAT.class,				new ItemStack(ModItems.sat_asat),					0.8F, 0.2F, 0.2F);
+
+		// delivered to an already orbiting satellite instead of creating a new one
+		payloadItems.add(ModItems.sat_asat_ammo);
 	}
 
 	public static void registerLaunchable(int id, Class<? extends SatelliteBase> clazz, ItemStack satItem, float r, float g, float b) {
@@ -64,6 +68,7 @@ public class XSatelliteRegistry {
 	}
 
 	public static boolean isSatelliteItem(Item item) {
+		if(payloadItems.contains(item)) return true;
 		for(ComparableStack key : itemToClass.keySet()) {
 			if(key.item == item) return true;
 		}
