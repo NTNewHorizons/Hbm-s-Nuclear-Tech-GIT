@@ -4,6 +4,7 @@ import com.hbm.entity.train.EntityRailCarBase;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.items.armor.ItemModShield;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.main.MainRegistry;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.PlayerInformPacket;
@@ -56,6 +57,9 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 
 	/** Latnern repair/destroy count */
 	public int reputation;
+	
+	/** Secret gun globs collected */
+	public int globsCollected = 0;
 
 	/** Hack for allowing ladders on multiblocks */
 	public boolean isOnLadder = false;
@@ -140,6 +144,13 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 					if(player.ridingEntity != null && player.ridingEntity instanceof EntityRailCarBase && player.ridingEntity instanceof IGUIProvider) {
 						FMLNetworkHandler.openGui(player, MainRegistry.instance, 0, player.worldObj, player.ridingEntity.getEntityId(), 0, 0);
 					}
+				}
+			}
+
+			if(key == EnumKeybind.CYCLE_JETPACK) {
+
+				if(!player.worldObj.isRemote) {
+					JetpackModular.onCycleKeybind((EntityPlayerMP) player);
 				}
 			}
 		}
@@ -240,6 +251,7 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 		props.setBoolean("hasWarped", hasWarped);
 		props.setInteger("lastDimension", lastDimension);
 		props.setInteger("maskManTimer", maskManTimer);
+		props.setInteger("globsCollected", globsCollected);
 
 		nbt.setTag("HbmPlayerProps", props);
 	}
@@ -262,6 +274,7 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 			this.hasWarped = props.getBoolean("hasWarped");
 			this.lastDimension = props.getInteger("lastDimension");
 			this.maskManTimer = props.getInteger("maskManTimer");
+			this.globsCollected = props.getInteger("globsCollected");
 		}
 	}
 }

@@ -2,6 +2,7 @@ package com.hbm.main;
 
 import com.google.common.collect.ImmutableList;
 import com.hbm.blocks.BlockEnums.EnumStoneType;
+import com.hbm.blocks.BlockTags;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockToolConversion;
 import com.hbm.commands.*;
@@ -299,6 +300,7 @@ public class MainRegistry {
 		try { api.ntm1of90.compat.ae2.AE2FluidCompat.initialize(); } catch(Exception e) { System.err.println("[NTM] AE2FluidCompat init failed: " + e.getMessage()); }
 		proxy.registerPreRenderInfo();
 		ModBlocks.mainRegistry();
+		BlockTags.init();
 		ModItems.mainRegistry();
 		BaublesCompat.init();
 		ModBiomes.init();
@@ -703,6 +705,7 @@ public class MainRegistry {
 		Compat.handleRailcraftNonsense();
 		SuicideThreadDump.register();
 		CommandReloadClient.register();
+		CommandClientDbg.register();
 		CommandWikiRender.register();
 
 		WorldTypeTeleport.init();
@@ -1770,6 +1773,24 @@ public class MainRegistry {
 		ignoreMappings.add("hbm:tile.machine_turbine");
 		ignoreMappings.add("hbm:tile.machine_fensu");
 		ignoreMappings.add("hbm:tile.machine_htrf4");
+		ignoreMappings.add("hbm:item.plate_fuel_u233");
+		ignoreMappings.add("hbm:item.plate_fuel_u235");
+		ignoreMappings.add("hbm:item.plate_fuel_mox");
+		ignoreMappings.add("hbm:item.plate_fuel_pu239");
+		ignoreMappings.add("hbm:item.plate_fuel_sa326");
+		ignoreMappings.add("hbm:item.plate_fuel_ra226be");
+		ignoreMappings.add("hbm:item.plate_fuel_pu238be");
+		ignoreMappings.add("hbm:item.waste_plate_u233");
+		ignoreMappings.add("hbm:item.waste_plate_u235");
+		ignoreMappings.add("hbm:item.waste_plate_mox");
+		ignoreMappings.add("hbm:item.waste_plate_pu239");
+		ignoreMappings.add("hbm:item.waste_plate_sa326");
+		ignoreMappings.add("hbm:item.waste_plate_ra226be");
+		ignoreMappings.add("hbm:item.waste_plate_pu238be");
+		ignoreMappings.add("hbm:item.singularity_counter_resonant");
+		ignoreMappings.add("hbm:item.singularity_super_heated");
+		ignoreMappings.add("hbm:item.black_hole");
+		ignoreMappings.add("hbm:item.singularity_spark");
 		
 		/// REMAP ///
 		remapItems.put("hbm:item.gadget_explosive8", ModItems.early_explosive_lenses);
