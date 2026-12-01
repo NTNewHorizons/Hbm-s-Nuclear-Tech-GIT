@@ -358,8 +358,8 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 					above.decrStackSize(i, stackTop.stackSize);
 				}
 
-				/* items switch places if the top slot is depleted */
-				if(isFreshPellet(stackBottom) && isSpentPellet(stackTop)) {
+				/* items switch places if the top slot is depleted (spent pellets, or the waste direct-vanilla mode leaves when no vanilla pellet matches) */
+				if(isFreshPellet(stackBottom) && stackTop != null && !isFreshPellet(stackTop)) {
 					ItemStack buf = stackTop.copy();
 					above.slots[i] = stackBottom.copy();
 					slots[i] = buf;
@@ -478,7 +478,11 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 	public boolean isItemValidForSlot(int i, ItemStack stack) {
 		if(stack.getItem() == ModItems.custom_fuel_watz) {
 			if(!CustomFuelMix.hasMix(stack)) return false;
-			return !this.isLocked || (this.locks[i] != null && this.locks[i].getItem() == stack.getItem());
+			if(!this.isLocked) return true;
+			// every custom mix is the same item, so lock on the composition (ignoring burn-up data like the yield)
+			if(this.locks[i] == null || this.locks[i].getItem() != stack.getItem()) return false;
+			CustomFuelMix locked = CustomFuelMix.fromStack(this.locks[i]);
+			return locked != null && locked.equals(CustomFuelMix.fromStack(stack));
 		}
 		if(stack.getItem() != ModItems.watz_pellet) return false;
 		if(!this.isLocked) return true;

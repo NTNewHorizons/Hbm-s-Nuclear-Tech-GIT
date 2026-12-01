@@ -573,6 +573,8 @@ public class MainRegistry {
 		if (Loader.isModLoaded("NotEnoughItems")){
 			if (Loader.instance().getIndexedModList().get("NotEnoughItems").getVersion().contains("GTNH")) {
 				proxy.handleNHNEICompat();
+				// both sides: AE2 reads filter fluids through NEI's StackInfo on the server too
+				api.ntm1of90.compat.fluid.nei.IdentifierFluidStringifyHandler.register();
 			}
 		}
 

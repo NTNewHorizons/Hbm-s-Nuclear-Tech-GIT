@@ -41,12 +41,12 @@ public class PUREXRecipes extends GenericRecipes<PUREXRecipe> {
 		long watzPower = 10_000;
 		long vitrification = 1_000;
 
-		if(MachineConfig.customFuelPUREX()) {
-			registerCustomFuel("rbmk", new ComparableStack(ModItems.custom_fuel_rbmk_pellet, 1, OreDictionary.WILDCARD_VALUE), 100, 2_000);
-			registerCustomFuel("pwr", new ComparableStack(ModItems.custom_fuel_pwr_depleted), 100, pwrPower);
-			registerCustomFuel("zirnox", new ComparableStack(ModItems.custom_fuel_zirnox_depleted), 100, zirnoxPower);
-			registerCustomFuel("watz", new ComparableStack(ModItems.custom_fuel_watz_depleted), 200, watzPower);
-		}
+		// always registered, a client with a different 9.04 setting would otherwise list other recipes than the server has.
+		// MachineConfig.customFuelPUREX() is checked when the PUREX runs, see CustomFuelPUREXRecipe.getOutputs
+		registerCustomFuel("rbmk", new ComparableStack(ModItems.custom_fuel_rbmk_pellet, 1, OreDictionary.WILDCARD_VALUE), 100, 2_000);
+		registerCustomFuel("pwr", new ComparableStack(ModItems.custom_fuel_pwr_depleted), 100, pwrPower);
+		registerCustomFuel("zirnox", new ComparableStack(ModItems.custom_fuel_zirnox_depleted), 100, zirnoxPower);
+		registerCustomFuel("watz", new ComparableStack(ModItems.custom_fuel_watz_depleted), 200, watzPower);
 
 		this.register((PUREXRecipe) new PUREXRecipe("purex.uzh").setup(600, 1_000)
 				.inputItems(new ComparableStack(ModItems.billet_uranium_fuel),

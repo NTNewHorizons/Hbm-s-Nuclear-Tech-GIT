@@ -105,7 +105,7 @@ public class ItemInfiniteFluid extends Item implements net.minecraftforge.fluids
 
 	@Override
 	public int getCapacity(ItemStack stack) {
-		return this.amount;
+		return 0; // never takes fluid, a nonzero capacity makes foreign tanks drain into it and void the fluid
 	}
 
 	@Override

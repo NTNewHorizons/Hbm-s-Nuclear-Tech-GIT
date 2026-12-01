@@ -67,10 +67,26 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 		return recipe != null ? recipe.amount : 1;
 	}
 
+	// the selection follows the isotope, not its position: the list re-sorts when the buffer syncs
+	private EnumCustomFuel selectedFuel;
+	// what the void tooltip showed last frame, voiding only goes through for that isotope
+	private EnumCustomFuel shownFuel;
+
 	private EnumCustomFuel getSelected(List<EnumCustomFuel> isotopes) {
-		if(isotopes.isEmpty()) return null;
-		index = Math.max(0, Math.min(index, isotopes.size() - 1));
-		return isotopes.get(index);
+		if(isotopes.isEmpty()) { selectedFuel = null; return null; }
+		int pos = selectedFuel != null ? isotopes.indexOf(selectedFuel) : -1;
+		if(pos < 0) pos = Math.max(0, Math.min(index, isotopes.size() - 1));
+		index = pos;
+		selectedFuel = isotopes.get(pos);
+		return selectedFuel;
+	}
+
+	private void step(int delta) {
+		List<EnumCustomFuel> isotopes = moxer.getListedIsotopes();
+		if(isotopes.isEmpty()) return;
+		getSelected(isotopes);
+		index = (index + delta + isotopes.size()) % isotopes.size();
+		selectedFuel = isotopes.get(index);
 	}
 
 	@Override
@@ -87,6 +103,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 62, guiTop + 8, 36, 54, mouseX, mouseY, info);
 
 		EnumCustomFuel selected = getSelected(isotopes);
+		this.shownFuel = selected;
 		String selectedName = selected != null ? I18nUtil.resolveKey(selected.stack.getUnlocalizedName()) : I18nUtil.resolveKey("turret.none");
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 29, guiTop + 125, 18, 18, mouseX, mouseY, new String[] {
 				EnumChatFormatting.RED + I18nUtil.resolveKey("gui.moxer.void"),
@@ -103,12 +120,12 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 
 		int count = moxer.getListedIsotopes().size();
 
-		if(count > 0 && checkClick(x, y, 8, 99, 16, 16)) { index = (index + 1) % count; click(); pressTimer = 5; }
-		if(count > 0 && checkClick(x, y, 26, 99, 16, 16)) { index = (index + count - 1) % count; click(); pressTimer = 5; }
+		if(count > 0 && checkClick(x, y, 8, 99, 16, 16)) { step(1); click(); pressTimer = 5; }
+		if(count > 0 && checkClick(x, y, 26, 99, 16, 16)) { step(-1); click(); pressTimer = 5; }
 
-		// shift-click only, voided material is gone for good
+		// shift-click only, voided material is gone for good, so only the isotope the player was shown
 		EnumCustomFuel selected = getSelected(moxer.getListedIsotopes());
-		if(selected != null && isShiftKeyDown() && checkClick(x, y, 30, 126, 16, 16)) {
+		if(selected != null && selected == shownFuel && isShiftKeyDown() && checkClick(x, y, 30, 126, 16, 16)) {
 			NBTTagCompound data = new NBTTagCompound();
 			data.setInteger("void", selected.ordinal());
 			PacketDispatcher.wrapper.sendToServer(new NBTControlPacket(data, moxer.xCoord, moxer.yCoord, moxer.zCoord));

@@ -231,6 +231,11 @@ public class ItemRBMKRod extends Item {
 	 * @param stack
 	 * @return
 	 */
+	/** Per stack so rods whose melting point depends on their NBT (custom fuel) don't share one value */
+	public double getMeltingPoint(ItemStack stack) {
+		return this.meltingPoint;
+	}
+
 	public double provideHeat(World world, ItemStack stack, double heat, double mod) {
 
 		double hullHeat = this.getHullHeat(stack);
@@ -238,7 +243,7 @@ public class ItemRBMKRod extends Item {
 		//metldown! the hull melts so the entire structure stops making sense
 		//hull and core heats are instantly equalized into 33% of their sum each,
 		//the rest is sent to the component which is always fatal
-		if(hullHeat > this.meltingPoint) {
+		if(hullHeat > this.getMeltingPoint(stack)) {
 			double coreHeat = this.getCoreHeat(stack);
 			double avg = (heat + hullHeat + coreHeat) / 3D;
 			this.setCoreHeat(stack, avg);

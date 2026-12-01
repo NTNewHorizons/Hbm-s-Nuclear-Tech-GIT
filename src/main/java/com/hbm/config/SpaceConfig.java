@@ -131,8 +131,11 @@ public class SpaceConfig {
 		combatPodDespawn = CommonConfig.createConfigBool(config, CATEGORY_GENERAL, "1.94_combatPodDespawn", "wether combat pods should despawn after a certian amount of time.", combatPodDespawn);
 		dayLengthMinutes = CommonConfig.createConfigDouble(config, CATEGORY_GENERAL, "1.95_dayLengthMinutes", "Length of a full day/night cycle on Kerbin (overworld) in real-time minutes. Vanilla is 20. "
 			+ "All other celestial bodies, orbits, moon phases and eclipses are scaled by the same factor, so they stay in sync. Server-side, synced to clients. "
-			+ "Changing this on an existing world will shift the current time of day and planet positions.", dayLengthMinutes);
+			+ "Changing it keeps the current time of day and planet positions. Range 1 to 100000. "
+			+ "/ntmtime daylength overrides this per world and keeps overriding it after restarts, /ntmtime daylength reset goes back to this value.", dayLengthMinutes);
 		if(dayLengthMinutes < 1.0D || Double.isNaN(dayLengthMinutes) || Double.isInfinite(dayLengthMinutes)) dayLengthMinutes = 20.0D;
+		// same bound as /ntmtime, much larger factors overflow the rescaled clocks
+		if(dayLengthMinutes > 100_000.0D) dayLengthMinutes = 100_000.0D;
 		applyDayLength();
 		// Move defaults into unused ranges if EndlessIDs is installed
 		int defaultBiomeOffset = Loader.isModLoaded(Compat.MOD_EIDS) ? 12_000 : 0;
