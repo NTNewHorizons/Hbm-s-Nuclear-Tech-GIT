@@ -283,6 +283,7 @@ public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIP
 		
 		if(data.hasKey("type")) {
 			this.itemType = !this.itemType;
+			this.destroyAllPorts();
 			this.markChanged();
 		}
 	}

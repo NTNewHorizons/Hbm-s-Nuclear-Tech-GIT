@@ -84,6 +84,11 @@ public class SatelliteSavedData extends WorldSavedData {
 	}
 
 	public static SatelliteSavedData getData(World worldObj, int x, int z) {
+		return getData(getSatelliteWorld(worldObj, x, z));
+	}
+
+	/** The world whose satellites are reachable from this position: the orbited body when on a station, otherwise the world itself */
+	public static World getSatelliteWorld(World worldObj, int x, int z) {
 		if(!worldObj.isRemote && CelestialBody.inOrbit(worldObj)) {
 			int targetDimensionId = OrbitalStation.getStationFromPosition(x, z).orbiting.dimensionId;
 
@@ -94,11 +99,11 @@ public class SatelliteSavedData extends WorldSavedData {
 			}
 
 			if(orbitingWorld != null) {
-				worldObj = orbitingWorld;
+				return orbitingWorld;
 			}
 		}
 
-		return getData(worldObj);
+		return worldObj;
 	}
 
 	public static SatelliteSavedData getDataFromFreq(World worldObj, int x, int z, int freq) {
