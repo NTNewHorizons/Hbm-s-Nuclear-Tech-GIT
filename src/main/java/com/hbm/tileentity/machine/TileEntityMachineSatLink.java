@@ -264,13 +264,13 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 		return new Object[] { freq };
 	}
 
-	@Callback(direct = true, doc = "function():string -- Gets satellite type")
+	@Callback(doc = "function():string -- Gets satellite type")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] getType(Context context, Arguments args) {
 		return new Object[] { provideRORValue(PREFIX_VALUE + "type") };
 	}
 
-	@Callback(direct = true, limit = 4, doc = "function(command: string) -- Transmits a command to the satellite")
+	@Callback(doc = "function(command: string) -- Transmits a command to the satellite")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] send(Context context, Arguments args) {
 		// would be easier to just trick it into thinking it ran a RoR function
@@ -278,7 +278,7 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 		return new Object[] {};
 	}
 
-	@Callback(direct = true, limit = 4, doc = "function():string -- Gets received command from the satellite")
+	@Callback(doc = "function():string -- Gets received command from the satellite")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] read(Context context, Arguments args) {
 		return new Object[] { provideRORValue(PREFIX_VALUE + "rx") };
