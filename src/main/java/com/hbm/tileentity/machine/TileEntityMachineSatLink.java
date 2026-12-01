@@ -50,7 +50,7 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 
 			if(worldObj.getHeightValue(xCoord, zCoord) <= yCoord) {
 
-				SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+				SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 				this.connected = dat.isFreqTaken(freq);
 			}
 
@@ -82,11 +82,11 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 			return;
 		}
 
-		SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+		SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 		SatelliteBase sat = dat.getSatFromFreq(freq);
 
 		if(sat != null) {
-			this.info = sat.getInfo(worldObj);
+			this.info = sat.getInfo(SatelliteSavedData.getSatelliteWorld(worldObj, xCoord, zCoord));
 		}
 	}
 
@@ -179,7 +179,7 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 		}
 
 		if(name.equals(PREFIX_VALUE + "type")) {
-			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 			SatelliteBase sat = dat.getSatFromFreq(this.freq);
 			if(sat != null) {
 				return sat.getType();
@@ -188,7 +188,7 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 		}
 
 		if(name.equals(PREFIX_VALUE + "rx")) {
-			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 			SatelliteBase sat = dat.getSatFromFreq(this.freq);
 			if(sat != null) {
 				return sat.tx;
@@ -207,11 +207,11 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 		}
 
 		if(name.equals(PREFIX_FUNCTION + "tx") && params.length > 0) {
-			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 			SatelliteBase sat = dat.getSatFromFreq(this.freq);
 			String[] cmd = String.join(IRORInteractive.PARAM_SEPARATOR, params).split(" ");
 			if(sat != null) {
-				sat.onCommand(worldObj, cmd);
+				sat.onCommand(SatelliteSavedData.getSatelliteWorld(worldObj, xCoord, zCoord), cmd);
 				dat.markDirty();
 			}
 			SatelliteRayScan.reportEvent(worldObj, xCoord, yCoord, zCoord, RayEvent.INFO_RADIO, 300);
@@ -219,7 +219,7 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 		}
 		
 		if(name.equals(PREFIX_FUNCTION + "txrx") && params.length > 1) {
-			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj);
+			SatelliteSavedData dat = SatelliteSavedData.getData(worldObj, xCoord, zCoord);
 			SatelliteBase sat = dat.getSatFromFreq(this.freq);
 			
 			String[] args = new String[params.length - 1];
@@ -227,7 +227,7 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 			String[] cmd = String.join(IRORInteractive.PARAM_SEPARATOR, args).split(" ");
 			
 			if(sat != null) {
-				sat.onCommand(worldObj, cmd);
+				sat.onCommand(SatelliteSavedData.getSatelliteWorld(worldObj, xCoord, zCoord), cmd);
 				RTTYSystem.broadcast(worldObj, params[0], sat.tx);
 				dat.markDirty();
 			}
