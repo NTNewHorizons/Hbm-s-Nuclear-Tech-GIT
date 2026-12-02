@@ -29,7 +29,7 @@ public class FluidTraitSimple {
 	}
 	@Deprecated public static class FT_Plasma extends FluidTrait {
 		@Override public void addInfoHidden(List<String> info) {
-			info.add(EnumChatFormatting.LIGHT_PURPLE + I18nUtil.resolveKey("gui.fluid_trait_simple.plasma"));
+			info.add(EnumChatFormatting.LIGHT_PURPLE + "[" + I18nUtil.resolveKey("hbmfluid.trait.plasma") + "]");
 		}
 	}
 
@@ -53,19 +53,19 @@ public class FluidTraitSimple {
 
 	public static class FT_ULTRAKILL extends FluidTrait {
 		@Override public void addInfoHidden(List<String> info) {
-			info.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("gui.fluid_trait_simple.ultrakill"));
+			info.add(EnumChatFormatting.DARK_RED + "[" + I18nUtil.resolveKey("hbmfluid.trait.ultrakill") + "]");
 		}
 	}
 
 	public static class FT_EXPLOSIVE extends FluidTrait {
 		@Override public void addInfoHidden(List<String> info) {
-			info.add(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.fluid_trait_simple.explosive"));
+			info.add(EnumChatFormatting.RED + "[" + I18nUtil.resolveKey("hbmfluid.trait.explosive") + "]");
 		}
 	}
 
 	public static class FT_Leaded extends FluidTrait {
 		@Override public void addInfoHidden(List<String> info) {
-			info.add(EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.fluid_trait_simple.leaded_fuel"));
+			info.add(EnumChatFormatting.BLUE + "[" + I18nUtil.resolveKey("hbmfluid.trait.leadedFuel") + "]");
 		}
 	}
 

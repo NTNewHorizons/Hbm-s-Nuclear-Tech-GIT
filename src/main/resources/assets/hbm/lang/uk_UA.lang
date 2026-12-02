@@ -547,7 +547,7 @@ commands.satellite.should_be_run_as_player=Цю команду має викон
 
 commands.locate.no_match=Немає споруд з такою назвою!
 commands.locate.none_found=Поруч не знайдено жодних споруд!
-commands.locate.success.coordinates=Структуру %s знайдено на %d, %d
+commands.locate.success.coordinates=Структуру %s знайдено на %s, %s
 
 container.ammoBag=Сумка для боєприпасів
 container.annihilator=Анігілятор
@@ -989,8 +989,8 @@ desc.misc.lshift=§8Утримуйте <§e§oLSHIFT§8§o> %s
 desc.misc.noPos=Позиція не встановлена!
 desc.misc.posSet=Позиція встановлена!
 desc.item.wasteCooling=Охолодити в Контейнері охолодження відпрацьованого палива
-desc.item.zirnoxBreedingRod=§2[Розмножувальний стрижень ЦИРНОКС]$§eРозмістіть поруч паливні стрижні для розмноження$§eТривалість роботи %d тіків
-desc.item.zirnoxRod=§a[Паливний стрижень ЦИРНОКС]$§eГенерує %1$d тепла за тік$§eТривалість роботи %2$d тіків
+desc.item.zirnoxBreedingRod=§2[Розмножувальний стрижень ЦИРНОКС]$§eРозмістіть поруч паливні стрижні для розмноження$§eТривалість роботи %s тіків
+desc.item.zirnoxRod=§a[Паливний стрижень ЦИРНОКС]$§eГенерує %1$s тепла за тік$§eТривалість роботи %2$s тіків
 
 digamma.playerDigamma=Digamma exposure:
 digamma.playerHealth=Digamma influence:

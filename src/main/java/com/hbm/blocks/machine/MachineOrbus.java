@@ -81,7 +81,7 @@ public class MachineOrbus extends BlockDummyable implements ITooltipProvider, IP
 
 				kyleEntity.tank.setTankType(type);
 				kyleEntity.markDirty();
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 				}
 			}
 
@@ -126,9 +126,9 @@ public class MachineOrbus extends BlockDummyable implements ITooltipProvider, IP
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
-		list.add(EnumChatFormatting.AQUA + "Capacity: 512,000mB");
-		list.add(EnumChatFormatting.GREEN + "Can store hot fluids");
-		list.add(EnumChatFormatting.GREEN + "Can store highly corrosive fluids");
-		list.add(EnumChatFormatting.GREEN + "Can store antimatter");
+		list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "512,000mB"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.strongCorrosives"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.antimatter"));
 	}
 }

@@ -34,10 +34,10 @@ public class ItemTrain extends ItemEnumMulti {
 
 		if(train.engine != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.engine", EnumChatFormatting.RESET + String.valueOf(I18nUtil.resolveKey(train.engine))));
 		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.gauge", EnumChatFormatting.RESET + String.valueOf(I18nUtil.resolveKey(train.gauge))));
-		if(train.maxSpeed != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.max_speed", EnumChatFormatting.RESET + String.valueOf(I18nUtil.resolveKey(train.maxSpeed))));
+		if(train.maxSpeed != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.maxSpeed", EnumChatFormatting.RESET + String.valueOf(I18nUtil.resolveKey(train.maxSpeed))));
 		if(train.acceleration != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.acceleration", EnumChatFormatting.RESET + String.valueOf(train.acceleration)));
-		if(train.brakeThreshold != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.brake_threshold", EnumChatFormatting.RESET + String.valueOf(train.brakeThreshold)));
-		if(train.parkingBrake != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.parking_brake", EnumChatFormatting.RESET + String.valueOf(I18nUtil.resolveKey(train.parkingBrake))));
+		if(train.brakeThreshold != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.brakeThreshold", EnumChatFormatting.RESET + String.valueOf(train.brakeThreshold)));
+		if(train.parkingBrake != null) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.train.parkingBrake", EnumChatFormatting.RESET + String.valueOf(I18nUtil.resolveKey(train.parkingBrake))));
 	}
 
 	public static enum EnumTrainType {

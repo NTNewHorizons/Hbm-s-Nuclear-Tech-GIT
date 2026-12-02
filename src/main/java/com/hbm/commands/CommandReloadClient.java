@@ -26,23 +26,23 @@ public class CommandReloadClient extends CommandReloadConfig {
 
 	@Override
 	public String getCommandUsage(ICommandSender sender) {
-		return "commands.reload_client.help_hint";
+		return "commands.reload_client.helpHint";
 	}
 
 	@Override public void help(ICommandSender sender, String[] args) {
 		if(args.length >= 2) {
 			String command = args[1];
 			if("help".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.help").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			if("list".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.help_list").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			if("reload".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.help_load").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			if("get".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.help_get").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			if("set".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.help_set").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			if("list".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.helpList").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			if("reload".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.helpLoad").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			if("get".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.helpGet").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			if("set".equals(command)) sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.helpSet").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 		} else {
-			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usage_help", EnumChatFormatting.GOLD, EnumChatFormatting.RED).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usage_list", EnumChatFormatting.GOLD).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usage_reload", EnumChatFormatting.GOLD).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usage_get", EnumChatFormatting.GOLD, EnumChatFormatting.RED).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
-			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usage_set", EnumChatFormatting.GOLD, EnumChatFormatting.RED).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usageHelp", EnumChatFormatting.GOLD, EnumChatFormatting.RED).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usageList", EnumChatFormatting.GOLD).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usageReload", EnumChatFormatting.GOLD).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usageGet", EnumChatFormatting.GOLD, EnumChatFormatting.RED).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.reload_client.usageSet", EnumChatFormatting.GOLD, EnumChatFormatting.RED).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 		}
 	}
 

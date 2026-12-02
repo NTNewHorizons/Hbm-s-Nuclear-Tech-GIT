@@ -129,7 +129,7 @@ public class BlockToolConversion extends BlockMulti implements IToolable, ILookO
 				ItemStack display = stack.extractForCyclingDisplay(20);
 				text.add("- " + display.getDisplayName() + " x" + display.stackSize);
 			} catch(Exception ex) {
-				text.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.tool_conversion.error"));
+				text.add((EnumChatFormatting.RED) + "- " + I18nUtil.resolveKey("overlay.common.error"));
 			}
 		}
 

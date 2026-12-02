@@ -47,7 +47,7 @@ public class ItemVOTVdrive extends ItemEnumMulti {
 
 			if(identifier.equals("")) identifier = "0x" + Integer.toHexString(new ChunkCoordIntPair(destination.x, destination.z).hashCode()).toUpperCase();
 
-			list.add(I18nUtil.resolveKey("item.votvdrive.orbital_station"));
+			list.add(I18nUtil.resolveKey("item.votvdrive.orbitalStation"));
 			list.add(I18nUtil.resolveKey("item.votvdrive.station", identifier));
 
 			if(player.worldObj.provider.dimensionId != destination.body.getDimensionId()) {
@@ -64,10 +64,10 @@ public class ItemVOTVdrive extends ItemEnumMulti {
 		list.add(I18nUtil.resolveKey("item.votvdrive.destination", EnumChatFormatting.AQUA + String.valueOf(I18nUtil.resolveKey("body." + destination.body.name))));
 
 		if(destination.x == 0 && destination.z == 0) {
-			list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.votvdrive.no_coordinates"));
+			list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.votvdrive.noCoordinates"));
 		} else if(!getProcessed(stack)) {
 			// Display processing level info if not processed
-			list.add(I18nUtil.resolveKey("item.votvdrive.process_level", processingLevel));
+			list.add(I18nUtil.resolveKey("item.votvdrive.processLevel", processingLevel));
 			list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.votvdrive.unprocessed"));
 			list.add(I18nUtil.resolveKey("item.votvdrive.coordinates", destination.x, destination.z));
 		} else {
@@ -286,7 +286,7 @@ public class ItemVOTVdrive extends ItemEnumMulti {
 				if(station.recallPod(target)) {
 					player.addChatMessage(new ChatComponentTranslation("chat.votvdrive.recalling", x, z).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW).setItalic(true)));
 				} else {
-					player.addChatMessage(new ChatComponentTranslation("chat.votvdrive.recall_failed").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW).setItalic(true)));
+					player.addChatMessage(new ChatComponentTranslation("chat.votvdrive.recallFailed").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW).setItalic(true)));
 				}
 			}
 
@@ -301,7 +301,7 @@ public class ItemVOTVdrive extends ItemEnumMulti {
 		setProcessed(stack, true);
 
 		if(!world.isRemote)
-			player.addChatMessage(new ChatComponentTranslation("chat.votvdrive.landing_coordinates", x, z).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW).setItalic(true)));
+			player.addChatMessage(new ChatComponentTranslation("chat.votvdrive.landingSet", x, z).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW).setItalic(true)));
 
 		return true;
 	}

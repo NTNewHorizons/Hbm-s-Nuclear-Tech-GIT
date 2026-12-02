@@ -48,7 +48,7 @@ public abstract class ItemStructureTool extends Item implements ILookOverlay {
 		BlockPos anchor = this.getAnchor(stack);
 
 		if(anchor == null)
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.structure_tool.no_anchor"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.structure_tool.noAnchor"));
 
 		if(GeneralConfig.enableDebugMode)
 			list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.structure_tool.output"));
@@ -122,7 +122,7 @@ public abstract class ItemStructureTool extends Item implements ILookOverlay {
 		BlockPos anchor = getAnchor(stack);
 
 		if(anchor == null) {
-			text.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.cm_structure.no_anchor"));
+			text.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.cm_structure.noAnchor"));
 		} else {
 
 			int dX = x - anchor.getX();

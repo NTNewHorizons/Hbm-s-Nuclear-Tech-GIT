@@ -92,8 +92,8 @@ public class GUIRBMKConsole extends GuiScreen {
 			}
 		}
 
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 61, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_console.select_rods") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 72, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_console.deselect_all") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 61, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_console.selectRods") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 72, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_console.deselectAll") } );
 
 		for(int i = 0; i < 3; i++) {
 			for(int j = 0; j < 2; j++) {
@@ -103,12 +103,12 @@ public class GUIRBMKConsole extends GuiScreen {
 			}
 		}
 
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 6, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.RED + I18nUtil.resolveKey("gui.rbmk_console.red_select"), EnumChatFormatting.RED + I18nUtil.resolveKey("gui.rbmk_console.red_assign") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 17, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.rbmk_console.yellow_select"), EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.rbmk_console.yellow_assign") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.rbmk_console.green_select"), EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.rbmk_console.green_assign") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 39, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.rbmk_console.blue_select"), EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.rbmk_console.blue_assign") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 50, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.LIGHT_PURPLE + I18nUtil.resolveKey("gui.rbmk_console.purple_select"), EnumChatFormatting.LIGHT_PURPLE + I18nUtil.resolveKey("gui.rbmk_console.purple_assign") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 70, guiTop + 82, 12, 12, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_console.cycle_compressor") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 6, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.RED + I18nUtil.resolveKey("gui.rbmk_console.redSelect"), EnumChatFormatting.RED + I18nUtil.resolveKey("gui.rbmk_console.redAssign") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 17, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.rbmk_console.yellowSelect"), EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.rbmk_console.yellowAssign") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.rbmk_console.greenSelect"), EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.rbmk_console.greenAssign") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 39, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.rbmk_console.blueSelect"), EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.rbmk_console.blueAssign") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 50, guiTop + 70, 10, 10, mouseX, mouseY, new String[]{ EnumChatFormatting.LIGHT_PURPLE + I18nUtil.resolveKey("gui.rbmk_console.purpleSelect"), EnumChatFormatting.LIGHT_PURPLE + I18nUtil.resolveKey("gui.rbmk_console.purpleAssign") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 70, guiTop + 82, 12, 12, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_console.cycleCompressor") } );
 	}
 
 	public void drawCustomInfoStat(int mouseX, int mouseY, int x, int y, int width, int height, int tPosX, int tPosY, String[] text) {

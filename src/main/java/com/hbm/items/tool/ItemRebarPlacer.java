@@ -113,7 +113,7 @@ public class ItemRebarPlacer extends Item implements IGUIProvider {
 			player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 					.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 					.next("] ").color(EnumChatFormatting.DARK_AQUA)
-					.nextTranslation("chat.rebar_placer.invalid_concrete").color(EnumChatFormatting.RED).flush());
+					.nextTranslation("chat.rebar_placer.invalidConcrete").color(EnumChatFormatting.RED).flush());
 			return true;
 		}
 
@@ -127,7 +127,7 @@ public class ItemRebarPlacer extends Item implements IGUIProvider {
 				player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 						.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 						.next("] ").color(EnumChatFormatting.DARK_AQUA)
-						.nextTranslation("chat.rebar_placer.2").color(EnumChatFormatting.RED).flush());
+						.nextTranslation("chat.rebar_placer.outOfRebar").color(EnumChatFormatting.RED).flush());
 				stack.stackTagCompound.removeTag("pos");
 				return true;
 			}
@@ -169,7 +169,7 @@ public class ItemRebarPlacer extends Item implements IGUIProvider {
 			player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 					.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 					.next("] ").color(EnumChatFormatting.DARK_AQUA)
-					.nextTranslation("chat.rebar_placer.placed_rebar", rebarUsed).color(EnumChatFormatting.GREEN).flush());
+					.nextTranslation("chat.rebar_placer.placed", rebarUsed).color(EnumChatFormatting.GREEN).flush());
 
 			stack.stackTagCompound.removeTag("pos");
 			player.inventoryContainer.detectAndSendChanges();

@@ -171,7 +171,7 @@ public class ItemCMStructure extends Item implements ILookOverlay {
 
 		if(anchor == null) {
 
-			text.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.cm_structure.no_anchor"));
+			text.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.cm_structure.noAnchor"));
 		} else {
 			int anchorX = stack.stackTagCompound.getInteger("anchorX");
 			int anchorY = stack.stackTagCompound.getInteger("anchorY");

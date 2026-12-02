@@ -23,7 +23,7 @@ public class CommandTotalTime extends CommandBase {
 	}
 
 	public String getCommandUsage(ICommandSender sender) {
-		return "commands.total_time.totaltime";
+		return "commands.total_time.name";
 	}
 
 	public void processCommand(ICommandSender sender, String[] args) {

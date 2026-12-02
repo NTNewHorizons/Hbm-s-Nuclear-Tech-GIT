@@ -2,7 +2,6 @@ package com.hbm.commands;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import com.hbm.lib.HbmWorld;
 import com.hbm.world.gen.nbt.NBTStructure;
@@ -31,10 +30,7 @@ public class CommandLocate extends CommandBase {
 
 	@Override
 	public String getCommandUsage(ICommandSender sender) {
-		return String.format(Locale.US,
-			"%s/%s structure <name> %s- Locates the nearest structure with a given name.",
-			EnumChatFormatting.GREEN, getCommandName(), EnumChatFormatting.LIGHT_PURPLE
-		);
+		return "commands.locate.usage";
 	}
 
 	@Override

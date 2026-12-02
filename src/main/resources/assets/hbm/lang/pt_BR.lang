@@ -540,7 +540,7 @@ commands.satellite.should_be_run_as_player=Este comando deve ser executado por u
 
 commands.locate.no_match=Nenhuma estrutura com esse nome!
 commands.locate.none_found=Nenhuma estrutura encontrada nas proximidades!
-commands.locate.success.coordinates=Estrutura %s encontrada em %d, %d
+commands.locate.success.coordinates=Estrutura %s encontrada em %s, %s
 
 container.ammoBag=Bolsa de Munição
 container.annihilator=Aniquilador
@@ -975,8 +975,8 @@ desc.misc.lshift=§8Segure <§e§oLSHIFT§8§o> %s
 desc.misc.noPos=Nenhuma posição definida!
 desc.misc.posSet=Posição definida!
 desc.item.wasteCooling=Resfrie em um Tambor de Piscina de Combustível Usado
-desc.item.zirnoxBreedingRod=§2[Barra de Reprodução ZIRNOX]$§eColoque próxima às Hastes de combustível para gerar$§eDura %d ticks
-desc.item.zirnoxRod=§a[Barra de Combustível ZIRNOX]$§eGera %1$d de calor por tick$§eDura %2$d ticks
+desc.item.zirnoxBreedingRod=§2[Barra de Reprodução ZIRNOX]$§eColoque próxima às Hastes de combustível para gerar$§eDura %s ticks
+desc.item.zirnoxRod=§a[Barra de Combustível ZIRNOX]$§eGera %1$s de calor por tick$§eDura %2$s ticks
 
 digamma.playerDigamma=Exposição a Digamma:
 digamma.playerHealth=Influência de Digamma:

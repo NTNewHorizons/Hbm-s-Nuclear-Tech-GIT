@@ -77,7 +77,7 @@ public class MachineSolarBoiler extends BlockDummyable implements ILookOverlay {
 			text.add(("" + ((i < 1 ? (EnumChatFormatting.GREEN + "-> ") : (EnumChatFormatting.RED + "<- ")) + EnumChatFormatting.RESET) + (tanks[i].getTankType().getLocalizedName()) + ": " + (tanks[i].getFill()) + "/" + (tanks[i].getMaxFill()) + "mB"));
 
 		if(boiler.display < 1) {
-			text.add(I18nUtil.resolveKey("overlay.solar_boiler.too_cold", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
+			text.add(I18nUtil.resolveKey("overlay.solar_boiler.tooCold", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

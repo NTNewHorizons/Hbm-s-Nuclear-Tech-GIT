@@ -72,5 +72,5 @@ item.rod_zirnox_u235_fuel_depleted.name=Depleted BEERNOX Uranium-235 Fuel Bottle
 item.rod_zirnox_les_fuel_depleted.name=Depleted BEERNOX LES Fuel Bottle
 item.rod_zirnox_zfb_mox_depleted.name=Depleted BEERNOX ZFB MOX Fuel Bottle
 
-desc.item.zirnoxBreedingRod=§2[BEERNOX Breeding Rod]$§ePlace next to fuel rods to breed$§eLasts %d ticks
-desc.item.zirnoxRod=§a[BEERNOX Fuel Rod]$§eGenerates %1$d heat per tick$§eLasts %2$d ticks
+desc.item.zirnoxBreedingRod=§2[BEERNOX Breeding Rod]$§ePlace next to fuel rods to breed$§eLasts %s ticks
+desc.item.zirnoxRod=§a[BEERNOX Fuel Rod]$§eGenerates %1$s heat per tick$§eLasts %2$s ticks

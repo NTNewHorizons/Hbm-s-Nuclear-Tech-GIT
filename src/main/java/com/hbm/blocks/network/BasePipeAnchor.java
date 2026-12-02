@@ -69,8 +69,8 @@ public abstract class BasePipeAnchor extends BlockContainer implements ITooltipP
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
-		list.add(EnumChatFormatting.GOLD + "Connection Type: " + EnumChatFormatting.YELLOW + "Single");
-		list.add(EnumChatFormatting.GOLD + "Connection Range: " + EnumChatFormatting.YELLOW + "10m");
+		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("tile.pipe_anchor.type", EnumChatFormatting.YELLOW + I18nUtil.resolveKey("tile.pipe_anchor.single")));
+		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("tile.pipe_anchor.range", EnumChatFormatting.YELLOW + "10m"));
 	}
 
 	@Override

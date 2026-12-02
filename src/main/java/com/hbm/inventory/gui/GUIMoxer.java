@@ -95,7 +95,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 
 		List<String> info = new ArrayList();
 		List<EnumCustomFuel> isotopes = moxer.getListedIsotopes();
-		if(isotopes.isEmpty()) info.add(EnumChatFormatting.RED + "Empty");
+		if(isotopes.isEmpty()) info.add(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.empty"));
 		for(EnumCustomFuel fuel : isotopes) {
 			info.add(EnumChatFormatting.YELLOW + String.format(Locale.US, "(%5.1f%%) %s: %d mB", (double) moxer.perCycle.get(fuel) / getRecipeAmount() * 100, I18nUtil.resolveKey(fuel.stack.getUnlocalizedName()), 2 * moxer.buffer.get(fuel)));
 			if(moxer.perCycle.get(fuel) > 0) info.add(EnumChatFormatting.RED + String.format(Locale.US, "↪ -%d mB", 2 * moxer.perCycle.get(fuel)));
@@ -181,7 +181,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 
 		String name = selected != null ? I18nUtil.resolveKey(selected.stack.getUnlocalizedName()) : EnumChatFormatting.ITALIC + I18nUtil.resolveKey("turret.none");
 		String share = String.format(Locale.US, "%.1f%%", selected != null ? (double) moxer.perCycle.get(selected) / getRecipeAmount() * 100 : 0D);
-		String total = String.format(Locale.US, "Total: %d mB", 2 * moxer.buffer.total());
+		String total = I18nUtil.resolveKey("gui.moxer.total", (2 * moxer.buffer.total()) + " mB");
 
 		String text = this.field.getText();
 		if(this.field.isFocused()) {
@@ -194,7 +194,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 		this.fontRendererObj.drawString(total, (int) (83 * scale), (int) (77 * scale), 0x00ff00);
 		this.fontRendererObj.drawString(name, (int) (83 * scale), (int) (83 * scale), 0x00ff00);
 		this.fontRendererObj.drawString(share, (int) (83 * scale), (int) (89 * scale), 0x00ff00);
-		this.fontRendererObj.drawString("Status: " + moxer.status.name(), (int) (83 * scale), (int) (95 * scale), 0x00ff00);
+		this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.moxer.status", I18nUtil.resolveKey("gui.moxer." + moxer.status.name().toLowerCase(Locale.US))), (int) (83 * scale), (int) (95 * scale), 0x00ff00);
 		this.fontRendererObj.drawString(text, (int) (83 * scale), (int) (116 * scale), 0x00ff00);
 		GL11.glScaled(scale, scale, 1);
 	}

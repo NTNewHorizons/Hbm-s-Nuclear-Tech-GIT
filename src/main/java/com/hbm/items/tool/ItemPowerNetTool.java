@@ -53,11 +53,11 @@ public class ItemPowerNetTool extends Item {
 
 				PowerNetMK2 net = node.net;
 				String id = Integer.toHexString(net.hashCode());
-				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.diagnostic_start", id).color(EnumChatFormatting.GOLD).flush());
-				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.2", net.links.size()).color(EnumChatFormatting.YELLOW).flush());
-				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.3", net.providerEntries.size()).color(EnumChatFormatting.YELLOW).flush());
-				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.4", net.receiverEntries.size()).color(EnumChatFormatting.YELLOW).flush());
-				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.diagnostic_end", id).color(EnumChatFormatting.GOLD).flush());
+				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.diagnosticStart", id).color(EnumChatFormatting.GOLD).flush());
+				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.links", net.links.size()).color(EnumChatFormatting.YELLOW).flush());
+				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.providers", net.providerEntries.size()).color(EnumChatFormatting.YELLOW).flush());
+				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.receivers", net.receiverEntries.size()).color(EnumChatFormatting.YELLOW).flush());
+				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.diagnosticEnd", id).color(EnumChatFormatting.GOLD).flush());
 
 				for(PowerNode link : net.links) {
 
@@ -72,7 +72,7 @@ public class ItemPowerNetTool extends Item {
 				}
 
 			} else {
-				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.no_network").color(EnumChatFormatting.RED).flush());
+				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.power_net_tool.noNetwork").color(EnumChatFormatting.RED).flush());
 			}
 
 			return true;
@@ -88,6 +88,6 @@ public class ItemPowerNetTool extends Item {
 		for(String line : I18nUtil.resolveKeyArray("item.power_net_tool.desc")) {
 			list.add(EnumChatFormatting.RED + line);
 		}
-		list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.power_net_tool.particle_radius", radius));
+		list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.power_net_tool.particleRadius", radius));
 	}
 }

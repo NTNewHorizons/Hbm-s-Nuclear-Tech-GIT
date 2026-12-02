@@ -98,39 +98,39 @@ public class RocketStruct {
 		if(capsule == null && stages.size() == 0) return issues;
 
 		if(capsule == null || (capsule.part.attributes[0] != WarheadType.APOLLO && capsule.part.attributes[0] != WarheadType.SATELLITE))
-			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.invalid_payload"));
+			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.invalidPayload"));
 
 		// Current stage stats
 		if(stageNum < stages.size()) {
 			RocketStage stage = stages.get(stageNum);
-			issues.add(I18nUtil.resolveKey("overlay.rocket_struct.dry_mass", getLaunchMass(stageNum)));
-			issues.add(I18nUtil.resolveKey("overlay.rocket_struct.wet_mass", getWetMass(stageNum)));
+			issues.add(I18nUtil.resolveKey("overlay.rocket_struct.dryMass", getLaunchMass(stageNum) + "kg"));
+			issues.add(I18nUtil.resolveKey("overlay.rocket_struct.wetMass", getWetMass(stageNum) + "kg"));
 			if(stage.thruster != null) {
-				issues.add(I18nUtil.resolveKey("overlay.rocket_struct.thrust_n", getThrust(stage)));
-				issues.add(I18nUtil.resolveKey("overlay.rocket_struct.isp_ss", getISP(stage)));
+				issues.add(I18nUtil.resolveKey("overlay.rocket_struct.thrust", getThrust(stage) + "N"));
+				issues.add(I18nUtil.resolveKey("overlay.rocket_struct.isp", getISP(stage) + "s"));
 			}
 		}
 
 		for(int i = 0; i < stages.size(); i++) {
 			RocketStage stage = stages.get(i);
 			if(stage.fuselage == null)
-				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.missing_fuselage", (i + 1)));
+				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.noFuselage", (i + 1)));
 			if(stage.thruster == null)
-				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.missing_thruster", (i + 1)));
+				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.noThruster", (i + 1)));
 
 			if(stage.fuselage == null || stage.thruster == null)
 				continue;
 
 			if(stage.thrusterCount > stage.fuselageCount)
-				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.excess_thrusters", (i + 1)));
+				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.excessThrusters", (i + 1)));
 			if(stage.fuselageCount % stage.thrusterCount != 0)
-				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.uneven_thrusters", (i + 1)));
+				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.unevenThrusters", (i + 1)));
 
 			if(stage.fuselage.part.attributes[0] != FuelType.ANY && stage.fuselage.part.attributes[0] != stage.thruster.part.attributes[0])
-				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.fuel_mismatch", (i + 1)));
+				issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket_struct.fuelMismatch", (i + 1)));
 
 			if(i > 0 && stage.fins == null)
-				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.rocket_struct.missing_legs", (i + 1)));
+				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.rocket_struct.noLegs", (i + 1)));
 
 			// I was gonna add all sorts of realistic restrictions but then realised
 			// KSP lets you shit any part onto any part, and that's fun
@@ -143,11 +143,11 @@ public class RocketStruct {
 			int fuelCapacity = getFuelCapacity(stageNum);
 
 			if(fuelRequirement == Integer.MAX_VALUE) {
-				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.rocket_struct.insufficient_thrust"));
+				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.rocket_struct.lowThrust"));
 			} else if(fuelCapacity < fuelRequirement) {
-				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.rocket_struct.insufficient_fuel", fuelCapacity, fuelRequirement));
+				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.rocket_struct.lowFuel", fuelCapacity + "mB", fuelRequirement + "mB"));
 			} else if(fuelCapacity > 0 && fuelRequirement > 0) {
-				issues.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.rocket_struct.trip_possible", fuelCapacity, fuelRequirement));
+				issues.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.rocket_struct.tripPossible", fuelCapacity + "mB", fuelRequirement + "mB"));
 			}
 		}
 

@@ -389,35 +389,35 @@ public class TileEntityLaunchPadRocket extends TileEntityMachineBase implements 
 				tankName = split[split.length - 1];
 			}
 			if(fill < maxFill) {
-				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.launch_pad_rocket.drive_fill", fill, maxFill, tankName));
+				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.launch_pad_rocket.drive", fill + "mB", maxFill + "mB", tankName));
 			} else {
-				issues.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.launch_pad_rocket.drive_fill", fill, maxFill, tankName));
+				issues.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.launch_pad_rocket.drive", fill + "mB", maxFill + "mB", tankName));
 			}
 		}
 
 		if(solidFuel.max > 0) {
 			if(solidFuel.level < solidFuel.max) {
-				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.launch_pad_rocket.solid_fuel", solidFuel.level, solidFuel.max));
+				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.launch_pad_rocket.solidFuel", solidFuel.level + "kg", solidFuel.max + "kg"));
 			} else {
-				issues.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.launch_pad_rocket.solid_fuel", solidFuel.level, solidFuel.max));
+				issues.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.launch_pad_rocket.solidFuel", solidFuel.level + "kg", solidFuel.max + "kg"));
 			}
 		}
 	}
 
 	public static boolean findDriveIssues(List<String> issues, RocketStruct rocket, ItemStack drive) {
 		if(drive == null || !(drive.getItem() instanceof ItemVOTVdrive)) {
-			issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.launch_pad_rocket.missing_drive"));
+			issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.launch_pad_rocket.noDrive"));
 			return true;
 		}
 
 		if(!ItemVOTVdrive.getProcessed(drive)) {
-			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.drive_required"));
+			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.driveRequired"));
 			return true;
 		}
 
 		SolarSystem.Body target = ItemVOTVdrive.getDestination(drive).body;
 		if(target == SolarSystem.Body.ORBIT && rocket.capsule.part != ModItems.rp_capsule_20 && rocket.capsule.part != ModItems.rp_station_core_20) {
-			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.invalid_satellite"));
+			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.invalidSatellite"));
 			return true;
 		}
 
@@ -426,11 +426,11 @@ public class TileEntityLaunchPadRocket extends TileEntityMachineBase implements 
 
 	public static void findTravelIssues(List<String> issues, RocketStruct rocket, Target from, Target to) {
 		if(to.inOrbit && !to.isValid && rocket.capsule.part != ModItems.rp_station_core_20) {
-			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.unlaunched_station"));
+			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.unlaunched"));
 		}
 
 		if(to.inOrbit && to.isValid && rocket.capsule.part == ModItems.rp_station_core_20) {
-			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.launched_station"));
+			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.launched"));
 		}
 
 		if(!rocket.hasSufficientFuel(from.body, to.body, from.inOrbit, to.inOrbit)) {
@@ -451,7 +451,7 @@ public class TileEntityLaunchPadRocket extends TileEntityMachineBase implements 
 		}
 
 		if(power < maxPower * 0.75) {
-			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.launch_pad_rocket.insufficient_power"));
+			issues.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.common.noPower"));
 		}
 
 		findTankIssues(issues, tanks, solidFuel);

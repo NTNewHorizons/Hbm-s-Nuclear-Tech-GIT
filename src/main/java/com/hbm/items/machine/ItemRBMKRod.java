@@ -268,13 +268,13 @@ public class ItemRBMKRod extends Item {
 		PASSIVE(EnumChatFormatting.DARK_GREEN, "item.rbmk.burn.passive"),
 		LOG_TEN(EnumChatFormatting.YELLOW, "item.rbmk.burn.logarithmic"),
 		PLATEU(EnumChatFormatting.GREEN, "item.rbmk.burn.euler"),
-		ARCH(EnumChatFormatting.RED, "item.rbmk.burn.negative_quadratic"),
+		ARCH(EnumChatFormatting.RED, "item.rbmk.burn.negativeQuadratic"),
 		SIGMOID(EnumChatFormatting.GREEN, "item.rbmk.burn.sigmoid"),
-		SQUARE_ROOT(EnumChatFormatting.YELLOW, "item.rbmk.burn.square_root"),
+		SQUARE_ROOT(EnumChatFormatting.YELLOW, "item.rbmk.burn.squareRoot"),
 		LINEAR(EnumChatFormatting.RED, "item.rbmk.burn.linear"),
 		QUADRATIC(EnumChatFormatting.RED, "item.rbmk.burn.quadratic"),
-		SLOW_LINEAR(EnumChatFormatting.YELLOW, "item.rbmk.burn.slow_linear"),
-		EXPERIMENTAL(EnumChatFormatting.RED, "item.rbmk.burn.sine_slope");
+		SLOW_LINEAR(EnumChatFormatting.YELLOW, "item.rbmk.burn.slowLinear"),
+		EXPERIMENTAL(EnumChatFormatting.RED, "item.rbmk.burn.sineSlope");
 
 		public String title = "";
 		public EnumChatFormatting format;
@@ -509,18 +509,18 @@ public class ItemRBMKRod extends Item {
 			list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("trait.rbmk.melt", meltingPoint + "°C"));
 		}
 
-		/*list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("item.rbmk_rod.depletion", ((int)(((yield - getYield(stack)) / yield) * 10000)) / 10000D));
-		list.add((EnumChatFormatting.DARK_PURPLE) + I18nUtil.resolveKey("item.rbmk_rod.xenon", ((getPoison(stack) * 100D) / 100D)));
-		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("item.rbmk_rod.splits_with", nType.unlocalized));
-		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("item.rbmk_rod.splits_into", rType.unlocalized));
+		/*list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("trait.rbmk.depletion", ((int)(((yield - getYield(stack)) / yield) * 10000)) / 10000D));
+		list.add((EnumChatFormatting.DARK_PURPLE) + I18nUtil.resolveKey("trait.rbmk.xenon", ((getPoison(stack) * 100D) / 100D)));
+		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("trait.rbmk.splitsWith", nType.unlocalized));
+		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("trait.rbmk.splitsInto", rType.unlocalized));
 		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("item.rbmk_rod.flux", EnumChatFormatting.WHITE + String.valueOf(funcEnd), (selfRate > 0 ? (EnumChatFormatting.RED + " + " + selfRate) : "")));
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("item.rbmk_rod.xenon_gen", EnumChatFormatting.WHITE + String.valueOf(xGen)));
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("item.rbmk_rod.xenon_burn", EnumChatFormatting.WHITE + String.valueOf(xBurn)));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("item.rbmk_rod.heat", heat));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("item.rbmk_rod.diffusion", diffusion));
-		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.rbmk_rod.skin_temp", ((int)(getHullHeat(stack) * 10D) / 10D)));
-		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.rbmk_rod.core_temp", ((int)(getCoreHeat(stack) * 10D) / 10D)));
-		list.add((EnumChatFormatting.DARK_RED) + I18nUtil.resolveKey("item.rbmk_rod.melting_point", meltingPoint));*/
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("trait.rbmk.xenonGen", EnumChatFormatting.WHITE + String.valueOf(xGen)));
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("trait.rbmk.xenonBurn", EnumChatFormatting.WHITE + String.valueOf(xBurn)));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("item.rbmk_rod.heat", heat + "°C"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("trait.rbmk.diffusion", diffusion));
+		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("trait.rbmk.skinTemp", ((int)(getHullHeat(stack) * 10D) / 10D)));
+		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("trait.rbmk.coreTemp", ((int)(getCoreHeat(stack) * 10D) / 10D)));
+		list.add((EnumChatFormatting.DARK_RED) + I18nUtil.resolveKey("trait.rbmk.melt", meltingPoint));*/
 
 		super.addInformation(stack, player, list, bool);
 	}

@@ -93,7 +93,7 @@ public class AvailableAbilities {
 				.sorted(Comparator.comparing(Map.Entry<IBaseAbility, Integer>::getKey).thenComparing(Map.Entry<IBaseAbility, Integer>::getValue)).collect(Collectors.toList());
 
 		if(!toolAbilities.isEmpty()) {
-			list.add(I18nUtil.resolveKey("desc.misc.available_abilities.abilities"));
+			list.add(I18nUtil.resolveKey("desc.misc.abilities"));
 
 			toolAbilities.forEach(entry -> {
 				IBaseAbility ability = entry.getKey();
@@ -102,16 +102,16 @@ public class AvailableAbilities {
 				list.add("  " + EnumChatFormatting.GOLD + ability.getFullName(level));
 			});
 
-			list.add(I18nUtil.resolveKey("misc.tooltip.cycle_presets"));
-			list.add(I18nUtil.resolveKey("misc.tooltip.first_preset"));
-			list.add(I18nUtil.resolveKey("misc.tooltip.customize"));
+			list.add(I18nUtil.resolveKey("desc.misc.cyclePresets"));
+			list.add(I18nUtil.resolveKey("desc.misc.firstPreset"));
+			list.add(I18nUtil.resolveKey("desc.misc.customizeAlt"));
 		}
 
 		List<Map.Entry<IBaseAbility, Integer>> weaponAbilities = abilities.entrySet().stream().filter(entry -> (entry.getKey() instanceof IWeaponAbility && entry.getKey() != IWeaponAbility.NONE))
 				.sorted(Comparator.comparing(Map.Entry<IBaseAbility, Integer>::getKey).thenComparing(Map.Entry<IBaseAbility, Integer>::getValue)).collect(Collectors.toList());
 
 		if(!weaponAbilities.isEmpty()) {
-			list.add(I18nUtil.resolveKey("desc.misc.weapon_modifiers"));
+			list.add(I18nUtil.resolveKey("desc.misc.weaponMods"));
 
 			weaponAbilities.forEach(entry -> {
 				IBaseAbility ability = entry.getKey();

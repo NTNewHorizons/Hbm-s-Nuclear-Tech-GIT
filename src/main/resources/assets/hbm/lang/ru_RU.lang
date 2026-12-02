@@ -530,7 +530,7 @@ commands.satellite.should_be_run_as_player=Команда должна быть 
 
 commands.locate.no_match=Структур с таким названием нет!
 commands.locate.none_found=Поблизости структуры не найдены!
-commands.locate.success.coordinates=Структура %s найдена в координатах %d, %d
+commands.locate.success.coordinates=Структура %s найдена в координатах %s, %s
 
 container.ammoBag=Сумка для боеприпасов
 container.anvil=Наковальня %s-го уровня
@@ -895,8 +895,8 @@ desc.item.pipette.noEmpty=§eПипетка не пуста!
 desc.item.rtgDecay=Распадается на: %s x%s
 desc.item.rtgHeat=Уровень энергии: %s
 desc.item.wasteCooling=Охладите в бочке с отработанным топливом
-desc.item.zirnoxBreedingRod=§2[Стержень-размножитель Цирнокс]$§eРазмещать рядом с топливными стержнями$§eВремя работы: %d тиков
-desc.item.zirnoxRod=§a[Топливный стержень Цирнокс]$§eГенерирует %1$d тепла на тик$§eВремя работы: %2$d тиков
+desc.item.zirnoxBreedingRod=§2[Стержень-размножитель Цирнокс]$§eРазмещать рядом с топливными стержнями$§eВремя работы: %s тиков
+desc.item.zirnoxRod=§a[Топливный стержень Цирнокс]$§eГенерирует %1$s тепла на тик$§eВремя работы: %2$s тиков
 desc.misc.357=§o.357 Магнум
 desc.misc.556=§o.223 Ремингтон
 desc.misc.762=§o.308 Винчестер
@@ -6457,7 +6457,7 @@ station.insertDrive=Вставьте жёсткий диск, чтобы нач�
 
 commands.locate.no_match=Структур с таким названием нет!
 commands.locate.none_found=Поблизости структуры не найдены!
-commands.locate.success.coordinates=Структура %s найдена в координатах %d, %d
+commands.locate.success.coordinates=Структура %s найдена в координатах %s, %s
 commands.station.no_stations=Станций не обнаружено!
 commands.station.invalid_station=Необходимо ввести имя или ID станции!
 commands.station.no_match=Станции с таким именем или ID не существует!

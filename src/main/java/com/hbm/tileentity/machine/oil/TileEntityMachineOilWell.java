@@ -158,7 +158,7 @@ public class TileEntityMachineOilWell extends TileEntityOilDrillBase {
 		}
 		if(type == UpgradeType.OVERDRIVE) {
 			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, level + 1, level + 1);
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
 	}
 }

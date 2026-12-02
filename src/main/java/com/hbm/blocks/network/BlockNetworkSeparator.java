@@ -92,9 +92,9 @@ public class BlockNetworkSeparator extends BlockDummyable implements ILookOverla
 		List<String> text = new ArrayList();
 		text.add(EnumChatFormatting.GREEN + "-> " + EnumChatFormatting.RESET + BobMathUtil.getShortNumber(separator.deltaTick[19]) + "HE/t" + EnumChatFormatting.RED + " ->");
 		text.add(EnumChatFormatting.GREEN + "-> " + EnumChatFormatting.RESET + BobMathUtil.getShortNumber(separator.deltaSecond) + "HE/s" + EnumChatFormatting.RED + " ->");
-		text.add("Configured: " + BobMathUtil.getShortNumber(separator.configuredLimit) + "HE/t");
-		text.add("Priority: " + EnumChatFormatting.YELLOW + separator.priority.name());
-		if(separator.redstone) text.add(EnumChatFormatting.RED + "Disabled by redstone");
+		text.add(I18nUtil.resolveKey("overlay.network_separator.configured", BobMathUtil.getShortNumber(separator.configuredLimit) + "HE/t"));
+		text.add(I18nUtil.resolveKey("overlay.converter_he_rf.priority", EnumChatFormatting.YELLOW + separator.priority.name()));
+		if(separator.redstone) text.add(EnumChatFormatting.RED + I18nUtil.resolveKey("desc.misc.redstoneDisabled"));
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
 

@@ -33,7 +33,7 @@ public class ItemBombCaller extends Item {
 			case 0: list.add(I18nUtil.resolveKey("item.bomb_caller.carpet")); break;
 			case 1: list.add(I18nUtil.resolveKey("item.bomb_caller.napalm")); break;
 			case 2: list.add(I18nUtil.resolveKey("item.bomb_caller.poison")); break;
-			case 3: list.add(I18nUtil.resolveKey("item.bomb_caller.agent_orange")); break;
+			case 3: list.add(I18nUtil.resolveKey("item.bomb_caller.agentOrange")); break;
 			case 4: list.add(I18nUtil.resolveKey("item.bomb_caller.atomic")); break;
 			case 5: list.add(I18nUtil.resolveKey("item.bomb_caller.stinger")); break;
 			case 6: list.add(I18nUtil.resolveKey("item.bomb_caller.pip")); break;
@@ -74,9 +74,9 @@ public class ItemBombCaller extends Item {
 			world.playSoundAtEntity(player, NTMSounds.TECH_BLEEP, 1.0F, 1.0F);
 
 			if(b2) {
-				player.addChatMessage(new ChatComponentTranslation("chat.bomb_caller.traffic_rerouted"));
+				player.addChatMessage(new ChatComponentTranslation("chat.bomb_caller.rerouted"));
 			} else {
-				player.addChatMessage(new ChatComponentTranslation("chat.bomb_caller.called_airstrike"));
+				player.addChatMessage(new ChatComponentTranslation("chat.bomb_caller.airstrike"));
 			}
 
 		}

@@ -53,7 +53,7 @@ public class GUIOilburner extends GuiInfoContainer {
 			this.drawCustomInfoStat(x, y, guiLeft + 79, guiTop + 34, 18, 18, x, y, c + String.format(Locale.US, "%,d", heat) + " TU/t", c + String.format(Locale.US, "%,d", heat * 20) + " TU/s");
 		}
 
-		this.drawCustomInfoStat(x, y, guiLeft + 70, guiTop + 54, 35, 15, x, y, "Ignition");
+		this.drawCustomInfoStat(x, y, guiLeft + 70, guiTop + 54, 35, 15, x, y, I18nUtil.resolveKey("flare.ignition"));
 		
 		diFurnace.tank.renderTankInfo(this, x, y, guiLeft + 44, guiTop + 17, 16, 52);
 

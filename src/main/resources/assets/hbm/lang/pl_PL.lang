@@ -901,8 +901,8 @@ desc.misc.lshift=§8Przytrzymaj <§e§oLSHIFT§8§o> %s
 desc.misc.noPos=Brak ustawionej pozycji!
 desc.misc.posSet=Pozycja ustawiona!
 desc.item.wasteCooling=Schłodzić w bębnie po zużytym paliwie
-desc.item.zirnoxBreedingRod=§2[Pręt do powielania ZIRNOX]$§eUmieść obok prętów paliwowych aby powielać$§eTrwa %d ticków
-desc.item.zirnoxRod=§a[Pręt paliwowy ZIRNOX]$§eGeneruje %1$d ciepła na tick$§eTrwa %2$d ticków
+desc.item.zirnoxBreedingRod=§2[Pręt do powielania ZIRNOX]$§eUmieść obok prętów paliwowych aby powielać$§eTrwa %s ticków
+desc.item.zirnoxRod=§a[Pręt paliwowy ZIRNOX]$§eGeneruje %1$s ciepła na tick$§eTrwa %2$s ticków
 
 digamma.playerDigamma=Ekspozycja Digammy:
 digamma.playerHealth=Wpływ Digammy:

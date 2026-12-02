@@ -1123,8 +1123,8 @@ desc.misc.lshift=§8Hold <§e§oLSHIFT§8§o> %s
 desc.misc.noPos=No position set!
 desc.misc.posSet=Position set!
 desc.item.wasteCooling=Cool in a Spent Fuel Pool Drum
-desc.item.zirnoxBreedingRod=§2[ZIRNOX Breeding Rod]$§ePlace next to fuel rods to breed$§eLasts %d ticks
-desc.item.zirnoxRod=§a[ZIRNOX Fuel Rod]$§eGenerates %1$d heat per tick$§eLasts %2$d ticks
+desc.item.zirnoxBreedingRod=§2[ZIRNOX Breeding Rod]$§ePlace next to fuel rods to breed$§eLasts %s ticks
+desc.item.zirnoxRod=§a[ZIRNOX Fuel Rod]$§eGenerates %1$s heat per tick$§eLasts %2$s ticks
 
 digamma.playerDigamma=Digamma exposure:
 digamma.playerHealth=Digamma influence:

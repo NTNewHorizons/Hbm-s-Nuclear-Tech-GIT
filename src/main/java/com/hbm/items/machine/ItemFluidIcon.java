@@ -49,7 +49,7 @@ public class ItemFluidIcon extends Item {
 			}
 
 			if(getPressure(stack) > 0) {
-				list.add(EnumChatFormatting.RED + "" + I18nUtil.resolveKey("item.fluid_icon.pressure", getPressure(stack)));
+				list.add(EnumChatFormatting.RED + "" + I18nUtil.resolveKey("item.fluid_icon.pressure", getPressure(stack) + "PU"));
 				list.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_RED) + I18nUtil.resolveKey("item.fluid_icon.pressurized"));
 			}
 		}

@@ -69,9 +69,9 @@ public class MachineDysonConverterAnatmogenesis extends BlockDummyable implement
 
 		List<String> text = new ArrayList<String>();
 
-		text.add(I18nUtil.resolveKey("overlay.dyson_converter.rate", ((double)converter.gasProduced * 20 * 60 * 60 / AstronomyUtil.MB_PER_ATM)));
-		text.add(I18nUtil.resolveKey("overlay.dyson_converter.current_gas", converter.fluid.getLocalizedName(), pressure));
-		text.add(I18nUtil.resolveKey("overlay.dyson_converter.current_mode", (converter.isEmitting ? I18nUtil.resolveKey("gui.dyson_converter.emitting") : I18nUtil.resolveKey("gui.dyson_converter.capturing"))));
+		text.add(I18nUtil.resolveKey("overlay.dyson_converter.rate", ((double)converter.gasProduced * 20 * 60 * 60 / AstronomyUtil.MB_PER_ATM) + "atm"));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.gas", converter.fluid.getLocalizedName(), pressure));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.mode", (converter.isEmitting ? I18nUtil.resolveKey("gui.dyson_converter.emitting") : I18nUtil.resolveKey("gui.dyson_converter.capturing"))));
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
@@ -117,7 +117,7 @@ public class MachineDysonConverterAnatmogenesis extends BlockDummyable implement
 			if(type.hasTrait(FT_Gaseous.class) || type.hasTrait(FT_Gaseous_ART.class)) {
 				converter.fluid = type;
 				converter.markDirty();
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 			}
 
 			return true;

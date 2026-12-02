@@ -133,7 +133,7 @@ public class MachineHTR3 extends BlockDummyable implements ILookOverlay, IToolti
 			}
 
 			if(world.getTileEntity(x, y, z) instanceof TileEntityProxyCombo) {
-				text.add(I18nUtil.resolveKey("overlay.htr3.reactor_connection"));
+				text.add(I18nUtil.resolveKey("overlay.htr3.connect"));
 			}
 		}
 

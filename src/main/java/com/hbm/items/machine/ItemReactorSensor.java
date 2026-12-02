@@ -33,7 +33,7 @@ public class ItemReactorSensor extends Item {
 				stack.stackTagCompound = new NBTTagCompound();
 
 			if(!world.isRemote) {
-				SendMessage(player, "chat.reactor_sensor.position_set");
+				SendMessage(player, "desc.misc.posSet");
 			}
 
 			stack.stackTagCompound.setInteger("x", x);
@@ -62,7 +62,7 @@ public class ItemReactorSensor extends Item {
 			if(entity == null) return false;
 
 			if(!world.isRemote) {
-				SendMessage(player, "chat.reactor_sensor.stardar_linked");
+				SendMessage(player, "chat.reactor_sensor.stardarLinked");
 				entity.TryLink(stack);
 			}
 
@@ -89,7 +89,7 @@ public class ItemReactorSensor extends Item {
 			list.add(I18nUtil.resolveKey("item.reactor_sensor.y", itemstack.stackTagCompound.getInteger("y")));
 			list.add(I18nUtil.resolveKey("item.reactor_sensor.z", itemstack.stackTagCompound.getInteger("z")));
 		} else {
-			list.add(I18nUtil.resolveKey("item.reactor_sensor.no_reactor"));
+			list.add(I18nUtil.resolveKey("item.reactor_sensor.noReactor"));
 		}
 	}
 }

@@ -385,7 +385,7 @@ public class TileEntityMachineMixer extends TileEntityMachineBase implements ICo
 		}
 		if(type == UpgradeType.OVERDRIVE) {
 			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, level + 1, level * 3 + 1);
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
 	}
 

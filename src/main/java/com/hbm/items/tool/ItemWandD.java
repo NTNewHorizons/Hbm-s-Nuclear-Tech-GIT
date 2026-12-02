@@ -45,12 +45,12 @@ public class ItemWandD extends Item {
 
 				if(targetId == 0) {
 					CelestialTeleporter.teleport(player, SpaceConfig.orbitDimension, player.posX, 128, player.posZ, false);
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.1"));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.tpOrbit"));
 				} else {
 					SolarSystem.Body target = SolarSystem.Body.values()[targetId];
 
 					CelestialTeleporter.teleport(player, target.getBody().dimensionId, player.posX, 300, player.posZ, true);
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.2", target.getBody().getUnlocalizedName()));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.tp", target.getBody().getUnlocalizedName()));
 				}
 
 			} else {
@@ -66,10 +66,10 @@ public class ItemWandD extends Item {
 				stack.stackTagCompound.setInteger("dim", targetId);
 
 				if(targetId == 0) {
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.3"));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.targetOrbit"));
 				} else {
 					SolarSystem.Body target = SolarSystem.Body.values()[targetId];
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.4", target.getBody().getUnlocalizedName()));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.target", target.getBody().getUnlocalizedName()));
 				}
 			}
 		} else if(!(world.provider instanceof WorldProviderOrbit)) {
@@ -81,14 +81,14 @@ public class ItemWandD extends Item {
 				if(atmosphere != null) {
 					for(FluidEntry entry : atmosphere.fluids) {
 						// if(entry.pressure > 0.001) {
-							player.addChatMessage(new ChatComponentTranslation("chat.wand_d.5", entry.fluid.getUnlocalizedName(), entry.pressure));
+							player.addChatMessage(new ChatComponentTranslation("chat.wand_d.atmosphere", entry.fluid.getUnlocalizedName(), entry.pressure + "bar"));
 							isVacuum = false;
 						// }
 					}
 				}
 
 				if(isVacuum)
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.6"));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.atmosphereVacuum"));
 			} else {
 				CelestialBody star = CelestialBody.getStar(world);
 
@@ -102,16 +102,16 @@ public class ItemWandD extends Item {
 
 					// GOD
 					// DAMN
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.7").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.8").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.9").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.10").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED).setObfuscated(true)));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.god").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.damn").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.the").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.sun").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED).setObfuscated(true)));
 				} else {
 
 					star.clearTraits();
 					CelestialBody.clearTraits(world);
 
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.11"));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_d.kidding"));
 				}
 			}
 		} else {

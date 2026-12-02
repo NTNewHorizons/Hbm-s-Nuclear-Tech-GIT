@@ -75,19 +75,19 @@ public class GUIRBMKControlAuto extends GuiInfoContainer {
 		switch(rod.function) {
 		case LINEAR: func += I18nUtil.resolveKey("gui.rbmk_control.linear"); break;
 		case QUAD_UP: func += I18nUtil.resolveKey("gui.rbmk_control.quadratic"); break;
-		case QUAD_DOWN: func += I18nUtil.resolveKey("gui.rbmk_control.inverse_quadratic"); break;
+		case QUAD_DOWN: func += I18nUtil.resolveKey("gui.rbmk_control.inverseQuadratic"); break;
 		}
 
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 58, guiTop + 26, 28, 19, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control.function", func) } );
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 61, guiTop + 48, 22, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.linear") } );
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 61, guiTop + 59, 22, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.quadratic") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 61, guiTop + 70, 22, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.inverse_quadratic") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 61, guiTop + 70, 22, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.inverseQuadratic") } );
 
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 26, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.level_max_heat"), I18nUtil.resolveKey("gui.rbmk_control_auto.level_max_hint") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 37, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.level_min_heat"), I18nUtil.resolveKey("gui.rbmk_control_auto.level_min_hint") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 48, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.max_heat"), I18nUtil.resolveKey("gui.rbmk_control_auto.min_heat_hint") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 59, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.min_heat"), I18nUtil.resolveKey("gui.rbmk_control_auto.max_heat_hint") } );
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 70, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.save_parameters") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 26, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.levelMaxHeat"), I18nUtil.resolveKey("gui.rbmk_control_auto.levelMaxHint") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 37, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.levelMinHeat"), I18nUtil.resolveKey("gui.rbmk_control_auto.levelMinHint") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 48, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.maxHeat"), I18nUtil.resolveKey("gui.rbmk_control_auto.maxHeatHint") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 59, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.minHeat"), I18nUtil.resolveKey("gui.rbmk_control_auto.minHeatHint") } );
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 28, guiTop + 70, 30, 10, mouseX, mouseY, new String[]{ I18nUtil.resolveKey("gui.rbmk_control_auto.saveParams") } );
 	}
 
 	@Override

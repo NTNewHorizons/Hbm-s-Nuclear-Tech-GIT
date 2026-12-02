@@ -188,17 +188,17 @@ public class BlockWandLogic extends BlockContainer implements ILookOverlay, IToo
 		else
 			block = "None";
 
-		text.add(I18nUtil.resolveKey("overlay.wand_logic.disguise_block", block));
+		text.add(I18nUtil.resolveKey("overlay.wand_logic.disguise", block));
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_logic.action_hint"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_logic.condition_hint"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_logic.interaction_hint"));
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.detonator_transform"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_logic.action"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_logic.condition"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_logic.interaction"));
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.wand_logic.detonator"));
 	}
 
 	@Override

@@ -857,9 +857,7 @@ public class ModEventHandlerClient {
 				}
 			} else {
 
-				list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC +I18nUtil.resolveKey("gui.armor_mod.hold") +
-						EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.lshift") +
-						EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.protection_hint"));
+				list.add(I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.item.armorMod.protection")));
 			}
 		}
 
@@ -873,13 +871,11 @@ public class ModEventHandlerClient {
 
 			if(!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && !(Minecraft.getMinecraft().currentScreen instanceof GUIArmorTable)) {
 
-				list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC +I18nUtil.resolveKey("gui.armor_mod.hold") +
-						EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.lshift") +
-						EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.mods_hint"));
+				list.add(I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.item.armorMod.display")));
 
 			} else {
 
-				list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.armor_mod.mods"));
+				list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.mods"));
 
 				ItemStack[] mods = ArmorModHandler.pryMods(stack);
 
@@ -900,7 +896,7 @@ public class ModEventHandlerClient {
 			List<String> names = ItemStackUtil.getOreDictNames(stack);
 
 			if(names.size() > 0) {
-				list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("desc.misc.ore_dict"));
+				list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("desc.misc.oreDict"));
 				for(String s : names) {
 					list.add(EnumChatFormatting.AQUA + " -" + s);
 				}
@@ -921,7 +917,7 @@ public class ModEventHandlerClient {
 				list.add(EnumChatFormatting.YELLOW + (rads2 + "RAD/s"));
 
 				if(stack.stackSize > 1) {
-					list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.armor_mod.stack", ((Math.floor(level * 1000 * stack.stackSize) / 1000) + "RAD/s")));
+					list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.stack", ((Math.floor(level * 1000 * stack.stackSize) / 1000) + "RAD/s")));
 				}
 			}
 		}
@@ -938,10 +934,10 @@ public class ModEventHandlerClient {
 					list.add("");
 
 				if(entry.entry == EnumEntryType.ADD)
-					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("misc.tooltip.nuke_stage", entry.value, entry.type));
+					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.nukeStage", entry.value, entry.type));
 
 				if(entry.entry == EnumEntryType.MULT)
-					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("misc.tooltip.nuke_multiplier", entry.value, entry.type));
+					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.nukeMultiplier", entry.value, entry.type));
 			}
 		}
 
@@ -956,7 +952,7 @@ public class ModEventHandlerClient {
 				qmawTimestamp = Clock.get_ms();
 			}
 		} catch(Exception ex) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("misc.tooltip.cannery_error", ex.getLocalizedMessage()));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.canneryError", ex.getLocalizedMessage()));
 		}
 
 		try {
@@ -967,7 +963,7 @@ public class ModEventHandlerClient {
 				canneryTimestamp = Clock.get_ms();
 			}
 		} catch(Exception ex) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("misc.tooltip.cannery_error", ex.getLocalizedMessage()));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.canneryError", ex.getLocalizedMessage()));
 		}
 
 		/*ItemStack copy = stack.copy();
@@ -1137,7 +1133,7 @@ public class ModEventHandlerClient {
 			}
 
 			if(ArmorUtil.isWearingEmptyMask(mc.thePlayer)) {
-				MainRegistry.proxy.displayTooltip(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.armor_mod.no_filter"), ServerProxy.ID_FILTER);
+				MainRegistry.proxy.displayTooltip(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.armor_mod.noFilter"), ServerProxy.ID_FILTER);
 			}
 
 			//prune other entities' muzzle flashes
@@ -1213,7 +1209,7 @@ public class ModEventHandlerClient {
 					ItemFluidDuct.class
 				);
 
-				String prefix = I18nUtil.resolveKey("gui.wiki_render.gun_prefix") + " ";
+				String prefix = I18nUtil.resolveKey("gui.wiki_render.gunPrefix") + " ";
 				//int gunScale = 16;
 				//int defaultScale = 1;
 				int slotScale = 16;

@@ -62,7 +62,7 @@ public class GUICounterTorch extends GuiInfoContainer {
 		super.drawScreen(x, y, interp);
 
 		if(guiLeft + 193 <= x && guiLeft + 193 + 18 > x && guiTop + 8 < y && guiTop + 8 + 18 >= y) {
-			func_146283_a(Arrays.asList(new String[] { counter.polling ? I18nUtil.resolveKey("gui.common.polling") : I18nUtil.resolveKey("gui.common.state_change") }), x, y);
+			func_146283_a(Arrays.asList(new String[] { counter.polling ? I18nUtil.resolveKey("gui.common.polling") : I18nUtil.resolveKey("gui.common.stateChange") }), x, y);
 		}
 		if(guiLeft + 193 <= x && guiLeft + 193 + 18 > x && guiTop + 30 < y && guiTop + 30 + 18 >= y) {
 			func_146283_a(Arrays.asList(new String[] { I18nUtil.resolveKey("gui.common.save") }), x, y);

@@ -61,13 +61,13 @@ public class MachineTeleporter extends BlockContainer implements ILookOverlay {
 		List<String> text = new ArrayList();
 
 		if(tele.targetY == -1) {
-			text.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.teleporter.no_destination"));
+			text.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.teleporter.noDestination"));
 		} else {
 			text.add((tele.power >= tele.consumption ? EnumChatFormatting.GREEN : EnumChatFormatting.RED) + String.format("%,d", tele.power) + " / " + String.format("%,d", tele.maxPower));
 			if(world.provider.dimensionId != tele.targetDim) {
 				text.add(("" + (I18nUtil.resolveKey("hbmfluid." + tele.tank.getTankType().getName().toLowerCase())) + ": " + (tele.tank.getFill()) + "/" + (tele.tank.getMaxFill()) + "mB"));
 			}
-			text.add(I18nUtil.resolveKey("overlay.teleporter.destination_d", tele.targetX, tele.targetY, tele.targetZ, tele.targetDim));
+			text.add(I18nUtil.resolveKey("overlay.teleporter.destination", tele.targetX, tele.targetY, tele.targetZ, tele.targetDim));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

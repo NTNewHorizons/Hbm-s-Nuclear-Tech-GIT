@@ -116,7 +116,7 @@ public class BlockOrbitalStationLauncher extends BlockOrbitalStation implements 
 
 		if(pad.rocket == null || !pad.rocket.validate()) return;
 
-		text.add(I18nUtil.resolveKey("overlay.orbital_station_launcher.required_fuels"));
+		text.add(I18nUtil.resolveKey("overlay.rocket.requiredFuels"));
 
 		for(int i = 0; i < pad.tanks.length; i++) {
 			FluidTank tank = pad.tanks[i];

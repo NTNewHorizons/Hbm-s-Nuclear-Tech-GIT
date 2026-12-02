@@ -166,7 +166,7 @@ public class ItemCustomFuel extends Item implements ICustomFuelItem {
 
 		String color = EnumChatFormatting.GOLD + "";
 		String reset = EnumChatFormatting.RESET + "";
-		String model = CustomFuelModel.current().title;
+		String model = I18nUtil.resolveKey(CustomFuelModel.current().title);
 
 		// same lines and keys as the vanilla fuels of each reactor
 		switch(form) {
@@ -174,12 +174,12 @@ public class ItemCustomFuel extends Item implements ICustomFuelItem {
 			PWRProfile p = CustomFuelModel.pwr(mix, 0D);
 			list.add(color + I18nUtil.resolveKey("desc.item.customFuel.model", reset, model));
 			if(p.selfFlux > 0) {
-				list.add(color + I18nUtil.resolveKey("item.watz_pellet.fission_rate", reset, round(p.selfFlux)));
-				list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.watz_pellet.self_igniting"));
+				list.add(color + I18nUtil.resolveKey("item.watz_pellet.fissionRate", reset, round(p.selfFlux)));
+				list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.watz_pellet.selfIgniting"));
 			}
-			list.add(color + I18nUtil.resolveKey("item.pwr_fuel.heat", reset, round(p.heat)));
+			list.add(color + I18nUtil.resolveKey("item.pwr_fuel.heat", reset, round(p.heat) + " TU"));
 			list.add(color + I18nUtil.resolveKey("item.pwr_fuel.reaction", reset, describe(p.terms, p.fluxMult)));
-			list.add(color + I18nUtil.resolveKey("item.pwr_fuel.fuel_type", reset, dangers(p.terms)));
+			list.add(color + I18nUtil.resolveKey("item.pwr_fuel.fuelType", reset, dangers(p.terms)));
 			if(p.yield != PWRProfile.BASE_YIELD) list.add(color + I18nUtil.resolveKey("desc.item.customFuel.yield", reset, BobMathUtil.getShortNumber((long) p.yield)));
 			break;
 		}
@@ -195,19 +195,19 @@ public class ItemCustomFuel extends Item implements ICustomFuelItem {
 		}
 		case WATZ: {
 			WatzProfile p = CustomFuelModel.watz(mix, getWatzDepletion(stack));
-			list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.pile_rod_mk2.depletion", String.format(Locale.US, "%.1f", getWatzDepletion(stack) * 100D)));
+			list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("trait.rbmk.depletion", String.format(Locale.US, "%.1f", getWatzDepletion(stack) * 100D)));
 			list.add(color + I18nUtil.resolveKey("desc.item.customFuel.model", reset, model));
 			if(p.passive > 0) {
-				list.add(color + I18nUtil.resolveKey("item.watz_pellet.fission_rate", reset, round(p.passive)));
-				list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.watz_pellet.self_igniting"));
+				list.add(color + I18nUtil.resolveKey("item.watz_pellet.fissionRate", reset, round(p.passive)));
+				list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.watz_pellet.selfIgniting"));
 			}
-			if(p.heatEmission > 0) list.add(color + I18nUtil.resolveKey("item.pwr_fuel.heat", reset, round(p.heatEmission)));
+			if(p.heatEmission > 0) list.add(color + I18nUtil.resolveKey("item.pwr_fuel.heat", reset, round(p.heatEmission) + " TU"));
 			if(!p.burn.isEmpty()) {
 				list.add(color + I18nUtil.resolveKey("item.pwr_fuel.reaction", reset, describe(p.burn, 1D)));
-				list.add(color + I18nUtil.resolveKey("item.pwr_fuel.fuel_type", reset, dangers(p.burn)));
+				list.add(color + I18nUtil.resolveKey("item.pwr_fuel.fuelType", reset, dangers(p.burn)));
 			}
-			if(!p.heatDiv.isEmpty()) list.add(color + I18nUtil.resolveKey("item.watz_pellet.thermal_multiplier", reset, describe(p.heatDiv, 1D)));
-			if(!p.absorb.isEmpty()) list.add(color + I18nUtil.resolveKey("item.watz_pellet.flux_capture", reset, describe(p.absorb, 1D)));
+			if(!p.heatDiv.isEmpty()) list.add(color + I18nUtil.resolveKey("item.watz_pellet.thermalMultiplier", reset, describe(p.heatDiv, 1D) + " TU⁻¹"));
+			if(!p.absorb.isEmpty()) list.add(color + I18nUtil.resolveKey("item.watz_pellet.fluxCapture", reset, describe(p.absorb, 1D)));
 			break;
 		}
 		default: break;

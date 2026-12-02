@@ -66,7 +66,7 @@ public class GUIPWR extends GuiInfoContainer {
 		this.drawCustomInfoStat(x, y, guiLeft + 151, guiTop + 31, 18, 18, x, y, new String[] { I18nUtil.resolveKey("gui.pwr.hull", String.format(Locale.US, "%,d", controller.hullHeat), String.format(Locale.US, "%,d", controller.hullHeatCapacityBase), "TU") });
 
 		this.drawCustomInfoStat(x, y, guiLeft + 52, guiTop + 31, 36, 18, x, y, new String[] { ((int) (controller.progress * 100 / controller.processTime)) + "%" });
-		this.drawCustomInfoStat(x, y, guiLeft + 52, guiTop + 53, 54, 4, x, y, I18nUtil.resolveKey("gui.pwr.rod_level", 100 - (Math.round(controller.rodLevel * 100)/100)));
+		this.drawCustomInfoStat(x, y, guiLeft + 52, guiTop + 53, 54, 4, x, y, I18nUtil.resolveKey("gui.pwr.rodLevel", 100 - (Math.round(controller.rodLevel * 100)/100) + "%"));
 
 		ItemStack display = controller.getLoadedDisplay();
 		if(display != null) {
