@@ -195,7 +195,7 @@ public class ItemCustomFuel extends Item implements ICustomFuelItem {
 		}
 		case WATZ: {
 			WatzProfile p = CustomFuelModel.watz(mix, getWatzDepletion(stack));
-			list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("trait.rbmk.depletion", String.format(Locale.US, "%.1f", getWatzDepletion(stack) * 100D)));
+			list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("trait.rbmk.depletion", String.format(Locale.US, "%.1f", getWatzDepletion(stack) * 100D) + "%"));
 			list.add(color + I18nUtil.resolveKey("desc.item.customFuel.model", reset, model));
 			if(p.passive > 0) {
 				list.add(color + I18nUtil.resolveKey("item.watz_pellet.fissionRate", reset, round(p.passive)));

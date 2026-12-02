@@ -43,9 +43,9 @@ public class GUIMixer extends GuiInfoContainer {
 
 		String[] upgradeText = new String[4];
 		upgradeText[0] = I18nUtil.resolveKey("desc.gui.upgrade");
-		upgradeText[1] = I18nUtil.resolveKey("desc.gui.upgrade.speed");
-		upgradeText[2] = I18nUtil.resolveKey("desc.gui.upgrade.power");
-		upgradeText[3] = I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
+		upgradeText[1] = " " + I18nUtil.resolveKey("desc.gui.upgrade.speed");
+		upgradeText[2] = " " + I18nUtil.resolveKey("desc.gui.upgrade.power");
+		upgradeText[3] = " " + I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
 		this.drawCustomInfoStat(x, y, guiLeft + 152, guiTop + 55, 8, 8, x, y, upgradeText);
 
 		MixerRecipe[] recipes = MixerRecipes.getOutput(mixer.tanks[2].getTankType());

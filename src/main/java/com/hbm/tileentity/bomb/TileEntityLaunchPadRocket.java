@@ -389,9 +389,9 @@ public class TileEntityLaunchPadRocket extends TileEntityMachineBase implements 
 				tankName = split[split.length - 1];
 			}
 			if(fill < maxFill) {
-				issues.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.launch_pad_rocket.drive", fill + "mB", maxFill + "mB", tankName));
+				issues.add(EnumChatFormatting.YELLOW + "" + fill + "/" + maxFill + "mB " + tankName);
 			} else {
-				issues.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.launch_pad_rocket.drive", fill + "mB", maxFill + "mB", tankName));
+				issues.add(EnumChatFormatting.GREEN + "" + fill + "/" + maxFill + "mB " + tankName);
 			}
 		}
 

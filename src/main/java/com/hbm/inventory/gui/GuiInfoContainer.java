@@ -84,11 +84,11 @@ public abstract class GuiInfoContainer extends GuiContainer implements INEIGuiHa
 				if(provider.canProvideInfo(type, 0, false)) {
 					int maxLevel = provider.getValidUpgrades().get(type);
 					switch(type) {
-					case SPEED: lines.add(I18nUtil.resolveKey("upgrade.gui.speed", maxLevel)); break;
-					case POWER: lines.add(I18nUtil.resolveKey("upgrade.gui.power", maxLevel)); break;
-					case EFFECT: lines.add(I18nUtil.resolveKey("upgrade.gui.effectiveness", maxLevel)); break;
-					case AFTERBURN: lines.add(I18nUtil.resolveKey("upgrade.gui.afterburner", maxLevel)); break;
-					case OVERDRIVE: lines.add(I18nUtil.resolveKey("upgrade.gui.overdrive", maxLevel)); break;
+					case SPEED: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.speed", maxLevel)); break;
+					case POWER: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.power", maxLevel)); break;
+					case EFFECT: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.effectiveness", maxLevel)); break;
+					case AFTERBURN: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.afterburner", maxLevel)); break;
+					case OVERDRIVE: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.overdrive", maxLevel)); break;
 					default: break;
 					}
 				}
