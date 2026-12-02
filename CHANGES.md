@@ -14,6 +14,7 @@
 - Added custom space-themed music, Bobmazon background music, and new music discs.
 - Added the can crate to the default Bobmazon item pool.
 - Remodeled and retextured the Electric Press.
+- Added Moxer and Custom Nuclear Fuel
 
 **World Generation and Progression**
 - Added depletable rich ore deposits with configurable richness, biome-based generation, and automated mining support.
@@ -43,6 +44,7 @@
 - Expanded OpenComputers compatibility with additional recipes and component support.
 - Expanded ROR with Storage Drawers item info.
 - Added Special Mobs compatibility for creeper transformations.
+- Added Pam's Harvestcraft recipe compatibility
 
 **Gameplay and Quality of Life**
 - Added a tool modifier to add a configurable mining delay to instamine tools.
