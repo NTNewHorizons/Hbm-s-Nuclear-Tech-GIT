@@ -64,7 +64,7 @@ public class CommandDebugChunkLoad extends CommandBase {
 					if(tagList != null) {
 
 						if(tagList.tagCount() <= 0) {
-							sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.empty_tags").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+							sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.emptyTags").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 						}
 
 						for(int i1 = 0; i1 < tagList.tagCount(); ++i1) {
@@ -97,17 +97,17 @@ public class CommandDebugChunkLoad extends CommandBase {
 							}
 						}
 					} else {
-						sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.null_tags").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+						sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.nullTags").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 					}
 
 				} catch(Exception e) {
 					sender.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "" + e.getLocalizedMessage()));
 				}
 			} else {
-				sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.invalid_loader").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+				sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.invalidLoader").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 			}
 		} else {
-			sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.invalid_provider").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.debug_chunk_load.invalidProvider").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 		}
 	}
 }

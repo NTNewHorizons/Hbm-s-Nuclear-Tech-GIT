@@ -49,15 +49,15 @@ public class ItemDiscord extends Item {
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
 
-		for(String line : I18nUtil.resolveKeyArray("item.discord.opinion.desc")) {
+		for(String line : I18nUtil.resolveKeyArray("item.discord.opinion")) {
 			list.add(EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + line);
 		}
 		list.add("");
-		for(String line : I18nUtil.resolveKeyArray("item.discord.reply.desc")) {
+		for(String line : I18nUtil.resolveKeyArray("item.discord.reply")) {
 			list.add(EnumChatFormatting.RED + "" + EnumChatFormatting.ITALIC + line);
 		}
 		list.add("");
-		for(String line : I18nUtil.resolveKeyArray("item.discord.clarification.desc")) {
+		for(String line : I18nUtil.resolveKeyArray("item.discord.clarification")) {
 			list.add(EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + line);
 		}
 	}

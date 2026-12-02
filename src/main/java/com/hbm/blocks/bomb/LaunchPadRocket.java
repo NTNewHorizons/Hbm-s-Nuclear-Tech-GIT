@@ -104,7 +104,7 @@ public class LaunchPadRocket extends BlockDummyable implements ILookOverlay, ITo
 		if(y - pos[1] > 2) return; // Don't show tooltip on support tower
 
 		List<String> text = new ArrayList<String>();
-		text.add(I18nUtil.resolveKey("overlay.launch_pad_rocket.required_fuels"));
+		text.add(I18nUtil.resolveKey("overlay.rocket.requiredFuels"));
 
 		for(int i = 0; i < pad.tanks.length; i++) {
 			FluidTank tank = pad.tanks[i];

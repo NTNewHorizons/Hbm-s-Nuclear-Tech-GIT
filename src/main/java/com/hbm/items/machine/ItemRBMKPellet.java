@@ -88,9 +88,9 @@ public class ItemRBMKPellet extends ItemNuclearWaste {
 
 		switch(meta % 5) {
 		case 0: list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.rbmk_pellet.new")); break;
-		case 1: list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.rbmk_pellet.barely_depleted")); break;
-		case 2: list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.rbmk_pellet.moderately_depleted")); break;
-		case 3: list.add(EnumChatFormatting.DARK_GREEN + I18nUtil.resolveKey("item.rbmk_pellet.highly_depleted")); break;
+		case 1: list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.rbmk_pellet.barelyDepleted")); break;
+		case 2: list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.rbmk_pellet.moderatelyDepleted")); break;
+		case 3: list.add(EnumChatFormatting.DARK_GREEN + I18nUtil.resolveKey("item.rbmk_pellet.highlyDepleted")); break;
 		case 4: list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("item.rbmk_pellet.depleted")); break;
 		}
 

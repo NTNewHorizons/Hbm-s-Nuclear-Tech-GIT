@@ -1,5 +1,8 @@
 package com.hbm.inventory.gui;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
@@ -42,7 +45,10 @@ public class GUILaunchPadRusted extends GuiInfoContainer {
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float f) {
 		super.drawScreen(mouseX, mouseY, f);
-		drawCustomInfoStat(mouseX, mouseY, guiLeft + 26, guiTop + 36, 16, 16, mouseX, mouseY, EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.launch_pad_rusted.release_missile"), I18nUtil.resolveKey("gui.launch_pad_rusted.locked"), I18nUtil.resolveKey("gui.launch_pad_rusted.release_warning"), I18nUtil.resolveKey("gui.launch_pad_rusted.damage_warning"), I18nUtil.resolveKey("gui.launch_pad_rusted.launch_position"));
+		List<String> text = new ArrayList<String>();
+		text.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.launch_pad_rusted.releaseMissile"));
+		text.addAll(Arrays.asList(I18nUtil.resolveKeyArray("gui.launch_pad_rusted.warning")));
+		drawCustomInfoStat(mouseX, mouseY, guiLeft + 26, guiTop + 36, 16, 16, mouseX, mouseY, text);
 	}
 
 	@Override

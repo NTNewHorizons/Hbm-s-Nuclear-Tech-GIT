@@ -44,7 +44,7 @@ public class ItemPancake extends ItemFood {
     	}
 
     	if(!world.isRemote)
-    		player.addChatComponentMessage(new ChatComponentTranslation("chat.pancake.soft_teeth").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+    		player.addChatComponentMessage(new ChatComponentTranslation("chat.pancake.softTeeth").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 
     	return stack;
     }

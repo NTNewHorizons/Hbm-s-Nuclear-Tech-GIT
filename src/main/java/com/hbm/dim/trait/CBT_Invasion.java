@@ -102,7 +102,7 @@ public class CBT_Invasion extends CelestialBodyTrait implements IBossDisplayData
 			if(!isInvading && !warningPlayed) {
 				warningPlayed = true;
 				MainRegistry.proxy.me().playSound("hbm:alarm.ping", 10F, 1F);
-				MainRegistry.proxy.me().addChatComponentMessage(new ChatComponentTranslation("chat.cbt_invasion.incoming_invasion").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
+				MainRegistry.proxy.me().addChatComponentMessage(new ChatComponentTranslation("chat.cbt_invasion.incoming").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
 			}
 
 			if(rand.nextInt(Math.max(1, 5 - wave)) == 0 && isInvading) {
@@ -235,7 +235,7 @@ public class CBT_Invasion extends CelestialBodyTrait implements IBossDisplayData
 	private void advanceWave(World world) {
 		wave++;
 		kills = 0;
-		broadcast(world, new ChatComponentTranslation("chat.cbt_invasion.wave_starting", wave == 4 ? new ChatComponentTranslation("chat.cbt_invasion.final") : new ChatComponentText(String.valueOf(wave))), EnumChatFormatting.GOLD);
+		broadcast(world, new ChatComponentTranslation("chat.cbt_invasion.waveStart", wave == 4 ? new ChatComponentTranslation("chat.cbt_invasion.final") : new ChatComponentText(String.valueOf(wave))), EnumChatFormatting.GOLD);
 	}
 
 	public void spawnAttempt(World world) {

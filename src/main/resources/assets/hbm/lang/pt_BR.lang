@@ -54,7 +54,7 @@ achievement.goFish.desc=Crucificação Marítima
 achievement.goFish=Vá pescar
 achievement.hidden.desc=Abata um Creeper corrompido com um vagão em queda livre.
 achievement.hidden=Catálogo Oculto
-achievement.horizonsBonus.desc=Pelo amor de deus, qual seu problema? 
+achievement.horizonsBonus.desc=Pelo amor de deus, qual seu problema?
 achievement.horizonsBonus=Diarreia Avassaladora
 achievement.horizonsEnd.desc=Mande Tom para casa.
 achievement.horizonsEnd=Horizontes
@@ -206,7 +206,7 @@ book.error.title7=Erro 0x07 [ATS]
 book.error.page7=§lNome:§r "ERROR_ANALYSIS_TOO_SHORT" §lDescrição:§r A partícula saiu da câmara de análise sem atingir o comprimento mínimo exigido. §lPossível solução:§r Certifique-se de que a câmara de análise do acelerador circular tenha exatamente 3 blocos de comprimento. Segmentos válidos de análise não possuem bobinas e o revestimento deve ser composto exclusivamente por paredes/janelas da câmara de análise. Câmaras de análise com bobinas contam como segmentos comuns.
 book.error.title8=Erro 0x08 [DC]
 book.error.page8=§lNome:§r "ERROR_DIODE_COLLISION" §lDescrição:§r A partícula colidiu com um lado que não é a entrada de um diodo de partículas Schottky. §lPossível solução:§r Verifique se os diodos estão configurados corretamente. As partículas só podem entrar pelo lado com as setas verdes apontando para dentro.
-book.error.title9=Erro 0x09 [BT] 
+book.error.title9=Erro 0x09 [BT]
 book.error.page9=§lNome:§r "ERROR_BRANCHING_TURN" §lDescrição:§r A partícula chegou a uma curva com múltiplas saídas. §lPossível solução:§r Se for uma curva comum, verifique se todas as bobinas necessárias estão presentes (ou seja, sem buracos na camada de bobinas). Se a curva for uma ramificação intencional, ela exige um diodo de partículas Schottky configurado corretamente
 
 book.rbmk.cover=Meu primeiro RBMK:$Noções básicas de$construção de um$reator
@@ -540,7 +540,7 @@ commands.satellite.should_be_run_as_player=Este comando deve ser executado por u
 
 commands.locate.no_match=Nenhuma estrutura com esse nome!
 commands.locate.none_found=Nenhuma estrutura encontrada nas proximidades!
-commands.locate.success.coordinates=Estrutura %s encontrada em %d, %d
+commands.locate.success.coordinates=Estrutura %s encontrada em %s, %s
 
 container.ammoBag=Bolsa de Munição
 container.annihilator=Aniquilador
@@ -975,8 +975,8 @@ desc.misc.lshift=§8Segure <§e§oLSHIFT§8§o> %s
 desc.misc.noPos=Nenhuma posição definida!
 desc.misc.posSet=Posição definida!
 desc.item.wasteCooling=Resfrie em um Tambor de Piscina de Combustível Usado
-desc.item.zirnoxBreedingRod=§2[Barra de Reprodução ZIRNOX]$§eColoque próxima às Hastes de combustível para gerar$§eDura %d ticks
-desc.item.zirnoxRod=§a[Barra de Combustível ZIRNOX]$§eGera %1$d de calor por tick$§eDura %2$d ticks
+desc.item.zirnoxBreedingRod=§2[Barra de Reprodução ZIRNOX]$§eColoque próxima às Hastes de combustível para gerar$§eDura %s ticks
+desc.item.zirnoxRod=§a[Barra de Combustível ZIRNOX]$§eGera %1$s de calor por tick$§eDura %2$s ticks
 
 digamma.playerDigamma=Exposição a Digamma:
 digamma.playerHealth=Influência de Digamma:

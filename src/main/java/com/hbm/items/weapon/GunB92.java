@@ -184,11 +184,11 @@ public class GunB92 extends Item {
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
 
 		if(MainRegistry.polaroidID == 11) {
-			for(String line : I18nUtil.resolveKeyArray("item.gun_b92.origin.desc")) {
+			for(String line : I18nUtil.resolveKeyArray("item.gun_b92.origin")) {
 				list.add(line);
 			}
 		} else if(MainRegistry.polaroidID == 18) {
-			for(String line : I18nUtil.resolveKeyArray("item.gun_b92.overload.desc")) {
+			for(String line : I18nUtil.resolveKeyArray("item.gun_b92.overload")) {
 				list.add(line);
 			}
 		} else {

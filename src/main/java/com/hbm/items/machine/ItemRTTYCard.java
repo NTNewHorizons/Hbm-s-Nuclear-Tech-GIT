@@ -50,7 +50,7 @@ public class ItemRTTYCard extends Item {
 			}
 		}
 
-		list.add(EnumChatFormatting.DARK_GRAY + "Tier 2");
+		list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("desc.item.tier", 2));
 	}
 
 	public static class Driver extends DriverItem {

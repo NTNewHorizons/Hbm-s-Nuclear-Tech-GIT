@@ -67,9 +67,9 @@ public class GUICraneRouter extends GuiInfoContainer {
 
 					switch(router.modes[index]) {
 					case 0: text = new String[] { I18nUtil.resolveKey("gui.common.off") }; break;
-					case 1: text[0] = I18nUtil.resolveKey("gui.crane_router.whitelist"); text[1] = I18nUtil.resolveKey("gui.crane_router.whitelist_desc"); break;
-					case 2: text[0] = I18nUtil.resolveKey("gui.crane_router.blacklist"); text[1] = I18nUtil.resolveKey("gui.crane_router.blacklist_desc"); break;
-					case 3: text[0] = I18nUtil.resolveKey("gui.crane_router.wildcard"); text[1] = I18nUtil.resolveKey("gui.crane_router.wildcard_desc"); break;
+					case 1: text[0] = I18nUtil.resolveKey("gui.crane_router.whitelist"); text[1] = I18nUtil.resolveKey("gui.crane_router.whitelistDesc"); break;
+					case 2: text[0] = I18nUtil.resolveKey("gui.crane_router.blacklist"); text[1] = I18nUtil.resolveKey("gui.crane_router.blacklistDesc"); break;
+					case 3: text[0] = I18nUtil.resolveKey("gui.crane_router.wildcard"); text[1] = I18nUtil.resolveKey("gui.crane_router.wildcardDesc"); break;
 					}
 
 					this.func_146283_a(Arrays.asList(text), x, y);

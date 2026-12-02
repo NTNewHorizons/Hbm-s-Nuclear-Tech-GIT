@@ -29,10 +29,7 @@ public class GUIWasteDrum extends GuiInfoContainer {
 	public void drawScreen(int mouseX, int mouseY, float f) {
 		super.drawScreen(mouseX, mouseY, f);
 
-		String[] text = new String[] { I18nUtil.resolveKey("gui.waste_drum.cooling1"),
-				I18nUtil.resolveKey("gui.waste_drum.cooling2"),
-				I18nUtil.resolveKey("gui.waste_drum.cooling_rate") };
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36, 16, 16, guiLeft - 8, guiTop + 36 + 16, text);
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36, 16, 16, guiLeft - 8, guiTop + 36 + 16, I18nUtil.resolveKeyArray("gui.waste_drum.cooling"));
 	}
 
 	@Override

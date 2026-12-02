@@ -2,6 +2,8 @@ package com.hbm.qmaw;
 
 import java.util.HashMap;
 
+import com.hbm.util.i18n.I18nUtil;
+
 import net.minecraft.client.resources.LanguageManager;
 import net.minecraft.item.ItemStack;
 
@@ -45,7 +47,7 @@ public class QuickManualAndWiki {
 	public String getTitle(LanguageManager lang) {
 		String localizedTitle = title.get(lang.getCurrentLanguage().getLanguageCode());
 		if(localizedTitle == null) localizedTitle = title.get(EN_US);
-		if(localizedTitle == null) localizedTitle = "Missing Localization!";
+		if(localizedTitle == null) localizedTitle = I18nUtil.resolveKey("gui.qmaw.missingLocalization");
 		
 		return localizedTitle;
 	}

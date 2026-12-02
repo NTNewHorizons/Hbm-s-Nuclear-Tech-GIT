@@ -114,9 +114,9 @@ public class FlowControlPump extends BlockDummyable implements ILookOverlay, ITo
 
 		List<String> text = new ArrayList();
 		text.add(EnumChatFormatting.GREEN + "-> " + EnumChatFormatting.RESET + pump.tank[0].getTankType().getLocalizedName() + " (" + pump.tank[0].getPressure() + " PU): " + BobMathUtil.format(pump.bufferSize) + "mB/t" + EnumChatFormatting.RED + " ->");
-		text.add("Priority: " + EnumChatFormatting.YELLOW + pump.priority.name());
-		if(pump.redstone) text.add(EnumChatFormatting.RED + "Disabled by redstone");
-		if(pump.tank[0].getFill() > 0) text.add(BobMathUtil.format(pump.tank[0].getFill()) + "mB buffered");
+		text.add(I18nUtil.resolveKey("overlay.converter_he_rf.priority", EnumChatFormatting.YELLOW + pump.priority.name()));
+		if(pump.redstone) text.add(EnumChatFormatting.RED + I18nUtil.resolveKey("desc.misc.redstoneDisabled"));
+		if(pump.tank[0].getFill() > 0) text.add(I18nUtil.resolveKey("overlay.flow_control_pump.buffered", BobMathUtil.format(pump.tank[0].getFill()) + "mB"));
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
 

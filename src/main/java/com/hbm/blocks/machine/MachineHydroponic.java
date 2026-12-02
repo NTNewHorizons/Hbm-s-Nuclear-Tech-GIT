@@ -133,7 +133,7 @@ public class MachineHydroponic extends BlockDummyable implements ILookOverlay, I
 
 		List<String> text = new ArrayList<String>();
 
-		text.add(((hydro.getPower() <= 200 ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)) + I18nUtil.resolveKey("overlay.common.power", BobMathUtil.getShortNumber(hydro.getPower())));
+		text.add(((hydro.getPower() <= 200 ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)) + I18nUtil.resolveKey("overlay.common.power", BobMathUtil.getShortNumber(hydro.getPower()) + "HE"));
 
 		text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + ("" + (hydro.tanks[0].getTankType().getLocalizedName()) + ": " + (hydro.tanks[0].getFill()) + "/" + (hydro.tanks[0].getMaxFill()) + "mB"));
 		text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (hydro.tanks[1].getTankType().getLocalizedName()) + ": " + (hydro.tanks[1].getFill()) + "/" + (hydro.tanks[1].getMaxFill()) + "mB"));

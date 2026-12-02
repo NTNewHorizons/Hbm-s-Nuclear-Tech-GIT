@@ -240,9 +240,9 @@ public class BlockEmitter extends BlockContainer implements IToolable, ITooltipP
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.tooltip.widen_beam"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.tooltip.narrow_beam"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.tooltip.cycle_effects"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.emitter.dye_hint"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.emitter.widen"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.emitter.narrow"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.emitter.cycle"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.emitter.dye"));
 	}
 }

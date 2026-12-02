@@ -86,11 +86,11 @@ public class RailGeneric extends BlockRailBase implements ITooltipProvider {
 		}
 
 		if(!flexible) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("tile.tooltip.no_turns"));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("tile.rail_generic.noTurns"));
 		}
 
 		if(!slopable) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("tile.tooltip.no_slopes"));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("tile.rail_generic.noSlopes"));
 		}
 	}
 }

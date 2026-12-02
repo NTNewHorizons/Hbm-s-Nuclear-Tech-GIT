@@ -1,5 +1,9 @@
 package com.hbm.inventory.gui;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.blocks.bomb.NukeCustom;
@@ -33,48 +37,51 @@ public class GUINukeCustom extends GuiInfoContainer {
 
 		String[] text;
 
-		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.conventional", testNuke.tnt, Math.min(testNuke.tnt, NukeCustom.maxTnt)),
-				I18nUtil.resolveKey("gui.nuke_custom.caps_at", NukeCustom.maxTnt),
-				I18nUtil.resolveKey("gui.nuke_custom.conventional_lore"),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.goes_boom") };
+		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.tntLevel", testNuke.tnt, Math.min(testNuke.tnt, NukeCustom.maxTnt)),
+				I18nUtil.resolveKey("gui.nuke_custom.capsAt", NukeCustom.maxTnt),
+				I18nUtil.resolveKey("gui.nuke_custom.tntLore"),
+				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.tntQuote") };
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 16, guiTop + 89, 18, 18, mouseX, mouseY, text);
 
-		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.nuclear_level", testNuke.nuke, testNuke.getNukeAdj()),
-				I18nUtil.resolveKey("gui.nuke_custom.tnt_requirement"),
-				I18nUtil.resolveKey("gui.nuke_custom.caps_at", NukeCustom.maxNuke),
-				I18nUtil.resolveKey("gui.nuke_custom.has_fallout"),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.nuclear") };
+		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.nukeLevel", testNuke.nuke, testNuke.getNukeAdj()),
+				I18nUtil.resolveKey("gui.nuke_custom.tntRequirement"),
+				I18nUtil.resolveKey("gui.nuke_custom.capsAt", NukeCustom.maxNuke),
+				I18nUtil.resolveKey("gui.nuke_custom.nukeFallout"),
+				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.nukeQuote") };
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 34, guiTop + 89, 18, 18, mouseX, mouseY, text);
 
-		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.thermonuclear_level", testNuke.hydro, testNuke.getHydroAdj()),
-				I18nUtil.resolveKey("gui.nuke_custom.nuclear_requirement", 100),
-				I18nUtil.resolveKey("gui.nuke_custom.caps_at", NukeCustom.maxHydro),
-				I18nUtil.resolveKey("gui.nuke_custom.fallout_reduction"),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.thermonuclear_lore1"),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.thermonuclear_lore2") };
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 52, guiTop + 89, 18, 18, mouseX, mouseY, text);
+		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.hydroLevel", testNuke.hydro, testNuke.getHydroAdj()),
+				I18nUtil.resolveKey("gui.nuke_custom.nukeRequirement", 100),
+				I18nUtil.resolveKey("gui.nuke_custom.capsAt", NukeCustom.maxHydro),
+				I18nUtil.resolveKey("gui.nuke_custom.hydroFallout"),
+				};
+		List<String> hydroText = new ArrayList<String>(Arrays.asList(text));
+		for(String line : I18nUtil.resolveKeyArray("gui.nuke_custom.hydroQuote")) hydroText.add(EnumChatFormatting.ITALIC + line);
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 52, guiTop + 89, 18, 18, mouseX, mouseY, hydroText);
 
-		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.antimatter_level", testNuke.amat, testNuke.getAmatAdj()),
-				I18nUtil.resolveKey("gui.nuke_custom.caps_at", NukeCustom.maxAmat),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.exotic") };
+		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.amatLevel", testNuke.amat, testNuke.getAmatAdj()),
+				I18nUtil.resolveKey("gui.nuke_custom.capsAt", NukeCustom.maxAmat),
+				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.amatQuote") };
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 70, guiTop + 89, 18, 18, mouseX, mouseY, text);
 
-		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.salted_level", testNuke.dirty, Math.min(testNuke.dirty, 100)),
-				I18nUtil.resolveKey("gui.nuke_custom.fallout_extension"),
-				I18nUtil.resolveKey("gui.nuke_custom.thermonuclear_stages"),
-				I18nUtil.resolveKey("gui.nuke_custom.caps_at", 100),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.confused_tablesalt") };
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 88, guiTop + 89, 18, 18, mouseX, mouseY, text);
+		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.saltLevel", testNuke.dirty, Math.min(testNuke.dirty, 100)),
+				};
+		List<String> saltText = new ArrayList<String>(Arrays.asList(text));
+		saltText.addAll(Arrays.asList(I18nUtil.resolveKeyArray("gui.nuke_custom.saltFallout")));
+		saltText.add(I18nUtil.resolveKey("gui.nuke_custom.capsAt", 100));
+		saltText.add(EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.saltQuote"));
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 88, guiTop + 89, 18, 18, mouseX, mouseY, saltText);
 
-		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.schrabidium_level", testNuke.schrab, testNuke.getSchrabAdj()),
-				I18nUtil.resolveKey("gui.nuke_custom.nuclear_requirement", 50),
-				I18nUtil.resolveKey("gui.nuke_custom.caps_at", NukeCustom.maxSchrab),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.cap_warning1"),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.cap_warning2") };
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 106, guiTop + 89, 18, 18, mouseX, mouseY, text);
+		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.schrabLevel", testNuke.schrab, testNuke.getSchrabAdj()),
+				I18nUtil.resolveKey("gui.nuke_custom.nukeRequirement", 50),
+				I18nUtil.resolveKey("gui.nuke_custom.capsAt", NukeCustom.maxSchrab),
+				};
+		List<String> schrabText = new ArrayList<String>(Arrays.asList(text));
+		for(String line : I18nUtil.resolveKeyArray("gui.nuke_custom.schrabQuote")) schrabText.add(EnumChatFormatting.ITALIC + line);
+		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 106, guiTop + 89, 18, 18, mouseX, mouseY, schrabText);
 
-		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.ice_cream"),
-				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.ice_cream_lore") };
+		text = new String[] { EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.nuke_custom.iceCream"),
+				EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.nuke_custom.iceCreamQuote") };
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 142, guiTop + 89, 18, 18, mouseX, mouseY, text);
 	}
 

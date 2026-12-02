@@ -24,6 +24,7 @@ import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.fauxpointtwelve.BlockPos;
 import com.hbm.util.BufferUtil;
+import com.hbm.util.i18n.I18nUtil;
 import com.hbm.util.fauxpointtwelve.DirPos;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
@@ -164,7 +165,7 @@ public class TileEntityTurretRailgun extends TileEntityMachineBase implements IG
 			this.updateAllPorts();
 			this.receivePower();
 
-			this.status = "IDLE";
+			this.status = "turret.railgun.idle";
 			this.sabotType = -1;
 
 			this.sabot = this.getSabotLoaded();
@@ -194,7 +195,7 @@ public class TileEntityTurretRailgun extends TileEntityMachineBase implements IG
 
 						// finding optimal launch angle
 						if (this.calculating) {
-							this.status = "COMPUTING";
+							this.status = "turret.railgun.computing";
 							this.x_target = deltaTarget.length();
 							this.calculating = calculateAngleTrajectory();
 							if (!this.calculating) {
@@ -207,7 +208,7 @@ public class TileEntityTurretRailgun extends TileEntityMachineBase implements IG
 
 				// charging & aligning
 				if (this.charging) {
-					this.status = "CHARGING";
+					this.status = "turret.railgun.charging";
 					long delta = Math.min(consumption, this.power);
 					if (this.charge < maxCharge && delta > 0L) {
 						this.power -= delta;
@@ -327,6 +328,7 @@ public class TileEntityTurretRailgun extends TileEntityMachineBase implements IG
 		this.chargeReadyAudio = buf.readBoolean();
 		this.graphMode = buf.readBoolean();
 		this.status = BufferUtil.readString(buf);
+		if(!this.status.isEmpty()) this.status = I18nUtil.resolveKey(this.status);
 		this.sabotType = buf.readInt();
 
 		this.theta = buf.readDouble();

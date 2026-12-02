@@ -43,7 +43,7 @@ public class ItemTeleLink extends Item {
 
 				if(!stack.hasTagCompound()) {
 					world.playSoundAtEntity(player, "hbm:item.techBoop", 1.0F, 1.0F);
-					player.addChatMessage(new ChatComponentTranslation("chat.tele_link.no_destination").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+					player.addChatMessage(new ChatComponentTranslation("chat.tele_link.noDest").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 					return false;
 				}
 
@@ -61,7 +61,7 @@ public class ItemTeleLink extends Item {
 
 				tele.markDirty();
 				world.playSoundAtEntity(player, "hbm:item.techBleep", 1.0F, 1.0F);
-				player.addChatMessage(new ChatComponentTranslation("chat.tele_link.3").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.AQUA)));
+				player.addChatMessage(new ChatComponentTranslation("chat.tele_link.destSet").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.AQUA)));
 				player.swingItem();
 				return true;
 			}
@@ -78,7 +78,7 @@ public class ItemTeleLink extends Item {
 			list.add(I18nUtil.resolveKey("item.tele_link.z", itemstack.stackTagCompound.getInteger("z")));
 			list.add(I18nUtil.resolveKey("item.tele_link.dimension", itemstack.stackTagCompound.getInteger("dim")));
 		} else {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.tele_link.no_exit"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.tele_link.noExit"));
 		}
 	}
 

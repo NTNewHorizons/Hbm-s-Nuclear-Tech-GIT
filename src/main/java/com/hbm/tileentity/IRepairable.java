@@ -67,11 +67,11 @@ public interface IRepairable {
 		if(materials == null) return;
 
 		List<String> text = new ArrayList<>();
-		text.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("overlay.irepairable.repair_with"));
+		text.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("overlay.irepairable.repairWith"));
 
 		ItemStack held = Minecraft.getMinecraft().thePlayer.getHeldItem();
 		if(held == null || !(held.getItem() instanceof ItemBlowtorch)) {
-			text.add(I18nUtil.resolveKey("overlay.irepairable.tool_blowtorch"));
+			text.add(I18nUtil.resolveKey("overlay.irepairable.blowtorch"));
 		}
 
 		for(AStack stack : materials) {
@@ -79,7 +79,7 @@ public interface IRepairable {
 				ItemStack display = stack.extractForCyclingDisplay(20);
 				text.add("- " + display.getDisplayName() + " x" + display.stackSize);
 			} catch(Exception ex) {
-				text.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.irepairable.error"));
+				text.add((EnumChatFormatting.RED) + "- " + I18nUtil.resolveKey("overlay.common.error"));
 			}
 		}
 

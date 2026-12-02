@@ -220,11 +220,11 @@ public class BlockWandTandem extends BlockContainer implements IBlockSideRotatio
 
 		List<String> text = new ArrayList<String>();
 
-		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand_tandem.target_pool", EnumChatFormatting.RESET + String.valueOf(jigsaw.pool)));
-		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand_tandem.target_name", EnumChatFormatting.RESET + String.valueOf(jigsaw.target)));
-		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand_tandem.turns_into", EnumChatFormatting.RESET + String.valueOf(GameRegistry.findUniqueIdentifierFor(jigsaw.replaceBlock).toString())));
-		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand_tandem.with_meta", EnumChatFormatting.RESET + String.valueOf(jigsaw.replaceMeta)));
-		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand_tandem.joint_type", EnumChatFormatting.RESET + String.valueOf((jigsaw.isRollable ? I18nUtil.resolveKey("gui.wand_tandem.rollable") : I18nUtil.resolveKey("gui.wand_tandem.aligned")))));
+		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand.targetPool", EnumChatFormatting.RESET + String.valueOf(jigsaw.pool)));
+		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand.targetName", EnumChatFormatting.RESET + String.valueOf(jigsaw.target)));
+		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand.turnsInto", EnumChatFormatting.RESET + String.valueOf(GameRegistry.findUniqueIdentifierFor(jigsaw.replaceBlock).toString())));
+		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand.withMeta", EnumChatFormatting.RESET + String.valueOf(jigsaw.replaceMeta)));
+		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand.jointType", EnumChatFormatting.RESET + String.valueOf((jigsaw.isRollable ? I18nUtil.resolveKey("gui.wand_jigsaw.rollable") : I18nUtil.resolveKey("gui.wand_jigsaw.aligned")))));
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
@@ -380,20 +380,20 @@ public class BlockWandTandem extends BlockContainer implements IBlockSideRotatio
 			textTarget = new GuiTextField(fontRendererObj, this.width / 2 + 10, 100, 140, 20);
 			textTarget.setText(jigsaw.target);
 
-			jointToggle = new GuiButton(0, this.width / 2 + 60, 150, 90, 20, jigsaw.isRollable ? I18nUtil.resolveKey("gui.wand_tandem.rollable") : I18nUtil.resolveKey("gui.wand_tandem.aligned"));
+			jointToggle = new GuiButton(0, this.width / 2 + 60, 150, 90, 20, jigsaw.isRollable ? I18nUtil.resolveKey("gui.wand_jigsaw.rollable") : I18nUtil.resolveKey("gui.wand_jigsaw.aligned"));
 		}
 
 		@Override
 		public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 			drawDefaultBackground();
 
-			drawString(fontRendererObj, I18nUtil.resolveKey("gui.wand_tandem.target_pool"), this.width / 2 - 150, 37, 0xA0A0A0);
+			drawString(fontRendererObj, I18nUtil.resolveKey("gui.wand_jigsaw.targetPool"), this.width / 2 - 150, 37, 0xA0A0A0);
 			textPool.drawTextBox();
 
-			drawString(fontRendererObj, I18nUtil.resolveKey("gui.wand_tandem.target_name"), this.width / 2 + 10, 87, 0xA0A0A0);
+			drawString(fontRendererObj, I18nUtil.resolveKey("gui.wand_jigsaw.targetName"), this.width / 2 + 10, 87, 0xA0A0A0);
 			textTarget.drawTextBox();
 
-			drawString(fontRendererObj, I18nUtil.resolveKey("gui.wand_tandem.joint_type"), this.width / 2 + 60, 137, 0xA0A0A0);
+			drawString(fontRendererObj, I18nUtil.resolveKey("gui.wand_jigsaw.jointType"), this.width / 2 + 60, 137, 0xA0A0A0);
 			jointToggle.drawButton(mc, mouseX, mouseY);
 
 			super.drawScreen(mouseX, mouseY, partialTicks);

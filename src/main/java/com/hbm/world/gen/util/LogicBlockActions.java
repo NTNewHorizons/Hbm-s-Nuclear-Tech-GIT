@@ -299,7 +299,7 @@ public class LogicBlockActions {
 
 		if(tile.phase != 1) return;
 
-		world.getClosestPlayer(x,y,z, 25).addChatMessage(new ChatComponentTranslation("chat.logic_block_actions.missile_fired", EnumChatFormatting.RESET).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE)));
+		world.getClosestPlayer(x,y,z, 25).addChatMessage(new ChatComponentTranslation("chat.logic_block_actions.missileFired", EnumChatFormatting.RESET).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE)));
 
 		ForgeDirection parallel = tile.direction.getRotation(ForgeDirection.UP);
 
@@ -359,9 +359,7 @@ public class LogicBlockActions {
 		}
 
 		if (tile.phase == 2 && tile.timer > 40){
-			world.getClosestPlayer(x,y,z, 25).addChatMessage(new ChatComponentText(
-				EnumChatFormatting.LIGHT_PURPLE + "[RAD CONTAINMENT SYSTEM]" +
-					EnumChatFormatting.RESET + " Diagnostics found containment failure, commencing lockdown"));
+			world.getClosestPlayer(x,y,z, 25).addChatMessage(new ChatComponentTranslation("chat.logic_block.radContainment.lockdown", EnumChatFormatting.LIGHT_PURPLE, EnumChatFormatting.RESET));
 
 			for(int i = 1; i < 20; i++) {
 				int checkX, checkY, checkZ;
@@ -395,9 +393,7 @@ public class LogicBlockActions {
 		int z = tile.zCoord;
 
 		if(tile.phase == 0 && !world.getEntitiesWithinAABB(EntityPlayer.class, AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y - 2, z + 1).expand(3, 3, 3)).isEmpty()){
-			world.getClosestPlayer(x,y,z, 300).addChatMessage(new ChatComponentText(
-				EnumChatFormatting.LIGHT_PURPLE + "[POWER LOCK]" +
-					EnumChatFormatting.RESET + " Low Power Warning! Locking Safe"));
+			world.getClosestPlayer(x,y,z, 300).addChatMessage(new ChatComponentTranslation("chat.logic_block.powerLock.lowPower", EnumChatFormatting.LIGHT_PURPLE, EnumChatFormatting.RESET));
 			tile.phase++;
 
 			TileEntityLockableBase safe = null;

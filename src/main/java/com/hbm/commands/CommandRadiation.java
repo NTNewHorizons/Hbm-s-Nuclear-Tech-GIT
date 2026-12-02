@@ -32,7 +32,7 @@ public class CommandRadiation extends CommandBase {
 		if(args.length == 2 && "set".equals(args[0])) {
 			float amount = (float) this.parseDoubleBounded(sender, args[1], 0D, 100_000D);
 			ChunkRadiationManager.proxy.setRadiation(sender.getEntityWorld(), sender.getPlayerCoordinates().posX, sender.getPlayerCoordinates().posY, sender.getPlayerCoordinates().posZ, amount);
-			sender.addChatMessage(new ChatComponentTranslation("commands.radiation.radiation_set"));
+			sender.addChatMessage(new ChatComponentTranslation("commands.radiation.set"));
 			return;
 		}
 

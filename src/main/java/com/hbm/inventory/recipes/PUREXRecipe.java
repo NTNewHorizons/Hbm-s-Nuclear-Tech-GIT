@@ -17,7 +17,7 @@ public class PUREXRecipe extends GenericRecipe {
 	public void printNEIExtras() {
 
 		FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
-		String line = I18nUtil.resolveKey("nei.purex.extras", BobMathUtil.getShortNumber(this.duration), BobMathUtil.getShortNumber(this.power));
+		String line = I18nUtil.resolveKey("nei.purex.extras", BobMathUtil.getShortNumber(this.duration), BobMathUtil.getShortNumber(this.power) + "HE/t");
 
 		int side = 164;
 		fontRenderer.drawString(line, side - fontRenderer.getStringWidth(line), 57, 0x306030); // why so geen

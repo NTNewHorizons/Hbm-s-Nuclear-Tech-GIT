@@ -34,8 +34,8 @@ public class GUIMachineElectricFurnace extends GuiInfoContainer {
 		
 		String[] upgradeText = new String[3];
 		upgradeText[0] = I18nUtil.resolveKey("desc.gui.upgrade");
-		upgradeText[1] = I18nUtil.resolveKey("desc.gui.upgrade.speed");
-		upgradeText[2] = I18nUtil.resolveKey("desc.gui.upgrade.power");
+		upgradeText[1] = " " + I18nUtil.resolveKey("desc.gui.upgrade.speed");
+		upgradeText[2] = " " + I18nUtil.resolveKey("desc.gui.upgrade.power");
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 115, guiTop + 19, 8, 8, mouseX, mouseY, upgradeText);
 	}
 	

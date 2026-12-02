@@ -132,17 +132,17 @@ public class GUILaunchPadLarge extends GuiInfoContainer {
 		int color = 0xffffff;
 		if(launchpad.state == launchpad.STATE_MISSING) {
 			GL11.glScaled(0.5, 0.5, 1);
-			text = I18nUtil.resolveKey("gui.launch_pad.not_ready");
+			text = I18nUtil.resolveKey("gui.launch_pad.notReady");
 			color = 0xff0000;
 		}
 		if(launchpad.state == launchpad.STATE_LOADING) {
 			GL11.glScaled(0.6, 0.6, 1);
-			text = "Loading...";
+			text = I18nUtil.resolveKey("gui.launch_pad.loading");
 			color = 0xff8000;
 		}
 		if(launchpad.state == launchpad.STATE_READY) {
 			GL11.glScaled(0.8, 0.8, 1);
-			text = "Ready";
+			text = I18nUtil.resolveKey("gui.launch_pad.ready");
 			color = 0x00ff000;
 		}
 		this.fontRendererObj.drawString(text, -this.fontRendererObj.getStringWidth(text) / 2, -this.fontRendererObj.FONT_HEIGHT / 2, color);

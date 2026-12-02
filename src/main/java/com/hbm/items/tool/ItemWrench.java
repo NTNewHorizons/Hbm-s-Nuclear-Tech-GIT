@@ -56,7 +56,7 @@ public class ItemWrench extends ItemSword {
 					stack.stackTagCompound.setInteger("z", z);
 
 					if(!world.isRemote) {
-						player.addChatMessage(new ChatComponentTranslation("chat.wrench.pipe_start"));
+						player.addChatMessage(new ChatComponentTranslation("chat.wrench.pipeStart"));
 					}
 				} else if(!world.isRemote) {
 
@@ -73,19 +73,19 @@ public class ItemWrench extends ItemSword {
 							case 0:
 								first.addConnection(x, y, z);
 								second.addConnection(x1, y1, z1);
-								player.addChatMessage(new ChatComponentTranslation("chat.wrench.pipe_end"));
+								player.addChatMessage(new ChatComponentTranslation("chat.wrench.pipeEnd"));
 								break;
-							case 1: player.addChatMessage(new ChatComponentTranslation("chat.wrench.incompatible_pipes")); break;
-							case 2: player.addChatMessage(new ChatComponentTranslation("chat.wrench.4")); break;
-							case 3: player.addChatMessage(new ChatComponentTranslation("chat.wrench.out_of_range")); break;
-							case 4: player.addChatMessage(new ChatComponentTranslation("chat.wrench.6")); break;
+							case 1: player.addChatMessage(new ChatComponentTranslation("chat.wrench.incompatible")); break;
+							case 2: player.addChatMessage(new ChatComponentTranslation("chat.wrench.samePipe")); break;
+							case 3: player.addChatMessage(new ChatComponentTranslation("chat.wrench.outOfRange")); break;
+							case 4: player.addChatMessage(new ChatComponentTranslation("chat.wrench.fluidMismatch")); break;
 						}
 
 						stack.stackTagCompound = null;
 
 					} else {
 
-						player.addChatMessage(new ChatComponentTranslation("chat.wrench.pipe_error"));
+						player.addChatMessage(new ChatComponentTranslation("chat.wrench.pipeError"));
 						stack.stackTagCompound = null;
 					}
 				}

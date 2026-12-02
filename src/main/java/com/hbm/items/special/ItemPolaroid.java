@@ -101,7 +101,7 @@ public class ItemPolaroid extends Item implements IBauble, IBaubleExpanded {
 			list.add("11011100");
 			break;
 		case 9:
-			list.add(I18nUtil.resolveKey("item.polaroid.encoded_time"));
+			list.add(I18nUtil.resolveKey("item.polaroid.encodedTime"));
 			break;
 		case 10:
 			list.add(I18nUtil.resolveKey("item.polaroid.schrabidium"));

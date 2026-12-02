@@ -380,7 +380,7 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase implement
 		}
 		if(type == UpgradeType.OVERDRIVE) {
 			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, 1 + level * 5, 1 + level * 50);
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
 	}
 

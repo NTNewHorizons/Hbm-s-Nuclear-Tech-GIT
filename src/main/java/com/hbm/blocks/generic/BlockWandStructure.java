@@ -165,7 +165,7 @@ public class BlockWandStructure extends BlockContainer implements IBlockMulti, I
 
 		List<String> text = new ArrayList<String>();
 
-		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand_structure.name", EnumChatFormatting.RESET + String.valueOf(structure.name)));
+		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand.name", EnumChatFormatting.RESET + String.valueOf(structure.name)));
 
 		text.add((EnumChatFormatting.GRAY) + I18nUtil.resolveKey("overlay.wand_structure.blacklist"));
 		for (Pair<Block, Integer> bm : structure.blacklist) {
@@ -208,22 +208,22 @@ public class BlockWandStructure extends BlockContainer implements IBlockMulti, I
 
 		public void saveStructure(EntityPlayer player) {
 			if(name.isEmpty()) {
-				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.invalid_name").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.invalidName").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 				return;
 			}
 
 			if(sizeX <= 0 || sizeY <= 0 || sizeZ <= 0) {
-				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.invalid_dimensions").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.invalidSize").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 				return;
 			}
 
 			if((long) sizeX * sizeY > MAX_SAVE_VOLUME / sizeZ) {
-				player.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "Could not save: selection exceeds " + MAX_SAVE_VOLUME + " blocks"));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.tooLarge", String.valueOf(MAX_SAVE_VOLUME)).setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 				return;
 			}
 
 			if(structuresFile(name) == null) {
-				player.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "Could not save: invalid name"));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.invalidName").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 				return;
 			}
 
@@ -235,7 +235,7 @@ public class BlockWandStructure extends BlockContainer implements IBlockMulti, I
 			blacklist.remove(air);
 
 			if(file == null) {
-				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.save_failed").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.saveFailed").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 				return;
 			}
 
@@ -248,14 +248,14 @@ public class BlockWandStructure extends BlockContainer implements IBlockMulti, I
 
 		public void loadStructure(EntityPlayer player) {
 			if(name.isEmpty()) {
-				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.missing_filename").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.noFilename").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 				return;
 			}
 
 			File structureFile = structuresFile(name);
 
 			if(structureFile == null) {
-				player.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "Could not load: invalid name"));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.invalidLoadName").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 				return;
 			}
 
@@ -274,10 +274,10 @@ public class BlockWandStructure extends BlockContainer implements IBlockMulti, I
 
 				worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, 0, 3);
 
-				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.structure_loaded"));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.loaded"));
 
 			} catch (FileNotFoundException ex) {
-				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.not_found").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_structure.notFound").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 			} finally {
 				ServerConfig.STRUCTURE_DEBUG.set(previousDebug);
 			}

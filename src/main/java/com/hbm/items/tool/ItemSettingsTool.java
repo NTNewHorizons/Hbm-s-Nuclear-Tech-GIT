@@ -105,13 +105,13 @@ public class ItemSettingsTool extends Item {
 					player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 							.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 							.next("] ").color(EnumChatFormatting.DARK_AQUA)
-							.nextTranslation("chat.settings_tool.copied_settings", copiable.getSettingsSourceDisplay(schrodinger)).color(EnumChatFormatting.AQUA).flush());
+							.nextTranslation("chat.settings_tool.copied", copiable.getSettingsSourceDisplay(schrodinger)).color(EnumChatFormatting.AQUA).flush());
 				}
 			} else {
 				player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 						.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 						.next("] ").color(EnumChatFormatting.DARK_AQUA)
-						.nextTranslation("chat.settings_tool.2", copiable.getSettingsSourceDisplay(schrodinger)).color(EnumChatFormatting.RED).flush());
+						.nextTranslation("chat.settings_tool.copyFailed", copiable.getSettingsSourceDisplay(schrodinger)).color(EnumChatFormatting.RED).flush());
 			}
 
 		} else if(stack.hasTagCompound()) {

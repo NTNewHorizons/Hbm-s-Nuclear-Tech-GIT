@@ -1,6 +1,7 @@
 package com.hbm.items.armor.jetpack;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.lwjgl.opengl.GL11;
 
@@ -17,6 +18,7 @@ import com.hbm.render.item.ItemRenderBase;
 import com.hbm.render.model.ModelJetpackModular;
 import com.hbm.render.tileentity.IItemRendererProvider;
 import com.hbm.util.ArmorUtil;
+import com.hbm.util.ChatBuilder;
 import com.hbm.util.EnumUtil;
 
 import api.hbm.fluidmk2.IFillableItem;
@@ -30,6 +32,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
@@ -245,7 +248,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 			JetpackMode nextMode = EnumUtil.grabEnumSafely(JetpackMode.class, modeIndex);
 			if(supportsMode(stack, nextMode)) {
 				setMode(stack, nextMode);
-				PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(EnumChatFormatting.YELLOW + "Jetpack mode: " + nextMode.name(), MainRegistry.proxy.ID_JETPACK, 3000), player);
+				PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("item.jetpack_modular.mode", new ChatComponentTranslation("item.jetpack_modular.mode." + nextMode.name().toLowerCase(Locale.US))).color(EnumChatFormatting.YELLOW).flush(), MainRegistry.proxy.ID_JETPACK, 3000), player);
 				return;
 			}
 		}
@@ -256,7 +259,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		ItemStack jetpack = JetpackPart.getWornJetpack(player);
 		
 		if(jetpack == null) {
-			PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(EnumChatFormatting.RED + "No jetpack equipped.", MainRegistry.proxy.ID_JETPACK, 3000), player);
+			PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("item.jetpack_modular.none").color(EnumChatFormatting.RED).flush(), MainRegistry.proxy.ID_JETPACK, 3000), player);
 			return;
 		}
 		

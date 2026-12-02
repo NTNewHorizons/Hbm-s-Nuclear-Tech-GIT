@@ -215,28 +215,24 @@ public class ModEventHandler {
 		if(!event.player.worldObj.isRemote) {
 
 			if(GeneralConfig.enableMOTD) {
-				event.player.addChatMessage(new ChatComponentTranslation("chat.mod_event.line.01", RefStrings.VERSION));
+				event.player.addChatMessage(new ChatComponentTranslation("chat.mod_event.worldLoaded", RefStrings.VERSION));
 
 				if(HTTPHandler.newVersion) {
 					event.player.addChatMessage(
-							new ChatComponentTranslation("chat.mod_event.update_available", HTTPHandler.versionNumber)
-							.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))
-							.appendSibling(new ChatComponentText(" "))
-							.appendSibling(new ChatComponentTranslation("chat.mod_event.here")
+							new ChatComponentTranslation("chat.mod_event.update_available", HTTPHandler.versionNumber,
+									new ChatComponentText("[").appendSibling(new ChatComponentTranslation("chat.mod_event.here")).appendSibling(new ChatComponentText("]"))
 									.setChatStyle(new ChatStyle()
 										.setChatClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/JameH2/Hbm-s-Nuclear-Tech-GIT/releases"))
 										.setUnderlined(true)
 										.setColor(EnumChatFormatting.RED)
-									)
-								)
-							.appendSibling(new ChatComponentText(" "))
-							.appendSibling(new ChatComponentTranslation("chat.mod_event.to_download").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+									))
+							.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))
 							);
 				}
 			}
 
 			if(MobConfig.enableDucks && event.player instanceof EntityPlayerMP && !event.player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG).getBoolean("hasDucked"))
-				PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.common.duck_hint").flush(), ServerProxy.ID_DUCK, 30_000), (EntityPlayerMP) event.player);
+				PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.common.duckHint").flush(), ServerProxy.ID_DUCK, 30_000), (EntityPlayerMP) event.player);
 
 
 			/*if(GeneralConfig.enableGuideBook) {
@@ -1685,7 +1681,7 @@ public class ModEventHandler {
 		CelestialBody body = CelestialBody.getTarget(world, pos.posX, pos.posZ).body;
 		CBT_Weather weather = CBT_Weather.ensureTrait(body);
 		if(weather == null || !CBT_Weather.supportsWeather(body)) {
-			sender.addChatMessage(new ChatComponentTranslation("commands.mod_event.no_weather"));
+			sender.addChatMessage(new ChatComponentTranslation("commands.mod_event.noWeather"));
 			return;
 		}
 

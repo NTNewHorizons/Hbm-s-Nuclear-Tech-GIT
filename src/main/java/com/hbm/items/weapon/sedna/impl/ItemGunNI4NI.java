@@ -64,13 +64,13 @@ public class ItemGunNI4NI extends ItemGunBaseNT implements ICustomizable {
 
 		if(args.length == 0) {
 			resetColors(stack);
-			player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.colors_reset").color(EnumChatFormatting.GREEN).flush());
+			player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.colorsReset").color(EnumChatFormatting.GREEN).flush());
 			return;
 		}
 
 		if(args.length != 3) {
 			resetColors(stack);
-			player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.hex_required").color(EnumChatFormatting.RED).flush());
+			player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.hexRequired").color(EnumChatFormatting.RED).flush());
 			return;
 		}
 
@@ -80,12 +80,12 @@ public class ItemGunNI4NI extends ItemGunBaseNT implements ICustomizable {
 			int grip = Integer.parseInt(args[2], 16);
 
 			if(dark < 0 || dark > 0xffffff || light < 0 || light > 0xffffff || grip < 0 || grip > 0xffffff) {
-				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.color_range").color(EnumChatFormatting.RED).flush());
+				player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.colorRange").color(EnumChatFormatting.RED).flush());
 				return;
 			}
 
 			setColors(stack, dark, light, grip);
-			player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.4").color(EnumChatFormatting.GREEN).flush());
+			player.addChatComponentMessage(ChatBuilder.startTranslation("chat.gun_ni4ni.colorsSet").color(EnumChatFormatting.GREEN).flush());
 
 		} catch(Throwable ex) {
 			player.addChatComponentMessage(ChatBuilder.start(ex.getLocalizedMessage()).color(EnumChatFormatting.RED).flush());

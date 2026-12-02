@@ -1,6 +1,8 @@
 package com.hbm.util.i18n;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.hbm.main.MainRegistry;
 import net.minecraft.item.ItemStack;
@@ -9,6 +11,31 @@ import net.minecraft.nbt.NBTTagCompound;
 public class I18nUtil {
 	public static final String ITEM_NAME_KEY = "hbmI18nName";
 	public static final String ITEM_LORE_KEY = "hbmI18nLore";
+
+	// keys that were renamed after being written to item NBT
+	private static final Map<String, String> LEGACY_STORED_KEYS = new HashMap<String, String>();
+
+	static {
+		LEGACY_STORED_KEYS.put("item.meteorite.star_blaster", "item.meteorite.starBlaster");
+		LEGACY_STORED_KEYS.put("missile.preset.lil_bub", "missile.preset.lilBub");
+		LEGACY_STORED_KEYS.put("missile.preset.long_boy", "missile.preset.longBoy");
+		LEGACY_STORED_KEYS.put("missile.preset.uncle_kim", "missile.preset.uncleKim");
+		LEGACY_STORED_KEYS.put("missile.preset.trotty_toy_rocket", "missile.preset.trottyRocket");
+		LEGACY_STORED_KEYS.put("missile.preset.stealthy_shark", "missile.preset.stealthyShark");
+		LEGACY_STORED_KEYS.put("missile.preset.polite_lad", "missile.preset.politeLad");
+		LEGACY_STORED_KEYS.put("missile.preset.nerv_leftover_missile", "missile.preset.nervMissile");
+		LEGACY_STORED_KEYS.put("missile.preset.auntie_blackjack", "missile.preset.auntieBlackjack");
+		LEGACY_STORED_KEYS.put("missile.preset.hightower_missile", "missile.preset.hightowerMissile");
+		LEGACY_STORED_KEYS.put("bobmazon.offer.lead_pipe", "bobmazon.offer.leadPipe");
+		LEGACY_STORED_KEYS.put("item.kit_custom.fusion_man.name", "item.kit_custom.fusionMan.name");
+		LEGACY_STORED_KEYS.put("item.kit_custom.fusion_man.lore", "item.kit_custom.fusionMan.lore");
+	}
+
+	public static String getStoredKey(ItemStack stack, String tag) {
+		String key = stack.getTagCompound().getString(tag);
+		String current = LEGACY_STORED_KEYS.get(key);
+		return current != null ? current : key;
+	}
 
 
 	/**

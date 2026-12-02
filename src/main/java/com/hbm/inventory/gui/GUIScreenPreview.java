@@ -59,7 +59,7 @@ public class GUIScreenPreview extends GuiScreen {
 
 		String nameString = Item.itemRegistry.getNameForObject(preview.getItem()) + ", " + preview.getItemDamage();
 		String zoomString = I18nUtil.resolveKey("gui.preview.zoom", zoom);
-		String scaleString = I18nUtil.resolveKey("gui.preview.windows_scale", res.getScaleFactor());
+		String scaleString = I18nUtil.resolveKey("gui.preview.windowsScale", res.getScaleFactor());
 
 		GL11.glPushMatrix();
 		GL11.glScaled(0.5, 0.5, 1);

@@ -33,9 +33,9 @@ public class ItemBattery extends Item implements IBatteryItem {
 		if(itemstack.hasTagCompound())
 			charge = getCharge(itemstack);
 
-		list.add(I18nUtil.resolveKey("item.battery.energy", BobMathUtil.getShortNumber(charge), BobMathUtil.getShortNumber(maxCharge)));
-		list.add(I18nUtil.resolveKey("item.battery.charge_rate", BobMathUtil.getShortNumber(chargeRate)));
-		list.add(I18nUtil.resolveKey("item.battery.discharge_rate", BobMathUtil.getShortNumber(dischargeRate)));
+		list.add(I18nUtil.resolveKey("item.battery.energy", BobMathUtil.getShortNumber(charge), BobMathUtil.getShortNumber(maxCharge) + "HE"));
+		list.add(I18nUtil.resolveKey("item.battery.chargeRate", BobMathUtil.getShortNumber(chargeRate) + "HE/t"));
+		list.add(I18nUtil.resolveKey("item.battery.dischargeRate", BobMathUtil.getShortNumber(dischargeRate) + "HE/t"));
 	}
 
 	public void chargeBattery(ItemStack stack, long i) {

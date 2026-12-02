@@ -1,5 +1,6 @@
 package com.hbm.inventory.gui;
 
+import com.hbm.util.i18n.I18nUtil;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -114,13 +115,13 @@ public class GUITrackingRadar extends GuiInfoContainer {
 		
 		// no mode
 		if(tracking.mode < 0) {
-			this.fontRendererObj.drawString("No mode selected", 48, 22, 0x00ff00);
+			this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.tracking_radar.noMode"), 48, 22, 0x00ff00);
 			
 		// primary
 		} else if(tracking.mode == 0) {
 			
 			if(tracking.knownSats.isEmpty()) {
-				this.fontRendererObj.drawString("No known satellites", 48, 22, 0x00ff00);
+				this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.tracking_radar.noSats"), 48, 22, 0x00ff00);
 				
 			} else for(int k = 0; k < 7; k++) {
 				int index = k + scrollIndex;
@@ -147,11 +148,11 @@ public class GUITrackingRadar extends GuiInfoContainer {
 			}
 		// secondary
 		} else if(tracking.mode == 1) {
-			this.fontRendererObj.drawString("Secondary tracking radar", 48, 22, 0x00ff00);
+			this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.tracking_radar.secondary"), 48, 22, 0x00ff00);
 			
 		// tertiary
 		} else if(tracking.mode == 2) {
-			this.fontRendererObj.drawString("Tertiary tracking radar", 48, 22, 0x00ff00);
+			this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.tracking_radar.tertiary"), 48, 22, 0x00ff00);
 		}
 	}
 

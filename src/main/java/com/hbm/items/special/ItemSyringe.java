@@ -395,7 +395,7 @@ public class ItemSyringe extends Item {
 		}
 		if(this == ModItems.syringe_metal_super) {
 			list.add(I18nUtil.resolveKey("item.syringe.healing", 25));
-			list.add(I18nUtil.resolveKey("item.syringe_metal_super.side_effect"));
+			list.add(I18nUtil.resolveKey("item.syringe_metal_super.sideEffect"));
 		}
 		if(this == ModItems.syringe_poison) {
 			list.add(I18nUtil.resolveKey("item.syringe_poison.warning"));
@@ -406,13 +406,13 @@ public class ItemSyringe extends Item {
 			}
 		}
 		if(this == ModItems.radaway) {
-			list.add(I18nUtil.resolveKey("item.radaway.removal", 140));
+			list.add(I18nUtil.resolveKey("item.radaway.removal", "140 RAD"));
 		}
 		if(this == ModItems.radaway_strong) {
-			list.add(I18nUtil.resolveKey("item.radaway.removal", 350));
+			list.add(I18nUtil.resolveKey("item.radaway.removal", "350 RAD"));
 		}
 		if(this == ModItems.radaway_flush) {
-			list.add(I18nUtil.resolveKey("item.radaway.removal", 1000));
+			list.add(I18nUtil.resolveKey("item.radaway.removal", "1000 RAD"));
 		}
 		if(this == ModItems.syringe_taint) {
 			for(String line : I18nUtil.resolveKeyArray("item.syringe_taint.desc")) {
@@ -426,10 +426,10 @@ public class ItemSyringe extends Item {
 			list.add(I18nUtil.resolveKey("item.gas_mask_filter_mono.repair"));
 		}
 		if(this == ModItems.jetpack_tank) {
-			list.add(I18nUtil.resolveKey("item.jetpack_tank.refill"));
+			list.add(I18nUtil.resolveKey("item.jetpack_tank.refill", "1000mB"));
 		}
 		if(this == ModItems.lox_tank) {
-			list.add(I18nUtil.resolveKey("item.lox_tank.refill"));
+			list.add(I18nUtil.resolveKey("item.lox_tank.refill", "1000mB"));
 		}
 		if(this == ModItems.gun_kit_1) {
 			list.add(I18nUtil.resolveKey("item.gun_kit.repair", 10));

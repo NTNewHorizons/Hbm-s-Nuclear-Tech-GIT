@@ -20,9 +20,9 @@ import com.hbm.util.function.Function.FunctionSqrtFalling;
 public class CustomFuelModel {
 
 	public static enum Model {
-		WEIGHTED("Weighted Sum"),
-		DERIVED("Derived Stats"),
-		HYBRID("Hybrid");
+		WEIGHTED("desc.item.customFuel.model.weighted"),
+		DERIVED("desc.item.customFuel.model.derived"),
+		HYBRID("desc.item.customFuel.model.hybrid");
 
 		public final String title;
 		private Model(String title) { this.title = title; }

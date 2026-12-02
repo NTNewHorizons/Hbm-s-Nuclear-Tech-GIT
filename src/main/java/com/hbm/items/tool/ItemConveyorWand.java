@@ -97,8 +97,7 @@ public class ItemConveyorWand extends Item implements ILookOverlay {
 				list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey(super.getUnlocalizedName(stack) + ".vertical.desc"));
 			}
 		} else {
-			list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("desc.misc.hold_prefix") + EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("desc.misc.lshift_key") + EnumChatFormatting.DARK_GRAY
-					+ "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("misc.tooltip.more_info"));
+			list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.misc.moreInfo")));
 		}
 	}
 
@@ -208,9 +207,9 @@ public class ItemConveyorWand extends Item implements ILookOverlay {
 						player.inventoryContainer.detectAndSendChanges();
 					}
 
-					player.addChatMessage(new ChatComponentTranslation("chat.conveyor_wand.conveyor_built"));
+					player.addChatMessage(new ChatComponentTranslation("chat.conveyor_wand.built"));
 				} else if(constructCount == 0) {
-					player.addChatMessage(new ChatComponentTranslation("chat.conveyor_wand.insufficient_conveyors"));
+					player.addChatMessage(new ChatComponentTranslation("chat.conveyor_wand.notEnough"));
 				} else {
 					player.addChatMessage(new ChatComponentTranslation("chat.conveyor_wand.obstructed"));
 				}
@@ -511,7 +510,7 @@ public class ItemConveyorWand extends Item implements ILookOverlay {
 		Block block = world.getBlock(x, y, z);
 		if(block instanceof BlockConveyorBase) {
 			List<String> text = new ArrayList<>();
-			text.add(I18nUtil.resolveKey("item.conveyor_wand.break_line"));
+			text.add(I18nUtil.resolveKey("item.conveyor_wand.breakLine"));
 			ILookOverlay.printGeneric(event, I18nUtil.resolveKey(block.getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 		}
 	}

@@ -251,15 +251,15 @@ public class TileEntityMachineHTRNeo extends TileEntityCooledBase implements IPr
 	@Override
 	public void addErrors(List<String> errors) {
 		if(plasmaEnergySync < fuelCost) {
-			errors.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.htrneo.insufficient_plasma", BobMathUtil.getShortNumber(fuelCost)));
+			errors.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.htrneo.needPlasma", BobMathUtil.getShortNumber(fuelCost) + " TU"));
 		}
 
 		if(power < maxPower) {
-			errors.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.htrneo.insufficient_power"));
+			errors.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.common.noPower"));
 		}
 
 		if(!isCool()) {
-			errors.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.htrneo.coolant_failure"));
+			errors.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.htrneo.coolantFailure"));
 		}
 	}
 
