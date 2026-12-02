@@ -104,8 +104,7 @@ public class ItemModLens extends ItemArmorMod implements ISatChip {
 
 						if(b instanceof BlockRichOre && player.getRNG().nextInt(200) == 0) {
 							NTMMaterial mat = Mats.matById.get(((BlockRichOre) b).type.matId());
-							if(mat != null) mark(aX, seg, aZ, "item.tooltip.item_mod_lens.rich", mat.getUnlocalizedName(), 0x00ff00, player);
-							else mark(aX, seg, aZ, "item.tooltip.item_mod_lens.rich_ore", null, 0x00ff00, player);
+							mark(aX, seg, aZ, "item.tooltip.item_mod_lens.rich", mat != null ? mat.getUnlocalizedName() : null, 0x00ff00, player);
 							hits++;
 						}
 

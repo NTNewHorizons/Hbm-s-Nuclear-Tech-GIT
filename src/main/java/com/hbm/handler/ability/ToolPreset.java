@@ -30,13 +30,13 @@ public class ToolPreset {
 
 	public ChatComponentText getMessage() {
 		if(isNone()) {
-			return ChatBuilder.start("[").nextTranslation("chat.tool_preset.deactivated").next("]").colorAll(EnumChatFormatting.GOLD).flush();
+			return ChatBuilder.startTranslation("chat.tool_preset.deactivated").color(EnumChatFormatting.GOLD).flush();
 		}
 
 		boolean hasArea = areaAbility != IToolAreaAbility.NONE;
 		boolean hasHarvest = harvestAbility != IToolHarvestAbility.NONE;
 
-		ChatBuilder builder = ChatBuilder.start("[").nextTranslation("chat.tool_preset.enabled").next(" ");
+		ChatBuilder builder = ChatBuilder.startTranslation("chat.tool_preset.enabled").next(" ");
 
 		if(hasArea) {
 			builder.nextTranslation(areaAbility.getName());
@@ -59,8 +59,6 @@ public class ToolPreset {
 			builder.nextTranslation("tool.ability.delay");
 			builder.next(" (" + delayAbility + ")");
 		}
-
-		builder.next("]");
 
 		return builder.colorAll(EnumChatFormatting.YELLOW).flush();
 	}
