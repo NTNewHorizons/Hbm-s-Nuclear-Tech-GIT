@@ -262,10 +262,10 @@ public class BlockFluidBarrel extends BlockContainer implements ITooltipProvider
 		}
 
 		if(this == ModBlocks.barrel_dev) {
-			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "2,142,080,085"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.hot_fluids"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.strong_corrosives"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.store_antimatter"));
+			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "2,142,080,085mB"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.strongCorrosives"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.antimatter"));
 		}
 	}
 }
