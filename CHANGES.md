@@ -14,6 +14,7 @@
 - Added custom space-themed music, Bobmazon background music, and new music discs.
 - Added the can crate to the default Bobmazon item pool.
 - Remodeled and retextured the Electric Press.
+- Added the creative Infinite Fluid Barrel Placer.
 
 **World Generation and Progression**
 - Added depletable rich ore deposits with configurable richness, biome-based generation, and automated mining support.
@@ -64,3 +65,4 @@
 - Added automated publishing to the NTNH Maven repository.
 - Added automated line-ending normalization and validation.
 - Added multiblock machine documentation.
+- Fixed fluid level display and infinite fluid barrels overflowing on very large tanks.
