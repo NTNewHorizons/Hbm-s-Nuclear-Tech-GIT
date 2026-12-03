@@ -14,6 +14,7 @@
 - Added custom space-themed music, Bobmazon background music, and new music discs.
 - Added the can crate to the default Bobmazon item pool.
 - Remodeled and retextured the Electric Press.
+- Added the Dev Fluid Barrel with a shit ton of capacity.
 - Added the creative Infinite Fluid Barrel Placer.
 
 **World Generation and Progression**
