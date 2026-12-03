@@ -232,11 +232,11 @@ public class MachineSawmill extends BlockDummyable implements ILookOverlay, IToo
 		}
 
 		if(stirling.heat > 300) {
-			text.add(I18nUtil.resolveKey("overlay.sawmill.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
+			text.add(I18nUtil.resolveKey("overlay.common.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
 		}
 
 		if(!stirling.hasBlade) {
-			text.add(I18nUtil.resolveKey("overlay.sawmill.blade_missing", 0xff0000));
+			text.add(I18nUtil.resolveKey("overlay.sawmill.noBlade", 0xff0000));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

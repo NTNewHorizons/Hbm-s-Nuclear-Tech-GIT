@@ -130,19 +130,19 @@ public class CustomFuelCraftingHandler implements IRecipe {
 		CustomFuelMix burned = mix.burnUp(1D - enrichment);
 
 		if(MachineConfig.customFuelDirectVanilla()) {
-			ItemStack vanilla = CustomFuelSpent.closestVanilla(Reactor.RBMK, burned, stage);
+			ItemStack vanilla = CustomFuelSpent.closestVanilla(Reactor.RBMK, mix, stage);
 			if(vanilla == null) return CustomFuelSpent.waste(burned.fresh);
 			vanilla.stackSize = 8;
 			vanilla.setItemDamage(stage + xenon);
 			return vanilla;
 		}
 
-		ItemStack pellets = burned.divide(8).writeTo(new ItemStack(ModItems.custom_fuel_rbmk_pellet, 8, stage + xenon));
+		ItemStack pellets = CustomFuelSpent.writeFreshMix(burned.divide(8).writeTo(new ItemStack(ModItems.custom_fuel_rbmk_pellet, 8, stage + xenon)), mix.divide(8));
 		return pellets;
 	}
 
 	private ItemStack toVanilla(ItemStack spent) {
-		CustomFuelMix mix = CustomFuelMix.fromStack(spent);
+		CustomFuelMix mix = CustomFuelSpent.freshMixOf(spent);
 		Reactor reactor = CustomFuelSpent.reactorOf(spent.getItem());
 		if(mix == null || reactor == null) return null;
 		int meta = ItemRBMKPellet.rectify(spent.getItemDamage());

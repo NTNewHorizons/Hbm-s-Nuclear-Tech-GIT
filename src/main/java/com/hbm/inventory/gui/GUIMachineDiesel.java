@@ -36,15 +36,14 @@ public class GUIMachineDiesel extends GuiInfoContainer {
 		diesel.tank.renderTankInfo(this, mouseX, mouseY, guiLeft + 35, guiTop + 69 - 52, 16, 52);
 		this.drawElectricityInfo(this, mouseX, mouseY, guiLeft + 141, guiTop + 69 - 52, 16, 52, diesel.power, diesel.powerCap);
 
-		String[] text = new String[] { I18nUtil.resolveKey("gui.diesel.consumption_label"),
+		String[] text = new String[] { I18nUtil.resolveKey("gui.diesel.consumption"),
 				"  1 mB/t",
 				"  20 mB/s",
-				I18nUtil.resolveKey("gui.diesel.constant_consumption") };
+				I18nUtil.resolveKey("gui.diesel.constantConsumption") };
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 8, guiTop + 36, 16, 16, guiLeft, guiTop + 36 + 16, text);
 
 		if(!diesel.hasAcceptableFuel()) {
-			String[] text2 = new String[] { I18nUtil.resolveKey("gui.diesel.invalid_fuel"),
-					I18nUtil.resolveKey("gui.diesel.invalid_fuel_detail") };
+			String[] text2 = I18nUtil.resolveKeyArray("gui.diesel.invalidFuel");
 			this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 8, guiTop + 36 + 32, 16, 16, guiLeft, guiTop + 36 + 16 + 32, text2);
 		}
 	}

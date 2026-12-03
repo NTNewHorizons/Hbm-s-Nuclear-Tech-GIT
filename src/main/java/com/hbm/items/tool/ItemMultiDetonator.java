@@ -24,11 +24,11 @@ public class ItemMultiDetonator extends Item {
 
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
-		list.add(I18nUtil.resolveKey("item.multi_detonator.add_position"));
+		list.add(I18nUtil.resolveKey("item.multi_detonator.addPosition"));
 		for(String line : I18nUtil.resolveKeyArray("item.detonator.desc")) {
 			list.add(line);
 		}
-		list.add(I18nUtil.resolveKey("item.multi_detonator.clear_positions"));
+		list.add(I18nUtil.resolveKey("item.multi_detonator.clearPositions"));
 
 		if(itemstack.getTagCompound() == null || getLocations(itemstack) == null) {
 			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("desc.misc.noPos"));
@@ -56,7 +56,7 @@ public class ItemMultiDetonator extends Item {
 				player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 						.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 						.next("] ").color(EnumChatFormatting.DARK_AQUA)
-						.nextTranslation("chat.multi_detonator.position_added").color(EnumChatFormatting.GREEN).flush());
+						.nextTranslation("chat.multi_detonator.positionAdded").color(EnumChatFormatting.GREEN).flush());
 			}
 
 			world.playSoundAtEntity(player, NTMSounds.TECH_BOOP, 2.0F, 1.0F);
@@ -112,7 +112,7 @@ public class ItemMultiDetonator extends Item {
 					player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 							.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 							.next("] ").color(EnumChatFormatting.DARK_AQUA)
-							.nextTranslation("chat.multi_detonator.2", succ, locs[0].length).color(EnumChatFormatting.YELLOW).flush());
+							.nextTranslation("chat.multi_detonator.triggered", succ, locs[0].length).color(EnumChatFormatting.YELLOW).flush());
 				}
 
 			} else {
@@ -127,7 +127,7 @@ public class ItemMultiDetonator extends Item {
 					player.addChatMessage(ChatBuilder.start("[").color(EnumChatFormatting.DARK_AQUA)
 							.nextTranslation(this.getUnlocalizedName() + ".name").color(EnumChatFormatting.DARK_AQUA)
 							.next("] ").color(EnumChatFormatting.DARK_AQUA)
-							.nextTranslation("chat.multi_detonator.locations_cleared").color(EnumChatFormatting.RED).flush());
+							.nextTranslation("chat.multi_detonator.locationsCleared").color(EnumChatFormatting.RED).flush());
 				}
 			}
 		}

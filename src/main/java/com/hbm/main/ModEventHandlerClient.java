@@ -41,6 +41,8 @@ import com.hbm.inventory.gui.LoadingScreenRendererNT;
 import com.hbm.items.ItemCustomLore;
 import com.hbm.items.ModItems;
 import com.hbm.items.armor.*;
+import com.hbm.items.armor.JetpackPart.EnumJetpackPart;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.machine.ItemDepletedFuel;
 import com.hbm.items.machine.ItemFluidDuct;
 import com.hbm.items.machine.ItemRBMKPellet;
@@ -492,8 +494,15 @@ public class ModEventHandlerClient {
 		if(stack.getItem() instanceof JetpackFueledBase) {
 			JetpackFueledBase jetpack = (JetpackFueledBase) stack.getItem();
 			float fuel = (float) JetpackFueledBase.getFuel(stack) / jetpack.maxFuel;
-
 			bars.add(new Tuple.Pair<Float, Integer>(fuel, jetpack.fuel.getColor()));
+		}
+
+		if(stack.getItem() instanceof JetpackModular) {
+			EnumJetpackPart tank = JetpackModular.getInstalledTank(stack);
+			if(tank != null) {
+				float fuel = (float) JetpackModular.getFuel(stack) / Math.max(JetpackModular.getMaxFuel(stack), 1);
+				bars.add(new Tuple.Pair<Float, Integer>(fuel, tank.tankType.getColor()));
+			}
 		}
 
 		return bars;
@@ -701,7 +710,10 @@ public class ModEventHandlerClient {
 
 			//because armor that isn't ItemArmor doesn't render at all
 			if(armor != null && armor.getItem() instanceof JetpackBase) {
-				((ItemArmorMod)armor.getItem()).modRender(event, armor);
+				((ItemArmorMod) armor.getItem()).modRender(event, armor);
+			}
+			if(armor != null && armor.getItem() instanceof JetpackModular) {
+				((ItemArmorMod) armor.getItem()).modRender(event, armor);
 			}
 
 			if(armor != null && armor.getItem() instanceof ItemModHeavyBoots) {
@@ -823,10 +835,10 @@ public class ModEventHandlerClient {
 		ItemStack stack = event.itemStack;
 		List<String> list = event.toolTip;
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_NAME_KEY) && !list.isEmpty()) {
-			list.set(0, I18nUtil.resolveKey(stack.getTagCompound().getString(I18nUtil.ITEM_NAME_KEY)));
+			list.set(0, I18nUtil.resolveKey(I18nUtil.getStoredKey(stack, I18nUtil.ITEM_NAME_KEY)));
 		}
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_LORE_KEY)) {
-			String[] lore = I18nUtil.resolveKeyArray(stack.getTagCompound().getString(I18nUtil.ITEM_LORE_KEY));
+			String[] lore = I18nUtil.resolveKeyArray(I18nUtil.getStoredKey(stack, I18nUtil.ITEM_LORE_KEY));
 			for(int i = lore.length - 1; i >= 0; i--) list.add(1, EnumChatFormatting.DARK_PURPLE + "" + EnumChatFormatting.ITALIC + lore[i]);
 		}
 
@@ -845,9 +857,7 @@ public class ModEventHandlerClient {
 				}
 			} else {
 
-				list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC +I18nUtil.resolveKey("gui.armor_mod.hold") +
-						EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.lshift") +
-						EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.protection_hint"));
+				list.add(I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.item.armorMod.protection")));
 			}
 		}
 
@@ -861,13 +871,11 @@ public class ModEventHandlerClient {
 
 			if(!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && !(Minecraft.getMinecraft().currentScreen instanceof GUIArmorTable)) {
 
-				list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC +I18nUtil.resolveKey("gui.armor_mod.hold") +
-						EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.lshift") +
-						EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.mods_hint"));
+				list.add(I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.item.armorMod.display")));
 
 			} else {
 
-				list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.armor_mod.mods"));
+				list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.mods"));
 
 				ItemStack[] mods = ArmorModHandler.pryMods(stack);
 
@@ -888,7 +896,7 @@ public class ModEventHandlerClient {
 			List<String> names = ItemStackUtil.getOreDictNames(stack);
 
 			if(names.size() > 0) {
-				list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("desc.misc.ore_dict"));
+				list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("desc.misc.oreDict"));
 				for(String s : names) {
 					list.add(EnumChatFormatting.AQUA + " -" + s);
 				}
@@ -909,7 +917,7 @@ public class ModEventHandlerClient {
 				list.add(EnumChatFormatting.YELLOW + (rads2 + "RAD/s"));
 
 				if(stack.stackSize > 1) {
-					list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.armor_mod.stack", ((Math.floor(level * 1000 * stack.stackSize) / 1000) + "RAD/s")));
+					list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.stack", ((Math.floor(level * 1000 * stack.stackSize) / 1000) + "RAD/s")));
 				}
 			}
 		}
@@ -926,10 +934,10 @@ public class ModEventHandlerClient {
 					list.add("");
 
 				if(entry.entry == EnumEntryType.ADD)
-					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("misc.tooltip.nuke_stage", entry.value, entry.type));
+					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.nukeStage", entry.value, entry.type));
 
 				if(entry.entry == EnumEntryType.MULT)
-					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("misc.tooltip.nuke_multiplier", entry.value, entry.type));
+					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.nukeMultiplier", entry.value, entry.type));
 			}
 		}
 
@@ -944,7 +952,7 @@ public class ModEventHandlerClient {
 				qmawTimestamp = Clock.get_ms();
 			}
 		} catch(Exception ex) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("misc.tooltip.cannery_error", ex.getLocalizedMessage()));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.canneryError", ex.getLocalizedMessage()));
 		}
 
 		try {
@@ -955,7 +963,7 @@ public class ModEventHandlerClient {
 				canneryTimestamp = Clock.get_ms();
 			}
 		} catch(Exception ex) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("misc.tooltip.cannery_error", ex.getLocalizedMessage()));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.canneryError", ex.getLocalizedMessage()));
 		}
 
 		/*ItemStack copy = stack.copy();
@@ -1125,7 +1133,7 @@ public class ModEventHandlerClient {
 			}
 
 			if(ArmorUtil.isWearingEmptyMask(mc.thePlayer)) {
-				MainRegistry.proxy.displayTooltip(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.armor_mod.no_filter"), ServerProxy.ID_FILTER);
+				MainRegistry.proxy.displayTooltip(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.armor_mod.noFilter"), ServerProxy.ID_FILTER);
 			}
 
 			//prune other entities' muzzle flashes
@@ -1201,7 +1209,7 @@ public class ModEventHandlerClient {
 					ItemFluidDuct.class
 				);
 
-				String prefix = I18nUtil.resolveKey("gui.wiki_render.gun_prefix") + " ";
+				String prefix = I18nUtil.resolveKey("gui.wiki_render.gunPrefix") + " ";
 				//int gunScale = 16;
 				//int defaultScale = 1;
 				int slotScale = 16;

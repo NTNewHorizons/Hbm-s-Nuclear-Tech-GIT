@@ -16,6 +16,7 @@
 - Remodeled and retextured the Electric Press.
 - Added the Dev Fluid Barrel with a shit ton of capacity.
 - Added the creative Infinite Fluid Barrel Placer.
+- Added Moxer and Custom Nuclear Fuel
 
 **World Generation and Progression**
 - Added depletable rich ore deposits with configurable richness, biome-based generation, and automated mining support.
@@ -45,6 +46,7 @@
 - Expanded OpenComputers compatibility with additional recipes and component support.
 - Expanded ROR with Storage Drawers item info.
 - Added Special Mobs compatibility for creeper transformations.
+- Added Pam's Harvestcraft recipe compatibility
 
 **Gameplay and Quality of Life**
 - Added a tool modifier to add a configurable mining delay to instamine tools.

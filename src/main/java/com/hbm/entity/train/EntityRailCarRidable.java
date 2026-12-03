@@ -290,7 +290,7 @@ public abstract class EntityRailCarRidable extends EntityRailCarCargo {
 		/*text.add(I18nUtil.resolveKey("overlay.entity_rail_car_ridable.ltu", this.ltu));
 		text.add(I18nUtil.resolveKey("overlay.entity_rail_car_ridable.front", this.coupledFront));
 		text.add(I18nUtil.resolveKey("overlay.entity_rail_car_ridable.back", this.coupledBack));*/
-		text.add(I18nUtil.resolveKey("overlay.entity_rail_car_ridable.nearest_seat", this.getNearestSeat(MainRegistry.proxy.me())));
+		text.add(I18nUtil.resolveKey("overlay.rail_car.nearestSeat", this.getNearestSeat(MainRegistry.proxy.me())));
 		//ILookOverlay.printGeneric(event, this.getClass().getSimpleName() + " " + this.hashCode(), 0xffff00, 0x404000, text);
 	}
 }

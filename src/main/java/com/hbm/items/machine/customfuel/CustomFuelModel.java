@@ -20,9 +20,9 @@ import com.hbm.util.function.Function.FunctionSqrtFalling;
 public class CustomFuelModel {
 
 	public static enum Model {
-		WEIGHTED("Weighted Sum"),
-		DERIVED("Derived Stats"),
-		HYBRID("Hybrid");
+		WEIGHTED("desc.item.customFuel.model.weighted"),
+		DERIVED("desc.item.customFuel.model.derived"),
+		HYBRID("desc.item.customFuel.model.hybrid");
 
 		public final String title;
 		private Model(String title) { this.title = title; }
@@ -229,10 +229,10 @@ public class CustomFuelModel {
 
 		case DERIVED:
 			double q = potency(mix);
-			if(e < 0.2D) {
+			if(e > 0D && e < 0.2D) { // no fissile share: falls through to the per-isotope branch, which adds no terms
 				p.terms.add(new RBMKTerm(EnumBurnFunc.LOG_TEN, 20D * q * derivedLowScale(e, 0.1D), 1D));
 				p.heat = 0.65D * (0.8D + 0.2D * q);
-			} else if(e < 0.5D) {
+			} else if(e > 0D && e < 0.5D) {
 				p.terms.add(new RBMKTerm(EnumBurnFunc.SQUARE_ROOT, 35D * q * derivedLowScale(e, 0.35D), 1D));
 				p.heat = 0.85D * (0.8D + 0.2D * q);
 			} else {
@@ -305,7 +305,7 @@ public class CustomFuelModel {
 
 		case DERIVED:
 			double q = potency(mix);
-			if(e < 0.3D) {
+			if(e > 0D && e < 0.3D) { // no fissile share: no fission terms
 				p.terms.add(new FuncTerm(new FunctionLogarithmic(600D * q * derivedLowScale(e, 0.1D)).withDiv(2_500), 1D));
 				p.heat = 5D + 2.5D * (q - 1D);
 			} else {
@@ -343,9 +343,14 @@ public class CustomFuelModel {
 		public boolean breeding;
 	}
 
+	// share of the undiluted lifetime a ZIRNOX rod of this mix gets
+	public static double zirnoxLifetime(CustomFuelMix mix) {
+		return lifetime(mix, current() == Model.WEIGHTED ? 1D : HYBRID_ENRICHMENT_EXP);
+	}
+
 	public static ZirnoxProfile zirnox(CustomFuelMix mix, double depletion) {
 		Model model = current();
-		double lifetime = lifetime(mix, model == Model.WEIGHTED ? 1D : HYBRID_ENRICHMENT_EXP);
+		double lifetime = zirnoxLifetime(mix);
 		if(model == Model.HYBRID) mix = mix.withBreeding(depletion);
 
 		ZirnoxProfile p = new ZirnoxProfile();
@@ -450,7 +455,7 @@ public class CustomFuelModel {
 
 		case DERIVED:
 			double q = potency(mix);
-			if(e < 0.3D) {
+			if(e > 0D && e < 0.3D) { // no fissile share: no fission terms
 				p.burn.add(new FuncTerm(new FunctionSqrt(75D * q * derivedLowScale(e, 0.1D)), 1D));
 				p.heatEmission = 10D;
 			} else {

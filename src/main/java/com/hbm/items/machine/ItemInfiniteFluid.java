@@ -73,17 +73,17 @@ public class ItemInfiniteFluid extends Item implements net.minecraftforge.fluids
 		FluidType currentFluid = Fluids.fromID(stack.stackTagCompound.getInteger("fluid"));
 
 		if(currentFluid == Fluids.NONE) {
-			list.add(I18nUtil.resolveKey("item.infinite_fluid.low_pressure"));
+			list.add(I18nUtil.resolveKey("item.infinite_fluid.lowPressure"));
 		} else {
 			list.add(I18nUtil.resolveKey("item.infinite_fluid.incompatible"));
 		}
 
-		list.add(I18nUtil.resolveKey("item.infinite_fluid.required_table", type.getLocalizedName()));
+		list.add(I18nUtil.resolveKey("item.infinite_fluid.requiredTable", type.getLocalizedName()));
 
 		if(currentFluid == Fluids.NONE) {
-			list.add(I18nUtil.resolveKey("item.infinite_fluid.table_hint"));
+			list.add(I18nUtil.resolveKey("item.infinite_fluid.tableHint"));
 		} else {
-			list.add(I18nUtil.resolveKey("item.infinite_fluid.current_table", currentFluid.getLocalizedName()));
+			list.add(I18nUtil.resolveKey("item.infinite_fluid.currentTable", currentFluid.getLocalizedName()));
 		}
 	}
 
@@ -105,7 +105,7 @@ public class ItemInfiniteFluid extends Item implements net.minecraftforge.fluids
 
 	@Override
 	public int getCapacity(ItemStack stack) {
-		return this.amount;
+		return 0; // never takes fluid, a nonzero capacity makes foreign tanks drain into it and void the fluid
 	}
 
 	@Override

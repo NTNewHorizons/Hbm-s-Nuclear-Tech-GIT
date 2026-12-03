@@ -4,6 +4,7 @@ import com.hbm.entity.train.EntityRailCarBase;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.items.armor.ItemModShield;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.main.MainRegistry;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.PlayerInformPacket;
@@ -56,6 +57,9 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 
 	/** Latnern repair/destroy count */
 	public int reputation;
+	
+	/** Secret gun globs collected */
+	public int globsCollected = 0;
 
 	/** Hack for allowing ladders on multiblocks */
 	public boolean isOnLadder = false;
@@ -106,9 +110,9 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 					this.enableBackpack = !this.enableBackpack;
 
 					if(this.enableBackpack)
-						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.jetpack_on").color(EnumChatFormatting.GREEN).flush(), MainRegistry.proxy.ID_JETPACK, 1000), (EntityPlayerMP) player);
+						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.jetpackOn").color(EnumChatFormatting.GREEN).flush(), MainRegistry.proxy.ID_JETPACK, 1000), (EntityPlayerMP) player);
 					else
-						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.jetpack_off").color(EnumChatFormatting.RED).flush(), MainRegistry.proxy.ID_JETPACK, 1000), (EntityPlayerMP) player);
+						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.jetpackOff").color(EnumChatFormatting.RED).flush(), MainRegistry.proxy.ID_JETPACK, 1000), (EntityPlayerMP) player);
 				}
 			}
 			if (key == EnumKeybind.TOGGLE_MAGNET){
@@ -116,9 +120,9 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 					this.enableMagnet = !this.enableMagnet;
 
 					if(this.enableMagnet)
-						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.magnet_on").color(EnumChatFormatting.GREEN).flush(), MainRegistry.proxy.ID_MAGNET, 1000), (EntityPlayerMP) player);
+						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.magnetOn").color(EnumChatFormatting.GREEN).flush(), MainRegistry.proxy.ID_MAGNET, 1000), (EntityPlayerMP) player);
 					else
-						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.magnet_off").color(EnumChatFormatting.RED).flush(), MainRegistry.proxy.ID_MAGNET, 1000), (EntityPlayerMP) player);
+						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.magnetOff").color(EnumChatFormatting.RED).flush(), MainRegistry.proxy.ID_MAGNET, 1000), (EntityPlayerMP) player);
 				}
 			}
 			if(key == EnumKeybind.TOGGLE_HEAD) {
@@ -127,9 +131,9 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 					this.enableHUD = !this.enableHUD;
 
 					if(this.enableHUD)
-						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.hud_on").color(EnumChatFormatting.GREEN).flush(), MainRegistry.proxy.ID_HUD, 1000), (EntityPlayerMP) player);
+						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.hudOn").color(EnumChatFormatting.GREEN).flush(), MainRegistry.proxy.ID_HUD, 1000), (EntityPlayerMP) player);
 					else
-						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.hud_off").color(EnumChatFormatting.RED).flush(), MainRegistry.proxy.ID_HUD, 1000), (EntityPlayerMP) player);
+						PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.toggle.hudOff").color(EnumChatFormatting.RED).flush(), MainRegistry.proxy.ID_HUD, 1000), (EntityPlayerMP) player);
 				}
 			}
 
@@ -140,6 +144,13 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 					if(player.ridingEntity != null && player.ridingEntity instanceof EntityRailCarBase && player.ridingEntity instanceof IGUIProvider) {
 						FMLNetworkHandler.openGui(player, MainRegistry.instance, 0, player.worldObj, player.ridingEntity.getEntityId(), 0, 0);
 					}
+				}
+			}
+
+			if(key == EnumKeybind.CYCLE_JETPACK) {
+
+				if(!player.worldObj.isRemote) {
+					JetpackModular.onCycleKeybind((EntityPlayerMP) player);
 				}
 			}
 		}
@@ -240,6 +251,7 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 		props.setBoolean("hasWarped", hasWarped);
 		props.setInteger("lastDimension", lastDimension);
 		props.setInteger("maskManTimer", maskManTimer);
+		props.setInteger("globsCollected", globsCollected);
 
 		nbt.setTag("HbmPlayerProps", props);
 	}
@@ -262,6 +274,7 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 			this.hasWarped = props.getBoolean("hasWarped");
 			this.lastDimension = props.getInteger("lastDimension");
 			this.maskManTimer = props.getInteger("maskManTimer");
+			this.globsCollected = props.getInteger("globsCollected");
 		}
 	}
 }

@@ -27,21 +27,20 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.IFluidContainerItem;
 
 import api.ntm1of90.compat.fluid.registry.FluidMappingRegistry;
 
-public class ItemFluidIDMulti extends Item implements IItemFluidIdentifier, IItemControlReceiver, IGUIProvider, IFluidContainerItem {
+public class ItemFluidIDMulti extends Item implements IItemFluidIdentifier, IItemControlReceiver, IGUIProvider {
 
 	IIcon overlayIcon;
 
 	/**
-	 * Forge fluid bridge: lets AE2 (ae2fc filter/partition slots via Util.getFluidFromItem),
-	 * pipes and other machines read the identifier's primary fluid directly from the item.
+	 * The identifier's primary fluid as a Forge fluid, for filter slots (AE2, AE2FC) through NEI's StackInfo,
+	 * see IdentifierFluidStringifyHandler. The identifier is deliberately not an IFluidContainerItem:
+	 * container logic (ME terminal quick transfer, foreign tanks) would take this fluid without draining anything.
 	 */
-	@Override
-	public FluidStack getFluid(ItemStack stack) {
-		if(stack == null || stack.getItem() != this) return null;
+	public static FluidStack getForgeFluid(ItemStack stack) {
+		if(stack == null || !(stack.getItem() instanceof ItemFluidIDMulti)) return null;
 		FluidType type = getType(stack, true);
 		if(type == null || type == Fluids.NONE || type.hasNoID()) return null;
 		net.minecraftforge.fluids.Fluid fluid = FluidMappingRegistry.getForgeFluid(type);
@@ -49,21 +48,6 @@ public class ItemFluidIDMulti extends Item implements IItemFluidIdentifier, IIte
 		FluidDebug.event("identifier.getfluid|" + type.getName(),
 			() -> "IDENTIFIER primary=" + FluidDebug.describe(type) + " -> " + FluidDebug.describeForgeStack(result) + " requested by " + FluidDebug.callerHint());
 		return result;
-	}
-
-	@Override
-	public int getCapacity(ItemStack stack) {
-		return 0; // read-only
-	}
-
-	@Override
-	public int fill(ItemStack stack, FluidStack resource, boolean doFill) {
-		return 0; // identifier is read-only
-	}
-
-	@Override
-	public FluidStack drain(ItemStack stack, int maxDrain, boolean doDrain) {
-		return null; // identifier is read-only
 	}
 
 	@Override
@@ -109,7 +93,7 @@ public class ItemFluidIDMulti extends Item implements IItemFluidIdentifier, IIte
 		}
 		if(data.hasKey("bookmarks")) {
 			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
-			stack.stackTagCompound.setTag("bookmarks", data.getTag("bookmarks"));
+			stack.stackTagCompound.setIntArray("bookmarks", data.getIntArray("bookmarks"));
 		}
 		
 		updateMeta(stack);

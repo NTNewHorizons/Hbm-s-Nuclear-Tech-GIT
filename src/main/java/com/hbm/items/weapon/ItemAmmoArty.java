@@ -102,32 +102,32 @@ public class ItemAmmoArty extends Item {
 		switch(stack.getItemDamage()) {
 		case NORMAL:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 10));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 3));
-			list.add(b + I18nUtil.resolveKey("item.ammo_arty.preserves_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 3));
+			list.add(b + I18nUtil.resolveKey("item.ammo_arty.keepsBlocks"));
 			break;
 		case CLASSIC:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 15));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 5));
-			list.add(b + I18nUtil.resolveKey("item.ammo_arty.preserves_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 5));
+			list.add(b + I18nUtil.resolveKey("item.ammo_arty.keepsBlocks"));
 			break;
 		case EXPLOSIVE:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 15));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 3));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 3));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		case PHOSPHORUS:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 10));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 3));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 3));
 			list.add(r + I18nUtil.resolveKey("item.ammo_arty.phosphorus"));
-			list.add(b + I18nUtil.resolveKey("item.ammo_arty.preserves_blocks"));
+			list.add(b + I18nUtil.resolveKey("item.ammo_arty.keepsBlocks"));
 			break;
 		case PHOSPHORUS_MULTI:
 			list.add(r + I18nUtil.resolveKey("item.ammo_arty.splits", 10));
 			break;
 		case MINI_NUKE:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 20));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.nuclear_damage"));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.nuclearDamage"));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		case MINI_NUKE_MULTI:
 			list.add(r + I18nUtil.resolveKey("item.ammo_arty.splits", 5));

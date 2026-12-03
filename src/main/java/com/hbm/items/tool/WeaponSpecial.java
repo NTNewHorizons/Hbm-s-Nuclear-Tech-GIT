@@ -279,9 +279,9 @@ public class WeaponSpecial extends ItemSword {
 		}
 		if(this == ModItems.memespoon) {
 			list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("item.memespoon.level"));
-			list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("item.memespoon.airborne_crits"));
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.memespoon.firing_speed"));
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.memespoon.no_random_crits"));
+			list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("item.memespoon.airborneCrits"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.memespoon.firingSpeed"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.memespoon.noRandomCrits"));
 		}
 
 		if(this == ModItems.wood_gavel) {

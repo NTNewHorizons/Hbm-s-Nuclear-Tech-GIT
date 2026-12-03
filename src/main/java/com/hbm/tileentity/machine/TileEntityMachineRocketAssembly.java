@@ -19,6 +19,7 @@ import com.hbm.saveddata.satellites.XSatelliteRegistry;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.util.BobMathUtil;
+import com.hbm.util.i18n.I18nUtil;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -167,7 +168,7 @@ public class TileEntityMachineRocketAssembly extends TileEntityMachineBase imple
 			}
 
 			if(platformFailed) {
-				rocket.addIssue(EnumChatFormatting.RED + "VAB ceiling too low ");
+				rocket.addIssue(EnumChatFormatting.RED + "overlay.rocket_struct.ceiling_too_low");
 			}
 
 			networkPackNT(250);
@@ -223,6 +224,12 @@ public class TileEntityMachineRocketAssembly extends TileEntityMachineBase imple
 	@Override
 	public void deserialize(ByteBuf buf) {
 		rocket = RocketStruct.readFromByteBuffer(buf);
+		for(int i = 0; i < rocket.extraIssues.size(); i++) {
+			String issue = rocket.extraIssues.get(i);
+			int keyStart = 0;
+			while(keyStart + 1 < issue.length() && issue.charAt(keyStart) == '\u00a7') keyStart += 2;
+			if(keyStart < issue.length()) rocket.extraIssues.set(i, issue.substring(0, keyStart) + I18nUtil.resolveKey(issue.substring(keyStart)));
+		}
 	}
 
 	@Override

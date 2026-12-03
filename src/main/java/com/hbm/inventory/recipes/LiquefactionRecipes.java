@@ -98,8 +98,9 @@ public class LiquefactionRecipes extends SerializableRecipe {
 		if(almond != null) recipes.put(new ComparableStack(almond), new FluidStack(Fluids.MILK, 250));
 
 		/* oily crops can be liquefied into seed oil, nuts yield more */
-		for(String crop : CompatHarvestcraft.OIL_NUTS) putIfAbsent(crop, new FluidStack(Fluids.SUNFLOWEROIL, 200));
-		for(String crop : CompatHarvestcraft.OIL_SEEDS) putIfAbsent(crop, new FluidStack(Fluids.SUNFLOWEROIL, 100));
+		// also per item: getOutput tries an item's dictionary names in ID order, and listAllfruit (olive, avocado, coconut) comes first
+		for(String crop : CompatHarvestcraft.OIL_NUTS) { putIfAbsent(crop, new FluidStack(Fluids.SUNFLOWEROIL, 200)); putItemsIfAbsent(crop, new FluidStack(Fluids.SUNFLOWEROIL, 200)); }
+		for(String crop : CompatHarvestcraft.OIL_SEEDS) { putIfAbsent(crop, new FluidStack(Fluids.SUNFLOWEROIL, 100)); putItemsIfAbsent(crop, new FluidStack(Fluids.SUNFLOWEROIL, 100)); }
 		for(String name : CompatHarvestcraft.OIL_SEED_ITEMS) {
 			Item seed = CompatHarvestcraft.item(name);
 			if(seed != null) recipes.put(new ComparableStack(seed), new FluidStack(Fluids.SUNFLOWEROIL, 100));
@@ -108,6 +109,14 @@ public class LiquefactionRecipes extends SerializableRecipe {
 
 	private static void putIfAbsent(String dict, FluidStack out) {
 		if(!recipes.containsKey(dict)) recipes.put(dict, out);
+	}
+
+	private static void putItemsIfAbsent(String dict, FluidStack out) {
+		for(ItemStack stack : OreDictionary.getOres(dict)) {
+			if(stack == null || stack.getItem() == null) continue;
+			ComparableStack comp = new ComparableStack(stack.getItem(), 1, stack.getItemDamage());
+			if(!recipes.containsKey(comp)) recipes.put(comp, out);
+		}
 	}
 
 	public static FluidStack getOutput(ItemStack stack) {

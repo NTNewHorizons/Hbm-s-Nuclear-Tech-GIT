@@ -6,6 +6,7 @@ import java.util.List;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.blocks.IPersistentInfoProvider;
+import com.hbm.blocks.ITooltipProvider;
 import com.hbm.entity.projectile.EntityBombletZeta;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
@@ -39,7 +40,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent.Pre;
 import net.minecraftforge.common.util.ForgeDirection;
 import com.hbm.util.i18n.I18nUtil;
 
-public class MachineFluidTank extends BlockDummyable implements IPersistentInfoProvider, IToolable, ILookOverlay {
+public class MachineFluidTank extends BlockDummyable implements ITooltipProvider, IPersistentInfoProvider, IToolable, ILookOverlay {
 
 	public MachineFluidTank(Material mat) {
 		super(mat);
@@ -97,7 +98,7 @@ public class MachineFluidTank extends BlockDummyable implements IPersistentInfoP
 
 				tank.tank.setTankType(type);
 				tank.markDirty();
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 				}
 			}
 			return true;
@@ -205,5 +206,14 @@ public class MachineFluidTank extends BlockDummyable implements IPersistentInfoP
 	@SideOnly(Side.CLIENT)
 	public void printHook(Pre event, World world, int x, int y, int z) {
 		IRepairable.addGenericOverlay(event, world, x, y, z, this);
+	}
+
+	@Override
+	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
+		list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "256,000mB"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.corrosives"));
+		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("tile.tooltip.no_strong_corrosives"));
+		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("desc.misc.tank.noAntimatter"));
 	}
 }

@@ -14,7 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -40,7 +40,7 @@ public class NetworkPlacer {
 		if(player.isSneaking()) {
 			if(!hasPending(stack)) return false;
 			clearPending(stack);
-			if(world.isRemote) player.addChatMessage(new ChatComponentText("Selection cleared"));
+			if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.cleared"));
 			return true;
 		}
 
@@ -61,7 +61,7 @@ public class NetworkPlacer {
 			nbt.setInteger("nw_itemFluid", fluid);
 			nbt.setInteger("nw_meta", meta);
 
-			if(world.isRemote) player.addChatMessage(new ChatComponentText("Start set"));
+			if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.startSet"));
 			return true;
 		}
 
@@ -83,7 +83,7 @@ public class NetworkPlacer {
 			List<BlockPos> path = calcRoute(world, sx, sy, sz, end.getX(), end.getY(), end.getZ(), 0);
 
 			if(path == null) {
-				player.addChatMessage(new ChatComponentText("Cannot build here"));
+				player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.cannotBuild"));
 				return true;
 			}
 
@@ -93,18 +93,18 @@ public class NetworkPlacer {
 				if(!player.canPlayerEdit(pos.getX(), pos.getY(), pos.getZ(), sSide, stack)
 						|| !world.blockExists(pos.getX(), pos.getY(), pos.getZ())
 						|| !world.canPlaceEntityOnSide(block, pos.getX(), pos.getY(), pos.getZ(), false, sSide, player, stack)) {
-					player.addChatMessage(new ChatComponentText("Cannot build here"));
+					player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.cannotBuild"));
 					return true;
 				}
 				if(!world.getBlock(pos.getX(), pos.getY(), pos.getZ()).isReplaceable(world, pos.getX(), pos.getY(), pos.getZ())) {
-					player.addChatMessage(new ChatComponentText("Obstructed, build cancelled"));
+					player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.obstructed"));
 					return true;
 				}
 				needed++;
 			}
 
 			if(needed > max) {
-				player.addChatMessage(new ChatComponentText("Not enough blocks, build cancelled"));
+				player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.notEnough"));
 				return true;
 			}
 
@@ -120,7 +120,7 @@ public class NetworkPlacer {
 			if(needed > 0) {
 				consume(player, stack, needed);
 				player.inventory.markDirty();
-				player.addChatMessage(new ChatComponentText("Placed " + needed + " block(s)"));
+				player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.placed", needed));
 			}
 		}
 

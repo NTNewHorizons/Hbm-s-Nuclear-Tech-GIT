@@ -261,7 +261,7 @@ public class FluidTank implements Cloneable {
 			list.add(("" + (fluid) + "/" + (maxFluid) + "mB"));
 
 			if(this.pressure != 0) {
-				list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.fluid_tank.pressure", this.pressure));
+				list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.fluid_tank.pressure", this.pressure + "PU"));
 				list.add(((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_RED)) + I18nUtil.resolveKey("item.fluid_tank.pressurized"));
 			}
 

@@ -42,7 +42,7 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
 
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
-		list.add(EnumChatFormatting.BLUE + I18nUtil.resolveKey("item.armor_no9.damage_threshold"));
+		list.add(EnumChatFormatting.BLUE + I18nUtil.resolveKey("item.armor_no9.damageThreshold"));
 		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.armor_no9.breathing"));
 	}
 

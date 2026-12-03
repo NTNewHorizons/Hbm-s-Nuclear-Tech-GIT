@@ -18,7 +18,7 @@ public class CommandReapNetworks extends CommandBase {
 
 	@Override
 	public String getCommandUsage(ICommandSender sender) {
-		return "commands.reap_networks.ntmreapnetworks";
+		return "commands.reap_networks.usage";
 	}
 
 	@Override
@@ -35,7 +35,7 @@ public class CommandReapNetworks extends CommandBase {
 			UniNodespace.activeNodeNets.clear();
 			UniNodespace.worlds.clear();
 
-			sender.addChatMessage(new ChatComponentTranslation("commands.reap_networks.nodespace_cleared").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.reap_networks.cleared").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 
 		} catch(Exception ex) {
 			sender.addChatMessage(ChatBuilder.start("----------------------------------").color(EnumChatFormatting.GRAY).flush());

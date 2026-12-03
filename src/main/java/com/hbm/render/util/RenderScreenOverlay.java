@@ -389,19 +389,7 @@ public class RenderScreenOverlay {
 			color = 0xAA0000;
 		}
 
-		if(minutes < 10) {
-			if(seconds < 10) {
-				Minecraft.getMinecraft().fontRenderer.drawString(I18nUtil.resolveKey("gui.hud.impact_time3", hours, minutes, seconds), left, top, color);
-			} else {
-				Minecraft.getMinecraft().fontRenderer.drawString(I18nUtil.resolveKey("gui.hud.impact_time2", hours, minutes, seconds), left, top, color);
-			}
-		} else {
-			if(seconds < 10) {
-				Minecraft.getMinecraft().fontRenderer.drawString(I18nUtil.resolveKey("gui.hud.impact_time1", hours, minutes, seconds), left, top, color);
-			} else {
-				Minecraft.getMinecraft().fontRenderer.drawString(I18nUtil.resolveKey("gui.hud.impact_time", hours, minutes, seconds), left, top, color);
-			}
-		}
+		Minecraft.getMinecraft().fontRenderer.drawString(I18nUtil.resolveKey("gui.hud.impactTime", hours, String.format("%02d", minutes), String.format("%02d", seconds)), left, top, color);
 
 		GL11.glEnable(GL11.GL_BLEND);
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

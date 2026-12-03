@@ -58,8 +58,8 @@ public class ItemPWRFuel extends ItemEnumMulti {
 		String color = EnumChatFormatting.GOLD + "";
 		String reset = EnumChatFormatting.RESET + "";
 
-		list.add(color + I18nUtil.resolveKey("item.pwr_fuel.heat", reset, num.heatEmission));
+		list.add(color + I18nUtil.resolveKey("item.pwr_fuel.heat", reset, num.heatEmission + " TU"));
 		list.add(color + I18nUtil.resolveKey("item.pwr_fuel.reaction", reset, num.function.getLabelForFuel()));
-		list.add(color + I18nUtil.resolveKey("item.pwr_fuel.fuel_type", reset, num.function.getDangerFromFuel()));
+		list.add(color + I18nUtil.resolveKey("item.pwr_fuel.fuelType", reset, num.function.getDangerFromFuel()));
 	}
 }

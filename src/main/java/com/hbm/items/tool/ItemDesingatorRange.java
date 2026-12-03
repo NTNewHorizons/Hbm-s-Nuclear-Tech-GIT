@@ -46,7 +46,7 @@ public class ItemDesingatorRange extends Item implements IDesignatorItem {
 			stack.stackTagCompound.setInteger("zCoord", z);
 
 			if(world.isRemote) {
-				player.addChatMessage(new ChatComponentTranslation("chat.designator_range.position_set", x, z));
+				player.addChatMessage(new ChatComponentTranslation("chat.designator_range.posSet", x, z));
 			}
 
 			world.playSoundAtEntity(player, NTMSounds.TECH_BLEEP, 1.0F, 1.0F);

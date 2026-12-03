@@ -20,7 +20,7 @@ public class HazardModifierCustomFuel extends HazardModifier {
 	public float modify(ItemStack stack, EntityLivingBase holder, float level) {
 		CustomFuelMix mix = ICustomFuelItem.currentMix(stack);
 		if(mix == null) return 0F;
-		if(blinding) return (mix.get(EnumCustomFuel.SA326) + mix.get(EnumCustomFuel.SA327)) / 72F * 5F;
+		if(blinding) return (mix.get(EnumCustomFuel.SA326) + mix.get(EnumCustomFuel.SA327)) / 72F * 50F;
 		return mix.getRadiation();
 	}
 }

@@ -1,24 +1,28 @@
 package com.hbm.blocks.machine;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.hbm.blocks.BlockDummyable;
+import com.hbm.blocks.IPersistentInfoProvider;
 import com.hbm.blocks.ITooltipProvider;
-import com.hbm.inventory.material.Mats.MaterialStack;
-import com.hbm.items.machine.ItemScraps;
+import com.hbm.items.machine.customfuel.CustomFuelMix;
+import com.hbm.items.machine.customfuel.EnumCustomFuel;
+import com.hbm.tileentity.IPersistentNBT;
 import com.hbm.tileentity.TileEntityProxyCombo;
 import com.hbm.tileentity.machine.TileEntityMoxer;
+import com.hbm.util.i18n.I18nUtil;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class MachineMoxer extends BlockDummyable implements ITooltipProvider {
+public class MachineMoxer extends BlockDummyable implements ITooltipProvider, IPersistentInfoProvider {
 
 	public MachineMoxer() {
 		super(Material.rock);
@@ -59,18 +63,17 @@ public class MachineMoxer extends BlockDummyable implements ITooltipProvider {
 	}
 
 	@Override
-	public void breakBlock(World world, int x, int y, int z, Block b, int i) {
+	public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int metadata, int fortune) {
+		return IPersistentNBT.getDrops(world, x, y, z, this);
+	}
 
-		TileEntity te = world.getTileEntity(x, y, z);
-
-		if(te instanceof TileEntityMoxer) {
-			TileEntityMoxer moxer = (TileEntityMoxer) te;
-			for(MaterialStack stack : moxer.buffer.toMaterials()) {
-				world.spawnEntityInWorld(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, ItemScraps.create(stack)));
-			}
+	@Override
+	public void addInformation(ItemStack stack, NBTTagCompound persistentTag, EntityPlayer player, List list, boolean ext) {
+		CustomFuelMix buffer = CustomFuelMix.fromNBT(persistentTag.getCompoundTag("buffer"));
+		if(buffer == null) return;
+		for(EnumCustomFuel fuel : EnumCustomFuel.values()) {
+			if(buffer.get(fuel) > 0) list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey(fuel.stack.getUnlocalizedName()) + ": " + 2 * buffer.get(fuel) + " mB");
 		}
-
-		super.breakBlock(world, x, y, z, b, i);
 	}
 
 	@Override

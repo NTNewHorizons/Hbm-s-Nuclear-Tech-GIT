@@ -228,11 +228,11 @@ public class MachineDysonLauncher extends BlockDummyable implements ILookOverlay
 		List<String> text = new ArrayList<String>();
 
 		if(launcher.swarmId > 0) {
-			text.add(I18nUtil.resolveKey("overlay.dyson_launcher.id", launcher.swarmId));
-			text.add(I18nUtil.resolveKey("overlay.dyson_launcher.swarm_members", launcher.swarmCount));
-			text.add(((launcher.power < TileEntityDysonLauncher.MAX_POWER ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)) + I18nUtil.resolveKey("overlay.common.power", BobMathUtil.getShortNumber(launcher.power)));
+			text.add(I18nUtil.resolveKey("overlay.dyson.id", launcher.swarmId));
+			text.add(I18nUtil.resolveKey("overlay.dyson.swarm", launcher.swarmCount));
+			text.add(((launcher.power < TileEntityDysonLauncher.MAX_POWER ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)) + I18nUtil.resolveKey("overlay.common.power", BobMathUtil.getShortNumber(launcher.power) + "HE"));
 		} else {
-			text.add(I18nUtil.resolveKey("overlay.dyson_launcher.missing_chip"));
+			text.add(I18nUtil.resolveKey("overlay.dyson.noChip"));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

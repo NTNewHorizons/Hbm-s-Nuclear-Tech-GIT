@@ -67,10 +67,26 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 		return recipe != null ? recipe.amount : 1;
 	}
 
+	// the selection follows the isotope, not its position: the list re-sorts when the buffer syncs
+	private EnumCustomFuel selectedFuel;
+	// what the void tooltip showed last frame, voiding only goes through for that isotope
+	private EnumCustomFuel shownFuel;
+
 	private EnumCustomFuel getSelected(List<EnumCustomFuel> isotopes) {
-		if(isotopes.isEmpty()) return null;
-		index = Math.max(0, Math.min(index, isotopes.size() - 1));
-		return isotopes.get(index);
+		if(isotopes.isEmpty()) { selectedFuel = null; return null; }
+		int pos = selectedFuel != null ? isotopes.indexOf(selectedFuel) : -1;
+		if(pos < 0) pos = Math.max(0, Math.min(index, isotopes.size() - 1));
+		index = pos;
+		selectedFuel = isotopes.get(pos);
+		return selectedFuel;
+	}
+
+	private void step(int delta) {
+		List<EnumCustomFuel> isotopes = moxer.getListedIsotopes();
+		if(isotopes.isEmpty()) return;
+		getSelected(isotopes);
+		index = (index + delta + isotopes.size()) % isotopes.size();
+		selectedFuel = isotopes.get(index);
 	}
 
 	@Override
@@ -79,7 +95,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 
 		List<String> info = new ArrayList();
 		List<EnumCustomFuel> isotopes = moxer.getListedIsotopes();
-		if(isotopes.isEmpty()) info.add(EnumChatFormatting.RED + "Empty");
+		if(isotopes.isEmpty()) info.add(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.empty"));
 		for(EnumCustomFuel fuel : isotopes) {
 			info.add(EnumChatFormatting.YELLOW + String.format(Locale.US, "(%5.1f%%) %s: %d mB", (double) moxer.perCycle.get(fuel) / getRecipeAmount() * 100, I18nUtil.resolveKey(fuel.stack.getUnlocalizedName()), 2 * moxer.buffer.get(fuel)));
 			if(moxer.perCycle.get(fuel) > 0) info.add(EnumChatFormatting.RED + String.format(Locale.US, "↪ -%d mB", 2 * moxer.perCycle.get(fuel)));
@@ -87,6 +103,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 62, guiTop + 8, 36, 54, mouseX, mouseY, info);
 
 		EnumCustomFuel selected = getSelected(isotopes);
+		this.shownFuel = selected;
 		String selectedName = selected != null ? I18nUtil.resolveKey(selected.stack.getUnlocalizedName()) : I18nUtil.resolveKey("turret.none");
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 29, guiTop + 125, 18, 18, mouseX, mouseY, new String[] {
 				EnumChatFormatting.RED + I18nUtil.resolveKey("gui.moxer.void"),
@@ -103,12 +120,12 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 
 		int count = moxer.getListedIsotopes().size();
 
-		if(count > 0 && checkClick(x, y, 8, 99, 16, 16)) { index = (index + 1) % count; click(); pressTimer = 5; }
-		if(count > 0 && checkClick(x, y, 26, 99, 16, 16)) { index = (index + count - 1) % count; click(); pressTimer = 5; }
+		if(count > 0 && checkClick(x, y, 8, 99, 16, 16)) { step(1); click(); pressTimer = 5; }
+		if(count > 0 && checkClick(x, y, 26, 99, 16, 16)) { step(-1); click(); pressTimer = 5; }
 
-		// shift-click only, voided material is gone for good
+		// shift-click only, voided material is gone for good, so only the isotope the player was shown
 		EnumCustomFuel selected = getSelected(moxer.getListedIsotopes());
-		if(selected != null && isShiftKeyDown() && checkClick(x, y, 30, 126, 16, 16)) {
+		if(selected != null && selected == shownFuel && isShiftKeyDown() && checkClick(x, y, 30, 126, 16, 16)) {
 			NBTTagCompound data = new NBTTagCompound();
 			data.setInteger("void", selected.ordinal());
 			PacketDispatcher.wrapper.sendToServer(new NBTControlPacket(data, moxer.xCoord, moxer.yCoord, moxer.zCoord));
@@ -164,7 +181,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 
 		String name = selected != null ? I18nUtil.resolveKey(selected.stack.getUnlocalizedName()) : EnumChatFormatting.ITALIC + I18nUtil.resolveKey("turret.none");
 		String share = String.format(Locale.US, "%.1f%%", selected != null ? (double) moxer.perCycle.get(selected) / getRecipeAmount() * 100 : 0D);
-		String total = String.format(Locale.US, "Total: %d mB", 2 * moxer.buffer.total());
+		String total = I18nUtil.resolveKey("gui.moxer.total", (2 * moxer.buffer.total()) + " mB");
 
 		String text = this.field.getText();
 		if(this.field.isFocused()) {
@@ -177,7 +194,7 @@ public class GUIMoxer extends GuiInfoContainerProcessor {
 		this.fontRendererObj.drawString(total, (int) (83 * scale), (int) (77 * scale), 0x00ff00);
 		this.fontRendererObj.drawString(name, (int) (83 * scale), (int) (83 * scale), 0x00ff00);
 		this.fontRendererObj.drawString(share, (int) (83 * scale), (int) (89 * scale), 0x00ff00);
-		this.fontRendererObj.drawString("Status: " + moxer.status.name(), (int) (83 * scale), (int) (95 * scale), 0x00ff00);
+		this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.moxer.status", I18nUtil.resolveKey("gui.moxer." + moxer.status.name().toLowerCase(Locale.US))), (int) (83 * scale), (int) (95 * scale), 0x00ff00);
 		this.fontRendererObj.drawString(text, (int) (83 * scale), (int) (116 * scale), 0x00ff00);
 		GL11.glScaled(scale, scale, 1);
 	}

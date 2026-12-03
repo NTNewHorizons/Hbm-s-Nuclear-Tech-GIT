@@ -86,10 +86,9 @@ public class ItemCustomRBMKRod extends ItemRBMKRod implements ICustomFuelItem {
 	}
 
 	@Override
-	public double provideHeat(World world, ItemStack stack, double heat, double mod) {
+	public double getMeltingPoint(ItemStack stack) {
 		RBMKProfile p = getProfile(stack);
-		this.meltingPoint = p != null ? p.meltingPoint : 2865D;
-		return super.provideHeat(world, stack, heat, mod);
+		return p != null ? p.meltingPoint : 2865D;
 	}
 
 	@Override
@@ -146,7 +145,7 @@ public class ItemCustomRBMKRod extends ItemRBMKRod implements ICustomFuelItem {
 			list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("desc.item.wasteCooling"));
 		}
 
-		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("desc.item.customFuel.model", EnumChatFormatting.RESET, CustomFuelModel.current().title));
+		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("desc.item.customFuel.model", EnumChatFormatting.RESET, I18nUtil.resolveKey(CustomFuelModel.current().title)));
 		if(p.selfRate > 0) list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("trait.rbmk.source"));
 
 		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("trait.rbmk.depletion", ((int) (getDepletion(stack) * 100000D)) / 1000D + "%"));

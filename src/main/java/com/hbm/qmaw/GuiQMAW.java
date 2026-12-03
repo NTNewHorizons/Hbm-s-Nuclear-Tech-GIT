@@ -88,7 +88,7 @@ public class GuiQMAW extends GuiScreen {
 
 		String toParse = qmaw.contents.get(lang.getCurrentLanguage().getLanguageCode());
 		if(toParse == null) toParse = qmaw.contents.get(EN_US);
-		if(toParse == null) toParse = I18nUtil.resolveKey("gui.qmaw.missing_localization");
+		if(toParse == null) toParse = I18nUtil.resolveKey("gui.qmaw.missingLocalization");
 		
 		toParse = compose(toParse);
 

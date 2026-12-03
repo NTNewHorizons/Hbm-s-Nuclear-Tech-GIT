@@ -1,5 +1,10 @@
 package com.hbm.inventory.recipes;
 
+import java.io.IOException;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.stream.JsonWriter;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
@@ -28,6 +33,23 @@ public class MoxerRecipes extends GenericRecipes<MoxerRecipe> {
 
 	@Override
 	public String getFileName() { return "hbmMoxer.json"; }
+
+	@Override
+	public void readExtraData(JsonElement element, MoxerRecipe recipe) {
+		JsonObject obj = (JsonObject) element;
+		if(obj.has("amount")) recipe.amount = obj.get("amount").getAsInt();
+		// templates written before "amount" existed: use the output item's own size
+		if(recipe.amount <= 0 && recipe.outputItem != null && recipe.outputItem.length > 0) {
+			ItemStack out = recipe.outputItem[0].getSingle();
+			if(out != null && out.getItem() instanceof ICustomFuelItem) recipe.amount = ((ICustomFuelItem) out.getItem()).getFuelAmount();
+		}
+		if(recipe.amount <= 0) throw new IllegalArgumentException("Moxer recipe " + recipe.getInternalName() + " needs a positive \"amount\" (isotope quanta per product)");
+	}
+
+	@Override
+	public void writeExtraData(MoxerRecipe recipe, JsonWriter writer) throws IOException {
+		writer.name("amount").value(recipe.amount);
+	}
 
 	// the real mix is set by the Moxer, this one only shows up in NEI
 	private static ItemStack display(Item item) {

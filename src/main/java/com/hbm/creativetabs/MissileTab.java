@@ -40,54 +40,54 @@ public class MissileTab extends CreativeTabs {
 				ModItems.mp_warhead_10_he,
 				ModItems.mp_fuselage_10_kerosene,
 				ModItems.mp_stability_10_flat,
-				ModItems.mp_thruster_10_kerosene), "missile.preset.lil_bub"));
+				ModItems.mp_thruster_10_kerosene), "missile.preset.lilBub"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_3,
 				ModItems.mp_warhead_10_incendiary,
 				ModItems.mp_fuselage_10_long_solid,
 				ModItems.mp_stability_10_space,
-				ModItems.mp_thruster_10_solid), "missile.preset.long_boy"));
+				ModItems.mp_thruster_10_solid), "missile.preset.longBoy"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_3,
 				ModItems.mp_warhead_10_nuclear,
 				ModItems.mp_fuselage_10_15_kerosene,
 				ModItems.mp_stability_15_flat,
-				ModItems.mp_thruster_15_kerosene), "missile.preset.uncle_kim"));
+				ModItems.mp_thruster_15_kerosene), "missile.preset.uncleKim"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_3,
 				ModItems.mp_warhead_10_nuclear_large,
 				ModItems.mp_fuselage_10_15_balefire,
 				ModItems.mp_stability_15_flat,
-				ModItems.mp_thruster_15_balefire_large), "missile.preset.trotty_toy_rocket"));
+				ModItems.mp_thruster_15_balefire_large), "missile.preset.trottyRocket"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_3,
 				ModItems.mp_warhead_15_nuclear_shark,
 				ModItems.mp_fuselage_15_kerosene_camo,
 				ModItems.mp_stability_15_thin,
-				ModItems.mp_thruster_15_kerosene_triple), "missile.preset.stealthy_shark"));
+				ModItems.mp_thruster_15_kerosene_triple), "missile.preset.stealthyShark"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_3,
 				ModItems.mp_warhead_15_he,
 				ModItems.mp_fuselage_15_kerosene_polite,
 				ModItems.mp_stability_15_thin,
-				ModItems.mp_thruster_15_kerosene_dual), "missile.preset.polite_lad"));
+				ModItems.mp_thruster_15_kerosene_dual), "missile.preset.politeLad"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_3,
 				ModItems.mp_warhead_15_n2,
 				ModItems.mp_fuselage_15_solid_desh,
 				ModItems.mp_stability_15_thin,
-				ModItems.mp_thruster_15_solid_hexdecuple), "missile.preset.nerv_leftover_missile"));
+				ModItems.mp_thruster_15_solid_hexdecuple), "missile.preset.nervMissile"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_5,
 				ModItems.mp_warhead_15_boxcar,
 				ModItems.mp_fuselage_15_kerosene_blackjack,
 				ModItems.mp_stability_15_thin,
-				ModItems.mp_thruster_15_kerosene), "missile.preset.auntie_blackjack"));
+				ModItems.mp_thruster_15_kerosene), "missile.preset.auntieBlackjack"));
 
 		list.add(I18nUtil.setItemName(ItemCustomMissile.buildMissile(ModItems.mp_chip_4,
 				ModItems.mp_warhead_15_balefire,
 				ModItems.mp_fuselage_15_20_kerosene_magnusson,
 				null,
-				ModItems.mp_thruster_20_kerosene), "missile.preset.hightower_missile"));
+				ModItems.mp_thruster_20_kerosene), "missile.preset.hightowerMissile"));
 	}
 }

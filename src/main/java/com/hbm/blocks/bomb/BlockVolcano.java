@@ -64,12 +64,12 @@ public class BlockVolcano extends BlockContainer implements ITooltipProvider, IB
 		int meta = stack.getItemDamage();
 
 		if(meta == META_SMOLDERING) {
-			list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.volcano.shield_volcano"));
+			list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.volcano.shield"));
 			return;
 		}
 
-		list.add(BlockVolcano.isGrowing(meta) ? (EnumChatFormatting.RED + I18nUtil.resolveKey("gui.volcano.does_grow")) : (EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("gui.volcano.no_growth")));
-		list.add(BlockVolcano.isExtinguishing(meta) ? (EnumChatFormatting.RED + I18nUtil.resolveKey("gui.volcano.does_extinguish")) : (EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("gui.volcano.no_extinguish")));
+		list.add(BlockVolcano.isGrowing(meta) ? (EnumChatFormatting.RED + I18nUtil.resolveKey("gui.volcano.doesGrow")) : (EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("gui.volcano.noGrowth")));
+		list.add(BlockVolcano.isExtinguishing(meta) ? (EnumChatFormatting.RED + I18nUtil.resolveKey("gui.volcano.doesExtinguish")) : (EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("gui.volcano.noExtinguish")));
 	}
 
 	public static final int META_STATIC_ACTIVE = 0;

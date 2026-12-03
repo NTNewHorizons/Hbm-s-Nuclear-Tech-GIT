@@ -74,10 +74,10 @@ public class BlockAtmosphereEditor extends BlockContainer implements IToolable, 
 
 		List<String> text = new ArrayList<String>();
 
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.state", (editor.isOn ? I18nUtil.resolveKey("gui.atmosphere_editor.running") : I18nUtil.resolveKey("gui.common.off"))));
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.current_gas", editor.fluid.getLocalizedName(), pressure));
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.current_mode", (editor.isEmitting ? I18nUtil.resolveKey("gui.atmosphere_editor.emitting") : I18nUtil.resolveKey("gui.atmosphere_editor.capturing"))));
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.current_throughput", Math.pow(10, editor.throughputFactor) / AstronomyUtil.MB_PER_ATM));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.state", (editor.isOn ? I18nUtil.resolveKey("gui.atmosphere_editor.running") : I18nUtil.resolveKey("gui.common.off"))));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.gas", editor.fluid.getLocalizedName(), pressure));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.mode", (editor.isEmitting ? I18nUtil.resolveKey("gui.atmosphere_editor.emitting") : I18nUtil.resolveKey("gui.atmosphere_editor.capturing"))));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.throughput", Math.pow(10, editor.throughputFactor) / AstronomyUtil.MB_PER_ATM));
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
@@ -126,7 +126,7 @@ public class BlockAtmosphereEditor extends BlockContainer implements IToolable, 
 			FluidType type = ((IItemFluidIdentifier) player.getHeldItem().getItem()).getType(world, x, y, z, player.getHeldItem());
 			editor.fluid = type;
 			editor.markDirty();
-			player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 
 			return true;
 		}

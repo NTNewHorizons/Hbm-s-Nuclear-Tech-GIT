@@ -55,7 +55,7 @@ public class MachineIntake extends BlockDummyable implements ILookOverlay {
 		TileEntityMachineIntake intake = (TileEntityMachineIntake) te;
 
 		List<String> text = new ArrayList();
-		text.add(((intake.power < intake.getMaxPower() / 20 ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)) + I18nUtil.resolveKey("overlay.common.power", BobMathUtil.getShortNumber(intake.power)));
+		text.add(((intake.power < intake.getMaxPower() / 20 ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)) + I18nUtil.resolveKey("overlay.common.power", BobMathUtil.getShortNumber(intake.power) + "HE"));
 		text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (intake.compair.getTankType().getLocalizedName()) + ": " + (intake.compair.getFill()) + "/" + (intake.compair.getMaxFill()) + "mB"));
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

@@ -285,6 +285,11 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 						this.coreHeat += totalHeatOutput;
 						newFlux += totalOutput;
 
+						// keep the burned fraction when the rod's lifetime changes (custom fuel saved before dilute fuel got shorter
+						// lifetimes, or hybrid yield drifting as the fuel breeds), otherwise old progress could finish a rod at once
+						if(this.processTime > 0 && (int) yield > 0 && (int) yield != (int) this.processTime) {
+							this.progress *= (int) yield / this.processTime;
+						}
 						this.processTime = (int) yield;
 						this.progress += totalOutput;
 
@@ -295,8 +300,9 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 
 							if(slots[1] == null) {
 								slots[1] = spent;
-							} else if(slots[1].getItem() == spent.getItem() && slots[1].getItemDamage() == spent.getItemDamage() && ItemStack.areItemStackTagsEqual(slots[1], spent) && slots[1].stackSize < slots[1].getMaxStackSize()) {
-								slots[1].stackSize++;
+							} else if(slots[1].getItem() == spent.getItem() && slots[1].getItemDamage() == spent.getItemDamage() && ItemStack.areItemStackTagsEqual(slots[1], spent) && slots[1].stackSize + spent.stackSize <= slots[1].getMaxStackSize()) {
+								// custom fuel in direct-vanilla mode can come out as several waste items
+								slots[1].stackSize += spent.stackSize;
 							}
 
 							this.amountLoaded--;

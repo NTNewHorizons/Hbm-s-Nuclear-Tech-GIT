@@ -184,6 +184,8 @@ public class TileEntityWasteDrum extends TileEntity implements ISidedInventory, 
 	public boolean canExtractItem(int i, ItemStack itemStack, int j) {	
 		if(itemStack.getItem() instanceof ItemRBMKRod) {
 			return ItemRBMKRod.getCoreHeat(itemStack) < 50 && ItemRBMKRod.getHullHeat(itemStack) < 50;
+		} else if(itemStack.getItem() == ModItems.custom_fuel_pwr_hot) {
+			return false; // not in FuelPoolRecipes, it turns into custom_fuel_pwr_depleted in updateEntity
 		} else {
 			return !FuelPoolRecipes.recipes.containsKey(new ComparableStack(getStackInSlot(i)));
 		}

@@ -72,7 +72,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 					if(stepping) this.pendingSteps--;
 
 					if(this.ctx.current == this.script.length) { this.stop("gui.autocal.error.terminated"); break; }
-					if(this.ctx.current < 0 || this.ctx.current >= this.script.length) { this.stop("gui.autocal.error.index_out_of_bounds"); break; }
+					if(this.ctx.current < 0 || this.ctx.current >= this.script.length) { this.stop("gui.autocal.error.indexOutOfBounds"); break; }
 
 					try {
 						int index = this.ctx.current;
@@ -90,24 +90,24 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 						}
 						this.history[0] = "Buffer: " + ctx.readBuffer();
 						if(ret == EnumStatementReturn.END_TICK) { ctx.clockProgress = 0; break; }
-						if(ret == EnumStatementReturn.SHUTDOWN) this.stop("gui.autocal.error.shutdown_requested");
+						if(ret == EnumStatementReturn.SHUTDOWN) this.stop("gui.autocal.error.shutdownRequested");
 						if(!this.ignoreError) {
-							if(ret == EnumStatementReturn.UNRECOGNIZED_COMMAND) this.stop("gui.autocal.error.unrecognized_command");
-							if(ret == EnumStatementReturn.PARAMETER_MISSING) this.stop("gui.autocal.error.parameter_missing");
-							if(ret == EnumStatementReturn.PARAMETER_OOB) this.stop("gui.autocal.error.parameter_oob");
-							if(ret == EnumStatementReturn.PARAMETER_PARSE_ERROR) this.stop("gui.autocal.error.parameter_parse_error");
-							if(ret == EnumStatementReturn.NO_DESTINATION) this.stop("gui.autocal.error.no_destination");
-							if(ret == EnumStatementReturn.ARITHMETIC_EXCEPTION) this.stop("gui.autocal.error.arithmetic_exception");
-							if(ret == EnumStatementReturn.BUFFER_EMPTY) this.stop("gui.autocal.error.buffer_empty");
-							if(ret == EnumStatementReturn.UNDEFINED) this.stop("gui.autocal.error.undefined_behavior");
-							if(ret == EnumStatementReturn.STACK_EXCEEDED) this.stop("gui.autocal.error.stack_exceeded");
+							if(ret == EnumStatementReturn.UNRECOGNIZED_COMMAND) this.stop("gui.autocal.error.unrecognizedCommand");
+							if(ret == EnumStatementReturn.PARAMETER_MISSING) this.stop("gui.autocal.error.parameterMissing");
+							if(ret == EnumStatementReturn.PARAMETER_OOB) this.stop("gui.autocal.error.parameterOob");
+							if(ret == EnumStatementReturn.PARAMETER_PARSE_ERROR) this.stop("gui.autocal.error.parameterParseError");
+							if(ret == EnumStatementReturn.NO_DESTINATION) this.stop("gui.autocal.error.noDestination");
+							if(ret == EnumStatementReturn.ARITHMETIC_EXCEPTION) this.stop("gui.autocal.error.arithmeticException");
+							if(ret == EnumStatementReturn.BUFFER_EMPTY) this.stop("gui.autocal.error.bufferEmpty");
+							if(ret == EnumStatementReturn.UNDEFINED) this.stop("gui.autocal.error.undefinedBehavior");
+							if(ret == EnumStatementReturn.STACK_EXCEEDED) this.stop("gui.autocal.error.stackExceeded");
 						} else {
 							if(ret.error) {
 								this.ctx.variables.setString("last_error", ret.name().toLowerCase(Locale.US));
 							}
 						}
 					} catch(Exception ex) {
-						this.stop("gui.autocal.error.evaluation_unsuccessful");
+						this.stop("gui.autocal.error.evaluationUnsuccessful");
 					}
 				}
 				this.ctx.clockProgress %= 1;
@@ -202,7 +202,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 	@Override
 	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("on")) {
-			if(this.isOn) stop("gui.autocal.error.user_shutdown");
+			if(this.isOn) stop("gui.autocal.error.userShutdown");
 			else this.isOn = true;
 			this.isPaused = false;
 			this.pendingSteps = 0;
@@ -226,7 +226,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 				script[i] = script[i].trim();
 				this.msesv1ext.generateJumpPoints(ctx, script[i], i);
 			}
-			if(this.isOn) stop("gui.autocal.error.script_changed");
+			if(this.isOn) stop("gui.autocal.error.scriptChanged");
 		}
 
 		this.markChanged();

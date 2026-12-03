@@ -51,7 +51,7 @@ public class ItemBobmazonPacket implements IMessage {
 			World world = p.worldObj;
 			if(world.provider.dimensionId != 0)
 			{
-				p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.out_of_range"));
+				p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.outOfRange"));
 				return null;
 			}
 			Offer offer = null;
@@ -59,7 +59,7 @@ public class ItemBobmazonPacket implements IMessage {
 			if(p.getHeldItem() != null && p.getHeldItem().getItem() == ModItems.bobmazon_hidden) offer = BobmazonOfferFactory.special.get(m.offer);
 
 			if(offer == null) {
-				p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.achievement_required"));
+				p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.achievementRequired"));
 				p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.failsafe"));
 				p.attackEntityFrom(ModDamageSource.nuclearBlast, 1000);
 				p.motionY = 2.0D;
@@ -86,11 +86,11 @@ public class ItemBobmazonPacket implements IMessage {
 
 					world.spawnEntityInWorld(bob);
 				} else {
-					p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.insufficient_caps"));
+					p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.noCaps"));
 				}
 
 			} else {
-				p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.achievement_required"));
+				p.addChatMessage(new ChatComponentTranslation("chat.bobmazon_packet.achievementRequired"));
 			}
 
 			return null;

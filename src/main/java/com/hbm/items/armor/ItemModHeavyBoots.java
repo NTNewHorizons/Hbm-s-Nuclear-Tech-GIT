@@ -37,7 +37,7 @@ public class ItemModHeavyBoots extends ItemArmorMod {
 		list.add("");
 		super.addInformation(itemstack, player, list, bool);
 		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.mod_heavy_boots.standalone"));
-		for(String line : I18nUtil.resolveKeyArray("item.mod_heavy_boots.disclaimer.desc")) {
+		for(String line : I18nUtil.resolveKeyArray("item.mod_heavy_boots.disclaimer")) {
 			list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + line);
 		}
 	}

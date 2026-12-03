@@ -17,6 +17,7 @@ import com.hbm.lib.RefStrings;
 import com.hbm.main.MainRegistry;
 import com.hbm.particle.helper.ExplosionCreator;
 import com.hbm.util.BobMathUtil;
+import com.hbm.util.i18n.I18nUtil;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.creativetab.CreativeTabs;
@@ -64,31 +65,30 @@ public class ItemAmmoRailgun extends Item implements IFillableItem {
 
 		switch(stack.getItemDamage()) {
 			case TUNGSTEN:
-				list.add(y + "Tungsten core APFSDS");
+				list.add(y + I18nUtil.resolveKey("item.ammo_railgun.tungsten"));
 				break;
 			case DU:
-				list.add(y + "Depleted uranium core APFSDS");
+				list.add(y + I18nUtil.resolveKey("item.ammo_railgun.du"));
 				break;
 			case NUKE:
-				list.add(r + "bigass nuke FSDS");
+				list.add(r + I18nUtil.resolveKey("item.ammo_railgun.nuke"));
 				break;
 			case DESH:
-				list.add(y + "First impact results in a ricochet.");
-				list.add(y + "APFSDS");
+				for(String line : I18nUtil.resolveKeyArray("item.ammo_railgun.desh")) list.add(y + line);
 				break;
 			case STARMETAL:
-				list.add(y + "More aerodynamic T-APDSFS");
+				list.add(y + I18nUtil.resolveKey("item.ammo_railgun.starmetal"));
 				break;
 			case FLUID:
-				list.add(y + "Fluid filled APDSFS");
+				list.add(y + I18nUtil.resolveKey("item.ammo_railgun.fluid"));
 				FluidSabot fluidSabot = (FluidSabot) itemTypes[FLUID];
 				list.add(y + "> " + fluidSabot.getType(stack).getLocalizedName());
 				list.add(y + "> " + fluidSabot.getFill(stack) + "/" + fluidSabot.getCapacity(stack) + "mB");
 				break;
 		}
 		list.add("===================================");
-		list.add(y + "Initial velocity: " + BobMathUtil.getShortNumber((long) itemTypes[stack.getItemDamage()].v0) + "m/s");
-		list.add(y + "Ballistic coeff.: " + itemTypes[stack.getItemDamage()].bc + "kgf/m²");
+		list.add(y + I18nUtil.resolveKey("item.ammo_railgun.velocity", BobMathUtil.getShortNumber((long) itemTypes[stack.getItemDamage()].v0) + "m/s"));
+		list.add(y + I18nUtil.resolveKey("item.ammo_railgun.coefficient", itemTypes[stack.getItemDamage()].bc + "kgf/m²"));
 	}
 
 	@Override

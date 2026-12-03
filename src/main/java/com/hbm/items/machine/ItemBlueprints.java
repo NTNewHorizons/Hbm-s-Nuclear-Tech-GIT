@@ -116,7 +116,7 @@ public class ItemBlueprints extends Item {
 			return;
 		}
 		if(poolName.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.blueprints.copy_protected"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.blueprints.copyProtected"));
 		} else {
 			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.blueprints.copy"));
 		}

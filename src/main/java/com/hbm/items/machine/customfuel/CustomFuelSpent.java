@@ -11,6 +11,7 @@ import com.hbm.items.machine.ItemWatzPellet.EnumWatzType;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 
 public class CustomFuelSpent {
 
@@ -19,7 +20,7 @@ public class CustomFuelSpent {
 	public static ItemStack spent(Reactor reactor, CustomFuelMix fresh) {
 		CustomFuelMix burned = fresh.burnUp(1D);
 		if(MachineConfig.customFuelDirectVanilla()) {
-			ItemStack vanilla = closestVanilla(reactor, burned, 4);
+			ItemStack vanilla = closestVanilla(reactor, fresh, 4);
 			if(vanilla == null) return waste(fresh.fresh);
 			// PWR fuel leaves the core hot and cools down in the fuel pool like vanilla fuel
 			if(reactor == Reactor.PWR) vanilla = new ItemStack(ModItems.pwr_fuel_hot, 1, vanilla.getItemDamage());
@@ -33,7 +34,28 @@ public class CustomFuelSpent {
 		case WATZ: item = ModItems.custom_fuel_watz_depleted; break;
 		case RBMK: item = ModItems.custom_fuel_rbmk_pellet; break;
 		}
-		return burned.writeTo(new ItemStack(item));
+		return writeFreshMix(burned.writeTo(new ItemStack(item)), fresh);
+	}
+
+	/// FRESH MIX ///
+
+	// spent items keep the mix they were made from, the closest vanilla fuel is judged by that and not by what is left
+	public static final String KEY_FRESH_MIX = "freshMix";
+
+	public static ItemStack writeFreshMix(ItemStack stack, CustomFuelMix fresh) {
+		if(stack == null || fresh == null) return stack;
+		if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
+		stack.stackTagCompound.setTag(KEY_FRESH_MIX, fresh.writeNBT(new NBTTagCompound()));
+		return stack;
+	}
+
+	// spent items made before the fresh mix was stored fall back to what is left, which only ever matches fewer vanilla fuels
+	public static CustomFuelMix freshMixOf(ItemStack stack) {
+		if(stack != null && stack.hasTagCompound() && stack.stackTagCompound.hasKey(KEY_FRESH_MIX)) {
+			CustomFuelMix fresh = CustomFuelMix.fromNBT(stack.stackTagCompound.getCompoundTag(KEY_FRESH_MIX));
+			if(fresh != null) return fresh;
+		}
+		return CustomFuelMix.fromStack(stack);
 	}
 
 	public static boolean isSpent(ItemStack stack) {
@@ -54,40 +76,47 @@ public class CustomFuelSpent {
 	// fresh fuel needs at least this share of the vanilla concentration, the rest is rounding
 	public static final double CONCENTRATION_TOLERANCE = 0.9D;
 
-	// fresh share of an isotope, the fission products are put back on the fissile isotopes they came from
-	public static double freshShare(CustomFuelMix mix, EnumCustomFuel fuel) {
-		int fissile = 0;
-		for(EnumCustomFuel f : EnumCustomFuel.values()) if(f.fissile) fissile += mix.get(f);
-		int fresh = Math.max(mix.fresh, mix.total());
-		if(fresh <= 0) return 0D;
-		if(!fuel.fissile || fissile <= 0) return (double) mix.get(fuel) / fresh;
-		int products = Math.max(mix.fresh - mix.total(), 0);
-		return (double) mix.get(fuel) * (fissile + products) / fissile / fresh;
-	}
-
-	// the vanilla fuel whose concentration of one of the fissile isotopes the mix reaches, null if there is none
-	public static ItemStack closestVanilla(Reactor reactor, CustomFuelMix mix, int rbmkStage) {
+	/**
+	 * The vanilla spent fuel this fresh mix stands in for, null if there is none.
+	 * Picked by the concentration of a fissile isotope, but only if the mix also holds (within the tolerance) every isotope
+	 * that vanilla fuel is made of, in at least the same share. Otherwise reprocessing the vanilla item would give back
+	 * more of an isotope than went in, e.g. a few quanta of Cf-251 or solinium in cheap filler, or Bk-247 from pure Am-242.
+	 */
+	public static ItemStack closestVanilla(Reactor reactor, CustomFuelMix fresh, int rbmkStage) {
+		if(fresh == null || fresh.total() <= 0) return null;
 		List<EnumCustomFuel> fissiles = new ArrayList();
-		for(EnumCustomFuel fuel : EnumCustomFuel.values()) if(fuel.fissile && mix.get(fuel) > 0) fissiles.add(fuel);
-		fissiles.sort(Comparator.comparingInt(mix::get).reversed());
+		for(EnumCustomFuel fuel : EnumCustomFuel.values()) if(fuel.fissile && fresh.get(fuel) > 0) fissiles.add(fuel);
+		fissiles.sort(Comparator.comparingInt(fresh::get).reversed());
 
-		boolean thoriumBase = mix.share(EnumCustomFuel.TH232) > mix.share(EnumCustomFuel.U238);
-		boolean uraniumBase = mix.share(EnumCustomFuel.U238) > 0.5D;
+		boolean thoriumBase = fresh.share(EnumCustomFuel.TH232) > fresh.share(EnumCustomFuel.U238);
+		boolean uraniumBase = fresh.share(EnumCustomFuel.U238) > 0.5D;
 		int stage = Math.max(0, Math.min(4, rbmkStage));
 
 		for(EnumCustomFuel fuel : fissiles) {
 			List<Object[]> options = new ArrayList();
 			options(reactor, fuel, thoriumBase, uraniumBase, stage, options);
-			double share = freshShare(mix, fuel);
+			double share = fresh.share(fuel);
 			ItemStack best = null;
 			double bestNominal = -1;
 			for(Object[] option : options) {
 				double nominal = (Double) option[0];
-				if(share >= nominal * CONCENTRATION_TOLERANCE && nominal > bestNominal) { best = (ItemStack) option[1]; bestNominal = nominal; }
+				if(share >= nominal * CONCENTRATION_TOLERANCE && nominal > bestNominal && coversVanilla(fresh, reactor, (ItemStack) option[1])) {
+					best = (ItemStack) option[1];
+					bestNominal = nominal;
+				}
 			}
 			if(best != null) return best;
 		}
 		return null;
+	}
+
+	private static boolean coversVanilla(CustomFuelMix fresh, Reactor reactor, ItemStack spentVanilla) {
+		CustomFuelMix vanilla = VanillaFuelContent.of(reactor, spentVanilla);
+		if(vanilla == null) return false; // can't tell what it's made of, don't hand it out
+		for(EnumCustomFuel fuel : EnumCustomFuel.values()) {
+			if(vanilla.get(fuel) > 0 && fresh.share(fuel) < vanilla.share(fuel) * CONCENTRATION_TOLERANCE) return false;
+		}
+		return true;
 	}
 
 	// nominal fresh share of the isotope in each vanilla fuel, taken from the vanilla crafting recipes

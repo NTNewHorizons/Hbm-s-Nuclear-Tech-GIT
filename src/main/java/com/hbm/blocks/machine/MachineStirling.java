@@ -183,11 +183,11 @@ public class MachineStirling extends BlockDummyable implements ILookOverlay, ITo
 			text.add("&[" + color + "&]" + ((stirling.heat * 1000 / maxHeat) / 10D) + "%");
 
 			if(stirling.heat > maxHeat) {
-				text.add(I18nUtil.resolveKey("overlay.stirling.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
+				text.add(I18nUtil.resolveKey("overlay.common.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
 			}
 
 			if(!stirling.hasCog) {
-				text.add(I18nUtil.resolveKey("overlay.stirling.gear_missing", 0xff0000));
+				text.add(I18nUtil.resolveKey("overlay.stirling.noGear", 0xff0000));
 			}
 		}
 

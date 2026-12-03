@@ -141,16 +141,16 @@ public class ModuleBurnTime {
 	public List<String> getTimeDesc() {
 		List<String> list = new ArrayList();
 
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("misc.tooltip.burn_time"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.burnTime"));
 
-		addIf(list, "Logs", modTime[modLog]);
-		addIf(list, "Wood", modTime[modWood]);
-		addIf(list, "Coal", modTime[modCoal]);
-		addIf(list, "Lignite", modTime[modLignite]);
-		addIf(list, "Coke", modTime[modCoke]);
-		addIf(list, "Solid Fuel", modTime[modSolid]);
-		addIf(list, "Rocket Fuel", modTime[modRocket]);
-		addIf(list, "Balefire", modTime[modBalefire]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.logs"), modTime[modLog]);
+		addIf(list, I18nUtil.resolveKey("hbmmat.wood"), modTime[modWood]);
+		addIf(list, I18nUtil.resolveKey("hbmmat.coal"), modTime[modCoal]);
+		addIf(list, I18nUtil.resolveKey("hbmmat.lignite"), modTime[modLignite]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.coke"), modTime[modCoke]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.solidFuel"), modTime[modSolid]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.rocketFuel"), modTime[modRocket]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.balefire"), modTime[modBalefire]);
 
 		if(list.size() == 1)
 			list.clear();
@@ -161,16 +161,16 @@ public class ModuleBurnTime {
 	public List<String> getHeatDesc() {
 		List<String> list = new ArrayList();
 
-		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("misc.tooltip.burn_heat"));
+		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.burnHeat"));
 
-		addIf(list, "Logs", modHeat[modLog]);
-		addIf(list, "Wood", modHeat[modWood]);
-		addIf(list, "Coal", modHeat[modCoal]);
-		addIf(list, "Lignite", modHeat[modLignite]);
-		addIf(list, "Coke", modHeat[modCoke]);
-		addIf(list, "Solid Fuel", modHeat[modSolid]);
-		addIf(list, "Rocket Fuel", modHeat[modRocket]);
-		addIf(list, "Balefire", modHeat[modBalefire]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.logs"), modHeat[modLog]);
+		addIf(list, I18nUtil.resolveKey("hbmmat.wood"), modHeat[modWood]);
+		addIf(list, I18nUtil.resolveKey("hbmmat.coal"), modHeat[modCoal]);
+		addIf(list, I18nUtil.resolveKey("hbmmat.lignite"), modHeat[modLignite]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.coke"), modHeat[modCoke]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.solidFuel"), modHeat[modSolid]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.rocketFuel"), modHeat[modRocket]);
+		addIf(list, I18nUtil.resolveKey("desc.item.burnMod.balefire"), modHeat[modBalefire]);
 
 		if(list.size() == 1)
 			list.clear();

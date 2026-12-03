@@ -103,7 +103,7 @@ public class ItemCrucible extends ItemSwordAbility implements IEquipReceiver, IA
 		} else {
 
 			if(!attacker.worldObj.isRemote && attacker instanceof EntityPlayer)
-				((EntityPlayer)attacker).addChatComponentMessage(new ChatComponentTranslation("chat.crucible.insufficient_energy").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
+				((EntityPlayer)attacker).addChatComponentMessage(new ChatComponentTranslation("chat.crucible.noEnergy").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
 			return false;
 		}
 	}
@@ -123,7 +123,7 @@ public class ItemCrucible extends ItemSwordAbility implements IEquipReceiver, IA
 	@SideOnly(Side.CLIENT)
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 
-		String charge = I18nUtil.resolveKey("item.crucible.charge_prefix");
+		String charge = EnumChatFormatting.RED + I18nUtil.resolveKey("item.crucible.charge") + " [";
 
 		for(int i = 2; i >= 0; i--)
 			if(stack.getItemDamage() <= i)

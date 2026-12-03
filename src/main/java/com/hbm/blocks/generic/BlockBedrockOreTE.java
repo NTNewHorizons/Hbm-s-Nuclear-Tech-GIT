@@ -195,7 +195,7 @@ public class BlockBedrockOreTE extends BlockContainer implements ILookOverlay, I
 		text.add(I18nUtil.resolveKey("overlay.bedrock_ore_te.tier", ore.tier));
 
 		if(ore.acidRequirement != null) {
-			text.add(I18nUtil.resolveKey("overlay.bedrock_ore_te.requires_mb", ore.acidRequirement.fill, ore.acidRequirement.type.getLocalizedName()));
+			text.add(I18nUtil.resolveKey("overlay.bedrock_ore_te.requires", ore.acidRequirement.fill + "mB", ore.acidRequirement.type.getLocalizedName()));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

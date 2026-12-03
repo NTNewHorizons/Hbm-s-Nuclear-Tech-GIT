@@ -109,7 +109,7 @@ public interface ICustomFuelItem {
 		if(MachineConfig.customFuelRecycles()) list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("desc.item.customFuel.recycle"));
 		if(MachineConfig.customFuelPUREX()) list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("desc.item.customFuel.purex"));
 		if(MachineConfig.customFuelVanillaCraft() && reactor != null) {
-			ItemStack vanilla = CustomFuelSpent.closestVanilla(reactor, mix, stack.getItemDamage() % 5);
+			ItemStack vanilla = CustomFuelSpent.closestVanilla(reactor, CustomFuelSpent.freshMixOf(stack), stack.getItemDamage() % 5);
 			if(vanilla != null) list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("desc.item.customFuel.vanilla", vanilla.getDisplayName()));
 		}
 	}

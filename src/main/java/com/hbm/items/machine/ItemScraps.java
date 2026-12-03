@@ -98,7 +98,7 @@ public class ItemScraps extends ItemAutogen {
 			}
 		}
 
-		return I18nUtil.resolveKey("item.scraps.foundry_scraps");
+		return I18nUtil.resolveKey("item.scraps.foundryScraps");
 	}
 
 	@Override

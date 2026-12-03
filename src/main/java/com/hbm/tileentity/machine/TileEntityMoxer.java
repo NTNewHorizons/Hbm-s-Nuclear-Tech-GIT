@@ -31,6 +31,7 @@ import com.hbm.sound.AudioWrapper;
 import com.hbm.tileentity.IConfigurableMachine;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.IMetalCopiable;
+import com.hbm.tileentity.IPersistentNBT;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.tileentity.TilePort.PortDef;
@@ -51,7 +52,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 
-public class TileEntityMoxer extends TileEntityMachineBase implements IGUIProvider, IConfigurableMachine, IMetalCopiable, IControlReceiver, IEnergyReceiverMK2, IUpgradeInfoProvider, IFluidStandardReceiverMK2 {
+public class TileEntityMoxer extends TileEntityMachineBase implements IGUIProvider, IConfigurableMachine, IMetalCopiable, IControlReceiver, IEnergyReceiverMK2, IUpgradeInfoProvider, IFluidStandardReceiverMK2, IPersistentNBT {
 
 	public static int bufferCapacity = MaterialShapes.BLOCK.q(16);
 
@@ -245,6 +246,21 @@ public class TileEntityMoxer extends TileEntityMachineBase implements IGUIProvid
 		to.fresh = from.fresh;
 	}
 
+	// the buffer stays in the dropped block, so breaking the Moxer neither separates isotopes nor skips the cycle cost
+	@Override
+	public void writeNBT(NBTTagCompound nbt) {
+		if(buffer.total() <= 0) return;
+		NBTTagCompound data = new NBTTagCompound();
+		data.setTag("buffer", buffer.writeNBT(new NBTTagCompound()));
+		nbt.setTag(NBT_PERSISTENT_KEY, data);
+	}
+
+	@Override
+	public void readNBT(NBTTagCompound nbt) {
+		NBTTagCompound data = nbt.getCompoundTag(NBT_PERSISTENT_KEY);
+		copyInto(CustomFuelMix.fromNBT(data.getCompoundTag("buffer")), buffer);
+	}
+
 	@Override
 	public void readFromNBT(NBTTagCompound nbt) {
 		super.readFromNBT(nbt);
@@ -379,7 +395,7 @@ public class TileEntityMoxer extends TileEntityMachineBase implements IGUIProvid
 		}
 		if(type == UpgradeType.OVERDRIVE) {
 			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, 1 + Math.min(level, 3), 1 + Math.min(level, 3) * 10D / 3D);
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
 	}
 

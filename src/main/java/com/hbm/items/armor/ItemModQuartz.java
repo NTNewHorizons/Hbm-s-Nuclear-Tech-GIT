@@ -20,14 +20,14 @@ public class ItemModQuartz extends ItemArmorMod {
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
 
-		list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("item.mod_quartz.effect"));
+		list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("item.mod_quartz.effect", "10 RAD"));
 		list.add("");
 		super.addInformation(itemstack, player, list, bool);
 	}
 
 	@Override
 	public void addDesc(List list, ItemStack stack, ItemStack armor) {
-		list.add(EnumChatFormatting.DARK_GRAY + "  " + I18nUtil.resolveKey("item.mod_quartz.summary", stack.getDisplayName()));
+		list.add(EnumChatFormatting.DARK_GRAY + "  " + I18nUtil.resolveKey("item.mod_quartz.summary", stack.getDisplayName(), "10 RAD"));
 	}
 
 	@Override

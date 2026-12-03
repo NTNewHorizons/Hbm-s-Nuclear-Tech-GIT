@@ -161,12 +161,12 @@ public class GUIScreenToolAbility extends GuiScreen {
 			tooltipValue = abilitiesHarvest.get(hoverIdxHarvest).ability.getFullName(level);
 		} else if(hoverIdxExtraBtn != -1) {
 			switch(hoverIdxExtraBtn) {
-			case 0: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.reset_presets"); break;
-			case 1: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.delete_preset"); break;
-			case 2: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.add_preset"); break;
-			case 3: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.first_preset"); break;
-			case 4: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.next_preset"); break;
-			case 5: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.previous_preset"); break;
+			case 0: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.resetPresets"); break;
+			case 1: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.deletePreset"); break;
+			case 2: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.addPreset"); break;
+			case 3: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.firstPreset"); break;
+			case 4: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.nextPreset"); break;
+			case 5: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.previousPreset"); break;
 			case 6: tooltipValue = I18nUtil.resolveKey("gui.tool_ability.close"); break;
 			}
 		} else if(hoverDelay) {

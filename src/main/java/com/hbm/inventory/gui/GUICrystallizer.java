@@ -34,9 +34,9 @@ public class GUICrystallizer extends GuiInfoContainer {
 
 		String[] upgradeText = new String[4];
 		upgradeText[0] = I18nUtil.resolveKey("desc.gui.upgrade");
-		upgradeText[1] = I18nUtil.resolveKey("desc.gui.upgrade.speed");
-		upgradeText[2] = I18nUtil.resolveKey("desc.gui.upgrade.effectiveness");
-		upgradeText[3] = I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
+		upgradeText[1] = " " + I18nUtil.resolveKey("desc.gui.upgrade.speed");
+		upgradeText[2] = " " + I18nUtil.resolveKey("desc.gui.upgrade.effectiveness");
+		upgradeText[3] = " " + I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 117, guiTop + 22, 8, 8, guiLeft + 200, guiTop + 45, upgradeText);
 	}
 	

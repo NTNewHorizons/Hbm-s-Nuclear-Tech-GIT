@@ -1,5 +1,6 @@
 package com.hbm.items.tool;
 
+import com.hbm.util.i18n.I18nUtil;
 import com.hbm.inventory.gui.GUIRTTYDesignator;
 import com.hbm.items.IItemControlReceiver;
 
@@ -50,9 +51,9 @@ public class ItemRTTYDesignator extends Item implements IItemControlReceiver, IG
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
 		if(!stack.hasTagCompound() || !stack.stackTagCompound.hasKey(KEY_CHANNEL) || stack.stackTagCompound.getString(KEY_CHANNEL).isEmpty()) {
-			list.add(EnumChatFormatting.RED + "No channel set!");
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.rtty_pager.noChannel"));
 		} else {
-			list.add(EnumChatFormatting.YELLOW + "Channel: " + stack.stackTagCompound.getString(KEY_CHANNEL));
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.rtty_pager.channel", stack.stackTagCompound.getString(KEY_CHANNEL)));
 		}
 	}
 	

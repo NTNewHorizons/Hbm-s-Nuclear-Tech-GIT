@@ -960,7 +960,7 @@ public class EntityRideableRocket extends EntityMissileBaseNT implements ILookOv
 			text.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("station.travelling") + ": " + EnumChatFormatting.RESET + I18nUtil.resolveKey("body." + station.target.name));
 			text.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("station.progress") + ": " + EnumChatFormatting.RESET + "" + Math.round(progress * 100) + "%");
 
-			ILookOverlay.printGeneric(event, I18nUtil.resolveKey("gui.rocket.rocket"), 0xffff00, 0x404000, text);
+			ILookOverlay.printGeneric(event, I18nUtil.resolveKey("entity.hbm.entity_rideable_rocket.name"), 0xffff00, 0x404000, text);
 
 			return;
 		}
@@ -977,7 +977,7 @@ public class EntityRideableRocket extends EntityMissileBaseNT implements ILookOv
 
 		// Check if the stage can make the journey
 		if(state == RocketState.NEEDSFUEL) {
-			text.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket.no_fuel"));
+			text.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket.noFuel"));
 		} else if(canLaunch && !rocket.hasSufficientFuel(from.body, to.body, from.inOrbit, to.inOrbit)) {
 			text.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.rocket.unreachable"));
 			canLaunch = false;
@@ -993,24 +993,24 @@ public class EntityRideableRocket extends EntityMissileBaseNT implements ILookOv
 			} else if(to.body != null) {
 				text.add(I18nUtil.resolveKey("overlay.rocket.destination", I18nUtil.resolveKey("body." + to.body.name)));
 			} else {
-				text.add(I18nUtil.resolveKey("overlay.rocket.missing_drive"));
+				text.add(I18nUtil.resolveKey("overlay.rocket.noDrive"));
 			}
 
 			if(canLaunch) {
 				text.add(I18nUtil.resolveKey("overlay.rocket.launch"));
 			} else if(state == RocketState.LANDED) {
-				text.add(I18nUtil.resolveKey("overlay.rocket.next_drive"));
+				text.add(I18nUtil.resolveKey("overlay.rocket.nextDrive"));
 			}
 
 			ItemStack stack = player.getHeldItem();
 			if((state == RocketState.LANDED || state == RocketState.AWAITING) && stack != null && stack.getItem() instanceof ItemVOTVdrive) {
 				if(ItemVOTVdrive.getProcessed(stack)) {
-					text.add(I18nUtil.resolveKey("overlay.rocket.swap_drive"));
+					text.add(I18nUtil.resolveKey("overlay.rocket.swapDrive"));
 				}
 			}
 		}
 
-		ILookOverlay.printGeneric(event, I18nUtil.resolveKey("gui.rocket.rocket"), 0xffff00, 0x404000, text);
+		ILookOverlay.printGeneric(event, I18nUtil.resolveKey("entity.hbm.entity_rideable_rocket.name"), 0xffff00, 0x404000, text);
 	}
 
 	@Override

@@ -16,9 +16,9 @@ public class ItemWandTime extends Item {
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
-		list.add(I18nUtil.resolveKey("item.wand.creative_only"));
+		list.add(I18nUtil.resolveKey("item.wand.creativeOnly"));
 		list.add(EnumChatFormatting.ITALIC + I18nUtil.resolveKey("item.wand_time.motto"));
-		list.add(I18nUtil.resolveKey("item.wand_time.server_warning"));
+		list.add(I18nUtil.resolveKey("item.wand_time.serverWarning"));
 	}
 
 	@Override

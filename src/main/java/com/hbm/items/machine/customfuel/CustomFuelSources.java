@@ -69,6 +69,8 @@ public class CustomFuelSources {
 			if(item == ModItems.custom_fuel_pwr_hot) return null;
 			if(CustomFuelSpent.isSpent(stack) && !MachineConfig.customFuelRecycles()) return null;
 			if(item instanceof ItemCustomRBMKRod && (ItemRBMKRod.getHullHeat(stack) >= 50 || ItemRBMKRod.getCoreHeat(stack) >= 50)) return null;
+			// a burned rod is spent fuel too, it just hasn't been broken into pellets yet (same threshold as breaking rods)
+			if(item instanceof ItemCustomRBMKRod && !MachineConfig.customFuelRecycles() && stack.hasTagCompound() && ItemRBMKRod.getEnrichment(stack) <= 0.99D) return null;
 			return ICustomFuelItem.currentMix(stack);
 		}
 
