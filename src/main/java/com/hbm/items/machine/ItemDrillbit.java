@@ -43,11 +43,11 @@ public class ItemDrillbit extends ItemEnumMulti {
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 		EnumDrillType type = EnumUtil.grabEnumSafely(theEnum, stack.getItemDamage());
 
-		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.drillbit.speed", ((int) (type.speed * 100))));
+		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.drillbit.speed", ((int) (type.speed * 100)) + "%"));
 		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.drillbit.tier", type.tier));
 		if(type.fortune > 0) list.add(EnumChatFormatting.LIGHT_PURPLE + I18nUtil.resolveKey("item.drillbit.fortune", type.fortune));
-		if(type.vein) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.drillbit.vein_miner"));
-		if(type.silk) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.drillbit.silk_touch"));
+		if(type.vein) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.drillbit.veinMiner"));
+		if(type.silk) list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.drillbit.silkTouch"));
 	}
 
 	public static enum EnumDrillType {

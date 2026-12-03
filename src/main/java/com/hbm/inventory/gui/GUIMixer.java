@@ -43,21 +43,21 @@ public class GUIMixer extends GuiInfoContainer {
 
 		String[] upgradeText = new String[4];
 		upgradeText[0] = I18nUtil.resolveKey("desc.gui.upgrade");
-		upgradeText[1] = I18nUtil.resolveKey("desc.gui.upgrade.speed");
-		upgradeText[2] = I18nUtil.resolveKey("desc.gui.upgrade.power");
-		upgradeText[3] = I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
+		upgradeText[1] = " " + I18nUtil.resolveKey("desc.gui.upgrade.speed");
+		upgradeText[2] = " " + I18nUtil.resolveKey("desc.gui.upgrade.power");
+		upgradeText[3] = " " + I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
 		this.drawCustomInfoStat(x, y, guiLeft + 152, guiTop + 55, 8, 8, x, y, upgradeText);
 
 		MixerRecipe[] recipes = MixerRecipes.getOutput(mixer.tanks[2].getTankType());
 
 		if(recipes != null && recipes.length > 1) {
 			List<String> label = new ArrayList();
-			label.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.mixer.current_recipe") + (mixer.recipeIndex + 1) + "/" + recipes.length + "):");
+			label.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.mixer.currentRecipe", mixer.recipeIndex + 1, recipes.length));
 			MixerRecipe recipe = recipes[mixer.recipeIndex % recipes.length];
 			if(recipe.input1 != null) label.add("-" + recipe.input1.type.getLocalizedName());
 			if(recipe.input2 != null) label.add("-" + recipe.input2.type.getLocalizedName());
 			if(recipe.solidInput != null) label.add("-" + recipe.solidInput.extractForCyclingDisplay(20).getDisplayName());
-			label.add(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.mixer.change_hint"));
+			label.add(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.mixer.clickChange"));
 			this.drawCustomInfoStat(x, y, guiLeft + 71, guiTop + 17, 12, 12, x, y, label);
 		}
 

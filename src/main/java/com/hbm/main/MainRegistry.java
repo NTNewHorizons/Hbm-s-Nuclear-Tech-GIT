@@ -2,6 +2,7 @@ package com.hbm.main;
 
 import com.google.common.collect.ImmutableList;
 import com.hbm.blocks.BlockEnums.EnumStoneType;
+import com.hbm.blocks.BlockTags;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockToolConversion;
 import com.hbm.commands.*;
@@ -93,6 +94,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.Random;
 
+import com.hbm.dim.CelestialTime;
 import com.hbm.dim.SolarSystem;
 import com.hbm.dim.WorldProviderCelestial;
 import com.hbm.dim.WorldTypeTeleport;
@@ -298,6 +300,7 @@ public class MainRegistry {
 		try { api.ntm1of90.compat.ae2.AE2FluidCompat.initialize(); } catch(Exception e) { System.err.println("[NTM] AE2FluidCompat init failed: " + e.getMessage()); }
 		proxy.registerPreRenderInfo();
 		ModBlocks.mainRegistry();
+		BlockTags.init();
 		ModItems.mainRegistry();
 		BaublesCompat.init();
 		ModBiomes.init();
@@ -570,6 +573,8 @@ public class MainRegistry {
 		if (Loader.isModLoaded("NotEnoughItems")){
 			if (Loader.instance().getIndexedModList().get("NotEnoughItems").getVersion().contains("GTNH")) {
 				proxy.handleNHNEICompat();
+				// both sides: AE2 reads filter fluids through NEI's StackInfo on the server too
+				api.ntm1of90.compat.fluid.nei.IdentifierFluidStringifyHandler.register();
 			}
 		}
 
@@ -702,6 +707,7 @@ public class MainRegistry {
 		Compat.handleRailcraftNonsense();
 		SuicideThreadDump.register();
 		CommandReloadClient.register();
+		CommandClientDbg.register();
 		CommandWikiRender.register();
 
 		WorldTypeTeleport.init();
@@ -766,10 +772,13 @@ public class MainRegistry {
 	public void serverStart(FMLServerStartingEvent event) {
 		World world = event.getServer().getEntityWorld();
 		RBMKDials.createDials(world);
+		SpaceConfig.applyDayLength(); // undo values synced from a previously joined remote server
+		CelestialTime.update(world);
 		event.registerServerCommand(new CommandReloadRecipes());
 		event.registerServerCommand(new CommandDebugChunkLoad());
 		event.registerServerCommand(new CommandSatellites());
 		event.registerServerCommand(new CommandRadiation());
+		event.registerServerCommand(new CommandTimeNTM());
 		event.registerServerCommand(new CommandStations());
 		event.registerServerCommand(new CommandPacketInfo());
 		event.registerServerCommand(new CommandReloadServer());
@@ -1766,6 +1775,20 @@ public class MainRegistry {
 		ignoreMappings.add("hbm:tile.machine_turbine");
 		ignoreMappings.add("hbm:tile.machine_fensu");
 		ignoreMappings.add("hbm:tile.machine_htrf4");
+		ignoreMappings.add("hbm:item.plate_fuel_u233");
+		ignoreMappings.add("hbm:item.plate_fuel_u235");
+		ignoreMappings.add("hbm:item.plate_fuel_mox");
+		ignoreMappings.add("hbm:item.plate_fuel_pu239");
+		ignoreMappings.add("hbm:item.plate_fuel_sa326");
+		ignoreMappings.add("hbm:item.plate_fuel_ra226be");
+		ignoreMappings.add("hbm:item.plate_fuel_pu238be");
+		ignoreMappings.add("hbm:item.waste_plate_u233");
+		ignoreMappings.add("hbm:item.waste_plate_u235");
+		ignoreMappings.add("hbm:item.waste_plate_mox");
+		ignoreMappings.add("hbm:item.waste_plate_pu239");
+		ignoreMappings.add("hbm:item.waste_plate_sa326");
+		ignoreMappings.add("hbm:item.waste_plate_ra226be");
+		ignoreMappings.add("hbm:item.waste_plate_pu238be");
 		
 		/// REMAP ///
 		remapItems.put("hbm:item.gadget_explosive8", ModItems.early_explosive_lenses);

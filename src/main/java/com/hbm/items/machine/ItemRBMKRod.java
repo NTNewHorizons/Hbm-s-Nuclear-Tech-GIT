@@ -231,6 +231,11 @@ public class ItemRBMKRod extends Item {
 	 * @param stack
 	 * @return
 	 */
+	/** Per stack so rods whose melting point depends on their NBT (custom fuel) don't share one value */
+	public double getMeltingPoint(ItemStack stack) {
+		return this.meltingPoint;
+	}
+
 	public double provideHeat(World world, ItemStack stack, double heat, double mod) {
 
 		double hullHeat = this.getHullHeat(stack);
@@ -238,7 +243,7 @@ public class ItemRBMKRod extends Item {
 		//metldown! the hull melts so the entire structure stops making sense
 		//hull and core heats are instantly equalized into 33% of their sum each,
 		//the rest is sent to the component which is always fatal
-		if(hullHeat > this.meltingPoint) {
+		if(hullHeat > this.getMeltingPoint(stack)) {
 			double coreHeat = this.getCoreHeat(stack);
 			double avg = (heat + hullHeat + coreHeat) / 3D;
 			this.setCoreHeat(stack, avg);
@@ -263,13 +268,13 @@ public class ItemRBMKRod extends Item {
 		PASSIVE(EnumChatFormatting.DARK_GREEN, "item.rbmk.burn.passive"),
 		LOG_TEN(EnumChatFormatting.YELLOW, "item.rbmk.burn.logarithmic"),
 		PLATEU(EnumChatFormatting.GREEN, "item.rbmk.burn.euler"),
-		ARCH(EnumChatFormatting.RED, "item.rbmk.burn.negative_quadratic"),
+		ARCH(EnumChatFormatting.RED, "item.rbmk.burn.negativeQuadratic"),
 		SIGMOID(EnumChatFormatting.GREEN, "item.rbmk.burn.sigmoid"),
-		SQUARE_ROOT(EnumChatFormatting.YELLOW, "item.rbmk.burn.square_root"),
+		SQUARE_ROOT(EnumChatFormatting.YELLOW, "item.rbmk.burn.squareRoot"),
 		LINEAR(EnumChatFormatting.RED, "item.rbmk.burn.linear"),
 		QUADRATIC(EnumChatFormatting.RED, "item.rbmk.burn.quadratic"),
-		SLOW_LINEAR(EnumChatFormatting.YELLOW, "item.rbmk.burn.slow_linear"),
-		EXPERIMENTAL(EnumChatFormatting.RED, "item.rbmk.burn.sine_slope");
+		SLOW_LINEAR(EnumChatFormatting.YELLOW, "item.rbmk.burn.slowLinear"),
+		EXPERIMENTAL(EnumChatFormatting.RED, "item.rbmk.burn.sineSlope");
 
 		public String title = "";
 		public EnumChatFormatting format;
@@ -288,8 +293,14 @@ public class ItemRBMKRod extends Item {
 
 		double flux = in * reactivityModByEnrichment(enrichment);
 
-		switch(this.function) {
-		case PASSIVE: return selfRate * enrichment;
+		if(this.function == EnumBurnFunc.PASSIVE) return selfRate * enrichment;
+		return evalBurnFunc(this.function, flux, reactivity);
+	}
+
+	public static double evalBurnFunc(EnumBurnFunc function, double flux, double reactivity) {
+
+		switch(function) {
+		case PASSIVE: return 0;
 		case LOG_TEN: return Math.log10(flux + 1) * 0.5D * reactivity;
 		case PLATEU: return (1 - Math.pow(Math.E, -flux / 25D)) * reactivity;
 		case ARCH: return Math.max((flux - (flux * flux / 10000D)) / 100D * reactivity, 0D);
@@ -304,33 +315,26 @@ public class ItemRBMKRod extends Item {
 		return 0;
 	}
 
+	// %1$s is the flux, %2$s the reactivity
+	public static String getFuncTemplate(EnumBurnFunc function) {
+
+		switch(function) {
+		case LOG_TEN: return "log10(%1$s + 1) * 0.5 * %2$s";
+		case PLATEU: return "(1 - e^(-%1$s / 25)) * %2$s";
+		case ARCH: return "(%1$s - %1$s² / 10000) / 100 * %2$s [0;∞]";
+		case SIGMOID: return "%2$s / (1 + e^(-(%1$s - 50) / 10))";
+		case SQUARE_ROOT: return "sqrt(%1$s) * %2$s / 10";
+		case LINEAR: return "%1$s / 100 * %2$s";
+		case QUADRATIC: return "%1$s² / 10000 * %2$s";
+		case EXPERIMENTAL: return "%1$s * (sin(%1$s) + 1) * %2$s";
+		case SLOW_LINEAR: return "sqrt(2 * %1$s + 30) / 10 * %2$s / 2.5";
+		default: return "ERROR";
+		}
+	}
+
 	public String getFuncDescription(ItemStack stack) {
 
-		String function;
-
-		switch(this.function) {
-		case PASSIVE: function = EnumChatFormatting.RED + "" + selfRate;
-			break;
-		case LOG_TEN: function = "log10(%1$s + 1) * 0.5 * %2$s";
-			break;
-		case PLATEU: function = "(1 - e^(-%1$s / 25)) * %2$s";
-			break;
-		case ARCH: function = "(%1$s - %1$s² / 10000) / 100 * %2$s [0;∞]";
-			break;
-		case SIGMOID: function = "%2$s / (1 + e^(-(%1$s - 50) / 10))";
-			break;
-		case SQUARE_ROOT: function = "sqrt(%1$s) * %2$s / 10";
-			break;
-		case LINEAR: function = "%1$s / 100 * %2$s";
-			break;
-		case QUADRATIC: function = "%1$s² / 10000 * %2$s";
-			break;
-		case EXPERIMENTAL: function = "%1$s * (sin(%1$s) + 1) * %2$s";
-			break;
-		case SLOW_LINEAR: function = "sqrt(2 * %1$s + 30) / 10 * %2$s / 2.5";
-		    break;
-		default: function = "ERROR";
-		}
+		String function = this.function == EnumBurnFunc.PASSIVE ? EnumChatFormatting.RED + "" + selfRate : getFuncTemplate(this.function);
 
 		double enrichment = getEnrichment(stack);
 		String flux = selfRate > 0 ? "(x" + EnumChatFormatting.RED + " + " + selfRate + "" + EnumChatFormatting.WHITE + ")" : "x";
@@ -505,18 +509,18 @@ public class ItemRBMKRod extends Item {
 			list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("trait.rbmk.melt", meltingPoint + "°C"));
 		}
 
-		/*list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("item.rbmk_rod.depletion", ((int)(((yield - getYield(stack)) / yield) * 10000)) / 10000D));
-		list.add((EnumChatFormatting.DARK_PURPLE) + I18nUtil.resolveKey("item.rbmk_rod.xenon", ((getPoison(stack) * 100D) / 100D)));
-		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("item.rbmk_rod.splits_with", nType.unlocalized));
-		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("item.rbmk_rod.splits_into", rType.unlocalized));
+		/*list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("trait.rbmk.depletion", ((int)(((yield - getYield(stack)) / yield) * 10000)) / 10000D));
+		list.add((EnumChatFormatting.DARK_PURPLE) + I18nUtil.resolveKey("trait.rbmk.xenon", ((getPoison(stack) * 100D) / 100D)));
+		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("trait.rbmk.splitsWith", nType.unlocalized));
+		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("trait.rbmk.splitsInto", rType.unlocalized));
 		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("item.rbmk_rod.flux", EnumChatFormatting.WHITE + String.valueOf(funcEnd), (selfRate > 0 ? (EnumChatFormatting.RED + " + " + selfRate) : "")));
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("item.rbmk_rod.xenon_gen", EnumChatFormatting.WHITE + String.valueOf(xGen)));
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("item.rbmk_rod.xenon_burn", EnumChatFormatting.WHITE + String.valueOf(xBurn)));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("item.rbmk_rod.heat", heat));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("item.rbmk_rod.diffusion", diffusion));
-		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.rbmk_rod.skin_temp", ((int)(getHullHeat(stack) * 10D) / 10D)));
-		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.rbmk_rod.core_temp", ((int)(getCoreHeat(stack) * 10D) / 10D)));
-		list.add((EnumChatFormatting.DARK_RED) + I18nUtil.resolveKey("item.rbmk_rod.melting_point", meltingPoint));*/
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("trait.rbmk.xenonGen", EnumChatFormatting.WHITE + String.valueOf(xGen)));
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("trait.rbmk.xenonBurn", EnumChatFormatting.WHITE + String.valueOf(xBurn)));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("item.rbmk_rod.heat", heat + "°C"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("trait.rbmk.diffusion", diffusion));
+		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("trait.rbmk.skinTemp", ((int)(getHullHeat(stack) * 10D) / 10D)));
+		list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("trait.rbmk.coreTemp", ((int)(getCoreHeat(stack) * 10D) / 10D)));
+		list.add((EnumChatFormatting.DARK_RED) + I18nUtil.resolveKey("trait.rbmk.melt", meltingPoint));*/
 
 		super.addInformation(stack, player, list, bool);
 	}
@@ -596,9 +600,10 @@ public class ItemRBMKRod extends Item {
 	 * Sets up the default values for all NBT data because doing it one-by-one will only correctly set the first called value and the rest stays 0 which is very not good
 	 * @param stack
 	 */
-	private static void setNBTDefaults(ItemStack stack) {
+	protected static void setNBTDefaults(ItemStack stack) {
 
-		stack.stackTagCompound = new NBTTagCompound();
+		// keep other data such as a custom fuel mix
+		if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
 		setYield(stack, ((ItemRBMKRod)stack.getItem()).yield);
 		setCoreHeat(stack, 20.0D);
 		setHullHeat(stack, 20.0D);

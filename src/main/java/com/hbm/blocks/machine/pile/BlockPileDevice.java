@@ -164,18 +164,18 @@ public class BlockPileDevice extends BlockContainer implements IBlockMulti, ILoo
 
 		if(tile instanceof TileEntityPileLoader) {
 			TileEntityPileLoader device = (TileEntityPileLoader) tile;
-			text.add(I18nUtil.resolveKey("overlay.pile_device.temp_c", (int) Math.round(device.channelTemp), TileEntityPileCore.MAX_HEAT));
+			text.add(I18nUtil.resolveKey("overlay.pile_device.temp", (int) Math.round(device.channelTemp) + "°C", TileEntityPileCore.MAX_HEAT + "°C"));
 			if(device.syncStack != null) text.add(I18nUtil.resolveKey("overlay.pile_device.loading", device.syncStack.getDisplayName()));
 
 			if(device.channelStack != null) {
-				text.add(I18nUtil.resolveKey("overlay.pile_device.last_rod", device.channelStack.getDisplayName()));
+				text.add(I18nUtil.resolveKey("overlay.pile_device.lastRod", device.channelStack.getDisplayName()));
 				if(device.channelDepletion > 0) text.add(I18nUtil.resolveKey("overlay.pile_device.depletion", (int) Math.round(device.channelDepletion)));
 			}
 		}
 
 		if(tile instanceof TileEntityPileControl) {
 			TileEntityPileControl device = (TileEntityPileControl) tile;
-			text.add(I18nUtil.resolveKey("overlay.pile_device.extraction_level", (int) (device.level * 100)));
+			text.add(I18nUtil.resolveKey("overlay.pile_device.extraction", (int) (device.level * 100)));
 		}
 
 		if(!text.isEmpty())

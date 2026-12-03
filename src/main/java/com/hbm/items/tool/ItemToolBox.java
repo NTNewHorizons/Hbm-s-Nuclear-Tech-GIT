@@ -117,9 +117,9 @@ public class ItemToolBox extends Item implements IGUIProvider {
 
 		if(extraToolboxes > 0) {
 			if(extraToolboxes == 1)
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.tool_box.1").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))); // TODO: tell someone else to do i18n stuff; i don't want to
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.tool_box.nested").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))); // TODO: tell someone else to do i18n stuff; i don't want to
 			else
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.tool_box.2", extraToolboxes).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))); // TODO: this too :ayo:
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.tool_box.nestedMulti", "x" + extraToolboxes).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))); // TODO: this too :ayo:
 		}
 
 		// Move stacks around inside the box, mostly shifts rows to other rows and shifts the top row to the hotbar.
@@ -191,7 +191,7 @@ public class ItemToolBox extends Item implements IGUIProvider {
 				byte[] abyte = CompressedStreamTools.compress(nbt);
 
 				if (abyte.length > 6000) {
-					player.addChatComponentMessage(new ChatComponentTranslation("chat.inventory.1").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+					player.addChatComponentMessage(new ChatComponentTranslation("chat.container.nbtLimit").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 					ItemStack[] stacks1 = ItemStackUtil.readStacksFromNBT(box, 24 /* Toolbox inv size. */);
 					if(stacks1 == null)
 						return;

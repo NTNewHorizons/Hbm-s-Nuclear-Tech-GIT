@@ -154,6 +154,7 @@ public class ModItemsArmor {
 		dieselsuit_helmet = new ArmorDiesel(aMatDiesel, 0, RefStrings.MODID + ":textures/armor/starmetal_1.png", Fluids.DIESEL, 64_000, 500, 50, 1)
 				.addEffect(new PotionEffect(Potion.moveSpeed.id, 20, 2))
 				.addEffect(new PotionEffect(Potion.jump.id, 20, 2))
+				.setReinforcedChest()
 				.enableThermalSight(true)
 				.enableVATS(true)
 				.setUnlocalizedName("dieselsuit_helmet").setMaxStackSize(1).setTextureName(RefStrings.MODID + ":dieselsuit_helmet");
@@ -213,6 +214,7 @@ public class ModItemsArmor {
 				.enableVATS(true)
 				.setHasGeigerSound(true)
 				.setHasHardLanding(true)
+				.setReinforcedChest()
 				.addEffect(new PotionEffect(Potion.damageBoost.id, 20, 3))
 				.setStep("hbm:step.powered")
 				.setJump("hbm:step.powered")
@@ -229,6 +231,8 @@ public class ModItemsArmor {
 		aMatBJ.customCraftingMaterial = ModItems.plate_armor_lunar;
 		
 		bj_helmet = new ArmorBJ(aMatBJ, 0, RefStrings.MODID + ":textures/armor/starmetal_1.png", 10000000, 10000, 1000, 100)
+				.enableVATS(true)
+				.enableThermalSight(true)
 				.setHasGeigerSound(true)
 				.setHasHardLanding(true)
 				.addEffect(new PotionEffect(Potion.moveSpeed.id, 20, 1))
@@ -238,12 +242,12 @@ public class ModItemsArmor {
 				.setStep("hbm:step.metal")
 				.setJump("hbm:step.iron_jump")
 				.setFall("hbm:step.iron_land")
+				.setSealed(true)
 				.setHazardClass(ArmorUtil.FULL_PACKAGE).setRadResist(1D /*90%*/)
 				.setUnlocalizedName("bj_helmet").setTextureName(RefStrings.MODID + ":bj_helmet");
 		bj_eyepatch = new ArmorBJEyepatch(aMatBJ, 0, RefStrings.MODID + ":textures/armor/starmetal_1.png", 10000000, 10000, 1000, 100)
 				.cloneStats((ArmorFSB) bj_helmet)
-				.enableVATS(true)
-				.enableThermalSight(true)
+				.setSealed(false)
 				.setHazardClass(HazardClass.LIGHT, HazardClass.SAND)
 				.setUnlocalizedName("bj_eyepatch").setTextureName(RefStrings.MODID + ":bj_helmet");
 				
@@ -258,6 +262,7 @@ public class ModItemsArmor {
 				.addEffect(new PotionEffect(Potion.moveSpeed.id, 20, 1))
 				.addEffect(new PotionEffect(Potion.jump.id, 20, 0))
 				.setSealed(true)
+				.setReinforcedChest()
 				.hides(EnumPlayerPart.HAT)
 				.setHazardClass(ArmorUtil.FULL_PACKAGE).setRadResist(1.0D /*90%*/)
 				.setUnlocalizedName("envsuit_helmet").setTextureName(RefStrings.MODID + ":envsuit_helmet");

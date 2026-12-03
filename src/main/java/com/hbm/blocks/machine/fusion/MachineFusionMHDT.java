@@ -121,8 +121,8 @@ public class MachineFusionMHDT extends BlockDummyable implements ILookOverlay, I
 			text.add(("" + ((i == 0 ? (EnumChatFormatting.GREEN + "-> ") : (EnumChatFormatting.RED + "<- ")) + EnumChatFormatting.RESET) + (tank.getTankType().getLocalizedName()) + ": " + (tank.getFill()) + "/" + (tank.getMaxFill()) + "mB"));
 		}
 
-		if(turbine.plasmaEnergy > 0 && !hasPlasma) text.add(I18nUtil.resolveKey("overlay.fusion_mhdt.low_power", (BobMathUtil.getBlink() ? 0xff8000 : 0xffff00)));
-		if(!isCool) text.add(I18nUtil.resolveKey("overlay.fusion_mhdt.insufficient_cooling", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
+		if(turbine.plasmaEnergy > 0 && !hasPlasma) text.add(I18nUtil.resolveKey("overlay.fusion_mhdt.lowPower", (BobMathUtil.getBlink() ? 0xff8000 : 0xffff00)));
+		if(!isCool) text.add(I18nUtil.resolveKey("overlay.common.noCooling", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}

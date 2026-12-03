@@ -1,5 +1,9 @@
 package com.hbm.inventory.gui;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.inventory.container.ContainerMachineSolderingStation;
@@ -40,10 +44,10 @@ public class GUIMachineSolderingStation extends GuiInfoContainer {
 		this.drawCustomInfoStat(x, y, guiLeft + 78, guiTop + 67, 8, 8, guiLeft + 78, guiTop + 67, this.getUpgradeInfo(solderer));
 
 
-		this.drawCustomInfoStat(x, y, guiLeft + 5, guiTop + 66, 10, 10, x, y,
-				I18nUtil.resolveKey("gui.soldering_station.collision_prevention", solderer.collisionPrevention ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.common.on") : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.off")),
-				I18nUtil.resolveKey("gui.soldering_station.fluid_priority"),
-				I18nUtil.resolveKey("gui.soldering_station.fluid_priority_detail"));
+		List<String> priorityText = new ArrayList<String>();
+		priorityText.add(I18nUtil.resolveKey("gui.soldering_station.collisionPrevention", solderer.collisionPrevention ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.common.on") : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.off")));
+		priorityText.addAll(Arrays.asList(I18nUtil.resolveKeyArray("gui.soldering_station.fluidPriority")));
+		this.drawCustomInfoStat(x, y, guiLeft + 5, guiTop + 66, 10, 10, x, y, priorityText);
 	}
 
 	@Override

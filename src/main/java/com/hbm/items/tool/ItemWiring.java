@@ -55,7 +55,7 @@ public class ItemWiring extends Item {
 					stack.stackTagCompound.setInteger("z", z);
 
 					if(!world.isRemote) {
-						player.addChatMessage(new ChatComponentTranslation("chat.wiring.wire_start"));
+						player.addChatMessage(new ChatComponentTranslation("chat.wiring.wireStart"));
 					}
 				} else if(!world.isRemote) {
 
@@ -72,16 +72,16 @@ public class ItemWiring extends Item {
 							case 0:
 								first.addConnection(x, y, z);
 								second.addConnection(x1, y1, z1);
-								player.addChatMessage(new ChatComponentTranslation("chat.wiring.wire_end"));
+								player.addChatMessage(new ChatComponentTranslation("chat.wiring.wireEnd"));
 								break;
 							case 1:
-								player.addChatMessage(new ChatComponentTranslation("chat.wiring.incompatible_pylons"));
+								player.addChatMessage(new ChatComponentTranslation("chat.wiring.incompatible"));
 								break;
 							case 2:
-								player.addChatMessage(new ChatComponentTranslation("chat.wiring.same_pylon"));
+								player.addChatMessage(new ChatComponentTranslation("chat.wiring.samePylon"));
 								break;
 							case 3:
-								player.addChatMessage(new ChatComponentTranslation("chat.wiring.out_of_range"));
+								player.addChatMessage(new ChatComponentTranslation("chat.wiring.outOfRange"));
 								break;
 						}
 
@@ -90,7 +90,7 @@ public class ItemWiring extends Item {
 					} else {
 
 						if(!world.isRemote) {
-							player.addChatMessage(new ChatComponentTranslation("chat.wiring.wire_error"));
+							player.addChatMessage(new ChatComponentTranslation("chat.wiring.wireError"));
 						}
 						stack.stackTagCompound = null;
 					}

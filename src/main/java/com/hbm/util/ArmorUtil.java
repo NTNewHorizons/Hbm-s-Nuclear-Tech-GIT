@@ -125,6 +125,7 @@ public class ArmorUtil {
 		}
 	}
 
+	//TODO: use an AT instead of reflection
 	public static void resetFlightTime(EntityPlayer player) {
 
 		if(player instanceof EntityPlayerMP) {
@@ -536,11 +537,11 @@ public class ArmorUtil {
 		ItemStack filter = ((IGasMask)mask.getItem()).getFilter(mask, player);
 
 		if(filter == null) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("misc.armor_util.no_filter"));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("armor.noFilter"));
 			return;
 		}
 
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.armor_util.installed_filter"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.installedFilter"));
 
 		int meta = filter.getItemDamage();
 		int max = filter.getMaxDamage();

@@ -1,5 +1,6 @@
 package com.hbm.hazard;
 
+import com.hbm.hazard.modifier.HazardModifierCustomFuel;
 import static com.hbm.blocks.ModBlocks.*;
 import static com.hbm.items.ModItems.*;
 import static com.hbm.inventory.OreDictManager.*;
@@ -180,6 +181,22 @@ public class HazardRegistry {
 
 	public static void registerItems() {
 
+		HazardData customFuel = new HazardData()
+				.addEntry(new HazardEntry(RADIATION, 1F).addMod(new HazardModifierCustomFuel(false)))
+				.addEntry(new HazardEntry(BLINDING, 1F).addMod(new HazardModifierCustomFuel(true)));
+		for(Item item : new Item[] { ModItems.custom_fuel_ingot, ModItems.custom_fuel_billet, ModItems.custom_fuel_rbmk_pellet, ModItems.custom_fuel_pwr, ModItems.custom_fuel_pwr_depleted,
+				ModItems.custom_fuel_zirnox, ModItems.custom_fuel_zirnox_depleted, ModItems.custom_fuel_watz, ModItems.custom_fuel_watz_depleted }) {
+			HazardSystem.register(item, customFuel);
+		}
+		HazardSystem.register(ModItems.custom_fuel_pwr_hot, new HazardData()
+				.addEntry(new HazardEntry(RADIATION, 1F).addMod(new HazardModifierCustomFuel(false)))
+				.addEntry(new HazardEntry(BLINDING, 1F).addMod(new HazardModifierCustomFuel(true)))
+				.addEntry(HOT, 5));
+		HazardSystem.register(ModItems.custom_fuel_rbmk_rod, new HazardData()
+				.addEntry(new HazardEntry(RADIATION, 1F).addMod(new HazardModifierCustomFuel(false)))
+				.addEntry(new HazardEntry(BLINDING, 1F).addMod(new HazardModifierCustomFuel(true)))
+				.addEntry(new HazardEntry(HOT, 0).addMod(new HazardModifierRBMKHot())));
+
 		HazardSystem.register(Items.gunpowder, makeData(EXPLOSIVE, 1F));
 		HazardSystem.register(Blocks.tnt, makeData(EXPLOSIVE, 4F));
 		HazardSystem.register(Items.pumpkin_pie, makeData(EXPLOSIVE, 1F));
@@ -294,22 +311,6 @@ public class HazardRegistry {
 		registerOtherWaste(waste_u235, wst * billet * 11F);
 		registerOtherWaste(waste_schrabidium, wst * billet * 15F);
 		registerOtherWaste(waste_zfb_mox, wst * billet * 5F);
-
-		registerOtherFuel(plate_fuel_u233, u233 * ingot, wst * ingot * 13F, false);
-		registerOtherFuel(plate_fuel_u235, u235 * ingot, wst * ingot * 10F, false);
-		registerOtherFuel(plate_fuel_mox, mox * ingot, wst * ingot * 16F, false);
-		registerOtherFuel(plate_fuel_pu239, pu239 * ingot, wst * ingot * 13.5F, false);
-		registerOtherFuel(plate_fuel_sa326, sa326 * ingot, wst * ingot * 10F, true);
-		registerOtherFuel(plate_fuel_ra226be, rabe * billet, pobe * nugget * 3, false);
-		registerOtherFuel(plate_fuel_pu238be, pube * billet, pube * nugget * 1, false);
-
-		registerOtherWaste(waste_plate_u233, wst * ingot * 13F);
-		registerOtherWaste(waste_plate_u235, wst * ingot * 10F);
-		registerOtherWaste(waste_plate_mox, wst * ingot * 16F);
-		registerOtherWaste(waste_plate_pu239, wst * ingot * 13.5F);
-		registerOtherWaste(waste_plate_sa326, wst * ingot * 10F);
-		registerRadSourceWaste(waste_plate_ra226be, pobe * nugget * 3);
-		registerRadSourceWaste(waste_plate_pu238be, pube * nugget * 1);
 
 		HazardSystem.register(debris_graphite, makeData().addEntry(RADIATION, 70F).addEntry(HOT, 5F));
 		HazardSystem.register(debris_metal, makeData(RADIATION, 5F));

@@ -30,6 +30,7 @@ import com.hbm.dim.CelestialTeleporter;
 import com.hbm.dim.SolarSystemWorldSavedData;
 import com.hbm.dim.WorldGeneratorCelestial;
 import com.hbm.dim.WorldProviderCelestial;
+import com.hbm.dim.CelestialTime;
 import com.hbm.dim.WorldProviderEarth;
 import com.hbm.dim.WorldTypeTeleport;
 import com.hbm.dim.orbit.OrbitalStation;
@@ -69,7 +70,9 @@ import com.hbm.interfaces.IBomb;
 import com.hbm.interfaces.Spaghetti;
 import com.hbm.inventory.recipes.loader.SerializableRecipe;
 import com.hbm.items.IEquipReceiver;
+import com.hbm.items.IStatTrack;
 import com.hbm.items.ModItems;
+import com.hbm.items.ItemEnums.EnumSecretType;
 import com.hbm.items.armor.ArmorFSB;
 import com.hbm.items.armor.IAttackHandler;
 import com.hbm.items.armor.IDamageHandler;
@@ -79,6 +82,8 @@ import com.hbm.items.armor.ItemModRevive;
 import com.hbm.items.armor.ItemModShackles;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
+import com.hbm.items.weapon.sedna.ItemGunBaseNT.WeaponQuality;
+import com.hbm.items.weapon.sedna.factory.GunFactory;
 import com.hbm.items.weapon.sedna.factory.XFactory12ga;
 import com.hbm.lib.ModDamageSource;
 import com.hbm.lib.RefStrings;
@@ -127,6 +132,7 @@ import net.minecraft.block.BlockBed;
 import net.minecraft.block.BlockFire;
 import net.minecraft.block.IGrowable;
 import net.minecraft.command.CommandGameRule;
+import net.minecraft.command.CommandTime;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandWeather;
@@ -183,6 +189,7 @@ import net.minecraftforge.event.entity.living.LivingSpawnEvent;
 import net.minecraftforge.event.entity.player.AnvilRepairEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.FillBucketEvent;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerFlyableFallEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action;
@@ -193,6 +200,7 @@ import net.minecraftforge.event.terraingen.OreGenEvent.GenerateMinable;
 import net.minecraftforge.event.world.BlockEvent.BreakEvent;
 import net.minecraftforge.event.world.BlockEvent.PlaceEvent;
 import net.minecraftforge.event.world.ChunkEvent;
+import net.minecraftforge.event.world.ExplosionEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraft.util.ChatComponentTranslation;
 
@@ -207,28 +215,24 @@ public class ModEventHandler {
 		if(!event.player.worldObj.isRemote) {
 
 			if(GeneralConfig.enableMOTD) {
-				event.player.addChatMessage(new ChatComponentTranslation("chat.mod_event.line.01", RefStrings.VERSION));
+				event.player.addChatMessage(new ChatComponentTranslation("chat.mod_event.worldLoaded", RefStrings.VERSION));
 
 				if(HTTPHandler.newVersion) {
 					event.player.addChatMessage(
-							new ChatComponentTranslation("chat.mod_event.update_available", HTTPHandler.versionNumber)
-							.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))
-							.appendSibling(new ChatComponentText(" "))
-							.appendSibling(new ChatComponentTranslation("chat.mod_event.here")
+							new ChatComponentTranslation("chat.mod_event.update_available", HTTPHandler.versionNumber,
+									new ChatComponentText("[").appendSibling(new ChatComponentTranslation("chat.mod_event.here")).appendSibling(new ChatComponentText("]"))
 									.setChatStyle(new ChatStyle()
 										.setChatClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/JameH2/Hbm-s-Nuclear-Tech-GIT/releases"))
 										.setUnderlined(true)
 										.setColor(EnumChatFormatting.RED)
-									)
-								)
-							.appendSibling(new ChatComponentText(" "))
-							.appendSibling(new ChatComponentTranslation("chat.mod_event.to_download").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+									))
+							.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))
 							);
 				}
 			}
 
 			if(MobConfig.enableDucks && event.player instanceof EntityPlayerMP && !event.player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG).getBoolean("hasDucked"))
-				PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.common.duck_hint").flush(), ServerProxy.ID_DUCK, 30_000), (EntityPlayerMP) event.player);
+				PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("info.common.duckHint").flush(), ServerProxy.ID_DUCK, 30_000), (EntityPlayerMP) event.player);
 
 
 			/*if(GeneralConfig.enableGuideBook) {
@@ -511,6 +515,14 @@ public class ModEventHandler {
 						player.inventory.setInventorySlotContents(i, null);
 					}
 				}
+			}
+		}
+		
+		if(event.source.getEntity() instanceof EntityLivingBase) {
+			EntityLivingBase source = (EntityLivingBase) event.source.getEntity();
+			if(source.getHeldItem() != null && source.getHeldItem().getItem() instanceof IStatTrack) {
+				IStatTrack weapon = (IStatTrack) source.getHeldItem().getItem();
+				weapon.tickUp(source.getHeldItem(), event.entityLiving);
 			}
 		}
 	}
@@ -925,6 +937,10 @@ public class ModEventHandler {
 				BlockPedestal.checkPedestalEntries(world.provider.dimensionId, time);
 			}
 
+			if(event.phase == Phase.START && event.world.provider.dimensionId == 0) {
+				CelestialTime.update(event.world);
+			}
+
 			// Tick our per celestial body timer
 			if(event.phase == Phase.START && event.world.provider instanceof WorldProviderCelestial && event.world.provider.dimensionId != 0) {
 				if(event.world.getGameRules().getGameRuleBooleanValue("doDaylightCycle")) {
@@ -1061,8 +1077,8 @@ public class ModEventHandler {
 			props.lastDamage = player.ticksExisted;
 		}
 
-		if(HbmLivingProps.getContagion(e) > 0 && event.ammount < 100)
-			event.ammount *= 2F;
+		if(HbmLivingProps.getContagion(e) > 0 && event.ammount < 100) event.ammount *= 2F;
+		if(HbmLivingProps.hasAnthrax(e)) event.ammount *= 1.5F;
 
 		/// V1 ///
 		if(EntityDamageUtil.wasAttackedByV1(event.source)) {
@@ -1128,11 +1144,15 @@ public class ModEventHandler {
 	public void onPlayerPunch(AttackEntityEvent event) {
 
 		EntityPlayer player = event.entityPlayer;
-		ItemStack chestplate = player.inventory.armorInventory[2];
 
-		if(!player.worldObj.isRemote && chestplate != null && ArmorModHandler.hasMods(chestplate)) {
-
-			if(player.getHeldItem() != null && player.getHeldItem().getAttributeModifiers().containsKey(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName())) return;
+		if(!player.worldObj.isRemote) {
+			
+			boolean hasSword = player.getHeldItem() != null && player.getHeldItem().getAttributeModifiers().containsKey(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
+			
+			ItemStack chestplate = player.inventory.armorInventory[2];
+			
+			/// ballistic gauntlet crap ///
+			if(chestplate == null || !ArmorModHandler.hasMods(chestplate) || hasSword) return;
 
 			ItemStack[] mods = ArmorModHandler.pryMods(chestplate);
 			ItemStack servo = mods[ArmorModHandler.servos];
@@ -1140,14 +1160,11 @@ public class ModEventHandler {
 			if(servo != null && servo.getItem() == ModItems.ballistic_gauntlet) {
 
 				BulletConfig firedConfig = null;
-				BulletConfig[] gauntletConfigs = new BulletConfig[] {XFactory12ga.g12_bp, XFactory12ga.g12_bp_magnum, XFactory12ga.g12_bp_slug, XFactory12ga.g12, XFactory12ga.g12_slug, XFactory12ga.g12_flechette, XFactory12ga.g12_magnum, XFactory12ga.g12_explosive, XFactory12ga.g12_phosphorus};
+				BulletConfig[] gauntletConfigs = new BulletConfig[] {XFactory12ga.g12_bp, XFactory12ga.g12_bp_magnum, XFactory12ga.g12_bp_slug, XFactory12ga.g12, XFactory12ga.g12_slug, XFactory12ga.g12_flechette, XFactory12ga.g12_magnum, XFactory12ga.g12_explosive, XFactory12ga.g12_phosphorus, XFactory12ga.g12_anthrax};
 
 				for(BulletConfig config : gauntletConfigs) {
 
-					if(InventoryUtil.doesPlayerHaveAStack(player, config.ammo, true, true)) {
-						firedConfig = config;
-						break;
-					}
+					if(InventoryUtil.doesPlayerHaveAStack(player, config.ammo, true, true)) { firedConfig = config; break; }
 				}
 
 				if(firedConfig != null) {
@@ -1628,6 +1645,13 @@ public class ModEventHandler {
 				handlePlanetaryWeatherCommand(sender, event.parameters, command);
 				event.setCanceled(true);
 			}
+		} else if(command instanceof CommandTime) {
+			// "day" and "night" are hardcoded for 24000 tick days
+			String[] params = event.parameters;
+			if(params != null && params.length >= 2 && "set".equals(params[0])) {
+				if("day".equals(params[1])) params[1] = String.valueOf(Math.round(1000 * AstronomyUtil.DAY_LENGTH_FACTOR));
+				else if("night".equals(params[1])) params[1] = String.valueOf(Math.round(13000 * AstronomyUtil.DAY_LENGTH_FACTOR));
+			}
 		} else if(command instanceof CommandGameRule) {
 			if(command.canCommandSenderUseCommand(sender)) {
 				command.processCommand(sender,event.parameters);
@@ -1657,7 +1681,7 @@ public class ModEventHandler {
 		CelestialBody body = CelestialBody.getTarget(world, pos.posX, pos.posZ).body;
 		CBT_Weather weather = CBT_Weather.ensureTrait(body);
 		if(weather == null || !CBT_Weather.supportsWeather(body)) {
-			sender.addChatMessage(new ChatComponentTranslation("commands.mod_event.no_weather"));
+			sender.addChatMessage(new ChatComponentTranslation("commands.mod_event.noWeather"));
 			return;
 		}
 
@@ -1748,6 +1772,55 @@ public class ModEventHandler {
 			event.player.triggerAchievement(MainRegistry.achSlimeball);
 		if(event.pickedUp.getEntityItem().getItem() == ModItems.egg_balefire)
 			event.player.triggerAchievement(MainRegistry.rotConsum);
+	}
+	
+	@SubscribeEvent
+	public void onItemEntityPickedUp(EntityItemPickupEvent event) {
+		
+		ItemStack stack = event.item.getEntityItem();
+		
+		if(!event.entityPlayer.worldObj.isRemote && stack != null) {
+			
+			if(stack.getItem() == ModItems.item_secret && stack.getItemDamage() == EnumSecretType.GLOB.ordinal()) {
+				
+				HbmPlayerProps data = HbmPlayerProps.getData(event.entityPlayer);
+				int before = data.globsCollected;
+				data.globsCollected += Math.max(0, stack.stackSize);
+				
+				if(before < 10 && data.globsCollected >= 10) {
+					GunFactory.grantCorruptedItem(event.entityPlayer);
+				}
+				
+				event.setCanceled(true);
+				event.item.setDead();
+				event.entityPlayer.worldObj.playSoundEffect(event.item.posX, event.item.posY, event.item.posZ, "hbm:item.pinUnlock", 1F, 1F);
+			}
+		}
+	}
+	
+	@SubscribeEvent
+	public void onExplosion(ExplosionEvent.Detonate event) {
+		
+		if(!event.world.isRemote) {
+			
+			for(Entity e : event.getAffectedEntities()) if(e instanceof EntityItem) {
+				
+				EntityItem entity = (EntityItem) e;
+				ItemStack stack = entity.getEntityItem();
+				
+				if(stack != null && stack.getItem() instanceof ItemGunBaseNT) {
+					ItemGunBaseNT gun = (ItemGunBaseNT) stack.getItem();
+					
+					if(gun.quality == WeaponQuality.LEGENDARY) {
+						entity.setDead();
+						EntityItem glob = new EntityItem(event.world);
+						glob.setEntityItemStack(new ItemStack(ModItems.item_secret, 1, EnumSecretType.GLOB.ordinal()));
+						glob.setPosition(entity.posX, entity.posY, entity.posZ);
+						event.world.spawnEntityInWorld(glob);
+					}
+				}
+			}
+		}
 	}
 
 	@SubscribeEvent
@@ -1989,7 +2062,7 @@ public class ModEventHandler {
 					event.entityPlayer.attackEntityFrom(rand.nextBoolean() ? ModDamageSource.euthanizedSelf : ModDamageSource.euthanizedSelf2, 1000);
 				}
 				if(stack.getTagCompound().getBoolean("ntmRedPill")) for(int i = 0; i < 10; i++) {
-					event.entityPlayer.addPotionEffect(new PotionEffect(HbmPotion.death.id, 60 * 60 * 20, 0));
+					event.entityPlayer.addPotionEffect(new PotionEffect(HbmPotion.astolfization.id, 60 * 60 * 20, 0));
 				}
 			}
 		}

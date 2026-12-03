@@ -46,10 +46,10 @@ public class BlockChargeSemtex extends BlockChargeBase {
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 		super.addInformation(stack, player, list, ext);
-		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("tile.charge_semtex.drops"));
-		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("tile.charge_semtex.no_damage"));
+		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("tile.charge_base.drops"));
+		list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("tile.charge_base.noDamage"));
 		list.add(EnumChatFormatting.BLUE + "");
-		list.add((EnumChatFormatting.LIGHT_PURPLE) + I18nUtil.resolveKey("tile.charge_semtex.fortune_iii"));
+		list.add((EnumChatFormatting.LIGHT_PURPLE) + I18nUtil.resolveKey("tile.charge_semtex.fortune"));
 	}
 
 }

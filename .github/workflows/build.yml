@@ -28,6 +28,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The job token can write releases. Don't leave it in .git/config, where the
+          # Gradle build (PR code on pull_request runs) could read it. Nothing here pushes.
+          persist-credentials: false
 
       - name: Set up build and server JDKs
         uses: actions/setup-java@v6
@@ -102,14 +106,26 @@ jobs:
         id: release_tag
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/space-travel-twopointfive'
         run: |
+          # A rerun of an older run keeps its old commit; don't publish that as the latest release
+          remote_head=$(git ls-remote origin refs/heads/space-travel-twopointfive | cut -f1)
+          if [[ "$remote_head" != "$GITHUB_SHA" ]]; then
+            echo "::notice::$GITHUB_SHA is no longer the branch tip ($remote_head), skipping publishing"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           days=${{ steps.calculate_days.outputs.days }}
           base_tag="1.0.27_X${days}"
           # escape regex metacharacters (the dots) so the match is exact
           escaped=$(printf '%s' "$base_tag" | sed 's/[][\.^$*+?(){}|]/\\&/g')
 
+          # fetched separately: a failing command inside < <(...) wouldn't fail the step and would look like "no tags"
+          existing=$(git ls-remote --tags origin "refs/tags/${base_tag}*")
+
           found=0
           highest=0
           while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
             name="${line##*refs/tags/}"
             name="${name%"^{}"}"   # strip peeled annotated-tag suffix — quoted properly this time
             if [[ "$name" == "$base_tag" ]]; then
@@ -121,7 +137,7 @@ jobs:
                 highest=$num
               fi
             fi
-          done < <(git ls-remote --tags origin "refs/tags/${base_tag}*")
+          done <<< "$existing"
 
           if (( found )); then
             tag="${base_tag}_$((highest + 1))"
@@ -130,9 +146,10 @@ jobs:
           fi
 
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
 
       - name: Publish to NTNH Maven
-        if: github.event_name != 'pull_request' && github.repository == 'NTNewHorizons/Hbm-s-Nuclear-Tech-GIT' && github.ref == 'refs/heads/space-travel-twopointfive'
+        if: github.event_name != 'pull_request' && github.repository == 'NTNewHorizons/Hbm-s-Nuclear-Tech-GIT' && github.ref == 'refs/heads/space-travel-twopointfive' && steps.release_tag.outputs.publish == 'true'
         env:
           MAVEN_USER: ${{ secrets.MAVEN_USER }}
           MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
@@ -145,7 +162,7 @@ jobs:
           ./gradlew publishMavenPublicationToMainRepository
 
       - name: Create Release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/space-travel-twopointfive'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/space-travel-twopointfive' && steps.release_tag.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -166,6 +183,8 @@ jobs:
           asset=$(printf '%s' "$jar" | sed 's/[][?*\\]/\\&/g')
 
           gh release create "$tag" "$asset" \
+            --target "$GITHUB_SHA" \
             --title "$tag" \
             --notes "Automated release build for the space-travel-twopointfive branch. Build number: ${{ steps.calculate_days.outputs.days }}" \
+            --generate-notes \
             --latest

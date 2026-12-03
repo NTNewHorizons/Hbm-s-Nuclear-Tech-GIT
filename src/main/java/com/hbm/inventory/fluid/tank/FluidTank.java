@@ -212,7 +212,7 @@ public class FluidTank implements Cloneable {
 
 		Minecraft.getMinecraft().getTextureManager().bindTexture(type.getTexture());
 
-		int i = (fluid * height) / maxFluid;
+		int i = (int) ((long) fluid * height / maxFluid);
 
 		double minX = x;
 		double maxX = x;
@@ -231,7 +231,7 @@ public class FluidTank implements Cloneable {
 		}
 
 		if(orientation == 1) {
-			i = (fluid * width) / maxFluid;
+			i = (int) ((long) fluid * width / maxFluid);
 			maxX += i;
 			maxY += height;
 
@@ -261,7 +261,7 @@ public class FluidTank implements Cloneable {
 			list.add(("" + (fluid) + "/" + (maxFluid) + "mB"));
 
 			if(this.pressure != 0) {
-				list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.fluid_tank.pressure", this.pressure));
+				list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.fluid_tank.pressure", this.pressure + "PU"));
 				list.add(((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_RED)) + I18nUtil.resolveKey("item.fluid_tank.pressurized"));
 			}
 

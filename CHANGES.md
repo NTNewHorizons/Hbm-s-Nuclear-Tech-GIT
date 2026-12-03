@@ -14,6 +14,9 @@
 - Added custom space-themed music, Bobmazon background music, and new music discs.
 - Added the can crate to the default Bobmazon item pool.
 - Remodeled and retextured the Electric Press.
+- Added the Dev Fluid Barrel with a shit ton of capacity.
+- Added the creative Infinite Fluid Barrel Placer.
+- Added Moxer and Custom Nuclear Fuel
 
 **World Generation and Progression**
 - Added depletable rich ore deposits with configurable richness, biome-based generation, and automated mining support.
@@ -29,7 +32,7 @@
 - Added AUTOCAL stepping for line-by-line debugging, with a pause indicator and Shift-click to resume execution.
 - Fixed AUTOCAL script opening on some computers.
 - Improved conveyors with lane preservation, balanced splitting, better routing, and safer overflow handling.
-- Added configurable energy buffers to HE/RF converters.
+- Added GUIs for HE/RF converters with configurable energy buffers and HE input priority.
 - Improved machine upgrade handling with slot validation and detailed upgrade effect information.
 - Extended the Fluid Siphon to support partially filled fluid barrels.
 - Expanded custom-machine configuration with molten-material processing, custom OBJ models, and operation sounds.
@@ -43,6 +46,7 @@
 - Expanded OpenComputers compatibility with additional recipes and component support.
 - Expanded ROR with Storage Drawers item info.
 - Added Special Mobs compatibility for creeper transformations.
+- Added Pam's Harvestcraft recipe compatibility
 
 **Gameplay and Quality of Life**
 - Added a tool modifier to add a configurable mining delay to instamine tools.
@@ -64,3 +68,4 @@
 - Added automated publishing to the NTNH Maven repository.
 - Added automated line-ending normalization and validation.
 - Added multiblock machine documentation.
+- Fixed fluid level display and infinite fluid barrels overflowing on very large tanks.

@@ -32,7 +32,7 @@ public class FT_Flammable extends FluidTrait {
 		info.add(EnumChatFormatting.YELLOW + "[" + I18nUtil.resolveKey("hbmfluid.trait.flammable") + "]");
 
 		if(energy > 0)
-			info.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.ft_flammable.energy", EnumChatFormatting.RED, BobMathUtil.getShortNumber(energy), EnumChatFormatting.YELLOW));
+			info.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("hbmfluid.trait.providesBucket", EnumChatFormatting.RED, BobMathUtil.getShortNumber(energy) + "TU", EnumChatFormatting.YELLOW));
 	}
 
 	@Override

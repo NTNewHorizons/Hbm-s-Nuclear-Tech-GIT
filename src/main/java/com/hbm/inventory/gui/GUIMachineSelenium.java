@@ -39,7 +39,7 @@ public class GUIMachineSelenium extends GuiInfoContainer {
 		this.drawElectricityInfo(this, mouseX, mouseY, guiLeft + 8, guiTop + 108, 160, 16, selenium.power, selenium.powerCap);
 
 		List<String> text = new ArrayList();
-		text.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("overlay.selenium.accepted_fuels"));
+		text.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("gui.selenium.fuels"));
 
 		for(FluidType type : Fluids.getInNiceOrder()) {
 			long energy = selenium.getHEFromFuel(type);
@@ -48,29 +48,25 @@ public class GUIMachineSelenium extends GuiInfoContainer {
 				text.add("  " + ("" + type.getLocalizedName() + " (" + (BobMathUtil.getShortNumber(energy)) + "HE/t)"));
 		}
 
-		text.add((EnumChatFormatting.ITALIC) + I18nUtil.resolveKey("overlay.selenium.base_values"));
-		text.add((EnumChatFormatting.ITALIC) + I18nUtil.resolveKey("overlay.selenium.output_scaling"));
-		text.add((EnumChatFormatting.ITALIC) + I18nUtil.resolveKey("overlay.selenium.piston_scaling"));
+		for(String line : I18nUtil.resolveKeyArray("desc.gui.selenium.baseValues")) text.add((EnumChatFormatting.ITALIC) + line);
 
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36, 16, 16, guiLeft - 8, guiTop + 36 + 16, text.toArray(new String[0]));
 
-		String[] text1 = new String[] { I18nUtil.resolveKey("gui.selenium.consumption_label"),
+		String[] text1 = new String[] { I18nUtil.resolveKey("gui.selenium.consumption"),
 				"  1 mB/t",
 				"  20 mB/s",
-				I18nUtil.resolveKey("gui.selenium.piston_consumption") };
+				I18nUtil.resolveKey("gui.selenium.pistonConsumption") };
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36 + 16, 16, 16, guiLeft - 8, guiTop + 36 + 16, text1);
 
 		if(selenium.pistonCount < 3) {
 
-			String[] text2 = new String[] { I18nUtil.resolveKey("gui.selenium.missing_pistons"),
-					I18nUtil.resolveKey("gui.selenium.piston_requirement") };
+			String[] text2 = I18nUtil.resolveKeyArray("gui.selenium.missingPistons");
 			this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36 + 32, 16, 16, guiLeft - 8, guiTop + 36 + 16 + 32, text2);
 		}
 
 		if(!selenium.hasAcceptableFuel()) {
 
-			String[] text2 = new String[] { I18nUtil.resolveKey("gui.selenium.invalid_fuel"),
-					I18nUtil.resolveKey("gui.selenium.invalid_fuel_detail") };
+			String[] text2 = I18nUtil.resolveKeyArray("gui.selenium.invalidFuel");
 			this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36 + 48, 16, 16, guiLeft - 8, guiTop + 36 + 16 + 32, text2);
 		}
 	}

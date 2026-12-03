@@ -3,6 +3,7 @@ package com.hbm.blocks.generic;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 import com.hbm.blocks.IBlockSideRotation;
@@ -38,6 +39,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -59,6 +61,8 @@ public class BlockWandLoot extends BlockContainer implements ILookOverlay, ITool
 	public BlockWandLoot() {
 		super(Material.iron);
 	}
+
+	@Override public Item getItemDropped(int i, Random raand, int j) { return null; }
 
 	@Override
 	@SideOnly(Side.CLIENT)
@@ -107,17 +111,17 @@ public class BlockWandLoot extends BlockContainer implements ILookOverlay, ITool
 		TileEntityWandLoot loot = (TileEntityWandLoot) te;
 
 		List<String> text = new ArrayList<String>();
-		text.add(I18nUtil.resolveKey("overlay.wand_loot.replacement", loot.replaceBlock.getUnlocalizedName()));
+		text.add(I18nUtil.resolveKey("overlay.wand_loot.replace", loot.replaceBlock.getUnlocalizedName()));
 		text.add("   " + I18nUtil.resolveKey("overlay.wand_loot.meta", loot.replaceMeta));
-		text.add(I18nUtil.resolveKey("overlay.wand_loot.loot_pool", loot.poolName));
+		text.add(I18nUtil.resolveKey("overlay.wand_loot.pool", loot.poolName));
 		if(loot.replaceBlock != ModBlocks.deco_loot) {
-			text.add(I18nUtil.resolveKey("overlay.wand_loot.minimum_items", loot.minItems));
-			text.add(I18nUtil.resolveKey("overlay.wand_loot.maximum_items", loot.maxItems));
+			text.add(I18nUtil.resolveKey("overlay.wand_loot.minItems", loot.minItems));
+			text.add(I18nUtil.resolveKey("overlay.wand_loot.maxItems", loot.maxItems));
 		}
 
 		if(loot.lockCode != 0){
 			text.add(I18nUtil.resolveKey("overlay.wand_loot.locked"));
-			text.add(I18nUtil.resolveKey("overlay.wand_loot.lockpicking_chance", loot.lockMod));
+			text.add(I18nUtil.resolveKey("overlay.wand_loot.lockpick", loot.lockMod));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
@@ -127,10 +131,10 @@ public class BlockWandLoot extends BlockContainer implements ILookOverlay, ITool
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 		list.add(I18nUtil.resolveKey("tile.wand_loot.usage"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_loot.minimum_hint"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_loot.maximum_hint"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.tooltip.cycle_loot"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_loot.container_hint"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_loot.min"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_loot.max"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_loot.cycle"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.wand_loot.container"));
 	}
 
 	@Override

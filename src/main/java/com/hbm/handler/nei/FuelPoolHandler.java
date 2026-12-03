@@ -9,7 +9,7 @@ import net.minecraft.item.ItemStack;
 public class FuelPoolHandler extends NEIUniversalHandler {
 
 	public FuelPoolHandler() {
-		super("nei.fuel_pool.name", ModBlocks.machine_waste_drum, FuelPoolRecipes.recipes);
+		super("container.wasteDrum", ModBlocks.machine_waste_drum, FuelPoolRecipes.recipes);
 	}
 
 	@Override

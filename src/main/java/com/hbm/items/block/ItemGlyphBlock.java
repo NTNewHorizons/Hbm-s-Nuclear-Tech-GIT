@@ -27,16 +27,16 @@ public class ItemGlyphBlock extends ItemBlock {
 		case 3: list.add(I18nUtil.resolveKey("item.glyph_block.ioi")); break;
 		case 4: list.add(I18nUtil.resolveKey("item.glyph_block.delta")); break;
 		case 5: list.add(I18nUtil.resolveKey("item.glyph_block.vtpc")); break;
-		case 6: list.add(I18nUtil.resolveKey("item.glyph_block.cool_s")); break;
+		case 6: list.add(I18nUtil.resolveKey("item.glyph_block.coolS")); break;
 		case 7: list.add(I18nUtil.resolveKey("item.glyph_block.trefoil")); break;
 		case 8: list.add(I18nUtil.resolveKey("item.glyph_block.pony")); break;
 		case 9: list.add(I18nUtil.resolveKey("item.glyph_block.sparkle")); break;
 		case 10: list.add(I18nUtil.resolveKey("item.glyph_block.pip")); break;
 		case 11: list.add(I18nUtil.resolveKey("item.glyph_block.triangles")); break;
-		case 12: list.add(I18nUtil.resolveKey("item.glyph_block.linux_mint")); break;
+		case 12: list.add(I18nUtil.resolveKey("item.glyph_block.linuxMint")); break;
 		case 13: list.add("13"); break;
 		case 14: list.add(I18nUtil.resolveKey("item.glyph_block.digamma")); break;
-		case 15: list.add(I18nUtil.resolveKey("item.glyph_block.celestial_altar")); break;
+		case 15: list.add(I18nUtil.resolveKey("item.glyph_block.celestialAltar")); break;
 		}
 	}
 

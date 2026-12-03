@@ -19,7 +19,7 @@ public class ItemWand extends Item {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
-		list.add(I18nUtil.resolveKey("item.wand.creative_only"));
+		list.add(I18nUtil.resolveKey("item.wand.creativeOnly"));
 		list.add(I18nUtil.resolveKey("item.wand.motto"));
 		for(String line : I18nUtil.resolveKeyArray("item.wand.desc")) {
 			list.add(line);
@@ -44,7 +44,7 @@ public class ItemWand extends Item {
 			stack.stackTagCompound.setInteger("block", Block.getIdFromBlock(world.getBlock(x, y, z)));
 			stack.stackTagCompound.setInteger("meta", world.getBlockMetadata(x, y, z));
 			if(world.isRemote)
-				player.addChatMessage(new ChatComponentTranslation("chat.wand.1", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand.blockSet", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
 		} else {
 			if(stack.stackTagCompound.getInteger("x") == 0 && stack.stackTagCompound.getInteger("y") == 0 && stack.stackTagCompound.getInteger("z") == 0) {
 				stack.stackTagCompound.setInteger("x", x);
@@ -77,7 +77,7 @@ public class ItemWand extends Item {
 					}
 				}
 				if(world.isRemote)
-					player.addChatMessage(new ChatComponentTranslation("chat.wand.selection_filled"));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand.filled"));
 			}
 		}
 
@@ -93,7 +93,7 @@ public class ItemWand extends Item {
 			stack.stackTagCompound.setInteger("block", 0);
 			stack.stackTagCompound.setInteger("meta", 0);
 			if(world.isRemote)
-				player.addChatMessage(new ChatComponentTranslation("chat.wand.1", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand.blockSet", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
 		}
 
 		return stack;

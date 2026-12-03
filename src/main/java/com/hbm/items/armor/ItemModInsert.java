@@ -45,20 +45,20 @@ public class ItemModInsert extends ItemArmorMod {
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
 
 		if(corrosionProtection)
-			list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.mod_insert.corrosion_protection"));
+			list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.mod_insert.corrosionProtection"));
 		if(damageMod != 1F)
 			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.mod_insert.damage", (damageMod < 1 ? "-" : "+"), Math.abs(Math.round((1F - damageMod) * 100))));
 		if(projectileMod != 1F)
-			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.mod_insert.projectile_damage", Math.round((1F - projectileMod) * 100)));
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.mod_insert.projectileDamage", Math.round((1F - projectileMod) * 100)));
 		if(explosionMod != 1F)
-			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.mod_insert.explosion_damage", Math.round((1F - explosionMod) * 100)));
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.mod_insert.explosionDamage", Math.round((1F - explosionMod) * 100)));
 		if(speed != 1F)
 			list.add(EnumChatFormatting.BLUE + I18nUtil.resolveKey("item.mod_insert.speed", Math.round((1F - speed) * 100)));
 
 		if(this == ModItems.insert_polonium)
 			list.add(EnumChatFormatting.DARK_RED + "+100 RAD/s");
 
-		list.add(I18nUtil.resolveKey("item.mod_insert.durability", (stack.getMaxDamage() - stack.getItemDamage()), stack.getMaxDamage()));
+		list.add(I18nUtil.resolveKey("item.mod_insert.durability", (stack.getMaxDamage() - stack.getItemDamage()), stack.getMaxDamage() + "HP"));
 
 		list.add("");
 		super.addInformation(stack, player, list, bool);
@@ -70,11 +70,11 @@ public class ItemModInsert extends ItemArmorMod {
 		List<String> desc = new ArrayList();
 
 		if(damageMod != 1F)
-			desc.add(I18nUtil.resolveKey("item.mod_insert.damage_short", (damageMod < 1 ? "-" : "+"), Math.abs(Math.round((1F - damageMod) * 100))));
+			desc.add(I18nUtil.resolveKey("item.mod_insert.damageShort", (damageMod < 1 ? "-" : "+"), Math.abs(Math.round((1F - damageMod) * 100))));
 		if(projectileMod != 1F)
-			desc.add(I18nUtil.resolveKey("item.mod_insert.projectile_damage_short", Math.round((1F - projectileMod) * 100)));
+			desc.add(I18nUtil.resolveKey("item.mod_insert.projectileDamageShort", Math.round((1F - projectileMod) * 100)));
 		if(explosionMod != 1F)
-			desc.add(I18nUtil.resolveKey("item.mod_insert.explosion_damage_short", Math.round((1F - explosionMod) * 100)));
+			desc.add(I18nUtil.resolveKey("item.mod_insert.explosionDamageShort", Math.round((1F - explosionMod) * 100)));
 		if(explosionMod != 1F)
 			desc.add(I18nUtil.resolveKey("item.mod_insert.speed", Math.round((1F - speed) * 100)));
 
@@ -83,7 +83,7 @@ public class ItemModInsert extends ItemArmorMod {
 
 		String join = String.join(" / ", desc);
 
-		list.add(EnumChatFormatting.DARK_PURPLE + "  " + I18nUtil.resolveKey("item.mod_insert.summary", stack.getDisplayName(), join, (stack.getMaxDamage() - stack.getItemDamage())));
+		list.add(EnumChatFormatting.DARK_PURPLE + "  " + I18nUtil.resolveKey("item.mod_insert.summary", stack.getDisplayName(), join, (stack.getMaxDamage() - stack.getItemDamage()) + "HP"));
 	}
 
 	@Override

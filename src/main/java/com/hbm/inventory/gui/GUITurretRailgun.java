@@ -65,11 +65,11 @@ public class GUITurretRailgun extends GuiInfoContainer {
 		this.drawElectricityInfo(this, x, y, guiLeft + 7, guiTop + 34, 16, 60, railgun.charge, railgun.maxCharge);
 
 		String[] text = new String[] {
-			"Switch to " + (railgun.graphMode ? EnumChatFormatting.GREEN + "ballistics" : EnumChatFormatting.YELLOW + "orientation") + EnumChatFormatting.RESET + " graph"
+			I18nUtil.resolveKey("gui.turret_railgun.switchGraph", (railgun.graphMode ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.turret_railgun.ballistics") : EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.turret_railgun.orientation")) + EnumChatFormatting.RESET)
 		};
 		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 100, 10, 24, x, y, text);
 		text = new String[] {
-			(yeSure ? "Are you " + (BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.YELLOW) + "SURE" + EnumChatFormatting.RESET + "?" : EnumChatFormatting.RED + "Dump currently stored charge")
+			(yeSure ? I18nUtil.resolveKey("gui.turret_railgun.confirm", (BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("gui.turret_railgun.sure") + EnumChatFormatting.RESET) : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.turret_railgun.dump"))
 		};
 		this.drawCustomInfoStat(x, y, guiLeft + 24, guiTop + 105, 27, 14, x, y, text);
 
@@ -180,24 +180,25 @@ public class GUITurretRailgun extends GuiInfoContainer {
 			double scale = 2;
 
 			GL11.glScaled(1D / scale, 1D / scale, 1);
-			this.fontRendererObj.drawString("Target:", (int) (97 * scale), (int) (36 * scale), 0x08ff00);
+			this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.turret_railgun.target"), (int) (97 * scale), (int) (36 * scale), 0x08ff00);
 			if (railgun.targetVector != null) {
 				this.fontRendererObj.drawString("X: " + (Math.abs(railgun.targetVector.x) > 1000000000 ? BobMathUtil.getShortNumber((long) railgun.targetVector.x) : (int) railgun.targetVector.x), (int) (97 * scale), (int) (41 * scale), 0x08ff00);
 				this.fontRendererObj.drawString("Z: " + (Math.abs(railgun.targetVector.y) > 1000000000 ? BobMathUtil.getShortNumber((long) railgun.targetVector.y) : (int) railgun.targetVector.y), (int) (97 * scale), (int) (46 * scale), 0x08ff00);
 			}
-			this.fontRendererObj.drawString("Loaded: " + railgun.SabotsNames(railgun.sabotType), (int) (97 * scale), (int) (53 * scale), 0x08ff00);
+			this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.turret_railgun.loaded", railgun.SabotsNames(railgun.sabotType)), (int) (97 * scale), (int) (53 * scale), 0x08ff00);
 			this.fontRendererObj.drawString("V0: " + BobMathUtil.getShortNumber((long) (railgun.v0 * Math.sqrt((double) railgun.charge / (double) railgun.maxCharge))) + "m/s", (int) (97 * scale), (int) (58 * scale), 0x08ff00);
-			this.fontRendererObj.drawString("Charging: " + (int) (railgun.charge * 100 / railgun.maxCharge) + "%", (int) (97 * scale), (int) (65 * scale), 0x00ff00);
-			this.fontRendererObj.drawString("Status: " + railgun.status, (int) (97 * scale), (int) (70 * scale), 0x08ff00);
+			this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.turret_railgun.charging", (int) (railgun.charge * 100 / railgun.maxCharge) + "%"), (int) (97 * scale), (int) (65 * scale), 0x00ff00);
+			this.fontRendererObj.drawString(I18nUtil.resolveKey("gui.turret_railgun.status", railgun.status), (int) (97 * scale), (int) (70 * scale), 0x08ff00);
 
 			// arrows' names for the graph
 			if (railgun.graphMode) {
 				this.fontRendererObj.drawString("X", (int) (55 * scale), (int) (36 * scale), 0x08ff00);
 				this.fontRendererObj.drawString("Z", (int) (84 * scale), (int) (66 * scale), 0x08ff00);
 			} else {
-				this.fontRendererObj.drawString("> The graph may not", (int) (31 * scale), (int) (48 * scale), 0x08ff00);
-				this.fontRendererObj.drawString("accurately represent", (int) (31 * scale), (int) (52 * scale), 0x08ff00);
-				this.fontRendererObj.drawString("the actual path.", (int) (31 * scale), (int) (58 * scale), 0x08ff00);
+				String[] warning = I18nUtil.resolveKeyArray("gui.turret_railgun.graphWarning");
+				this.fontRendererObj.drawString("> " + warning[0], (int) (31 * scale), (int) (48 * scale), 0x08ff00);
+				this.fontRendererObj.drawString(warning[1], (int) (31 * scale), (int) (52 * scale), 0x08ff00);
+				this.fontRendererObj.drawString(warning[2], (int) (31 * scale), (int) (58 * scale), 0x08ff00);
 				this.fontRendererObj.drawString(String.format("e: %.2f s", railgun.iterations / 20F), (int) (61 * scale), (int) (89 * scale), 0x08ff00);
 			}
 

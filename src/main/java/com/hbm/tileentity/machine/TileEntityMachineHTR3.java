@@ -149,7 +149,7 @@ public class TileEntityMachineHTR3 extends TileEntityMachineBase implements IPro
 			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset).getRotation(ForgeDirection.UP);
 	
 			cachedPorts = new PortDef[] {
-				PortDef.make(xCoord - dir.offsetX * 5, yCoord, zCoord - dir.offsetZ * 5, dir)
+				PortDef.make(xCoord - dir.offsetX * 5, yCoord, zCoord - dir.offsetZ * 5, dir.getOpposite())
 			};
 		}
 
@@ -265,7 +265,7 @@ public class TileEntityMachineHTR3 extends TileEntityMachineBase implements IPro
 	public void addErrors(List<String> errors) {
 		for(FluidTank tank : tanks) {
 			if(tank.getFill() < fuelCost) {
-				errors.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("overlay.htr3.insufficient_fuel", fuelCost));
+				errors.add((EnumChatFormatting.RED) + "- " + I18nUtil.resolveKey("overlay.common.needFuel", fuelCost + "mB"));
 			}
 		}
 	}

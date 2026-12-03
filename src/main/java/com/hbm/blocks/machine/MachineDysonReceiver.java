@@ -121,12 +121,12 @@ public class MachineDysonReceiver extends BlockDummyable implements ILookOverlay
 		List<String> text = new ArrayList<String>();
 
 		if(receiver.swarmId > 0) {
-			text.add(I18nUtil.resolveKey("overlay.dyson_receiver.id", receiver.swarmId));
-			text.add(I18nUtil.resolveKey("overlay.dyson_receiver.swarm_members", receiver.swarmCount));
-			text.add(I18nUtil.resolveKey("overlay.dyson_receiver.consumers_consumers", receiver.swarmConsumers));
-			text.add(I18nUtil.resolveKey("overlay.dyson_receiver.power_he", BobMathUtil.getShortNumber(energyOutput)));
+			text.add(I18nUtil.resolveKey("overlay.dyson.id", receiver.swarmId));
+			text.add(I18nUtil.resolveKey("overlay.dyson.swarm", receiver.swarmCount));
+			text.add(I18nUtil.resolveKey("overlay.dyson_receiver.consumers", receiver.swarmConsumers));
+			text.add(I18nUtil.resolveKey("overlay.common.power", BobMathUtil.getShortNumber(energyOutput) + "HE/s"));
 		} else {
-			text.add(I18nUtil.resolveKey("overlay.dyson_receiver.missing_chip"));
+			text.add(I18nUtil.resolveKey("overlay.dyson.noChip"));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

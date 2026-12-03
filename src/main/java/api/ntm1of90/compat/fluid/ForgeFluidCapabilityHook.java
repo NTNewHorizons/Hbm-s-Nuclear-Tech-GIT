@@ -10,7 +10,6 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fluids.IFluidHandler;
 import cpw.mods.fml.common.eventhandler.Event.Result;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
  * A hook into Forge's capability system to provide IFluidHandler capabilities for NTM TileEntities.
@@ -54,6 +53,11 @@ public class ForgeFluidCapabilityHook {
         }
 
         if (tileEntity instanceof IFluidHandler) {
+            if (!event.world.isRemote && wouldLoseOrDupeFluid(event, (IFluidHandler) tileEntity)) {
+                // DENY instead of cancelling: a cancelled client click falls through to onItemRightClick
+                event.useBlock = Result.DENY;
+                event.useItem = Result.DENY;
+            }
             return;
         }
 
@@ -74,6 +78,52 @@ public class ForgeFluidCapabilityHook {
     }
 
     /**
+     * Foreign tanks (e.g. the AE2FC Certus Quartz Tank) move fluid between themselves and a held IFluidContainerItem
+     * without checking what the item actually accepted or gave up. NTM containers are all-or-nothing (canisters,
+     * tanks, barrels), refuse some fluids (pipettes) or never take fluid (infinite sources), so a partial transfer
+     * either duplicates or voids fluid. Refuse the click when the item side can't match what the block side would move.
+     */
+    private static boolean wouldLoseOrDupeFluid(PlayerInteractEvent event, IFluidHandler handler) {
+        net.minecraft.item.ItemStack held = event.entityPlayer == null ? null : event.entityPlayer.getHeldItem();
+        if (held == null || !(held.getItem() instanceof net.minecraftforge.fluids.IFluidContainerItem)) return false;
+
+        String itemClass = held.getItem().getClass().getName();
+        if (!itemClass.startsWith("com.hbm.") && !itemClass.startsWith("api.ntm1of90.")) return false;
+
+        // NTM's own blocks handle NTM items themselves
+        Object blockName = net.minecraft.block.Block.blockRegistry.getNameForObject(event.world.getBlock(event.x, event.y, event.z));
+        if (blockName != null && blockName.toString().startsWith("hbm:")) return false;
+
+        net.minecraftforge.fluids.IFluidContainerItem container = (net.minecraftforge.fluids.IFluidContainerItem) held.getItem();
+        net.minecraft.item.ItemStack single = held.copy();
+        single.stackSize = 1;
+        net.minecraftforge.common.util.ForgeDirection side = net.minecraftforge.common.util.ForgeDirection.UNKNOWN;
+
+        try {
+            net.minecraftforge.fluids.FluidStack content = container.getFluid(single);
+
+            if (content != null && content.amount > 0) {
+                // infinite sources are meant to give fluid away
+                if (held.getItem() instanceof com.hbm.items.machine.ItemInfiniteFluid) return false;
+                int accepted = handler.fill(side, content.copy(), false);
+                if (accepted <= 0) return false;
+                net.minecraftforge.fluids.FluidStack given = container.drain(single.copy(), accepted, false);
+                return given == null || given.amount < accepted;
+            }
+
+            int capacity = container.getCapacity(single);
+            if (capacity <= 0) return false;
+
+            net.minecraftforge.fluids.FluidStack available = handler.drain(side, capacity, false);
+            if (available == null || available.amount <= 0) return false;
+            return container.fill(single.copy(), available.copy(), false) < available.amount;
+
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    /**
      * Event handler for world unload
      * This is used to clear the adapter registry when a world is unloaded
      */
@@ -82,33 +132,6 @@ public class ForgeFluidCapabilityHook {
         ForgeFluidAdapterRegistry.clearAdapters();
     }
 
-    /**
-     * Event handler for server tick
-     * This is used to register fluid handlers for new tile entities
-     */
-    @SubscribeEvent
-    public void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
-        for (net.minecraft.world.WorldServer world : net.minecraft.server.MinecraftServer.getServer().worldServers) {
-            for (Object obj : world.loadedTileEntityList) {
-                if (obj instanceof TileEntity) {
-                    TileEntity tileEntity = (TileEntity) obj;
-
-                    if (tileEntity == null || tileEntity.isInvalid()) {
-                        continue;
-                    }
-
-                    // If the tile entity implements IFluidUserMK2 but not IFluidHandler,
-                    if (tileEntity instanceof IFluidUserMK2 && !(tileEntity instanceof IFluidHandler)) {
-                        ForgeFluidAdapterRegistry.getFluidHandler(tileEntity);
-                    }
-                }
-            }
-        }
-    }
 
     /**
      * Handle fluid container interaction with a fluid handler
@@ -127,7 +150,8 @@ public class ForgeFluidCapabilityHook {
         net.minecraftforge.fluids.FluidStack fluid = net.minecraftforge.fluids.FluidContainerRegistry.getFluidForFilledItem(container);
         if (fluid != null) {
             int filled = fluidHandler.fill(net.minecraftforge.common.util.ForgeDirection.UNKNOWN, fluid, false);
-            if (filled > 0) {
+            // all-or-nothing, otherwise the remainder is voided
+            if (filled >= fluid.amount) {
                 fluidHandler.fill(net.minecraftforge.common.util.ForgeDirection.UNKNOWN, fluid, true);
 
                 if (!player.capabilities.isCreativeMode) {
@@ -157,8 +181,13 @@ public class ForgeFluidCapabilityHook {
                         if (filledContainer != null) {
                             net.minecraftforge.fluids.FluidStack fluidToExtract = net.minecraftforge.fluids.FluidContainerRegistry.getFluidForFilledItem(filledContainer);
                             if (fluidToExtract != null) {
+                                // require the full amount, otherwise a few mB buy a full container
+                                net.minecraftforge.fluids.FluidStack simulated = fluidHandler.drain(net.minecraftforge.common.util.ForgeDirection.UNKNOWN, fluidToExtract, false);
+                                if (simulated == null || !simulated.isFluidEqual(fluidToExtract) || simulated.amount < fluidToExtract.amount) {
+                                    continue;
+                                }
                                 net.minecraftforge.fluids.FluidStack drained = fluidHandler.drain(net.minecraftforge.common.util.ForgeDirection.UNKNOWN, fluidToExtract, true);
-                                if (drained != null && drained.amount > 0) {
+                                if (drained != null && drained.amount >= fluidToExtract.amount) {
                                     if (!player.capabilities.isCreativeMode) {
                                         if (container.stackSize == 1) {
                                             player.inventory.setInventorySlotContents(player.inventory.currentItem, filledContainer);

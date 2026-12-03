@@ -1,5 +1,6 @@
 package com.hbm.inventory.recipes.loader;
 
+import com.hbm.util.i18n.I18nUtil;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -337,7 +338,7 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
 		@Override
 		public String[] getLabel() {
 			String[] label = new String[pool.size() + 1];
-			label[0] = "One of:";
+			label[0] = I18nUtil.resolveKey("gui.recipe.oneOf");
 			int totalWeight = WeightedRandom.getTotalWeight(pool);
 			for(int i = 1; i < label.length; i++) {
 				ChanceOutput output = pool.get(i - 1);

@@ -45,7 +45,7 @@ public class ItemGlitch extends Item implements IBatteryItem {
 				player.addChatMessage(new ChatComponentTranslation("chat.glitch.1"));
 				break;
 			case 1:
-				player.addChatMessage(new ChatComponentTranslation("chat.glitch.line.01"));
+				player.addChatMessage(new ChatComponentTranslation("chat.glitch.2"));
 				break;
 			case 2:
 				player.attackEntityFrom(ModDamageSource.radiation, 1000);
@@ -207,7 +207,7 @@ public class ItemGlitch extends Item implements IBatteryItem {
 			list.add(I18nUtil.resolveKey("item.glitch.puff"));
 			break;
 		case 9:
-			list.add(I18nUtil.resolveKey("item.glitch.encoded_stargazing"));
+			list.add(I18nUtil.resolveKey("item.glitch.encodedStargazing"));
 			break;
 		case 10:
 			list.add(I18nUtil.resolveKey("item.glitch.backup"));

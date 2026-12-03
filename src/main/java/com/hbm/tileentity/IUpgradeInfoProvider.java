@@ -42,7 +42,7 @@ public interface IUpgradeInfoProvider {
 
 	public static void addOverdriveInfo(List<String> info, boolean extendedInfo, double speed, double consumption) {
 		if(!extendedInfo) {
-			info.add(I18nUtil.resolveKey("desc.misc.lshift", ""));
+			info.add(I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.misc.moreInfo")));
 			return;
 		}
 		info.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey(KEY_OVERDRIVE_NOTE));

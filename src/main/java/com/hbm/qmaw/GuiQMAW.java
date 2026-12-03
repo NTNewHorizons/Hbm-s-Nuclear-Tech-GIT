@@ -83,15 +83,12 @@ public class GuiQMAW extends GuiScreen {
 	protected void parseQMAW(QuickManualAndWiki qmaw) {
 		LanguageManager lang = Minecraft.getMinecraft().getLanguageManager();
 
-		this.title = qmaw.title.get(lang.getCurrentLanguage().getLanguageCode());
-		if(title == null) this.title = qmaw.title.get(EN_US);
-		if(title == null) this.title = I18nUtil.resolveKey("gui.qmaw.missing_localization");
-
+		this.title = qmaw.getTitle(lang);
 		this.icon = qmaw.icon;
 
 		String toParse = qmaw.contents.get(lang.getCurrentLanguage().getLanguageCode());
 		if(toParse == null) toParse = qmaw.contents.get(EN_US);
-		if(toParse == null) toParse = I18nUtil.resolveKey("gui.qmaw.missing_localization");
+		if(toParse == null) toParse = I18nUtil.resolveKey("gui.qmaw.missingLocalization");
 		
 		toParse = compose(toParse);
 

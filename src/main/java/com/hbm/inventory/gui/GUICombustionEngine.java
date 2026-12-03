@@ -65,7 +65,7 @@ public class GUICombustionEngine extends GuiInfoContainer {
 			drawCustomInfoStat(x, y, guiLeft + 79, guiTop + 50, 35, 14, x, y, c + String.format(Locale.US, "%,d", (int)(power)) + " HE/t", c + String.format(Locale.US, "%,d", (int)(power * 20)) + " HE/s");
 		}
 
-		drawCustomInfoStat(x, y, guiLeft + 79, guiTop + 13, 35, 15, x, y, I18nUtil.resolveKey("gui.combustion_engine.ignition"));
+		drawCustomInfoStat(x, y, guiLeft + 79, guiTop + 13, 35, 15, x, y, I18nUtil.resolveKey("flare.ignition"));
 
 		if(isMouseLocked) {
 

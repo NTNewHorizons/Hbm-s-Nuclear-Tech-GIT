@@ -52,7 +52,7 @@ public class BlockFluidBarrel extends BlockContainer implements ITooltipProvider
 
 	public boolean canStore(FluidType type) {
 		if(type == null || type == Fluids.NONE || this == ModBlocks.barrel_corroded) return false;
-		if(type.isAntimatter()) return this == ModBlocks.barrel_antimatter;
+		if(type.isAntimatter()) return this == ModBlocks.barrel_antimatter || this == ModBlocks.barrel_dev;
 		if(this == ModBlocks.barrel_plastic && (type.isCorrosive() || type.isHot())) return false;
 		return true;
 	}
@@ -106,7 +106,7 @@ public class BlockFluidBarrel extends BlockContainer implements ITooltipProvider
 
 				mileEntity.tank.setTankType(type);
 				mileEntity.markDirty();
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 				}
 			return true;
 
@@ -228,37 +228,44 @@ public class BlockFluidBarrel extends BlockContainer implements ITooltipProvider
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 
 		if(this == ModBlocks.barrel_plastic) {
-			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "12,000"));
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.tooltip.no_hot_fluids"));
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.tooltip.no_corrosives"));
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.tooltip.no_antimatter"));
+			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "12,000mB"));
+			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.tank.noHotFluids"));
+			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.tank.noCorrosives"));
+			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.tank.noAntimatter"));
 		}
 
 		if(this == ModBlocks.barrel_corroded) {
 			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("tile.fluid_barrel.leaky"));
-			list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "16,000"));
+			list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "16,000mB"));
 		}
 
 		if(this == ModBlocks.barrel_steel) {
-			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "16,000"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.hot_fluids"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.corrosives"));
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.fluid_barrel.weak_corrosives"));
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.tooltip.no_antimatter"));
+			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "16,000mB"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.corrosives"));
+			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.tank.weakCorrosives"));
+			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.tank.noAntimatter"));
 		}
 
 		if(this == ModBlocks.barrel_antimatter) {
-			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "16,000"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.hot_fluids"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.strong_corrosives"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.store_antimatter"));
+			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "16,000mB"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.strongCorrosives"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.antimatter"));
 		}
 
 		if(this == ModBlocks.barrel_tcalloy) {
-			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "24,000"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.hot_fluids"));
-			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("tile.tooltip.strong_corrosives"));
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.tooltip.no_antimatter"));
+			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "24,000mB"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.strongCorrosives"));
+			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.tank.noAntimatter"));
+		}
+
+		if(this == ModBlocks.barrel_dev) {
+			list.add((EnumChatFormatting.AQUA) + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "2,142,080,085mB"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.strongCorrosives"));
+			list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("desc.misc.tank.antimatter"));
 		}
 	}
 }

@@ -41,13 +41,13 @@ public class GUIMachineLaunchTable extends GuiInfoContainer {
 
 		launcher.tanks[0].renderTankInfo(this, mouseX, mouseY, guiLeft + 116, guiTop + 36, 16, 34);
 		launcher.tanks[1].renderTankInfo(this, mouseX, mouseY, guiLeft + 134, guiTop + 36, 16, 34);
-		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 152, guiTop + 88 - 52, 16, 52, new String[] { I18nUtil.resolveKey("gui.launch_table.solid_fuel", launcher.solid) });
+		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 152, guiTop + 88 - 52, 16, 52, new String[] { I18nUtil.resolveKey("gui.launch_table.solid_fuel", launcher.solid + "l") });
 		this.drawElectricityInfo(this, mouseX, mouseY, guiLeft + 134, guiTop + 113, 34, 6, launcher.power, launcher.maxPower);
-		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 7, guiTop + 98, 18, 18, new String[] { I18nUtil.resolveKey("gui.launch_table.size_small") });
-		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 25, guiTop + 98, 18, 18, new String[] { I18nUtil.resolveKey("gui.launch_table.size_large") });
-		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 43, guiTop + 98, 18, 18, new String[] { I18nUtil.resolveKey("gui.launch_table.size_20") });
+		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 7, guiTop + 98, 18, 18, new String[] { I18nUtil.resolveKey("gui.launch_table.sizeSmall") });
+		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 25, guiTop + 98, 18, 18, new String[] { I18nUtil.resolveKey("gui.launch_table.sizeLarge") });
+		this.drawCustomInfo(this, mouseX, mouseY, guiLeft + 43, guiTop + 98, 18, 18, new String[] { I18nUtil.resolveKey("gui.launch_table.size20") });
 
-		String[] text = new String[] { I18nUtil.resolveKey("gui.launch_table.missile_type"), I18nUtil.resolveKey("gui.launch_table.missile_size"), I18nUtil.resolveKey("gui.launch_table.size_setting") };
+		String[] text = I18nUtil.resolveKeyArray("gui.launch_table.missiles");
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36, 16, 16, guiLeft - 8, guiTop + 36 + 16, text);
 
 		String[] text1 = new String[] { I18nUtil.resolveKey("gui.launch_table.detonation") };

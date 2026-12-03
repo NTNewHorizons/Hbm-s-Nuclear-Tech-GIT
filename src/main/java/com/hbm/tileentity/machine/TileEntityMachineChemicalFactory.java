@@ -342,16 +342,16 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase impl
 					PortDef.make(xCoord - 2, yCoord, zCoord - 2, Library.NEG_X, Library.NEG_Z),
 					PortDef.make(xCoord + 0, yCoord, zCoord - 2, Library.NEG_Z),
 					PortDef.make(xCoord + 2, yCoord, zCoord - 2, Library.POS_X, Library.NEG_Z),
-					PortDef.make(xCoord + dir.offsetX * 2 + rot.offsetX * 2, yCoord + 3, zCoord + dir.offsetZ * 2 + rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord + dir.offsetX * 1 + rot.offsetX * 2, yCoord + 3, zCoord + dir.offsetZ * 1 + rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord + dir.offsetX * 0 + rot.offsetX * 2, yCoord + 3, zCoord + dir.offsetZ * 0 + rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord - dir.offsetX * 1 + rot.offsetX * 2, yCoord + 3, zCoord - dir.offsetZ * 1 + rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord - dir.offsetX * 2 + rot.offsetX * 2, yCoord + 3, zCoord - dir.offsetZ * 2 + rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord + dir.offsetX * 2 - rot.offsetX * 2, yCoord + 3, zCoord + dir.offsetZ * 2 - rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord + dir.offsetX * 1 - rot.offsetX * 2, yCoord + 3, zCoord + dir.offsetZ * 1 - rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord + dir.offsetX * 0 - rot.offsetX * 2, yCoord + 3, zCoord + dir.offsetZ * 0 - rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord - dir.offsetX * 1 - rot.offsetX * 2, yCoord + 3, zCoord - dir.offsetZ * 1 - rot.offsetZ * 2, Library.POS_Y),
-					PortDef.make(xCoord - dir.offsetX * 2 - rot.offsetX * 2, yCoord + 3, zCoord - dir.offsetZ * 2 - rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord + dir.offsetX * 2 + rot.offsetX * 2, yCoord + 2, zCoord + dir.offsetZ * 2 + rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord + dir.offsetX * 1 + rot.offsetX * 2, yCoord + 2, zCoord + dir.offsetZ * 1 + rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord + dir.offsetX * 0 + rot.offsetX * 2, yCoord + 2, zCoord + dir.offsetZ * 0 + rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord - dir.offsetX * 1 + rot.offsetX * 2, yCoord + 2, zCoord - dir.offsetZ * 1 + rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord - dir.offsetX * 2 + rot.offsetX * 2, yCoord + 2, zCoord - dir.offsetZ * 2 + rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord + dir.offsetX * 2 - rot.offsetX * 2, yCoord + 2, zCoord + dir.offsetZ * 2 - rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord + dir.offsetX * 1 - rot.offsetX * 2, yCoord + 2, zCoord + dir.offsetZ * 1 - rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord + dir.offsetX * 0 - rot.offsetX * 2, yCoord + 2, zCoord + dir.offsetZ * 0 - rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord - dir.offsetX * 1 - rot.offsetX * 2, yCoord + 2, zCoord - dir.offsetZ * 1 - rot.offsetZ * 2, Library.POS_Y),
+					PortDef.make(xCoord - dir.offsetX * 2 - rot.offsetX * 2, yCoord + 2, zCoord - dir.offsetZ * 2 - rot.offsetZ * 2, Library.POS_Y),
 					PortDef.make(xCoord + dir.offsetX + rot.offsetX * 3, yCoord, zCoord + dir.offsetZ + rot.offsetZ * 3, rot),
 					PortDef.make(xCoord - dir.offsetX + rot.offsetX * 3, yCoord, zCoord - dir.offsetZ + rot.offsetZ * 3, rot),
 					PortDef.make(xCoord + dir.offsetX - rot.offsetX * 3, yCoord, zCoord + dir.offsetZ - rot.offsetZ * 3, rot.getOpposite()),
@@ -485,7 +485,7 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase impl
 		}
 		if(type == UpgradeType.OVERDRIVE) {
 			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, 1 + Math.min(level, 3), 1 + Math.min(level, 3) * 10D / 3D);
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
 	}
 

@@ -143,11 +143,11 @@ public class ItemBatteryPack extends ItemEnumMulti implements IBatteryItem {
 
 		if(itemstack.hasTagCompound()) charge = getCharge(itemstack);
 
-		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.battery_pack.energy", BobMathUtil.getShortNumber(charge), BobMathUtil.getShortNumber(maxCharge), (charge * 1000 / maxCharge / 10D)));
-		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.battery.charge_rate", BobMathUtil.getShortNumber(chargeRate)));
-		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.battery.discharge_rate", BobMathUtil.getShortNumber(dischargeRate)));
-		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.battery_pack.charge_time", (maxCharge / chargeRate / 20 / 60D)));
-		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.battery_pack.discharge_time", (maxCharge / dischargeRate / 20 / 60D)));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.battery_pack.energy", BobMathUtil.getShortNumber(charge), BobMathUtil.getShortNumber(maxCharge) + "HE", (charge * 1000 / maxCharge / 10D) + "%"));
+		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.battery.chargeRate", BobMathUtil.getShortNumber(chargeRate) + "HE/t"));
+		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.battery.dischargeRate", BobMathUtil.getShortNumber(dischargeRate) + "HE/t"));
+		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.battery_pack.chargeTime", (maxCharge / chargeRate / 20 / 60D) + "min"));
+		list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("item.battery_pack.dischargeTime", (maxCharge / dischargeRate / 20 / 60D) + "min"));
 	}
 
 	public static ItemStack makeEmptyBattery(ItemStack stack) {

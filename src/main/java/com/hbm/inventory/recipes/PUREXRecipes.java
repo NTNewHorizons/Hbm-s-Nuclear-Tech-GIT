@@ -1,5 +1,6 @@
 package com.hbm.inventory.recipes;
 
+import com.hbm.config.MachineConfig;
 import static com.hbm.inventory.OreDictManager.*;
 
 import java.util.ArrayList;
@@ -29,17 +30,23 @@ public class PUREXRecipes extends GenericRecipes<PUREXRecipe> {
 	@Override public int outputFluidLimit() { return 1; }
 
 	@Override public String getFileName() { return "hbmPUREX.json"; }
-	@Override public PUREXRecipe instantiateRecipe(String name) { return new PUREXRecipe(name); }
+	@Override public PUREXRecipe instantiateRecipe(String name) { return name.startsWith(CustomFuelPUREXRecipe.PREFIX) ? new CustomFuelPUREXRecipe(name) : new PUREXRecipe(name); }
 
 	@Override
 	public void registerDefaults() {
 
 		long pilePower = 100;
 		long zirnoxPower = 1_000;
-		long platePower = 1_500;
 		long pwrPower = 2_500;
 		long watzPower = 10_000;
 		long vitrification = 1_000;
+
+		// always registered, a client with a different 9.04 setting would otherwise list other recipes than the server has.
+		// MachineConfig.customFuelPUREX() is checked when the PUREX runs, see CustomFuelPUREXRecipe.getOutputs
+		registerCustomFuel("rbmk", new ComparableStack(ModItems.custom_fuel_rbmk_pellet, 1, OreDictionary.WILDCARD_VALUE), 100, 2_000);
+		registerCustomFuel("pwr", new ComparableStack(ModItems.custom_fuel_pwr_depleted), 100, pwrPower);
+		registerCustomFuel("zirnox", new ComparableStack(ModItems.custom_fuel_zirnox_depleted), 100, zirnoxPower);
+		registerCustomFuel("watz", new ComparableStack(ModItems.custom_fuel_watz_depleted), 200, watzPower);
 
 		this.register((PUREXRecipe) new PUREXRecipe("purex.uzh").setup(600, 1_000)
 				.inputItems(new ComparableStack(ModItems.billet_uranium_fuel),
@@ -166,71 +173,6 @@ public class PUREXRecipes extends GenericRecipes<PUREXRecipe> {
 						new ItemStack(ModItems.nugget_technetium, 1),
 						new ItemStack(ModItems.nugget_pu_mix, 1),
 						new ItemStack(ModItems.nuclear_waste_tiny, 1))
-				.setIconToFirstIngredient());
-
-		// Plate Fuel
-		String autoPlate = "..autoswitch.plate";
-		this.register((PUREXRecipe) new PUREXRecipe("purex.platemox").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-				.inputItems(new ComparableStack(ModItems.waste_plate_mox))
-				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-				.outputItems(new ItemStack(ModItems.powder_sr90_tiny, 1),
-						new ItemStack(ModItems.nugget_pu_mix, 3),
-						new ItemStack(ModItems.powder_cs137_tiny, 1),
-						new ItemStack(ModItems.nuclear_waste_tiny, 4))
-				.setIconToFirstIngredient());
-
-		this.register((PUREXRecipe) new PUREXRecipe("purex.platepu238be").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-				.inputItems(new ComparableStack(ModItems.waste_plate_pu238be))
-				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-				.outputItems(new ItemStack(ModItems.nugget_beryllium, 1),
-						new ItemStack(ModItems.nugget_pu238, 1),
-						new ItemStack(ModItems.powder_coal_tiny, 2),
-						new ItemStack(ModItems.nugget_lead, 2))
-				.setIconToFirstIngredient());
-
-		this.register((PUREXRecipe) new PUREXRecipe("purex.platepu239").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-				.inputItems(new ComparableStack(ModItems.waste_plate_pu239))
-				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-				.outputItems(new ItemStack(ModItems.nugget_pu240, 2),
-						new ItemStack(ModItems.nugget_technetium, 1),
-						new ItemStack(ModItems.powder_cs137_tiny, 1),
-						new ItemStack(ModItems.nuclear_waste_tiny, 5))
-				.setIconToFirstIngredient());
-
-		this.register((PUREXRecipe) new PUREXRecipe("purex.platera226be").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-				.inputItems(new ComparableStack(ModItems.waste_plate_ra226be))
-				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-				.outputItems(new ItemStack(ModItems.nugget_beryllium, 2),
-						new ItemStack(ModItems.nugget_polonium, 2),
-						new ItemStack(ModItems.powder_coal_tiny, 1),
-						new ItemStack(ModItems.nugget_lead, 1))
-				.setIconToFirstIngredient());
-
-		this.register((PUREXRecipe) new PUREXRecipe("purex.platesa326").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-				.inputItems(new ComparableStack(ModItems.waste_plate_sa326))
-				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-				.outputItems(new ItemStack(ModItems.nugget_solinium, 1),
-						new ItemStack(ModItems.powder_neodymium_tiny, 1),
-						new ItemStack(ModItems.nugget_tantalium, 1),
-						new ItemStack(ModItems.nuclear_waste_tiny, 6))
-				.setIconToFirstIngredient());
-
-		this.register((PUREXRecipe) new PUREXRecipe("purex.plateu233").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-				.inputItems(new ComparableStack(ModItems.waste_plate_u233))
-				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-				.outputItems(new ItemStack(ModItems.nugget_u235, 1),
-						new ItemStack(ModItems.powder_i131_tiny, 1),
-						new ItemStack(ModItems.powder_sr90_tiny, 1),
-						new ItemStack(ModItems.nuclear_waste_tiny, 6))
-				.setIconToFirstIngredient());
-
-		this.register((PUREXRecipe) new PUREXRecipe("purex.plateu235").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-				.inputItems(new ComparableStack(ModItems.waste_plate_u235))
-				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-				.outputItems(new ItemStack(ModItems.nugget_neptunium, 1),
-						new ItemStack(ModItems.nugget_pu238, 1),
-						new ItemStack(ModItems.nugget_technetium, 1),
-						new ItemStack(ModItems.nuclear_waste_tiny, 6))
 				.setIconToFirstIngredient());
 
 		// PWR
@@ -626,6 +568,14 @@ public class PUREXRecipes extends GenericRecipes<PUREXRecipe> {
 						new ItemStack(ModItems.nugget_cf252, 3),
 						new ItemStack(ModItems.nuclear_waste, 24))
 				.outputFluids(new FluidStack(Fluids.WATZ, 1_000))
+				.setIconToFirstIngredient());
+	}
+
+	private void registerCustomFuel(String name, ComparableStack input, int duration, long power) {
+		this.register((PUREXRecipe) new CustomFuelPUREXRecipe(CustomFuelPUREXRecipe.PREFIX + name).setup(duration, power).setNameWrapper("purex.recycle")
+				.inputItems(input)
+				.inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
+				.outputItems(new ItemStack(ModItems.nugget_u238), new ItemStack(ModItems.nugget_pu239), new ItemStack(ModItems.nugget_u235), new ItemStack(ModItems.nuclear_waste_tiny))
 				.setIconToFirstIngredient());
 	}
 }

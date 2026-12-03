@@ -29,11 +29,7 @@ public class GUIMachineReactorBreeding extends GuiInfoContainer {
 	public void drawScreen(int mouseX, int mouseY, float f) {
 		super.drawScreen(mouseX, mouseY, f);
 
-		String[] text = new String[] {
-				I18nUtil.resolveKey("gui.reactor_breeding.flux_required"),
-				I18nUtil.resolveKey("gui.reactor_breeding.flux_source"),
-				I18nUtil.resolveKey("gui.reactor_breeding.reactor_source")
-		};
+		String[] text = I18nUtil.resolveKeyArray("gui.reactor_breeding.info");
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 16, 16, 16, guiLeft - 8, guiTop + 16 + 16, text);
 	}
 

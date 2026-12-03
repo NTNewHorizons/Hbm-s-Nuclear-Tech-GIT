@@ -55,6 +55,7 @@ public class StructureConfig {
 	public static int towerBaseSpawnWeight = 30;
 
 	public static int spireSpawnWeight = 2;
+	public static int altarSpawnWeight = 4;
 	public static int craneSpawnWeight = 20;
 	public static int bunkerSpawnWeight = 6;
 	public static int dishSpawnWeight = 20;
@@ -134,6 +135,7 @@ public class StructureConfig {
 		falloutShelterHouseSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.44_falloutShelterHouseSpawnWeight", "Spawn weight for fallout shelter house.", 15);
 		abandonedArcticStationSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.45_abandonedArcticStationSpawnWeight", "Spawn weight for abandoned arctic station.", 5);
 		militaryBaseSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.46_militaryBaseSpawnWeight", "Spawn weight for military base.", 1);
+		altarSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.57_altarSpawnWeight", "Spawn weight for altar structure.", 2);
 		submarineSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.49_submarineSpawnWeight", "Spawn weight for submarine.", 2);
 		campASpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.47_campASpawnWeight", "Spawn weight for camp A.", 10);
 		campBSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.48_campBSpawnWeight", "Spawn weight for camp B.", 5);

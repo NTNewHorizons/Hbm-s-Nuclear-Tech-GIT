@@ -19,6 +19,11 @@ import com.hbm.inventory.fluid.trait.FT_PWRModerator;
 import com.hbm.inventory.gui.GUIPWR;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemPWRFuel.EnumPWRFuel;
+import com.hbm.items.machine.customfuel.CustomFuelMix;
+import com.hbm.items.machine.customfuel.CustomFuelModel;
+import com.hbm.items.machine.customfuel.CustomFuelModel.PWRProfile;
+import com.hbm.items.machine.customfuel.CustomFuelSpent;
+import com.hbm.items.machine.customfuel.CustomFuelSpent.Reactor;
 import com.hbm.items.machine.ItemPWRPrinter;
 import com.hbm.main.MainRegistry;
 import com.hbm.main.NTMSounds;
@@ -69,8 +74,17 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 
 	public int typeLoaded;
 	public int amountLoaded;
+	public static final int TYPE_CUSTOM = -2;
+	public CustomFuelMix customLoaded;
 	public double progress;
 	public double processTime;
+
+	public ItemStack getLoadedDisplay() {
+		if(amountLoaded <= 0) return null;
+		if(typeLoaded == TYPE_CUSTOM) return customLoaded != null ? customLoaded.writeTo(new ItemStack(ModItems.custom_fuel_pwr)) : null;
+		if(typeLoaded < 0) return null;
+		return new ItemStack(ModItems.pwr_fuel, 1, typeLoaded);
+	}
 
 	public int rodCount;
 	public int connections;
@@ -201,7 +215,18 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 				//only perform fission if the area has been loaded for 40 ticks or more
 				if(this.unloadDelay <= 0) {
 
-					if((typeLoaded == -1 || amountLoaded <= 0) && slots[0] != null && slots[0].getItem() == ModItems.pwr_fuel) {
+					CustomFuelMix inserted = slots[0] != null && slots[0].getItem() == ModItems.custom_fuel_pwr ? CustomFuelMix.fromStack(slots[0]) : null;
+					if((typeLoaded == -1 || amountLoaded <= 0) && inserted != null) {
+						typeLoaded = TYPE_CUSTOM;
+						customLoaded = inserted;
+						amountLoaded++;
+						this.decrStackSize(0, 1);
+						this.markChanged();
+					} else if(typeLoaded == TYPE_CUSTOM && inserted != null && inserted.equals(customLoaded) && amountLoaded < rodCount) {
+						amountLoaded++;
+						this.decrStackSize(0, 1);
+						this.markChanged();
+					} else if((typeLoaded == -1 || amountLoaded <= 0) && slots[0] != null && slots[0].getItem() == ModItems.pwr_fuel) {
 						typeLoaded = slots[0].getItemDamage();
 						amountLoaded++;
 						this.decrStackSize(0, 1);
@@ -224,14 +249,34 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 
 					int newFlux = this.sourceCount * 20;
 
+					if(typeLoaded == TYPE_CUSTOM && customLoaded == null) typeLoaded = -1;
+
 					if(typeLoaded != -1 && amountLoaded > 0) {
 
-						EnumPWRFuel fuel = EnumUtil.grabEnumSafely(EnumPWRFuel.class, typeLoaded);
 						double usedRods = getTotalProcessMultiplier();
 						double fluxPerRod = this.flux / this.rodCount;
-						double outputPerRod = fuel.function.effonix(fluxPerRod);
+						double outputPerRod;
+						double heatEmission;
+						double yield;
+						double selfFlux = 0D;
+
+						if(typeLoaded == TYPE_CUSTOM) {
+							PWRProfile profile = CustomFuelModel.pwr(customLoaded, this.processTime > 0 ? this.progress / this.processTime : 0D);
+							outputPerRod = profile.react(fluxPerRod);
+							heatEmission = profile.heat;
+							yield = profile.yield;
+							selfFlux = profile.selfFlux;
+						} else {
+							EnumPWRFuel fuel = EnumUtil.grabEnumSafely(EnumPWRFuel.class, typeLoaded);
+							outputPerRod = fuel.function.effonix(fluxPerRod);
+							heatEmission = fuel.heatEmission;
+							yield = fuel.yield;
+						}
+
 						double totalOutput = outputPerRod * amountLoaded * usedRods;
-						double totalHeatOutput = totalOutput * fuel.heatEmission;
+						// source neutrons aren't fission, so they ignore control rods and don't burn the fuel
+						newFlux += selfFlux * amountLoaded;
+						double totalHeatOutput = totalOutput * heatEmission;
 
 						if(tanks[0].getFill() > 0) {
 							totalHeatOutput *= multiplier;
@@ -240,16 +285,24 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 						this.coreHeat += totalHeatOutput;
 						newFlux += totalOutput;
 
-						this.processTime = (int) fuel.yield;
+						// keep the burned fraction when the rod's lifetime changes (custom fuel saved before dilute fuel got shorter
+						// lifetimes, or hybrid yield drifting as the fuel breeds), otherwise old progress could finish a rod at once
+						if(this.processTime > 0 && (int) yield > 0 && (int) yield != (int) this.processTime) {
+							this.progress *= (int) yield / this.processTime;
+						}
+						this.processTime = (int) yield;
 						this.progress += totalOutput;
 
 						if(this.progress >= this.processTime) {
 							this.progress -= this.processTime;
 
+							ItemStack spent = typeLoaded == TYPE_CUSTOM ? CustomFuelSpent.spent(Reactor.PWR, customLoaded) : new ItemStack(ModItems.pwr_fuel_hot, 1, typeLoaded);
+
 							if(slots[1] == null) {
-								slots[1] = new ItemStack(ModItems.pwr_fuel_hot, 1, typeLoaded);
-							} else if(slots[1].getItem() == ModItems.pwr_fuel_hot && slots[1].getItemDamage() == typeLoaded && slots[1].stackSize < slots[1].getMaxStackSize()) {
-								slots[1].stackSize++;
+								slots[1] = spent;
+							} else if(slots[1].getItem() == spent.getItem() && slots[1].getItemDamage() == spent.getItemDamage() && ItemStack.areItemStackTagsEqual(slots[1], spent) && slots[1].stackSize + spent.stackSize <= slots[1].getMaxStackSize()) {
+								// custom fuel in direct-vanilla mode can come out as several waste items
+								slots[1].stackSize += spent.stackSize;
 							}
 
 							this.amountLoaded--;
@@ -262,6 +315,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 
 					if(this.amountLoaded <= 0) {
 						this.typeLoaded = -1;
+						this.customLoaded = null;
 					}
 
 					if(amountLoaded > rodCount) amountLoaded = rodCount;
@@ -414,6 +468,8 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		buf.writeDouble(this.progress);
 		buf.writeInt(this.typeLoaded);
 		buf.writeInt(this.amountLoaded);
+		buf.writeBoolean(this.customLoaded != null);
+		if(this.customLoaded != null) this.customLoaded.serialize(buf);
 		buf.writeDouble(this.rodLevel);
 		buf.writeDouble(this.rodTarget);
 		buf.writeLong(this.coreHeatCapacity);
@@ -440,6 +496,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		this.progress = buf.readDouble();
 		this.typeLoaded = buf.readInt();
 		this.amountLoaded = buf.readInt();
+		this.customLoaded = buf.readBoolean() ? CustomFuelMix.deserialize(buf) : null;
 		this.rodLevel = buf.readDouble();
 		this.rodTarget = buf.readDouble();
 		this.coreHeatCapacity = buf.readLong();
@@ -476,7 +533,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 
 	@Override
 	public boolean isItemValidForSlot(int slot, ItemStack stack) {
-		if(slot == 0) return stack.getItem() == ModItems.pwr_fuel;
+		if(slot == 0) return stack.getItem() == ModItems.pwr_fuel || (stack.getItem() == ModItems.custom_fuel_pwr && CustomFuelMix.hasMix(stack));
 		return false;
 	}
 
@@ -505,6 +562,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		this.rodTarget = nbt.getDouble("rodTarget");
 		this.typeLoaded = nbt.getInteger("typeLoaded");
 		this.amountLoaded = nbt.getInteger("amountLoaded");
+		this.customLoaded = CustomFuelMix.fromNBT(nbt.getCompoundTag("customLoaded"));
 		this.progress = nbt.getDouble("progress");
 		this.processTime = nbt.getDouble("processTime");
 		this.coreHeatCapacity = Math.max(nbt.getInteger("coreHeatCapacity"), nbt.getLong("coreHeatCapacityL"));
@@ -550,6 +608,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		nbt.setDouble("rodTarget", rodTarget);
 		nbt.setInteger("typeLoaded", typeLoaded);
 		nbt.setInteger("amountLoaded", amountLoaded);
+		if(customLoaded != null) nbt.setTag("customLoaded", customLoaded.writeNBT(new NBTTagCompound()));
 		nbt.setDouble("progress", progress);
 		nbt.setDouble("processTime", processTime);
 		nbt.setLong("coreHeatCapacityL", coreHeatCapacity);
@@ -702,6 +761,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 
 		if((PREFIX_FUNCTION + "jettison").equals(name)) {
 			this.typeLoaded = -1;
+			this.customLoaded = null;
 			this.amountLoaded = 0;
 			this.progress = 0;
 			this.markChanged();

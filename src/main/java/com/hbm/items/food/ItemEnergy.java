@@ -318,6 +318,6 @@ public class ItemEnergy extends Item {
 				list.add(I18nUtil.resolveKey("item.bottle_rad.flavor"));
 		}
 
-		if(this.requiresOpener) list.add("[" + I18nUtil.resolveKey("item.energy.opener_required") + "]");
+		if(this.requiresOpener) list.add("[" + I18nUtil.resolveKey("item.energy.openerRequired") + "]");
 	}
 }

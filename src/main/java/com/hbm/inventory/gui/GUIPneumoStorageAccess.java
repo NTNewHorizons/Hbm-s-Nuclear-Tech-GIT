@@ -56,13 +56,16 @@ public class GUIPneumoStorageAccess extends GuiInfoContainer {
 		super.initGui();
 
 		Keyboard.enableRepeatEvents(true);
+		boolean reinit = search != null;
+		String text = reinit ? search.getText() : "";
+		if(reinit) this.mc.playerController.windowClick(this.inventorySlots.windowId, ContainerPneumoStorageAccess.SLOT_CLICK_ID_RESYNC, 0, 0, this.mc.thePlayer);
 		search = new GuiTextField(this.fontRendererObj, guiLeft + 45 + 34, guiTop + 127, 86, 12);
 		search.setTextColor(0xffffff);
 		search.setDisabledTextColour(0xa0a0a0);
 		search.setEnableBackgroundDrawing(false);
 		search.setMaxStringLength(50);
-		search.setText("");
-
+		search.setText(text);
+		
 		if(this.startFocussed) search.setFocused(true);
 	}
 
@@ -97,12 +100,12 @@ public class GUIPneumoStorageAccess extends GuiInfoContainer {
 
 		//TODO localization
 		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 7, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.sorting", EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pneumo_storage_access.amount")));
-		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 25, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.sorting", EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pneumo_storage_access.item_id")));
+		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 25, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.sorting", EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pneumo_storage_access.itemId")));
 		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 43, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.sorting", EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pneumo_storage_access.name")));
-		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 61, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.sorting", EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pneumo_storage_access.internal_name")));
+		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 61, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.sorting", EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pneumo_storage_access.internalName")));
 
-		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 79, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.focus_search", this.startFocussed ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.common.on") : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.off")));
-		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 97, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.search_tooltips", this.container.detailedSearch ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.common.on") : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.off")));
+		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 79, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.focusSearch", this.startFocussed ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.common.on") : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.off")));
+		this.drawCustomInfoStat(x, y, guiLeft + 7, guiTop + 97, 18, 18, x, y, I18nUtil.resolveKey("gui.pneumo_storage_access.searchTooltips", this.container.detailedSearch ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.common.on") : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.off")));
 	}
 
 	@Override

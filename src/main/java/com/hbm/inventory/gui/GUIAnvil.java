@@ -277,10 +277,10 @@ public class GUIAnvil extends GuiInfoContainer {
 		}
 		this.drawCustomInfoStat(
 			mX, mY, guiLeft + 88, guiTop + 53, 18, 18, mX - guiLeft, mY - guiTop, 
-			this.state == AnvilRecipes.OverlayType.NONE ? "All recipes" :
-			this.state == AnvilRecipes.OverlayType.SMITHING ? "Smithing" :
-			this.state == AnvilRecipes.OverlayType.CONSTRUCTION ? "Construction" :
-			"Recycling"
+			this.state == AnvilRecipes.OverlayType.NONE ? I18nUtil.resolveKey("gui.anvil.all") :
+			this.state == AnvilRecipes.OverlayType.SMITHING ? I18nUtil.resolveKey("gui.anvil.smithing") :
+			this.state == AnvilRecipes.OverlayType.CONSTRUCTION ? I18nUtil.resolveKey("gui.anvil.construction") :
+			I18nUtil.resolveKey("gui.anvil.recycling")
 		);
 	}
 
@@ -293,7 +293,7 @@ public class GUIAnvil extends GuiInfoContainer {
 
 		List<String> list = new ArrayList();
 
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.guianvil.inputs"));
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("gui.anvil.inputs"));
 
 		for(AStack stack : recipe.input) {
 			if(stack instanceof ComparableStack) {
@@ -339,13 +339,13 @@ public class GUIAnvil extends GuiInfoContainer {
 						list.add(EnumChatFormatting.RED + ">" + input.stacksize + "x " + inStack.getDisplayName());
 					}
 				} else {
-					list.add(I18nUtil.resolveKey("misc.guianvil.error"));
+					list.add(I18nUtil.resolveKey("gui.anvil.error"));
 				}
 			}
 		}
 
 		list.add("");
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.guianvil.outputs"));
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("gui.anvil.outputs"));
 
 		for(AnvilOutput stack : recipe.output) {
 			list.add(">" + stack.stack.stackSize + "x " + stack.stack.getDisplayName() + (stack.chance != 1F ? (" (" + (stack.chance * 100) + "%)") : ""));

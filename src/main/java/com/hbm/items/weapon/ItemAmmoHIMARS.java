@@ -83,44 +83,44 @@ public class ItemAmmoHIMARS extends Item {
 		switch(stack.getItemDamage()) {
 		case SMALL:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 20));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 3));
-			list.add(b + I18nUtil.resolveKey("item.ammo_arty.preserves_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 3));
+			list.add(b + I18nUtil.resolveKey("item.ammo_arty.keepsBlocks"));
 			break;
 		case SMALL_HE:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 20));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 3));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 3));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		case SMALL_WP:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 20));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 3));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 3));
 			list.add(r + I18nUtil.resolveKey("item.ammo_arty.phosphorus"));
-			list.add(b + I18nUtil.resolveKey("item.ammo_arty.preserves_blocks"));
+			list.add(b + I18nUtil.resolveKey("item.ammo_arty.keepsBlocks"));
 			break;
 		case SMALL_TB:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 20));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 10));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 10));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		case SMALL_MINI_NUKE:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 20));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.nuclear_damage"));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.nuclearDamage"));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		case SMALL_LAVA:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 20));
 			list.add(r + I18nUtil.resolveKey("item.ammo_himars.lava"));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		case LARGE:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 50));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 5));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 5));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		case LARGE_TB:
 			list.add(y + I18nUtil.resolveKey("item.ammo_arty.strength", 50));
-			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damage_modifier", 12));
-			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroys_blocks"));
+			list.add(y + I18nUtil.resolveKey("item.ammo_arty.damageModifier", 12));
+			list.add(r + I18nUtil.resolveKey("item.ammo_arty.destroysBlocks"));
 			break;
 		}
 	}

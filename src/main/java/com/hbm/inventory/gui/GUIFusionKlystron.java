@@ -73,7 +73,7 @@ public class GUIFusionKlystron extends GuiInfoContainer {
 		this.fontRendererObj.drawString(I18n.format("container.inventory"), 35, this.ySize - 93, 4210752);
 
 		String result = "= " + BobMathUtil.getShortNumber(klystron.outputTarget) + "KyU";
-		if(klystron.outputTarget == klystron.MAX_OUTPUT) result += " (max)";
+		if(klystron.outputTarget == klystron.MAX_OUTPUT) result += " (" + I18nUtil.resolveKey("gui.fusion_klystron.max") + ")";
 		this.fontRendererObj.drawString(result, 183 - this.fontRendererObj.getStringWidth(result), 40, 0x00FF00);
 	}
 

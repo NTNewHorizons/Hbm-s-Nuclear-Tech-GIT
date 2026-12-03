@@ -35,17 +35,7 @@ public class ItemBlockLore extends ItemBlockBase {
 		}
 
 		if(this.field_150939_a instanceof RedBarrel) {
-			list.add(I18nUtil.resolveKey("item.block_lore.static_barrel"));
-		}
-
-		if(this.field_150939_a == ModBlocks.meteor_battery) {
-			list.add(I18nUtil.resolveKey("tile.meteor_battery.charging"));
-		}
-
-		if(this.field_150939_a == ModBlocks.gravel_diamond) {
-			for(String line : I18nUtil.resolveKeyArray("tile.gravel_diamond.lore.desc")) {
-				list.add(line);
-			}
+			list.add(I18nUtil.resolveKey("item.block_lore.staticBarrel"));
 		}
 	}
 
