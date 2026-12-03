@@ -14,6 +14,8 @@
 - Added custom space-themed music, Bobmazon background music, and new music discs.
 - Added the can crate to the default Bobmazon item pool.
 - Remodeled and retextured the Electric Press.
+- Added the Dev Fluid Barrel with a shit ton of capacity.
+- Added the creative Infinite Fluid Barrel Placer.
 - Added Moxer and Custom Nuclear Fuel
 
 **World Generation and Progression**
@@ -66,3 +68,4 @@
 - Added automated publishing to the NTNH Maven repository.
 - Added automated line-ending normalization and validation.
 - Added multiblock machine documentation.
+- Fixed fluid level display and infinite fluid barrels overflowing on very large tanks.
