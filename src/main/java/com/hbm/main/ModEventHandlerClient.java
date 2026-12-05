@@ -835,7 +835,7 @@ public class ModEventHandlerClient {
 		ItemStack stack = event.itemStack;
 		List<String> list = event.toolTip;
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_NAME_KEY) && !list.isEmpty()) {
-			list.set(0, I18nUtil.resolveKey(I18nUtil.getStoredKey(stack, I18nUtil.ITEM_NAME_KEY)));
+			list.set(0, I18nUtil.getStoredName(stack));
 		}
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_LORE_KEY)) {
 			String[] lore = I18nUtil.resolveKeyArray(I18nUtil.getStoredKey(stack, I18nUtil.ITEM_LORE_KEY));
