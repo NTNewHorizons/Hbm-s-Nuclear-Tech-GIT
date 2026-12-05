@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.handler.tinkers.TinkersCompat;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.OreDictManager.DictFrame;
 import com.hbm.inventory.material.MaterialShapes;
@@ -97,6 +98,8 @@ public class ItemMold extends Item {
 		int largeMolds = 200;
 		for(MoldShape shape : MaterialShapes.S_moldShapes){ registerMold(shape.setId(smallMolds)); smallMolds++; }
 		for(MoldShape shape : MaterialShapes.L_moldShapes){ registerMold(shape.setId(largeMolds)); largeMolds++; }
+
+		TinkersCompat.registerMolds(this);
 	}
 
 	public void registerMold(Mold mold) {
@@ -123,7 +126,7 @@ public class ItemMold extends Item {
 
 		for(int i = 0; i < molds.size(); i++) {
 			Mold mold = molds.get(i);
-			this.icons[i] = reg.registerIcon(RefStrings.MODID + ":mold_" + mold.name);
+			this.icons[i] = mold.registerIcon(reg);
 		}
 	}
 
@@ -167,6 +170,11 @@ public class ItemMold extends Item {
 		public abstract ItemStack getOutput(NTMMaterial mat);
 		public abstract int getCost();
 		public abstract String getTitle();
+
+		@SideOnly(Side.CLIENT)
+		public IIcon registerIcon(IIconRegister reg) {
+			return reg.registerIcon(RefStrings.MODID + ":mold_" + name);
+		}
 	}
 
 	public static class MoldShape extends Mold {
