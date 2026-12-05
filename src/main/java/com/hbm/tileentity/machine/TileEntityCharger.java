@@ -187,7 +187,7 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 			IBatteryItem battery = (IBatteryItem) stack.getItem();
 			long toCharge = Math.min(battery.getMaxCharge(stack) - battery.getCharge(stack), battery.getChargeRate(stack));
 			toCharge = Math.min(toCharge, Math.max(power / 5, 1));
-            if(toCharge <= 0) return power;
+			if(toCharge <= 0) return power;
 			battery.chargeBattery(stack, toCharge);
 			lastOp = 4;
 			return power - toCharge;
