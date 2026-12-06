@@ -209,6 +209,13 @@ public class NetworkPlacer {
 
 		for(int i = 1; i < path.size(); i++) {
 			BlockPos ideal = path.get(i);
+
+			// going up while already raised over an obstacle, why tf should we go up again?
+			if(elev > 0 && ideal.getY() > path.get(i - 1).getY()) {
+				elev--;
+				continue;
+			}
+
 			int next = elev;
 
 			while(!isFree(world, ideal.add(0, next, 0), start, end)) {
