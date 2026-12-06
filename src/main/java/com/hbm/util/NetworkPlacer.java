@@ -87,6 +87,12 @@ public class NetworkPlacer {
 				return true;
 			}
 
+			skipOccupiedEnds(world, path);
+			if(path.isEmpty()) {
+				player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.obstructed"));
+				return true;
+			}
+
 			int needed = 0;
 
 			for(BlockPos pos : path) {
@@ -191,23 +197,27 @@ public class NetworkPlacer {
 
 		List<BlockPos> path = calcPath(x1, y1, z1, x2, y2, z2);
 
-		List<BlockPos> route = new ArrayList<>();
-		route.add(path.get(0));
+		// the start and end may sit inside something, route through them as if they were free
+		BlockPos start = path.get(0);
+		BlockPos end = path.get(path.size() - 1);
 
-		BlockPos cur = path.get(0);
+		List<BlockPos> route = new ArrayList<>();
+		route.add(start);
+
+		BlockPos cur = start;
 		int elev = 0;
 
 		for(int i = 1; i < path.size(); i++) {
 			BlockPos ideal = path.get(i);
 			int next = elev;
 
-			while(!isFree(world, ideal.add(0, next, 0))) {
+			while(!isFree(world, ideal.add(0, next, 0), start, end)) {
 				if(++next > 16) return null;
 			}
 
 			while(elev < next) {
 				cur = cur.add(0, 1, 0);
-				if(!isFree(world, cur)) return null;
+				if(!isFree(world, cur, start, end)) return null;
 				route.add(cur);
 				elev++;
 			}
@@ -215,7 +225,7 @@ public class NetworkPlacer {
 			cur = ideal.add(0, elev, 0);
 			route.add(cur);
 
-			while(elev > 0 && isFree(world, ideal.add(0, elev - 1, 0))) {
+			while(elev > 0 && isFree(world, ideal.add(0, elev - 1, 0), start, end)) {
 				elev--;
 				cur = ideal.add(0, elev, 0);
 				route.add(cur);
@@ -223,6 +233,20 @@ public class NetworkPlacer {
 		}
 
 		return new ArrayList<>(new java.util.LinkedHashSet<>(route));
+	}
+
+	public static void skipOccupiedEnds(World world, List<BlockPos> path) {
+		if(!path.isEmpty() && isOccupied(world, path.get(path.size() - 1))) path.remove(path.size() - 1);
+		if(!path.isEmpty() && isOccupied(world, path.get(0))) path.remove(0);
+	}
+
+	public static boolean isOccupied(World world, BlockPos pos) {
+		return world.blockExists(pos.getX(), pos.getY(), pos.getZ()) && !world.getBlock(pos.getX(), pos.getY(), pos.getZ()).isReplaceable(world, pos.getX(), pos.getY(), pos.getZ());
+	}
+
+	/// Considering the start and end positions as free
+	public static boolean isFree(World world, BlockPos pos, BlockPos start, BlockPos end) {
+		return pos.equals(start) || pos.equals(end) || isFree(world, pos);
 	}
 
 	public static boolean isFree(World world, BlockPos pos) {

@@ -91,46 +91,40 @@ public class NetworkPlacerClient {
 
 		WorldInAJar wiaj = new WorldInAJar(maxX - minX + 2, maxY - minY + 2, maxZ - minZ + 2);
 		List<TileEntity> nodes = new ArrayList<>();
-		boolean success = true;
 
 		for(BlockPos pos : path) {
-			Block existing = world.getBlock(pos.getX(), pos.getY(), pos.getZ());
 			TileEntity te = null;
 
-			if(existing.isReplaceable(world, pos.getX(), pos.getY(), pos.getZ())) {
-				int lx = pos.getX() - minX;
-				int ly = pos.getY() - minY;
-				int lz = pos.getZ() - minZ;
-				int placed = NetworkPlacer.placedMeta(world, player, block, meta, pos.getX(), pos.getY(), pos.getZ(), nbt.getInteger("nw_side"));
-				wiaj.setBlock(lx, ly, lz, block, placed);
+			int lx = pos.getX() - minX;
+			int ly = pos.getY() - minY;
+			int lz = pos.getZ() - minZ;
+			int placed = NetworkPlacer.placedMeta(world, player, block, meta, pos.getX(), pos.getY(), pos.getZ(), nbt.getInteger("nw_side"));
+			wiaj.setBlock(lx, ly, lz, block, placed);
 
-				try {
-					te = block.createTileEntity(null, placed);
-					if(te != null) {
-						if(te instanceof TileEntityPipeBaseNT && fluid > 0) {
-							NBTTagCompound tileData = new NBTTagCompound();
-							te.writeToNBT(tileData);
-							tileData.setInteger("type", fluid);
-							te.readFromNBT(tileData);
-						}
-						te.xCoord = pos.getX();
-						te.yCoord = pos.getY();
-						te.zCoord = pos.getZ();
-						te.blockMetadata = placed;
-						te.blockType = block;
-						wiaj.setTileEntity(lx, ly, lz, te);
+			try {
+				te = block.createTileEntity(null, placed);
+				if(te != null) {
+					if(te instanceof TileEntityPipeBaseNT && fluid > 0) {
+						NBTTagCompound tileData = new NBTTagCompound();
+						te.writeToNBT(tileData);
+						tileData.setInteger("type", fluid);
+						te.readFromNBT(tileData);
 					}
-				} catch(Exception ex) { }
-			} else {
-				success = false;
-			}
+					te.xCoord = pos.getX();
+					te.yCoord = pos.getY();
+					te.zCoord = pos.getZ();
+					te.blockMetadata = placed;
+					te.blockType = block;
+					wiaj.setTileEntity(lx, ly, lz, te);
+				}
+			} catch(Exception ex) { }
 
 			nodes.add(te);
 		}
 
 		for(TileEntity te : nodes) if(te != null) te.setWorldObj(world);
 
-		RenderOverhead.setActionPreview(wiaj, minX, minY, minZ, success);
+		RenderOverhead.setActionPreview(wiaj, minX, minY, minZ, true);
 	}
 
 	public static void clear() {
