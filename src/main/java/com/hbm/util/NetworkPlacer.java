@@ -97,12 +97,12 @@ public class NetworkPlacer {
 
 			for(BlockPos pos : path) {
 				if(!player.canPlayerEdit(pos.getX(), pos.getY(), pos.getZ(), sSide, stack)
-						|| !world.blockExists(pos.getX(), pos.getY(), pos.getZ())
-						|| !world.canPlaceEntityOnSide(block, pos.getX(), pos.getY(), pos.getZ(), false, sSide, player, stack)) {
+						|| !world.blockExists(pos.getX(), pos.getY(), pos.getZ())) {
 					player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.cannotBuild"));
 					return true;
 				}
-				if(!world.getBlock(pos.getX(), pos.getY(), pos.getZ()).isReplaceable(world, pos.getX(), pos.getY(), pos.getZ())) {
+				if(!world.getBlock(pos.getX(), pos.getY(), pos.getZ()).isReplaceable(world, pos.getX(), pos.getY(), pos.getZ())
+                        || !world.canPlaceEntityOnSide(block, pos.getX(), pos.getY(), pos.getZ(), false, sSide, null, stack)) {
 					player.addChatMessage(new ChatComponentTranslation("chat.networkPlacer.obstructed"));
 					return true;
 				}

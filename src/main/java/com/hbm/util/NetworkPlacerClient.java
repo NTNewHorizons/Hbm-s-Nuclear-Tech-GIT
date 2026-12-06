@@ -91,6 +91,7 @@ public class NetworkPlacerClient {
 
 		WorldInAJar wiaj = new WorldInAJar(maxX - minX + 2, maxY - minY + 2, maxZ - minZ + 2);
 		List<TileEntity> nodes = new ArrayList<>();
+		int sSide = nbt.getInteger("nw_side");
 
 		for(BlockPos pos : path) {
 			TileEntity te = null;
@@ -98,7 +99,7 @@ public class NetworkPlacerClient {
 			int lx = pos.getX() - minX;
 			int ly = pos.getY() - minY;
 			int lz = pos.getZ() - minZ;
-			int placed = NetworkPlacer.placedMeta(world, player, block, meta, pos.getX(), pos.getY(), pos.getZ(), nbt.getInteger("nw_side"));
+			int placed = NetworkPlacer.placedMeta(world, player, block, meta, pos.getX(), pos.getY(), pos.getZ(), sSide);
 			wiaj.setBlock(lx, ly, lz, block, placed);
 
 			try {
@@ -124,7 +125,16 @@ public class NetworkPlacerClient {
 
 		for(TileEntity te : nodes) if(te != null) te.setWorldObj(world);
 
-		RenderOverhead.setActionPreview(wiaj, minX, minY, minZ, true);
+		NetworkPlacer.skipOccupiedEnds(world, path);
+		boolean success = !path.isEmpty();
+		for(BlockPos pos : path) {
+			if(!world.canPlaceEntityOnSide(block, pos.getX(), pos.getY(), pos.getZ(), false, sSide, null, stack)) {
+				success = false;
+				break;
+			}
+		}
+
+		RenderOverhead.setActionPreview(wiaj, minX, minY, minZ, success);
 	}
 
 	public static void clear() {
