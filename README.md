@@ -113,6 +113,17 @@ If you want to make some changes to the mod, follow this guide:
       * Click **Add Standard VM**; in the JRE home, navigate to the directory where the JDK is installed, then click finish and select it.
 8. Code!
 
+### Running the game
+Launch a development client or server with NTM and its dev mods loaded:
+```bash
+    ./gradlew runClient     # Java 8 client
+    ./gradlew runClient25   # Java 25 client (lwjgl3ify)
+    ./gradlew runServer     # Java 8 dedicated server
+    ./gradlew runServer25   # Java 25 dedicated server (lwjgl3ify)
+```
+* Pass `--hotswap` to `runClient25` or `runServer25` while debugging (from your IDE, or with `--debug-jvm` to listen on port `5005`) to reload changed classes at runtime, including added fields and methods. Gradle automatically downloads [JetBrains Runtime](https://github.com/JetBrains/JetBrainsRuntime/releases) 25 and HotSwapAgent for the Java 25 tasks.
+* Both the client and server run in `eclipse/`.
+
 ## Contributing animations
 Weapon animations in NTM are stored in JSON files, which are used alongside OBJ models to produce high quality animations with reasonable filesizes. Import/Export Blender addons are available for versions 2.79, 3.2, and 4.0 in `tools`, and they should function reasonably well in newer versions as well. See the comments in the header of the export scripts for usage instructions.
 
