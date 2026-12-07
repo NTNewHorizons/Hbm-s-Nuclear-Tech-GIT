@@ -59,18 +59,18 @@ Please note that these installation instructions are assuming you're running Mic
  ```bash
      git clone https://github.com/NTNewHorizons/Hbm-s-Nuclear-Tech-GIT.git
  ```
- 4. Enter the source code directory
+ 6. Enter the source code directory
  ```bash
      cd Hbm-s-Nuclear-Tech-GIT
  ```
- 5. Build the mod
+ 7. Build the mod
  ```bash
      ./gradlew build
  ```
- 6. Locate the mod file.
+ 8. Locate the mod file.
     1. Open up your file explorer.
     2. Navigate to the location where you downloaded the sources.
-       * If you exactly followed step 1, it should be `C:/Users/%USER%/Downloads`.
+       * If you exactly followed step 4, it should be `C:/Users/%USER%/Downloads`.
     3. Enter the downloaded source tree.
     4. Navigate to `build/libs`.
     5. Grab the "HBM-NTM-<version>.jar" one.
