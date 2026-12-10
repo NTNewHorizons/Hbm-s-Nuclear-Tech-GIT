@@ -417,6 +417,10 @@ public class RenderOverhead {
 		lastMop = null;
 	}
 
+	public static void invalidateActionPreview() {
+		actionPreviewDirty = true;
+	}
+
 	public static void renderActionPreview(float partialTicks) {
 		if(clearPreview) {
 			actionPreviewWorld = null;
