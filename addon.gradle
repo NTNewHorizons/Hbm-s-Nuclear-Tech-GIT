@@ -56,3 +56,21 @@ afterEvaluate {
         }
     }
 }
+
+def runClientConfigDir = layout.projectDirectory
+    .dir(project.findProperty('runClientWorkingDirectory'))
+    .dir('config')
+def defaultClientConfigs = [
+    (runClientConfigDir.file('hodgepodge.cfg').asFile): '# Configuration file\n\nfixes {\n    B:removeCreativeSearchTab=false\n}\n',
+    (runClientConfigDir.file('NEI/hiddenitems.cfg').asFile): '# Hidden Items Filters\n#\n# Uses the same filter format at collapsibleitems.cfg\n#\n',
+]
+tasks.matching { it.name.startsWith('runClient') || it.name == 'eclipse' }.configureEach {
+    doFirst {
+        defaultClientConfigs.each { cfgFile, content ->
+            if (!cfgFile.exists()) {
+                cfgFile.parentFile.mkdirs()
+                cfgFile.setText(content, 'UTF-8')
+            }
+        }
+    }
+}
