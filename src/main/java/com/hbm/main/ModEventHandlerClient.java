@@ -1641,6 +1641,7 @@ public class ModEventHandlerClient {
 	@SubscribeEvent
 	public void postTextureStitch(TextureStitchEvent.Post event) {
 		CTStitchReceiver.receivers.forEach(x -> x.postStitch());
+		if(event.map.getTextureType() == 0) RenderOverhead.invalidateActionPreview();
 	}
 
 	private static final ResourceLocation poster = new ResourceLocation(RefStrings.MODID + ":textures/models/misc/poster.png");
