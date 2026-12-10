@@ -69,3 +69,4 @@
 - Added automated line-ending normalization and validation.
 - Added multiblock machine documentation.
 - Fixed fluid level display and infinite fluid barrels overflowing on very large tanks.
+- A few extra devenv mods
