@@ -419,7 +419,7 @@ public class RenderOverhead {
 			clearPreview = false;
 		}
 
-		if(actionPreviewWorld == null) return;
+		if(actionPreviewWorld == null || !actionPreviewWorld.hasBlocks()) return;
 
 		RenderBlocks renderer = new RenderBlocks(actionPreviewWorld);
 
@@ -450,13 +450,9 @@ public class RenderOverhead {
 				GL11.glColor3f(1, 0, 0);
 			}
 
-			for(int ix = 0; ix < actionPreviewWorld.sizeX; ix++) {
-				for(int iy = 0; iy < actionPreviewWorld.sizeY; iy++) {
-					for(int iz = 0; iz < actionPreviewWorld.sizeZ; iz++) {
-						try { renderer.renderBlockByRenderType(actionPreviewWorld.getBlock(ix, iy, iz), ix, iy, iz); } catch(Exception ex) { }
-					}
-				}
-			}
+			actionPreviewWorld.forEachBlock((ix, iy, iz, block) -> {
+				try { renderer.renderBlockByRenderType(block, ix, iy, iz); } catch(Exception ex) { }
+			});
 
 			Tessellator.instance.draw();
 			GL11.glShadeModel(GL11.GL_FLAT);
