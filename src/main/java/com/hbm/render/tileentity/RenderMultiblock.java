@@ -32,7 +32,7 @@ public class RenderMultiblock extends TileEntitySpecialRenderer {
 			GL11.glTranslated(x, y, z);
 			bindTexture(TextureMap.locationBlocksTexture);
 			SmallBlockPronter.startDrawing();
-			for(int h = 0; h < 3; h++) for(int a = -MachineLithograph.HALF_LENGTH; a <= MachineLithograph.HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
+			for(int h = 0; h < MachineLithograph.HEIGHT; h++) for(int a = -MachineLithograph.HALF_LENGTH; a <= MachineLithograph.HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
 				Block part = MachineLithograph.part(s, h, a);
 				int dx = a * dir.offsetX + s * side.offsetX;
 				int dz = a * dir.offsetZ + s * side.offsetZ;

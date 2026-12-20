@@ -207,6 +207,7 @@ public class ResourceManager {
 	public static final IModelCustom centrifuge = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/centrifuge.obj")).asVBO();
 	public static final IModelCustom gascent = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/gascent.obj")).asVBO();
 	public static final IModelCustom silex = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/silex.obj")).asVBO();
+	public static final IModelCustom lithograph = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/lithograph.obj")).asVBO();
 	public static final IModelCustom fel = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/fel.obj")).asVBO();
 
 	//Magnusson Device
@@ -753,6 +754,8 @@ public class ResourceManager {
 	public static final ResourceLocation gascent_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/gascent.png");
 	public static final ResourceLocation fel_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/fel.png");
 	public static final ResourceLocation silex_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/silex.png");
+	public static final ResourceLocation lithograph_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/lithograph.png");
+	public static final ResourceLocation lithograph_screen_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/lithograph_screen.png");
 
 	//Magnusson Device
 	public static final ResourceLocation microwave_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/microwave.png");

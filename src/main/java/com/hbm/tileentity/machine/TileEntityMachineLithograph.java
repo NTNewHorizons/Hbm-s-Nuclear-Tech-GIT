@@ -8,6 +8,7 @@ import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.MachineLithograph;
 import com.hbm.config.GeneralConfig;
+import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.FluidContainerRegistry;
 import com.hbm.inventory.FluidStack;
@@ -201,9 +202,28 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		if(modulePowerPorts != null) modulePowerPorts.destroy();
 	}
 
+	/** Use the same player ladder handling as the crystallizer, on both sides.
+	 * The full-block collision keeps players just outside the rear face. */
+	@SuppressWarnings("unchecked")
+	private void updateLadder() {
+		ForgeDirection dir = ForgeDirection.getOrientation(getBlockMetadata() - BlockDummyable.offset);
+		if(dir.offsetX == 0 && dir.offsetZ == 0) return;
+
+		// In the OBJ the ladder spans X = -19.5 to -8.5 pixels, at Z = -5.5 blocks.
+		double rear = MachineLithograph.HALF_LENGTH + 0.5;
+		double x = xCoord + 0.5 - rear * dir.offsetX - 14D / 16 * dir.offsetZ;
+		double z = zCoord + 0.5 - rear * dir.offsetZ + 14D / 16 * dir.offsetX;
+		double halfX = dir.offsetX == 0 ? 5.5 / 16 : 0.125;
+		double halfZ = dir.offsetZ == 0 ? 5.5 / 16 : 0.125;
+		AxisAlignedBB ladder = AxisAlignedBB.getBoundingBox(x - halfX, yCoord, z - halfZ, x + halfX, yCoord + MachineLithograph.HEIGHT, z + halfZ);
+		List<EntityPlayer> players = worldObj.getEntitiesWithinAABB(EntityPlayer.class, ladder);
+		for(EntityPlayer player : players) HbmPlayerProps.getData(player).isOnLadder = true;
+	}
+
 	@Override
 	public void updateEntity() {
 
+		updateLadder();
 		if(worldObj.isRemote) return;
 
 		if(moduleFluidPorts == null) moduleFluidPorts = new ModulePortManFluidAdaptive(this).setInputTanks(coolantIn).setOutputTanks(coolantOut);
@@ -687,7 +707,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 
 	@Override
 	public AxisAlignedBB getRenderBoundingBox() {
-		if(bb == null) bb = AxisAlignedBB.getBoundingBox(xCoord - 8, yCoord, zCoord - 8, xCoord + 9, yCoord + 3, zCoord + 9);
+		if(bb == null) bb = AxisAlignedBB.getBoundingBox(xCoord - 6, yCoord, zCoord - 6, xCoord + 7, yCoord + 4, zCoord + 7);
 		return bb;
 	}
 

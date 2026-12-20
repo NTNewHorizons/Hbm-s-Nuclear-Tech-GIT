@@ -5,8 +5,6 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.tileentity.machine.TileEntityMultiblock;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.IIcon;
-import net.minecraft.client.renderer.texture.IIconRegister;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -25,12 +23,14 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent.Pre;
 import net.minecraftforge.common.util.ForgeDirection;
 
 /**
- * Photolithography machine: a box 3 wide, 3 tall and 9 long. The FEL beam enters the middle of a 3x3 end face
- * (one block above the ground, the same height the FEL fires at). Placeholder rendering: plain steel blocks.
+ * Photolithography machine: a box 3 wide, 4 tall and 11 long. The FEL beam enters only the front end (the end facing
+ * the player who placed it), through the middle column one block above the ground, the same height the FEL fires at.
+ * Three ports on each long side, one block above the ground: two near the front end, one near the back end.
  */
 public class MachineLithograph extends BlockDummyable implements IFELReceiverBlock, ILookOverlay {
 
-	public static final int HALF_LENGTH = 4;
+	public static final int HALF_LENGTH = 5;
+	public static final int HEIGHT = 4;
 
 	/** How far the core sits from the clicked block: the machine is placed with its near end there, not centred */
 	private final int placeOffset;
@@ -60,7 +60,7 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		return null;
 	}
 
-	@Override public int[] getDimensions() { return new int[] {2, 0, HALF_LENGTH, HALF_LENGTH, 1, 1}; }
+	@Override public int[] getDimensions() { return new int[] {HEIGHT - 1, 0, HALF_LENGTH, HALF_LENGTH, 1, 1}; }
 	@Override public int getOffset() { return placeOffset; }
 
 	public static class Core extends BlockICFStruct {
@@ -78,7 +78,7 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 	/** Building materials (without the core), counted from part() so they always match the layout */
 	public static ItemStack[] parts() {
 		java.util.Map<Block, Integer> count = new java.util.LinkedHashMap<>();
-		for(int h = 0; h < 3; h++) for(int a = -HALF_LENGTH; a <= HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
+		for(int h = 0; h < HEIGHT; h++) for(int a = -HALF_LENGTH; a <= HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
 			Block b = part(s, h, a);
 			if(b != ModBlocks.struct_lithograph_core) count.merge(b, 1, Integer::sum);
 		}
@@ -93,7 +93,7 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		ForgeDirection dir = ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z));
 		if(dir.offsetX == 0 && dir.offsetZ == 0) return;
 		ForgeDirection side = dir.getRotation(ForgeDirection.UP);
-		for(int h = 0; h < 3; h++) for(int a = -HALF_LENGTH; a <= HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
+		for(int h = 0; h < HEIGHT; h++) for(int a = -HALF_LENGTH; a <= HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
 			int px = x + a * dir.offsetX + s * side.offsetX;
 			int pz = z + a * dir.offsetZ + s * side.offsetZ;
 			if(!world.blockExists(px, y + h, pz) || world.getBlock(px, y + h, pz) != part(s, h, a)) return;
@@ -113,22 +113,6 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		for(ItemStack part : parts()) dropBlockAsItem(world, x, y, z, part);
 	}
 
-	private IIcon portIcon;
-	@Override @SideOnly(Side.CLIENT)
-	public void registerBlockIcons(IIconRegister reg) {
-		super.registerBlockIcons(reg);
-		portIcon = reg.registerIcon("hbm:cm_port_steel");
-	}
-
-	@Override @SideOnly(Side.CLIENT)
-	public IIcon getIcon(int side, int meta) {
-		return hasExtra(meta) && side >= 2 ? portIcon : blockIcon;
-	}
-
-	@Override public int getRenderType() { return 0; }
-	@Override public boolean isOpaqueCube() { return true; }
-	@Override public boolean renderAsNormalBlock() { return true; }
-
 	@Override
 	public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
 		return this.standardOpenBehavior(world, x, y, z, player, 0);
@@ -137,8 +121,8 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 	@Override
 	public int[][] getAllPorts(ForgeDirection dir) {
 		return rotatePorts(new int[][] {
-			{1, 0, -3, 5}, {1, 0, 0, 5}, {1, 0, 3, 5},
-			{-1, 0, -3, 4}, {-1, 0, 0, 4}, {-1, 0, 3, 4}
+			{1, 1, -4, 5}, {1, 1, 3, 5}, {1, 1, 4, 5},
+			{-1, 1, -4, 4}, {-1, 1, 3, 4}, {-1, 1, 4, 4}
 		}, dir);
 	}
 
@@ -148,13 +132,13 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		for(int[] p : getAllPorts(dir)) makeExtra(world, x + p[0], y + p[1], z + p[2]);
 	}
 
-	/** The beam must run along the long axis, on the centre line, at the height of the middle block (one above the core). */
+	/** The beam must enter the front end face (the model has its window only there), on the centre line, one block above the core. */
 	@Override
 	public TileEntity getReceiverTile(World world, int x, int y, int z, ForgeDirection beamDir) {
 		int[] pos = this.findCore(world, x, y, z);
 		if(pos == null) return null;
 		ForgeDirection facing = ForgeDirection.getOrientation(world.getBlockMetadata(pos[0], pos[1], pos[2]) - offset);
-		if(beamDir != facing && beamDir != facing.getOpposite()) return null;
+		if(beamDir != facing.getOpposite()) return null;
 		if(y != pos[1] + 1 || x != pos[0] - beamDir.offsetX * HALF_LENGTH || z != pos[2] - beamDir.offsetZ * HALF_LENGTH) return null;
 		if(facing.offsetX == 0 && x != pos[0]) return null;
 		if(facing.offsetZ == 0 && z != pos[2]) return null;
