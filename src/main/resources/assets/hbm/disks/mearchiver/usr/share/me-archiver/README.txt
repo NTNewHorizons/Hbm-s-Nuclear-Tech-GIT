@@ -27,9 +27,9 @@ HOW IT GOES
   now and then  -> {type="verify", id=...}           read the block back and bridge.supply(id, data)
 
   A check must be answered within 3 seconds. If it gets no answer in time or a wrong one, that item type is
-  FROZEN: its items stay safe and listed, but cannot be taken out until the right block comes back. At most 16 blocks may wait for their ack; blocks not confirmed
-  within 30 seconds freeze their type too. New items are only taken, and items only come out, while an archiver
-  runs (calls pull() at least every 10 seconds).
+  FROZEN: its items stay safe and listed, but cannot be taken out until the right block comes back. At most 16
+  blocks may wait for their ack; blocks not confirmed within 30 seconds freeze their type too. New items are only
+  taken, and items only come out, while an archiver runs (calls pull() at least every 10 seconds).
 
   A bug in your program never deletes items. A player at the bridge can write off types whose data is gone for
   good: sneak + right click with an empty hand, twice. A plain right click shows what the bridge is doing.

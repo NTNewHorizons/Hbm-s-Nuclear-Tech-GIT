@@ -62,20 +62,13 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		return String.format(Locale.US, "%.2f", d);
 	}
 
-	/** Output slots and where they are, for the hints and the "no room" marker */
+	/** Output slots and where they are, for the "no room" marker */
 	private static final int[][] OUTPUTS = {
 			{TileEntityMachineLithograph.SLOT_OUT_PERFECT, 62, 99},
 			{TileEntityMachineLithograph.SLOT_OUT, 80, 99},
 			{TileEntityMachineLithograph.SLOT_OUT_DAMAGED, 98, 99},
 			{TileEntityMachineLithograph.SLOT_OUT_SCRAP, 116, 99}
 	};
-
-	private String slotKey(int slot) {
-		if(slot == TileEntityMachineLithograph.SLOT_OUT_PERFECT) return cursed() ? "cursed" : "perfect";
-		if(slot == TileEntityMachineLithograph.SLOT_OUT) return "normal";
-		if(slot == TileEntityMachineLithograph.SLOT_OUT_DAMAGED) return "damaged";
-		return "scrap";
-	}
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float f) {
@@ -91,7 +84,7 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		List<String> screen = new ArrayList<>();
 		screen.add((litho.status == TileEntityMachineLithograph.STATUS_RUNNING ? EnumChatFormatting.GREEN : EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("lithography.status." + litho.status));
 		if(litho.blockedSlot >= 0) {
-			screen.add(EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.gui.blocked", I18nUtil.resolveKeyArray("lithography.slot." + slotKey(litho.blockedSlot))[0]));
+			screen.add(EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.gui.blocked"));
 			screen.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.reserve"));
 		}
 		screen.add(litho.hasBeamClient() ? litho.beam.textColor + I18nUtil.resolveKey(litho.beam.name) : EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.status.2"));
@@ -133,25 +126,6 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 			}
 		}
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 98, guiTop + 18, 34, 34, mouseX, mouseY, gauges.toArray(new String[0]));
-
-		// what every empty slot is for
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_IN, 8, 99, "in");
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_MASK, 35, 126, "mask");
-		for(int[] out : OUTPUTS) hint(mouseX, mouseY, out[0], out[1], out[2], slotKey(out[0]));
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_COOLANT_IN_FILL, 8, 54, "coolantIn");
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_COOLANT_IN_EMPTY, 8, 72, "emptied");
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_COOLANT_OUT_FILL, 80, 54, "coolantOut");
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_COOLANT_OUT_EMPTY, 80, 72, "filled");
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_BATTERY, 152, 81, "battery");
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_UPGRADE_1, 152, 108, "upgrade");
-		hint(mouseX, mouseY, TileEntityMachineLithograph.SLOT_UPGRADE_2, 152, 126, "upgrade");
-	}
-
-	private void hint(int mouseX, int mouseY, int slot, int x, int y, String key) {
-		if(litho.getStackInSlot(slot) != null || this.mc.thePlayer.inventory.getItemStack() != null) return;
-		String[] lines = I18nUtil.resolveKeyArray("lithography.slot." + key);
-		for(int i = 0; i < lines.length; i++) lines[i] = (i == 0 ? EnumChatFormatting.YELLOW : EnumChatFormatting.GRAY) + lines[i];
-		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + x, guiTop + y, 16, 16, mouseX, mouseY, lines);
 	}
 
 	@Override
