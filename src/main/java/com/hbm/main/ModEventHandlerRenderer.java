@@ -542,6 +542,7 @@ public class ModEventHandlerRenderer {
 
 		if(player.getHeldItem() != null && player.getHeldItem().getItem() instanceof ItemBlock) {
 			Block b = Block.getBlockFromItem(player.getHeldItem().getItem());
+			if(b == com.hbm.blocks.ModBlocks.struct_lithograph_core) b = com.hbm.blocks.machine.MachineLithograph.coreHologram();
 			if(b instanceof BlockDummyable) {
 				((BlockDummyable) b).drawPlacementHighlight(player, event.partialTicks);
 				event.setCanceled(true);

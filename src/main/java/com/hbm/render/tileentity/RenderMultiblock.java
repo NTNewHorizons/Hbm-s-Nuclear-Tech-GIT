@@ -3,6 +3,10 @@ package com.hbm.render.tileentity;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.machine.MachineLithograph;
+import com.hbm.render.util.SmallBlockPronter;
+import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraftforge.common.util.ForgeDirection;
 import com.hbm.lib.RefStrings;
 
 import net.minecraft.block.Block;
@@ -20,6 +24,25 @@ public class RenderMultiblock extends TileEntitySpecialRenderer {
 
 	@Override
 	public void renderTileEntityAt(TileEntity te, double x, double y, double z, float f) {
+
+		if(te.getBlockType() == ModBlocks.struct_lithograph_core) {
+			ForgeDirection dir = ForgeDirection.getOrientation(te.getBlockMetadata());
+			ForgeDirection side = dir.getRotation(ForgeDirection.UP);
+			GL11.glPushMatrix();
+			GL11.glTranslated(x, y, z);
+			bindTexture(TextureMap.locationBlocksTexture);
+			SmallBlockPronter.startDrawing();
+			for(int h = 0; h < 3; h++) for(int a = -MachineLithograph.HALF_LENGTH; a <= MachineLithograph.HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
+				Block part = MachineLithograph.part(s, h, a);
+				int dx = a * dir.offsetX + s * side.offsetX;
+				int dz = a * dir.offsetZ + s * side.offsetZ;
+				if(te.getWorldObj().getBlock(te.xCoord + dx, te.yCoord + h, te.zCoord + dz) != part)
+					SmallBlockPronter.drawSmolBlockAt(part, 0, dx, h, dz);
+			}
+			SmallBlockPronter.draw();
+			GL11.glPopMatrix();
+			return;
+		}
 
 		GL11.glPushMatrix();
 		

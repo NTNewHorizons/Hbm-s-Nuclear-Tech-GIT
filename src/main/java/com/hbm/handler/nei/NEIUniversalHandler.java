@@ -43,12 +43,19 @@ public abstract class NEIUniversalHandler extends TemplateRecipeHandler implemen
 		this.machine = machine;
 		for(Object e : recipes.entrySet()) this.recipes.add(new Pair(((Entry) e).getKey(), ((Entry) e).getValue()));
 		this.machineOverrides = null;
+		hideSecrets();
 	}
 	public NEIUniversalHandler(String display, ItemStack machine[], List recipes) {
 		this.display = display;
 		this.machine = machine;
 		this.recipes.addAll(recipes);
 		this.machineOverrides = null;
+		hideSecrets();
+	}
+
+	/** The digamma branch of lithography is a secret: recipes that touch it are not listed */
+	private void hideSecrets() {
+		this.recipes.removeIf(pair -> com.hbm.inventory.recipes.LithographyRecipes.containsHidden(pair.getKey()) || com.hbm.inventory.recipes.LithographyRecipes.containsHidden(pair.getValue()));
 	}
 
 	@Deprecated public NEIUniversalHandler(String display, HashMap recipes, HashMap machines) {

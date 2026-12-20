@@ -2,6 +2,7 @@
   "required": false,
   "minVersion": "0.8.5",
   "package": "com.hbm.mixin",
+  "refmap": "mixins.hbm.refmap.json",
   "compatibilityLevel": "JAVA_8",
-  "mixins": []
+  "mixins": ["MixinCraftingManager"]
 }

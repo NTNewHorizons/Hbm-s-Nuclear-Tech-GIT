@@ -31,6 +31,9 @@ public class ItemCircuit extends ItemEnumMulti {
 		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP.ordinal()));
 		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_BISMOID.ordinal()));
 		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_QUANTUM.ordinal()));
+		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_LOGIC.ordinal()));
+		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_DENSE.ordinal()));
+		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_DIGAMMA.ordinal()));
 		list.add(new ItemStack(item, 1, EnumCircuitType.ANALOG.ordinal()));
 		list.add(new ItemStack(item, 1, EnumCircuitType.BASIC.ordinal()));
 		list.add(new ItemStack(item, 1, EnumCircuitType.ADVANCED.ordinal()));
@@ -86,10 +89,18 @@ public class ItemCircuit extends ItemEnumMulti {
 		MOLYCHIP,
 		NUMITRON,
 		CRYSTAL,
+		// lithography chips, always append to keep metas stable
+		CHIP_LOGIC,
+		CHIP_DENSE,
+		CHIP_DIGAMMA,
 	}
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
+		com.hbm.util.ChipQuality quality = com.hbm.util.ChipQuality.of(stack);
+		if(quality != com.hbm.util.ChipQuality.NONE && (quality != com.hbm.util.ChipQuality.IMPRECISE || stack.getItemDamage() != EnumCircuitType.CHIP.ordinal())) {
+			list.add(quality.color + I18nUtil.resolveKey(quality.getUnlocalized()));
+		}
 		/*List<String> lines = new ArrayList();
 
 		switch(stack.getItemDamage()) {

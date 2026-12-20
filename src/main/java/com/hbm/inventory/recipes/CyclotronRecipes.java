@@ -32,6 +32,8 @@ public class CyclotronRecipes extends SerializableRecipe {
 	@Override
 	public void registerDefaults() {
 
+		LithographyRecipes.registerCyclotron(this);
+
 		/// LITHIUM START ///
 		int liA = 50;
 
@@ -107,6 +109,11 @@ public class CyclotronRecipes extends SerializableRecipe {
 		if(Loader.isModLoaded("GraviGun")) {
 			makeRecipe(new ComparableStack(ModItems.pellet_charged), new ComparableStack(GameRegistry.findItem("GraviGun", "GraviGun"), 1, 0), new ItemStack(GameRegistry.findItem("GraviGun", "GraviGun"), 1, 1), 15);
 		}
+	}
+
+	/** Ion implantation of lithography wafers (528), see LithographyRecipes */
+	public void addImplantation(ComparableStack part, AStack in, ItemStack out, int amat) {
+		makeRecipe(part, in, out, amat);
 	}
 
 	private static void makeRecipe(ComparableStack part, AStack in, ItemStack out, int amat) {

@@ -213,6 +213,9 @@ public class CompatHandler {
         // Idea/Code by instantnootles
         disks.put("PWRangler", new FloppyDisk("PWRangler", OCColors.CYAN.ordinal()));
 
+        // electronics rework: naive reference archiver for the ME Data Bridge
+        disks.put("MEArchiver", new FloppyDisk("MEArchiver", OCColors.LIME.ordinal()));
+
         // begin registering disks
         Logger logger = LogManager.getLogger("HBM");
         logger.info("Loading OpenComputers disks...");
@@ -246,6 +249,7 @@ public class CompatHandler {
 
             // Recipes must be initialized here, since if they were initialized in `CraftingManager` then the disk item would not be created yet.
             addShapelessAuto(disks.get("PWRangler").item, "oc:floppy", new ItemStack(ModBlocks.pwr_casing));
+            if(disks.get("MEArchiver").item != null) addShapelessAuto(disks.get("MEArchiver").item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.items.machine.ItemCircuit.EnumCircuitType.CHIP_LOGIC.ordinal()));
 
             logger.info("OpenComputers disk recipe added for PWRangler.");
         } else {
@@ -256,6 +260,9 @@ public class CompatHandler {
         try {
             RecipeSorter.register("hbm:navigationUpgrade", RecipeNavigationUpgrade.class, Category.SHAPELESS, "after:forge:shapelessore");
             GameRegistry.addRecipe(new RecipeNavigationUpgrade());
+            // electronics rework: perfect OC parts + 2 tantalum capacitors -> overclocked
+            RecipeSorter.register("hbm:ocOverclock", com.hbm.handler.oc.RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
+            GameRegistry.addRecipe(new com.hbm.handler.oc.RecipeOverclock());
             logger.info("Registered OC navigation upgrade map swap recipe.");
         } catch(Throwable t) {
             logger.error("Failed to register OC navigation upgrade recipe", t);

@@ -22,7 +22,9 @@ import com.hbm.util.ContaminationUtil;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
 
+import api.hbm.block.IFELReceiverBlock;
 import api.hbm.energymk2.IEnergyReceiverMK2;
+import api.hbm.tile.IFELReceiver;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
@@ -143,7 +145,18 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 					int z = zCoord + dir.offsetZ * i;
 					
 					Block b = worldObj.getBlock(x, y, z);
-					
+
+					// A receiver terminates the beam, including a hit on its casing.
+					if(b instanceof IFELReceiverBlock) {
+						TileEntity receiver = ((IFELReceiverBlock) b).getReceiverTile(worldObj, x, y, z, dir);
+						if(receiver instanceof IFELReceiver) {
+							((IFELReceiver) receiver).receiveBeam(this.mode);
+							this.missingValidSilex = false; // a fed receiver is a valid target, the GUI shows LIVE instead of ERR
+						}
+						this.distance = i;
+						break;
+					}
+
 					if(!(b.getMaterial().isOpaque()) && b != Blocks.tnt) {
 						this.distance = range;
 						silexSpacing = false;

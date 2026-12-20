@@ -605,6 +605,7 @@ public class HazardRegistry {
 
 		if(!(GeneralConfig.enableLBSM && GeneralConfig.enableLBSMSafeCrates))	HazardSystem.trafos.add(new HazardTransformerRadiationContainer());
 		if(!(GeneralConfig.enableLBSM && GeneralConfig.enableLBSMSafeMEDrives))	HazardSystem.trafos.add(new HazardTransformerRadiationME());
+		HazardSystem.trafos.add(new com.hbm.hazard.transformer.HazardTransformerCursed()); // electronics rework: cursed chips
 	}
 
 	private static HazardData makeData() { return new HazardData(); }

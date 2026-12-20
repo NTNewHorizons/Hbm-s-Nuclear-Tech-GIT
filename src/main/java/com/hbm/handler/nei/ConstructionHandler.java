@@ -40,6 +40,10 @@ public class ConstructionHandler extends NEIUniversalHandler {
 			return recipes ? bufferedRecipes : bufferedTools;
 		}
 
+		ItemStack[] lithograph = com.hbm.blocks.machine.MachineLithograph.parts();
+		bufferedRecipes.put(lithograph, new ItemStack(ModBlocks.machine_lithograph));
+		bufferedTools.put(lithograph, new ItemStack(ModBlocks.struct_lithograph_core));
+
 		/* WATZ */
 		ItemStack[] watz = new ItemStack[] {
 				new ItemStack(ModBlocks.watz_end, 48),

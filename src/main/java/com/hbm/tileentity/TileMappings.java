@@ -224,6 +224,8 @@ public class TileMappings {
 		put(TileEntityFireworks.class, "tileentity_firework_box");
 		put(TileEntityCrateTungsten.class, "tileentity_crate_hot");
 		put(TileEntitySILEX.class, "tileentity_silex");
+		put(TileEntityMachineLithograph.class, "tileentity_lithograph");
+		put(TileEntityMEBridge.class, "tileentity_me_bridge");
 		put(TileEntityFEL.class, "tileentity_fel");
 		put(TileEntityDemonLamp.class, "tileentity_demonlamp");
 		put(TileEntityFloodlight.class, "tileentity_floodlight");
