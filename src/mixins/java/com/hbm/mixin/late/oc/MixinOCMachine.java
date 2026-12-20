@@ -54,12 +54,17 @@ public abstract class MixinOCMachine {
 	private void ntnh$scanParts(CallbackInfo ci) {
 		int overclocked = 0;
 		int cursed = 0;
+		boolean cursedProcessor = false;
 		MachineHost host = host();
 		if(host != null && host.internalComponents() != null) {
 			for(ItemStack stack : host.internalComponents()) {
 				if(stack == null) continue;
 				if(ChipQuality.isOverclocked(stack)) overclocked++;
-				if(OCQuality.isCursed(stack)) cursed++;
+				if(OCQuality.isCursed(stack)) {
+					cursed++;
+					String name = OCQuality.name(stack);
+					if(name != null && (name.startsWith("cpu") || name.startsWith("apu"))) cursedProcessor = true;
+				}
 			}
 		}
 
@@ -71,7 +76,8 @@ public abstract class MixinOCMachine {
 		}
 
 		ntnh$cursedParts = cursed;
-		ntnh$budgetBase = cursed > 0 ? this.maxCallBudget : -1D;
+		// the nominal budget without the curse: only a cursed processor already reports 90%, a cursed card or stick does not
+		ntnh$budgetBase = cursed > 0 ? this.maxCallBudget / (cursedProcessor ? ChipQuality.CURSED.performance : 1D) : -1D;
 	}
 
 	@Inject(method = "update()V", at = @At("HEAD"), require = 0)
@@ -81,9 +87,9 @@ public abstract class MixinOCMachine {
 		if(host == null || host.world() == null || host.world().isRemote || !isRunning()) return;
 		ntnh$ticks++;
 
-		// fluctuating call budget, 40% - 140% of the nominal value (the drivers already report 90% for cursed parts)
+		// fluctuating call budget, 40% - 140% of the nominal value
 		if(ntnh$ticks % ntnh$FLUCTUATION_INTERVAL == 0) {
-			this.maxCallBudget = ntnh$budgetBase * (0.4D + ntnh$rand.nextDouble()) / ChipQuality.CURSED.performance;
+			this.maxCallBudget = ntnh$budgetBase * (0.4D + ntnh$rand.nextDouble());
 		}
 
 		// "memory corrupted", more cursed parts crash more often

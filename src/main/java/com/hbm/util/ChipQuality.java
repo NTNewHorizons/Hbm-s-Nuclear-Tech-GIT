@@ -25,6 +25,15 @@ public enum ChipQuality {
 	CURSED(0.9F, EnumChatFormatting.DARK_RED);
 
 	public static final String NBT_KEY = "ntnhQuality";
+	/**
+	 * Quality slots in the metadata of wafers and crystals. Fixed: the ordinal is stored in the metadata, so new
+	 * qualities may only be appended while there is room, and the existing ones must keep their order.
+	 */
+	public static final int META_RANGE = 5;
+
+	static {
+		if(values().length > META_RANGE) throw new IllegalStateException("ChipQuality has more values than the lithography metadata can hold");
+	}
 	/** Set on overclocked OpenComputers parts (perfect parts only) */
 	public static final String NBT_OVERCLOCK = "ntnhOverclock";
 

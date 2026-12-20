@@ -1,59 +1,67 @@
 ME DATA BRIDGE - ARCHIVER GUIDE
 ===============================
 
-The bridge is an AE2 storage. It keeps the index (item type + count) itself, but an item can only
-leave the network while its MATTER PATTERN is in the bridge's small hot cache. Patterns live on your
-drives, your program moves them in and out. A bug in your program never deletes items: types whose
-pattern is lost stay listed (and safe) until the pattern comes back. Only a player at the bridge can write
-lost types off: sneak + right click with an empty hand, twice. Breaking the bridge keeps the whole index
-in the dropped block.
+The bridge connects an AE2 network to this computer. It stores nothing itself: the items are DATA BLOCKS that
+your program keeps on the computer's drives. One block is 1 KB and stands for 1024 items of one type (every type
+needs at least one block). How many items fit depends on your drives AND on how well your program keeps the
+blocks. This simple archiver keeps every block as a file of its own, which is the worst way to do it.
 
-REQUESTS (bridge.pull())
-  {type="commit", id=..., data=...}   a new type entered the network: store data, then bridge.ack(id)
-                                      (uncommitted patterns block the cache, so ack quickly)
-  {type="fetch", id=...}              someone wants a type whose pattern is cold: bridge.supply(id, data)
-  {type="trigger", id=..., count=...} a trigger you set fired
-  nil                                 nothing to do
+The bridge only checks one thing: when it asks for a block, the bytes must come back exactly. How you keep them
+is up to you.
 
-SIGNALS (for every computer that called pull() or setTrigger())
-  me_request(kind, id)                a commit or fetch request was queued: no need to poll
-  me_trigger(id, count)               a trigger fired (it is also queued for pull())
+BLOCK LAYOUT (1024 bytes)
+  offset  size
+     0      4   "NTB1"
+     4    124   manifest, text: "type=<type id>;block=<n>;items=<first>-<last>;" padded with "."
+   128    192   mod part    - the same in every block of every type of that mod (all "hbm:..." types)
+   320    256   item part   - the same for every metadata/NBT variant of the item ("hbm:ingot_steel")
+   576    384   type part   - the same in every block of the type, in every bridge
+   960     64   noise       - unique to this bridge, type and block: no code gets below this
 
-API
-  pull()                    next request or nil
-  ack(id)                   the pattern of a commit is stored
-  supply(id, data)          hand a pattern back (fetch answer, or prefetch any time). Returns true, or false
-                            plus a reason: wrong_data (type marked lost), cache_full / not_ready (try later)
-  reportLost(id)            you cannot find a pattern: the type stays listed but unavailable until supply()
-  isResident(id)            is the pattern in the hot cache?
-  listTypes()               {id, label, count, committed, resident, size, lost} for every type
-  getStats()                types, items, cache use, hit rate, average fetch latency, bytesPerType,
-                            opsPerSecond, lostTypes, ...
-  setRule(id, {max=, void=, quota=, players={name=quota}})   limits, voiding, hourly take limits
-  getRules(), setTrigger(id, below), getLog(n), priority([n])
+  A block id is "<type id>/<n>", the type id is "<mod>:<item>@<meta>[#<nbt hash>]". The random parts are made
+  from this world's secret key: you cannot make them up, but you only have to keep each of them once.
 
-LEASES
-  A pulled commit or fetch that is not answered within 30 seconds is handed out again,
-  so a crashed archiver loses nothing. Restarting it is enough.
+HOW IT GOES
+  items go in   -> {type="store", id=..., data=...}  write the data to a drive, then bridge.ack(id)
+  items go out  -> {type="free", id=...}             the block is no longer needed, delete it
+  now and then  -> {type="verify", id=...}           read the block back and bridge.supply(id, data)
 
-PATTERN FORMAT
-  pattern = "NTP1" varint(headerLength) header u8(childCount) child*
-  child   = 0x00 varint(length) pattern      an ingredient's pattern, embedded as is
-          | 0x01 sha256(pattern) (32 bytes)  a reference (deep recipes, very large patterns)
-  varint  = 7 bits per byte, low bits first, high bit set when more bytes follow
+  A check must be answered within 3 seconds. If it gets no answer in time or a wrong one, that item type is
+  FROZEN: its items stay safe and listed, but cannot be taken out until the right block comes back. At most 16 blocks may wait for their ack; blocks not confirmed
+  within 30 seconds freeze their type too. New items are only taken, and items only come out, while an archiver
+  runs (calls pull() at least every 10 seconds).
 
-  Raw materials have random headers generated from this world's secret key: you cannot make them up,
-  you can only keep them. Crafted items embed the patterns of their ingredients, byte for byte the same
-  wherever they appear. Steel shows up inside hundreds of patterns...
+  A bug in your program never deletes items. A player at the bridge can write off types whose data is gone for
+  good: sneak + right click with an empty hand, twice. A plain right click shows what the bridge is doing.
 
-WHERE TO GO FROM HERE
-  space  - store every distinct embedded pattern once and rebuild the rest from references
-  speed  - keep hot patterns in RAM, prefetch what autocrafting is about to need (the AE2 driver lists
-           crafting jobs), answer fetches before anyone notices
-  scale  - one computer is not enough for a big base: spread patterns over several servers and drives,
-           pass them over the network in pieces (OC network packets are limited in size)
-  The bridge statistics tell you whether a change helped.
+API (component ntm_me_bridge)
+  pull()                    next request (see above) or nil. A computer that calls pull() also gets the
+                            signal me_request(type, id) whenever there is new work: no need to poll.
+  ack(id)                   the block of a store request is on a drive
+  supply(id, data)          hands a block back (answer to verify): true, or false if it is wrong
+  getId()                   the bridge's id: stays the same when it is moved, a good folder name
+  listTypes([offset, limit]) a page (default the first 256) of {id, label, count, blocks, pending, frozen},
+                            and the total number of types
+  getStats()                types, items, blocks, pendingBlocks, frozenTypes, verified, failedChecks, ...
+  setRule(id, {max=, void=}) keep at most max items of a type, void the rest if void is true
+  getRules(), priority([n])
 
-GRAPHICS CARDS
-  A graphics card is also a compute device. Its throughput depends on its tier and chip quality:
-  gpu.hash(data | {data...}), gpu.findDuplicates({blocks...}), gpu.compare(a, b), gpu.computeBudget()
+  Requests that get no answer are handed out again after 10 seconds, so a crashed archiver loses nothing.
+  Restarting it is enough.
+
+WHERE TO GO FROM HERE (drive space per 1024 items)
+  this program   one file per block: 1 KB + 512 bytes that OC adds to every file           ~1.5 KB
+  pack           many blocks in one big file with an index                                  ~1 KB
+  compress       the manifest is text: the data card's deflate() shrinks it, or rebuild it
+                 from the block id and keep nothing at all                                  ~0.9 KB
+  share          keep every type part once, and the block only as a reference to it          ~0.5 KB
+  share it all   item and mod parts once too: a block is its 64 bytes of noise + a reference ~0.07 KB
+  The shared parts are shared between bridges as well: one archive for the whole base saves the most.
+
+  speed  - a check has 3 seconds. Rebuilding a block from parts spread over many drives and servers needs an
+           index in memory and the hot parts cached. Under a big flow of items new blocks pile up (16 at most)
+           and the bridge stops taking items until your program catches up.
+  scale  - a computer holds only a few drives: a big base needs servers, RAIDs and a network between them
+           (OC network packets are limited in size, so blocks travel in pieces).
+  getStats() shows bytes (what this program would keep), the average answer time and failed checks: compare
+  bytes with what your drives really use to see how good your archiver is.

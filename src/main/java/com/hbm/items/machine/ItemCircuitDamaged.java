@@ -40,7 +40,8 @@ public class ItemCircuitDamaged extends Item {
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 		list.add(ChipQuality.DAMAGED.color + I18nUtil.resolveKey(ChipQuality.DAMAGED.getUnlocalized()));
-		list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.damagedHint"));
+		// only the logic chip has a use as it is (tier 2 microchips), every other damaged chip is recycled
+		for(String line : I18nUtil.resolveKeyArray(stack.getItemDamage() == EnumCircuitType.CHIP_LOGIC.ordinal() ? "lithography.damagedHint.logic" : "lithography.damagedHint")) list.add(EnumChatFormatting.GRAY + line);
 	}
 
 	@Override

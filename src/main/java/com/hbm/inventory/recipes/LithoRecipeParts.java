@@ -9,10 +9,13 @@ import java.util.function.IntPredicate;
 import com.google.gson.JsonArray;
 import com.google.gson.stream.JsonWriter;
 import com.hbm.inventory.RecipesCommon.AStack;
+import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutput;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
 import com.hbm.inventory.recipes.loader.IDynamicRecipe;
+import com.hbm.inventory.recipes.loader.IDynamicRecipe.Variant;
+import com.hbm.util.ItemStackUtil;
 import com.hbm.util.i18n.I18nUtil;
 
 import net.minecraft.item.Item;
@@ -73,10 +76,32 @@ public class LithoRecipeParts {
 		}
 	}
 
+	/**
+	 * A photomask in a recipe: it has to be there, but it is a reusable tool and is not used up. The stack size is 0,
+	 * so matching needs one in the slot and consuming takes none; NEI shows one with a "not used up" line.
+	 */
+	public static class ToolStack extends ComparableStack {
+
+		public ToolStack(Item item, int meta) {
+			super(item, 0, meta);
+		}
+
+		@Override public ComparableStack copy() { return new ToolStack(item, meta); }
+		@Override public ComparableStack copy(int stacksize) { return new ToolStack(item, meta); }
+
+		@Override
+		public List<ItemStack> extractForNEI() {
+			List<ItemStack> list = new ArrayList<>();
+			list.add(ItemStackUtil.addTooltipToStack(new ItemStack(item, 1, meta), EnumChatFormatting.AQUA + I18nUtil.resolveKey("lithography.tool")));
+			return list;
+		}
+	}
+
 	/** A recipe that works the output out of its inputs (all item inputs must match first) */
 	public static class DynamicRecipe extends GenericRecipe implements IDynamicRecipe {
 
 		private final Function<ItemStack[], IOutput[]> outputs;
+		private List<Variant> variants;
 
 		public DynamicRecipe(String name, Function<ItemStack[], IOutput[]> outputs) {
 			super(name);
@@ -88,6 +113,32 @@ public class LithoRecipeParts {
 			if(inputs == null || this.inputItem == null || inputs.length < this.inputItem.length) return null;
 			for(int i = 0; i < this.inputItem.length; i++) if(!this.inputItem[i].matchesRecipe(inputs[i], true)) return null;
 			return outputs.apply(inputs);
+		}
+
+		/** One variant per item the first input takes, the other inputs are the same for all of them */
+		@Override
+		public List<Variant> getNEIVariants() {
+			if(variants == null) {
+				List<Variant> list = new ArrayList<>();
+				if(this.inputItem != null && this.inputItem.length > 0) {
+					ItemStack[] rest = new ItemStack[this.inputItem.length];
+					for(int i = 1; i < rest.length; i++) {
+						List<ItemStack> nei = this.inputItem[i].extractForNEI();
+						rest[i] = nei.isEmpty() ? null : nei.get(0);
+					}
+					for(ItemStack first : this.inputItem[0].extractForNEI()) {
+						ItemStack[] in = rest.clone();
+						in[0] = first;
+						IOutput[] out = getOutputs(in);
+						if(out == null) continue;
+						ItemStack[] shown = new ItemStack[out.length];
+						for(int i = 0; i < out.length; i++) shown[i] = out[i].getAllPossibilities()[0];
+						list.add(new Variant(in, shown));
+					}
+				}
+				variants = list;
+			}
+			return variants;
 		}
 	}
 

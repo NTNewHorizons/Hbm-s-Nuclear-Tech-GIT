@@ -10,11 +10,12 @@ import java.util.Map;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.CompatHandler;
 import com.hbm.handler.mebridge.BridgeMEInventory;
+import com.hbm.handler.mebridge.BridgeSavedData;
 import com.hbm.handler.mebridge.BridgeStorage;
-import com.hbm.handler.mebridge.BridgeStorage.LogEntry;
 import com.hbm.handler.mebridge.BridgeStorage.Request;
 import com.hbm.handler.mebridge.BridgeStorage.Rule;
 import com.hbm.handler.mebridge.BridgeStorage.TypeEntry;
+import com.hbm.handler.mebridge.MatterBlocks;
 
 import appeng.api.AEApi;
 import appeng.api.networking.GridFlags;
@@ -39,14 +40,18 @@ import li.cil.oc.api.machine.Arguments;
 import li.cil.oc.api.machine.Callback;
 import li.cil.oc.api.machine.Context;
 import li.cil.oc.api.network.SimpleComponent;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraftforge.common.util.ForgeDirection;
 
 /**
- * ME Data Bridge: an AE2 storage provider whose patterns live on OpenComputers drives, managed by a Lua archiver.
- * See {@link BridgeStorage} for the rules. Tier (block metadata 0-2) sets the index size and the hot cache.
+ * ME Data Bridge: only a connector between an AE2 network and an OpenComputers computer. The items are data blocks the
+ * computer's archiver program keeps on its drives, see {@link BridgeStorage}. The bridge's own data (types, counts,
+ * rules) lives in {@link BridgeSavedData} under the bridge's id, the tile only keeps the id.
  */
 @Optional.InterfaceList({
 	@Optional.Interface(iface = "appeng.api.storage.ICellContainer", modid = "appliedenergistics2"),
@@ -54,15 +59,21 @@ import net.minecraftforge.common.util.ForgeDirection;
 })
 public class TileEntityMEBridge extends TileEntity implements ICellContainer, SimpleComponent, CompatHandler.OCComponent {
 
-	public static final int[] MAX_TYPES = {1_024, 8_192, 65_536};
-	public static final int[] CACHE_BYTES = {64 * 1024, 256 * 1024, 1024 * 1024};
-
 	private static final boolean AE2_LOADED = cpw.mods.fml.common.Loader.isModLoaded("appliedenergistics2");
 	private static final boolean OC_LOADED = cpw.mods.fml.common.Loader.isModLoaded("OpenComputers");
+	/** An archiver that waits for work still pulls every 5 seconds */
+	public static final long ARCHIVER_TIMEOUT = 200;
 
-	public BridgeStorage storage;
-	public int priority;
-	private int tier = -1;
+	/** Id of the bridge's data (BridgeSavedData), null until the first server access gives it one */
+	public String dataId;
+	private BridgeSavedData data;
+	/** Client and pre-load stand-in, never saved */
+	private BridgeStorage dummy;
+	/** Data of a bridge saved before the data moved out of the tile, moved over on first access */
+	private NBTTagCompound legacy;
+	/** AE2 player id of whoever placed the bridge (secured networks check it), -1 if unknown */
+	public int ownerId = -1;
+	private NBTTagCompound nodeTag;
 
 	private Object node; // IGridNode, kept as Object so the class loads without AE2
 	private Object gridBlock;
@@ -71,72 +82,104 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	private int lastPowerBucket = -1;
 	/** Set from the OC thread, the cell array update is posted on the server thread */
 	private volatile boolean cellsChanged;
-	/** Set from the OC thread, markDirty() happens on the server thread */
-	private volatile boolean dirtyFromOC;
 	private boolean wasActive;
+	private boolean clocksStarted;
 
-	public TileEntityMEBridge() { }
-
-	public int getTier() {
-		if(tier < 0) tier = worldObj != null ? Math.max(0, Math.min(2, this.getBlockMetadata())) : 0;
-		return tier;
-	}
-
-	public BridgeStorage getStorage() {
-		if(storage == null) storage = new BridgeStorage(MAX_TYPES[getTier()], CACHE_BYTES[getTier()]);
-		if(storage.listener == null && OC_LOADED) storage.listener = this::signalSubscribers;
-		return storage;
-	}
-
-	/*
-	 * OC signals: computers that call pull() or setTrigger() get "me_request" (kind, id) and "me_trigger" (id, count)
-	 */
-
-	private final java.util.Set<Object> subscribers = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
-
-	@Optional.Method(modid = "OpenComputers")
-	private void subscribe(Context context) {
-		subscribers.add(context);
-	}
-
-	private void signalSubscribers(Request r) {
-		if(OC_LOADED) signalOC(r);
-	}
-
-	@Optional.Method(modid = "OpenComputers")
-	private void signalOC(Request r) {
-		synchronized(subscribers) {
-			java.util.Iterator<Object> it = subscribers.iterator();
-			while(it.hasNext()) {
-				Context ctx = (Context) it.next();
-				if(!ctx.isRunning()) { it.remove(); continue; }
-				if(r.kind.equals("trigger")) ctx.signal("me_trigger", r.id, Long.parseLong(r.extra));
-				else ctx.signal("me_request", r.kind, r.id);
-			}
-		}
-	}
-
-	// operations per second, sampled every second
+	/** Server tick of the last pull() */
+	private volatile long lastPull = -1_000_000;
 	private long lastOps;
 	private double opsPerSecond;
 
-	@Override
-	public void validate() {
-		super.validate();
-		getStorage();
+	public BridgeStorage getStorage() {
+		BridgeSavedData d = getData();
+		if(d != null) return d.storage;
+		if(dummy == null) dummy = new BridgeStorage("");
+		return dummy;
 	}
+
+	public int getBridgePriority() {
+		BridgeSavedData d = getData();
+		return d != null ? d.priority : 0;
+	}
+
+	/** Server only: the bridge's data, bound to this position. A second bridge with the same id (a copied item) gets data of its own. */
+	public synchronized BridgeSavedData getData() {
+		if(data != null) return data;
+		if(worldObj == null || worldObj.isRemote || MinecraftServer.getServer() == null) return null;
+		String here = BridgeSavedData.pos(worldObj, xCoord, yCoord, zCoord);
+		if(dataId != null) {
+			BridgeSavedData d = BridgeSavedData.get(dataId);
+			if(d.boundTo.isEmpty() || d.boundTo.equals(here)) data = d;
+		}
+		if(data == null) {
+			dataId = BridgeSavedData.newId();
+			data = BridgeSavedData.get(dataId);
+		}
+		data.boundTo = here;
+		if(legacy != null) {
+			data.storage.readFromNBT(legacy.getCompoundTag("bridge"));
+			data.priority = legacy.getInteger("priority");
+			legacy = null;
+		}
+		clocksStarted = false;
+		data.markDirty();
+		super.markDirty();
+		return data;
+	}
+
+	/** Takes over the data an item carried (placement) */
+	public void adoptData(String id) {
+		this.dataId = id;
+		this.data = null;
+		getData();
+		this.cellsChanged = true;
+	}
+
+	/** Id the dropped item carries, null if there is nothing worth keeping (it drops as a plain block) */
+	public String dropId() {
+		BridgeSavedData d = getData();
+		if(d == null || d.storage.isPristine() && d.priority == 0) return null;
+		return dataId;
+	}
+
+	/** The block is gone: the data is free for the item, or cleared if there is nothing worth keeping */
+	public void releaseData() {
+		BridgeSavedData d = getData();
+		if(d == null) return;
+		d.boundTo = "";
+		if(d.storage.isPristine() && d.priority == 0) d.reset();
+		d.markDirty();
+	}
+
+	@Override
+	public void markDirty() {
+		super.markDirty();
+		if(data != null) data.markDirty();
+	}
+
+	/*
+	 * Server tick
+	 */
 
 	@Override
 	public void updateEntity() {
 		if(worldObj.isRemote) return;
-		getStorage();
-		storage.tick(worldObj); // pattern generation and request leases, server thread only
-		if(storage.dirty || dirtyFromOC) {
+		MatterBlocks.loadKey(); // block data is made from the world key, the OC thread needs it loaded
+		BridgeStorage storage = getStorage();
+		long time = worldObj.getTotalWorldTime();
+		if(!clocksStarted) {
+			storage.restartClocks(time);
+			clocksStarted = true;
+		}
+		storage.archiverOnline = time - lastPull < ARCHIVER_TIMEOUT;
+		storage.tick(time);
+		List<Request> signals = storage.drainSignals(); // sent outside the storage lock
+		if(!signals.isEmpty() && OC_LOADED) signalOC(signals);
+		if(storage.dirty) {
 			storage.dirty = false;
-			dirtyFromOC = false;
 			this.markDirty();
 		}
-		if(worldObj.getTotalWorldTime() % 20 == 0) {
+		if(time % 20 == 0) {
 			opsPerSecond = storage.ops - lastOps;
 			lastOps = storage.ops;
 		}
@@ -149,6 +192,29 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	}
 
 	/*
+	 * OC signals: computers that call pull() get "me_request" (kind, block id)
+	 */
+
+	private final java.util.Set<Object> subscribers = Collections.synchronizedSet(new java.util.LinkedHashSet<>());
+
+	@Optional.Method(modid = "OpenComputers")
+	private void subscribe(Context context) {
+		subscribers.add(context);
+	}
+
+	@Optional.Method(modid = "OpenComputers")
+	private void signalOC(List<Request> requests) {
+		synchronized(subscribers) {
+			java.util.Iterator<Object> it = subscribers.iterator();
+			while(it.hasNext()) {
+				Context ctx = (Context) it.next();
+				if(!ctx.isRunning()) { it.remove(); continue; }
+				for(Request r : requests) ctx.signal("me_request", r.kind, r.blockId());
+			}
+		}
+	}
+
+	/*
 	 * AE2
 	 */
 
@@ -156,8 +222,12 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	private void updateAE2() {
 		if(node == null) {
 			gridBlock = new BridgeGridBlock();
-			node = AEApi.instance().createGridNode((IGridBlock) gridBlock);
-			((IGridNode) node).updateState();
+			IGridNode created = AEApi.instance().createGridNode((IGridBlock) gridBlock);
+			// owner first, like AE2's own devices: a secured network checks the node's player before it connects
+			if(nodeTag != null) created.loadFromNBT("node", nodeTag);
+			if(ownerId >= 0) created.setPlayerID(ownerId);
+			node = created;
+			created.updateState();
 		}
 		IGridNode n = (IGridNode) node;
 		IGrid grid = n.getGrid();
@@ -192,16 +262,11 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 			grid.postEvent(new appeng.api.networking.events.MENetworkCellArrayUpdate());
 		}
 
-		int bucket = (int) (storage.totalItems / 10_000); // 0.1 AE/t steps
+		int bucket = (int) (getStorage().totalItems / 10_000); // 0.1 AE/t steps
 		if(bucket != lastPowerBucket) {
 			lastPowerBucket = bucket;
 			grid.postEvent(new MENetworkPowerIdleChange(n));
 		}
-	}
-
-	@Optional.Method(modid = "appliedenergistics2")
-	private void postRemoval(ItemStack proto, long amount) {
-		queueCorrection(proto, -amount);
 	}
 
 	@Override
@@ -238,7 +303,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 
 	@Override
 	public int getPriority() {
-		return priority;
+		return getBridgePriority();
 	}
 
 	@Override
@@ -271,8 +336,8 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 
 	@Optional.Interface(iface = "appeng.api.networking.IGridBlock", modid = "appliedenergistics2")
 	private class BridgeGridBlock implements IGridBlock {
-		/** 2 AE/t plus 1 AE/t per 100k stored items: holding matter costs power */
-		@Override public double getIdlePowerUsage() { return 2D + (storage != null ? storage.totalItems / 100_000D : 0D); }
+		/** 2 AE/t plus 1 AE/t per 100k stored items */
+		@Override public double getIdlePowerUsage() { return 2D + getStorage().totalItems / 100_000D; }
 		@Override public EnumSet<GridFlags> getFlags() { return EnumSet.of(GridFlags.REQUIRE_CHANNEL); }
 		@Override public boolean isWorldAccessible() { return true; }
 		@Override public DimensionalCoord getLocation() { return new DimensionalCoord(TileEntityMEBridge.this); }
@@ -282,82 +347,119 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		@Override public EnumSet<ForgeDirection> getConnectableSides() { return EnumSet.complementOf(EnumSet.of(ForgeDirection.UNKNOWN)); }
 		@Override public IGridHost getMachine() { return TileEntityMEBridge.this; }
 		@Override public void gridChanged() { }
-		@Override public ItemStack getMachineRepresentation() { return new ItemStack(ModBlocks.machine_me_bridge, 1, getTier()); }
+		@Override public ItemStack getMachineRepresentation() { return new ItemStack(ModBlocks.machine_me_bridge); }
 	}
 
 	/*
 	 * Player actions
 	 */
 
-	private long writeOffArmed = -100;
+	/** Player name -> {tick armed, lost revision shown} */
+	private final Map<String, long[]> writeOffArmed = new HashMap<>();
+
+	/** Right click with an empty hand: what the bridge is doing */
+	public void onPlayerInspect(EntityPlayer player) {
+		BridgeStorage s = getStorage();
+		boolean archiver = worldObj.getTotalWorldTime() - lastPull < ARCHIVER_TIMEOUT;
+		chat(player, "tile.machine_me_bridge.status.items", s.getTypeCount(), s.totalItems);
+		chat(player, "tile.machine_me_bridge.status.blocks", s.getStoredBlocks(), s.getStoredBlocks() * BridgeStorage.BLOCK_BYTES / 1024, s.getPendingBlocks(), BridgeStorage.MAX_PENDING);
+		chat(player, archiver ? "tile.machine_me_bridge.status.archiver" : "tile.machine_me_bridge.status.noArchiver");
+		if(s.getFrozenTypes() > 0) chat(player, "tile.machine_me_bridge.status.frozen", s.getFrozenTypes());
+	}
+
+	private static void chat(EntityPlayer player, String key, Object... args) {
+		player.addChatMessage(new ChatComponentTranslation(key, args));
+	}
 
 	/**
-	 * Sneak + right click with an empty hand: shows the lost types; a second click within 5 seconds writes them off.
-	 * The only way to remove items without taking them out, and only for types the archiver could not restore.
+	 * Sneak + right click with an empty hand: shows the types whose data is lost; a second click by the same player
+	 * within 5 seconds writes them off, if the list did not change meanwhile. Needs build rights on a secured network.
 	 */
-	public void onPlayerWriteOff(net.minecraft.entity.player.EntityPlayer player) {
-		int lost = getStorage().getLostTypes();
+	public void onPlayerWriteOff(EntityPlayer player) {
+		if(AE2_LOADED && !mayBuild(player)) {
+			chat(player, "tile.machine_me_bridge.noPermission");
+			return;
+		}
+		BridgeStorage s = getStorage();
+		int lost = s.getLostTypes();
 		if(lost == 0) {
-			player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("tile.machine_me_bridge.noLost"));
+			chat(player, "tile.machine_me_bridge.noLost");
 			return;
 		}
 		long now = worldObj.getTotalWorldTime();
-		if(now - writeOffArmed > 100) {
-			writeOffArmed = now;
-			player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("tile.machine_me_bridge.confirmWriteOff", lost));
+		String name = player.getCommandSenderName();
+		long[] armed = writeOffArmed.get(name);
+		if(armed == null || now - armed[0] > 100 || armed[1] != s.getLostRevision()) {
+			writeOffArmed.put(name, new long[] {now, s.getLostRevision()});
+			chat(player, "tile.machine_me_bridge.confirmWriteOff", lost);
 			return;
 		}
-		writeOffArmed = -100;
-		long items = 0;
-		for(TypeEntry t : storage.writeOffLost()) {
-			items += t.count;
-			if(AE2_LOADED) postRemoval(t.proto, t.count);
+		writeOffArmed.remove(name);
+		List<TypeEntry> removed = s.writeOffLost((int) armed[1]);
+		if(removed == null) {
+			chat(player, "tile.machine_me_bridge.lostChanged");
+			return;
 		}
-		player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("tile.machine_me_bridge.writtenOff", lost, items));
+		long items = 0;
+		for(TypeEntry t : removed) {
+			items += t.count;
+			if(AE2_LOADED) queueCorrection(t.proto, -t.count);
+		}
+		chat(player, "tile.machine_me_bridge.writtenOff", removed.size(), items);
 		this.markDirty();
 	}
 
-	/** Everything the bridge knows, for the dropped block item */
-	public NBTTagCompound writeDropData() {
-		NBTTagCompound data = new NBTTagCompound();
-		data.setInteger("priority", priority);
-		NBTTagCompound bridge = new NBTTagCompound();
-		getStorage().writeToNBT(bridge);
-		data.setTag("bridge", bridge);
-		return data;
+	@Optional.Method(modid = "appliedenergistics2")
+	private boolean mayBuild(EntityPlayer player) {
+		if(node == null || ((IGridNode) node).getGrid() == null) return true;
+		appeng.api.networking.security.ISecurityGrid security = ((IGridNode) node).getGrid().getCache(appeng.api.networking.security.ISecurityGrid.class);
+		return security == null || security.hasPermission(player, appeng.api.config.SecurityPermissions.BUILD);
 	}
 
-	public void readDropData(NBTTagCompound data) {
-		this.priority = data.getInteger("priority");
-		this.storage = null;
-		getStorage().readFromNBT(data.getCompoundTag("bridge"));
-		this.lastOps = storage.ops;
+	/** The placer becomes the node's owner, like with AE2's own devices */
+	public void setOwner(EntityPlayer player) {
+		if(AE2_LOADED) setOwnerAE2(player);
+	}
+
+	@Optional.Method(modid = "appliedenergistics2")
+	private void setOwnerAE2(EntityPlayer player) {
+		this.ownerId = AEApi.instance().registries().players().getID(player);
+		if(node != null) ((IGridNode) node).setPlayerID(ownerId);
 		this.markDirty();
 	}
 
 	/*
-	 * Persistence
+	 * Persistence: the tile only keeps the data id
 	 */
 
 	@Override
 	public void readFromNBT(NBTTagCompound nbt) {
 		super.readFromNBT(nbt);
-		this.tier = nbt.hasKey("tier") ? nbt.getInteger("tier") : -1;
-		this.priority = nbt.getInteger("priority");
-		int t = Math.max(0, tier);
-		this.storage = new BridgeStorage(MAX_TYPES[t], CACHE_BYTES[t]);
-		this.storage.readFromNBT(nbt.getCompoundTag("bridge"));
-		this.lastOps = storage.ops;
+		this.dataId = nbt.hasKey("dataId") ? nbt.getString("dataId") : null;
+		this.ownerId = nbt.hasKey("owner") ? nbt.getInteger("owner") : -1;
+		this.nodeTag = nbt.hasKey("node") ? nbt.getCompoundTag("node") : null;
+		this.data = null;
+		// bridges from before the data moved out of the tile
+		if(this.dataId == null && nbt.hasKey("bridge")) {
+			this.legacy = new NBTTagCompound();
+			legacy.setTag("bridge", nbt.getCompoundTag("bridge"));
+			legacy.setInteger("priority", nbt.getInteger("priority"));
+		}
 	}
 
 	@Override
 	public void writeToNBT(NBTTagCompound nbt) {
 		super.writeToNBT(nbt);
-		nbt.setInteger("tier", getTier());
-		nbt.setInteger("priority", priority);
-		NBTTagCompound data = new NBTTagCompound();
-		getStorage().writeToNBT(data);
-		nbt.setTag("bridge", data);
+		if(dataId != null) nbt.setString("dataId", dataId);
+		nbt.setInteger("owner", ownerId);
+		if(AE2_LOADED && node != null) writeNodeAE2(nbt);
+	}
+
+	@Optional.Method(modid = "appliedenergistics2")
+	private void writeNodeAE2(NBTTagCompound nbt) {
+		NBTTagCompound tag = new NBTTagCompound();
+		((IGridNode) node).saveToNBT("node", tag);
+		nbt.setTag("node", tag);
 	}
 
 	/*
@@ -370,66 +472,59 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		return "ntm_me_bridge";
 	}
 
-	/** pull() -> {type="commit"|"fetch"|"trigger", id=string, data=string (commit only), count=number (trigger only)} or nil */
-	@Callback(direct = true, doc = "function():table -- next request: commit (store data), fetch (supply the pattern) or trigger; nil if none")
+	@Callback(direct = true, doc = "function():table -- next request {type=\"store\", id=string, data=string} (keep it, then ack(id)), {type=\"free\", id=string} (delete it) or {type=\"verify\", id=string} (supply(id, data)); nil if none")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] pull(Context context, Arguments args) {
 		subscribe(context);
-		Request r = getStorage().pull();
+		lastPull = worldObj.getTotalWorldTime();
+		BridgeStorage storage = getStorage();
+		if(!MatterBlocks.isKeyLoaded()) return new Object[] {null};
+		Request r = storage.pull();
 		if(r == null) return new Object[] {null};
 		Map<String, Object> out = new HashMap<>();
 		out.put("type", r.kind);
-		out.put("id", r.id);
-		if(r.kind.equals("commit")) {
-			byte[] data = storage.getCommitData(r.id);
-			if(data == null) return pull(context, args);
-			out.put("data", data);
-		}
-		if(r.kind.equals("trigger")) out.put("count", Long.parseLong(r.extra));
+		out.put("id", r.blockId());
+		if(r.kind.equals("store")) out.put("data", storage.blockData(r));
 		return new Object[] {out};
 	}
 
-	@Callback(direct = true, doc = "function(id:string):boolean -- confirms that a committed pattern is stored")
+	@Callback(direct = true, doc = "function(id:string):boolean -- the block of a store request is kept on a drive")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] ack(Context context, Arguments args) {
 		return new Object[] {getStorage().ack(args.checkString(0))};
 	}
 
-	@Callback(direct = true, doc = "function(id:string, data:string):boolean[, reason:string] -- hands a stored pattern back (fetch answer or prefetch). Reasons: wrong_data (type marked lost), cache_full (try again later), not_ready, unknown_type")
+	@Callback(direct = true, doc = "function(id:string, data:string):boolean -- hands a stored block back (answer to verify); a wrong block freezes its type")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] supply(Context context, Arguments args) {
-		BridgeStorage.SupplyResult result = getStorage().supply(args.checkString(0), args.checkByteArray(1));
-		return result == BridgeStorage.SupplyResult.OK ? new Object[] {true} : new Object[] {false, result.key()};
+		return new Object[] {getStorage().supply(args.checkString(0), args.checkByteArray(1))};
 	}
 
-	@Callback(direct = true, doc = "function(id:string):boolean -- the program cannot find this pattern: the type stays listed but unavailable until restored with supply()")
+	@Callback(direct = true, doc = "function():string -- the bridge's id: stays the same when the bridge is moved, a good folder name")
 	@Optional.Method(modid = "OpenComputers")
-	public Object[] reportLost(Context context, Arguments args) {
-		return new Object[] {getStorage().reportLost(args.checkString(0))};
+	public Object[] getId(Context context, Arguments args) {
+		getStorage();
+		return new Object[] {dataId};
 	}
 
-	@Callback(direct = true, doc = "function(id:string):boolean -- true if the pattern of this type is in the hot cache")
-	@Optional.Method(modid = "OpenComputers")
-	public Object[] isResident(Context context, Arguments args) {
-		return new Object[] {getStorage().isResident(args.checkString(0))};
-	}
-
-	@Callback(direct = true, doc = "function():table -- index: {id, label, count, committed, resident, size}")
+	@Callback(direct = true, doc = "function([offset:number[, limit:number]]):table, number -- a page of the index (default the first 256 types) {id, label, count, blocks, pending, frozen} and the number of types")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] listTypes(Context context, Arguments args) {
 		List<Map<String, Object>> list = new ArrayList<>();
-		for(TypeEntry t : getStorage().snapshotTypes()) {
+		BridgeStorage storage = getStorage();
+		int offset = Math.max(0, args.optInteger(0, 0));
+		int limit = Math.max(1, Math.min(1024, args.optInteger(1, 256)));
+		for(TypeEntry t : storage.snapshotTypes(offset, limit)) {
 			Map<String, Object> e = new HashMap<>();
 			e.put("id", t.id);
 			e.put("label", t.label);
 			e.put("count", t.count);
-			e.put("committed", t.committed);
-			e.put("resident", t.resident);
-			e.put("size", t.size);
-			e.put("lost", t.lost);
+			e.put("blocks", t.blocks());
+			e.put("pending", t.pending.size());
+			e.put("frozen", t.isFrozen());
 			list.add(e);
 		}
-		return new Object[] {list.toArray()};
+		return new Object[] {list.toArray(), storage.getTypeCount()};
 	}
 
 	@Callback(direct = true, doc = "function():table -- statistics")
@@ -437,29 +532,26 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	public Object[] getStats(Context context, Arguments args) {
 		BridgeStorage s = getStorage();
 		Map<String, Object> out = new HashMap<>();
-		out.put("tier", getTier() + 1);
 		out.put("types", s.getTypeCount());
-		out.put("maxTypes", s.maxTypes);
 		out.put("items", s.totalItems);
-		out.put("cacheUsed", s.getResidentBytes());
-		out.put("cacheSize", s.cacheBytes);
-		out.put("pendingCommits", s.getPendingCommits());
-		out.put("pendingFetches", s.getPendingFetches());
+		out.put("blocks", s.getStoredBlocks());
+		out.put("pendingBlocks", s.getPendingBlocks());
+		out.put("maxPending", BridgeStorage.MAX_PENDING);
+		out.put("blockBytes", BridgeStorage.BLOCK_BYTES);
+		out.put("itemsPerBlock", BridgeStorage.ITEMS_PER_BLOCK);
 		out.put("queue", s.getQueueSize());
-		out.put("hits", s.hits);
-		out.put("misses", s.misses);
-		out.put("hitRate", s.hits + s.misses == 0 ? 1D : (double) s.hits / (s.hits + s.misses));
-		out.put("commits", s.commits);
-		out.put("fetches", s.fetches);
-		out.put("avgFetchTicks", s.fetches == 0 ? 0D : (double) s.fetchLatencySum / s.fetches);
+		out.put("frozenTypes", s.getFrozenTypes());
+		out.put("bytes", s.getStoredBlocks() * BridgeStorage.BLOCK_BYTES); // what a naive archiver keeps: compare with your drives
+		out.put("verified", s.verified);
+		out.put("avgVerifyTicks", s.verified == 0 ? 0D : (double) s.verifyTicks / s.verified);
+		out.put("verifyDeadline", BridgeStorage.VERIFY_TICKS);
+		out.put("failedChecks", s.failedChecks);
 		out.put("voided", s.voided);
-		out.put("lostTypes", s.getLostTypes());
-		out.put("bytesPerType", s.getBytesPerType());
 		out.put("opsPerSecond", opsPerSecond);
 		return new Object[] {out};
 	}
 
-	@Callback(direct = true, doc = "function(id:string[, rule:table]) -- rule {max=number, void=boolean, quota=number per player per hour, players={name=quota}}; no rule clears it")
+	@Callback(direct = true, doc = "function(id:string[, rule:table]) -- rule {max=number, void=boolean}: keep at most max items of the type, void the rest if void is true; no rule clears it")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] setRule(Context context, Arguments args) {
 		String id = args.checkString(0);
@@ -468,13 +560,6 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		Rule rule = new Rule();
 		if(table.get("max") instanceof Number) rule.max = ((Number) table.get("max")).longValue();
 		if(table.get("void") instanceof Boolean) rule.voidExcess = (Boolean) table.get("void");
-		if(table.get("quota") instanceof Number) rule.quota = ((Number) table.get("quota")).longValue();
-		if(table.get("players") instanceof Map) {
-			for(Object e : ((Map) table.get("players")).entrySet()) {
-				Map.Entry entry = (Map.Entry) e;
-				if(entry.getValue() instanceof Number) rule.playerQuota.put(String.valueOf(entry.getKey()), ((Number) entry.getValue()).longValue());
-			}
-		}
 		getStorage().setRule(id, rule);
 		return new Object[] {true};
 	}
@@ -487,44 +572,21 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 			Map<String, Object> r = new HashMap<>();
 			r.put("max", e.getValue().max);
 			r.put("void", e.getValue().voidExcess);
-			r.put("quota", e.getValue().quota);
-			r.put("players", new HashMap<>(e.getValue().playerQuota));
 			out.put(e.getKey(), r);
 		}
 		return new Object[] {out};
 	}
 
-	@Callback(direct = true, doc = "function(id:string[, below:number]) -- queue a trigger request when the count drops below the value; no value clears it")
-	@Optional.Method(modid = "OpenComputers")
-	public Object[] setTrigger(Context context, Arguments args) {
-		subscribe(context);
-		getStorage().setTrigger(args.checkString(0), args.optInteger(1, -1));
-		return new Object[] {true};
-	}
-
-	@Callback(direct = true, doc = "function([n:number]):table -- last n log entries {time, actor, id, delta}")
-	@Optional.Method(modid = "OpenComputers")
-	public Object[] getLog(Context context, Arguments args) {
-		List<Map<String, Object>> list = new ArrayList<>();
-		for(LogEntry e : getStorage().getLog(Math.max(1, Math.min(BridgeStorage.LOG_SIZE, args.optInteger(0, 32))))) {
-			Map<String, Object> m = new HashMap<>();
-			m.put("time", e.time);
-			m.put("actor", e.actor);
-			m.put("id", e.id);
-			m.put("delta", e.delta);
-			list.add(m);
-		}
-		return new Object[] {list.toArray()};
-	}
-
 	@Callback(direct = true, doc = "function([priority:number]):number -- gets or sets the storage priority")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] priority(Context context, Arguments args) {
+		BridgeSavedData d = getData();
+		if(d == null) return new Object[] {0};
 		if(args.count() > 0) {
-			this.priority = args.checkInteger(0);
+			d.priority = args.checkInteger(0);
+			d.storage.dirty = true;
 			this.cellsChanged = true;
-			this.dirtyFromOC = true;
 		}
-		return new Object[] {priority};
+		return new Object[] {d.priority};
 	}
 }

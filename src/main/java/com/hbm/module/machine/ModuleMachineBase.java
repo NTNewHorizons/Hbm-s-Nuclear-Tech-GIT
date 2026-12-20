@@ -8,6 +8,7 @@ import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
 import com.hbm.inventory.recipes.loader.IDynamicRecipe;
 import com.hbm.items.machine.ItemBlueprints;
+import com.hbm.util.InventoryUtil;
 
 import api.hbm.energymk2.IEnergyHandlerMK2;
 import cpw.mods.fml.common.network.ByteBufUtils;
@@ -89,13 +90,12 @@ public abstract class ModuleMachineBase {
 		return true;
 	}
 
-	/** Outputs of a dynamic recipe, fixed right before the inputs are used up */
-	protected IOutput[] frozenOutputs;
+	/** Outputs of a dynamic recipe, read from the input before it gets used up (like PUREX custom fuels) */
+	protected IOutput[] pendingDynamic;
 
 	/** The item outputs of the recipe for what is in the input slots right now (dynamic recipes depend on it) */
 	protected IOutput[] outputsOf(GenericRecipe recipe) {
 		if(recipe instanceof IDynamicRecipe) {
-			if(frozenOutputs != null) return frozenOutputs;
 			ItemStack[] in = new ItemStack[inputSlots.length];
 			for(int i = 0; i < in.length; i++) in[i] = slots[inputSlots[i]];
 			return ((IDynamicRecipe) recipe).getOutputs(in);
@@ -107,7 +107,8 @@ public abstract class ModuleMachineBase {
 	protected boolean canFitOutput(GenericRecipe recipe) {
 
 		IOutput[] outputs = outputsOf(recipe);
-		if(recipe instanceof IDynamicRecipe && outputs == null) return false;
+		// a dynamic recipe that makes nothing, or more than the machine has slots for, must not eat its input
+		if(recipe instanceof IDynamicRecipe && (outputs == null || outputs.length > outputSlots.length)) return false;
 
 		if(outputs != null) {
 			for(int i = 0; i < Math.min(outputs.length, outputSlots.length); i++) {
@@ -117,9 +118,7 @@ public abstract class ModuleMachineBase {
 				if(output.possibleMultiOutput()) return false; // output slot needs to be empty to decide on multi outputs
 				ItemStack single = output.getSingle();
 				if(single == null) return false; // shouldn't be possible but better safe than sorry
-				if(stack.getItem() != single.getItem()) return false;
-				if(stack.getItemDamage() != single.getItemDamage()) return false;
-				if(!ItemStack.areItemStackTagsEqual(stack, single)) return false; // quality tags of lithography chips must not mix
+				if(!InventoryUtil.doesStackDataMatch(stack, single)) return false; // item, meta and tags: quality tags of lithography chips must not mix
 				if(stack.stackSize + single.stackSize > stack.getMaxStackSize()) return false;
 			}
 		}
@@ -141,10 +140,8 @@ public abstract class ModuleMachineBase {
 		this.progress += step;
 
 		if(this.progress >= 1D) {
-			if(recipe instanceof IDynamicRecipe) this.frozenOutputs = outputsOf(recipe);
 			consumeInput(recipe);
 			produceItem(recipe);
-			this.frozenOutputs = null;
 
 			if(this.canProcess(recipe, speed, power))  this.progress -= 1D;
 			else this.progress = 0D;
@@ -153,6 +150,8 @@ public abstract class ModuleMachineBase {
 
 	/** Part 1 of the process completion, uses up input */
 	protected void consumeInput(GenericRecipe recipe) {
+
+		if(recipe instanceof IDynamicRecipe) pendingDynamic = outputsOf(recipe);
 
 		if(recipe.inputItem != null) {
 			for(int i = 0; i < Math.min(recipe.inputItem.length, inputSlots.length); i++) {
@@ -171,7 +170,8 @@ public abstract class ModuleMachineBase {
 	/** Part 2 of the process completion, generated output */
 	protected void produceItem(GenericRecipe recipe) {
 
-		IOutput[] outputs = outputsOf(recipe);
+		IOutput[] outputs = recipe instanceof IDynamicRecipe ? pendingDynamic : recipe.outputItem;
+		pendingDynamic = null;
 		if(outputs != null) {
 			for(int i = 0; i < Math.min(outputs.length, outputSlots.length); i++) {
 				ItemStack collapse = outputs[i].collapse();

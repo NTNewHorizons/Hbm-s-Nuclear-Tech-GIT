@@ -1744,15 +1744,6 @@ public class ModEventHandler {
 	@SubscribeEvent
 	public void itemCrafted(PlayerEvent.ItemCraftedEvent e) {
 		AchievementHandler.fire(e.player, e.crafting);
-
-		// electronics rework: OC parts crafted on a crafting table also take the quality of their worst chip / part
-		if(e.crafting != null && e.craftMatrix != null && com.hbm.handler.oc.OCQuality.isOC(e.crafting)
-				&& (!e.crafting.hasTagCompound() || !e.crafting.stackTagCompound.hasKey(com.hbm.util.ChipQuality.NBT_KEY))) {
-			ItemStack[] ingredients = new ItemStack[e.craftMatrix.getSizeInventory()];
-			for(int i = 0; i < ingredients.length; i++) ingredients[i] = e.craftMatrix.getStackInSlot(i);
-			com.hbm.util.ChipQuality q = com.hbm.handler.oc.OCQuality.worst(ingredients);
-			if(q != com.hbm.util.ChipQuality.NONE) com.hbm.util.ChipQuality.apply(e.crafting, q);
-		}
 	}
 
 	@SubscribeEvent

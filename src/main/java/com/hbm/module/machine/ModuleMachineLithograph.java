@@ -4,13 +4,15 @@ import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.recipes.LithographExposureRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
+import com.hbm.util.BobMathUtil;
 
 import api.hbm.energymk2.IEnergyHandlerMK2;
 import net.minecraft.item.ItemStack;
 
 /**
- * Holds the selected exposure (coolant) recipe of the lithograph (selector GUI, NBT, sync, tank types). The processing
- * itself is done by the tile entity because of the beam, coolant and quality logic, so update() is never called.
+ * Holds the selected exposure (coolant) recipe of the lithograph (selector GUI, NBT, sync, tank types) and the cycle
+ * progress. The cycle itself is run by the tile entity, like the SILEX does, because of the beam, the quality roll and
+ * the four output slots, so update() is never called.
  */
 public class ModuleMachineLithograph extends ModuleMachineBase {
 
@@ -27,5 +29,12 @@ public class ModuleMachineLithograph extends ModuleMachineBase {
 		return LithographExposureRecipes.INSTANCE;
 	}
 
-	// setupTanks: the base implementation types the coolant tanks by the selected coolant recipe
+	/** Types the coolant tanks by the selected recipe and makes them big enough for it (hbmLithograph.json may change the amounts) */
+	@Override
+	public void setupTanks(GenericRecipe recipe) {
+		super.setupTanks(recipe);
+		if(recipe == null) return;
+		for(int i = 0; i < inputTanks.length; i++) if(recipe.inputFluid != null && recipe.inputFluid.length > i) inputTanks[i].changeTankSize(BobMathUtil.max(inputTanks[i].getFill(), recipe.inputFluid[i].fill * 16, 16_000));
+		for(int i = 0; i < outputTanks.length; i++) if(recipe.outputFluid != null && recipe.outputFluid.length > i) outputTanks[i].changeTankSize(BobMathUtil.max(outputTanks[i].getFill(), recipe.outputFluid[i].fill * 16, 16_000));
+	}
 }

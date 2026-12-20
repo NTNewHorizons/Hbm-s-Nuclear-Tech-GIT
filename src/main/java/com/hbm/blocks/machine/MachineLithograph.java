@@ -75,9 +75,18 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		return ModBlocks.deco_steel;
 	}
 
+	/** Building materials (without the core), counted from part() so they always match the layout */
 	public static ItemStack[] parts() {
-		return new ItemStack[] {new ItemStack(ModBlocks.block_steel, 26), new ItemStack(ModBlocks.glass_polarized, 9),
-				new ItemStack(ModBlocks.deco_steel, 45)};
+		java.util.Map<Block, Integer> count = new java.util.LinkedHashMap<>();
+		for(int h = 0; h < 3; h++) for(int a = -HALF_LENGTH; a <= HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
+			Block b = part(s, h, a);
+			if(b != ModBlocks.struct_lithograph_core) count.merge(b, 1, Integer::sum);
+		}
+		java.util.List<ItemStack> list = new java.util.ArrayList<>();
+		for(java.util.Map.Entry<Block, Integer> e : count.entrySet()) {
+			for(int left = e.getValue(); left > 0; left -= 64) list.add(new ItemStack(e.getKey(), Math.min(64, left)));
+		}
+		return list.toArray(new ItemStack[0]);
 	}
 
 	public void assemble(World world, int x, int y, int z) {

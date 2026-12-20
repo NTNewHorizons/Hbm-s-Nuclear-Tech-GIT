@@ -16,6 +16,8 @@ import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
+import com.hbm.inventory.recipes.loader.IDynamicRecipe;
+import com.hbm.inventory.recipes.loader.IDynamicRecipe.Variant;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemBlueprints;
 import com.hbm.items.machine.ItemFluidIcon;
@@ -62,8 +64,15 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 		protected PositionedStack[] output;
 		protected PositionedStack machine;
 		protected PositionedStack template;
+		/** Dynamic recipes: the first input and the outputs show the same variant at the same time */
+		protected List<PositionedStack> linked = new ArrayList<>();
 
 		public RecipeSet(GenericRecipe recipe) {
+			this(recipe, null, false);
+		}
+
+		/** focus: the item looked up (output or ingredient), a dynamic recipe then only shows the variants with it */
+		public RecipeSet(GenericRecipe recipe, ItemStack focus, boolean focusIsOutput) {
 			this.recipe = recipe;
 			int inputSize = 0;
 			int outputSize = 0;
@@ -110,9 +119,30 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 
 			ItemStack[] machineStacks = getMachines(recipe);
 			this.machine = new PositionedStack(machineStacks, 75 + machineOffset, template == null ? 31 : 38);
+
+			if(recipe instanceof IDynamicRecipe && recipe.inputItem != null && recipe.inputItem.length > 0 && recipe.outputItem != null) {
+				List<Variant> variants = variantsWith(((IDynamicRecipe) recipe).getNEIVariants(), focus, focusIsOutput);
+				if(!variants.isEmpty()) {
+					List<ItemStack> in = new ArrayList<>();
+					for(Variant v : variants) in.add(v.inputs[0]);
+					this.input[0] = new PositionedStack(in, this.input[0].relx, this.input[0].rely, false);
+					linked.add(this.input[0]);
+					for(int i = 0; i < Math.min(recipe.outputItem.length, variants.get(0).outputs.length); i++) {
+						List<ItemStack> out = new ArrayList<>();
+						for(Variant v : variants) out.add(v.outputs[i]);
+						this.output[i] = new PositionedStack(out, this.output[i].relx, this.output[i].rely, false);
+						linked.add(this.output[i]);
+					}
+				}
+			}
 		}
 
-		@Override public List<PositionedStack> getIngredients() { return getCycledIngredients(cycleticks / 20, Arrays.asList(this.input)); }
+		private List<PositionedStack> link(List<PositionedStack> stacks) {
+			for(PositionedStack stack : linked) stack.setPermutationToRender((cycleticks / 20) % stack.items.length);
+			return stacks;
+		}
+
+		@Override public List<PositionedStack> getIngredients() { return link(getCycledIngredients(cycleticks / 20, Arrays.asList(this.input))); }
 		@Override public PositionedStack getResult() { return null; }
 
 		@Override
@@ -121,8 +151,19 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 			for(int i = 0; i < this.output.length; i++) other.add(this.output[i]);
 			other.add(this.machine);
 			if(this.template != null) other.add(this.template);
-			return getCycledIngredients(cycleticks / 20, other);
+			return link(getCycledIngredients(cycleticks / 20, other));
 		}
+	}
+
+	/** The variants that contain the looked up item, all of them if none does (it is one of the fixed inputs) */
+	protected static List<Variant> variantsWith(List<Variant> variants, ItemStack focus, boolean focusIsOutput) {
+		if(focus == null) return variants;
+		List<Variant> list = new ArrayList<>();
+		for(Variant v : variants) {
+			ItemStack[] stacks = focusIsOutput ? v.outputs : v.inputs;
+			for(ItemStack stack : stacks) if(stack != null && NEIServerUtils.areStacksSameTypeCrafting(stack, focus)) { list.add(v); break; }
+		}
+		return list.isEmpty() ? variants : list;
 	}
 
 	@Override public String getRecipeName() { return I18nUtil.resolveKey(this.displayName); }
@@ -220,13 +261,16 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 			}
 			if(recipe.outputItem != null) for(IOutput output : recipe.outputItem) for(ItemStack stack : output.getAllPossibilities()) {
 				if(hide && ModItems.excludeNEI.contains(stack.getItem())) continue outer;
-				if(NEIServerUtils.areStacksSameTypeCrafting(stack, result)) hasMatch = true;
+				if(!(recipe instanceof IDynamicRecipe) && NEIServerUtils.areStacksSameTypeCrafting(stack, result)) hasMatch = true;
+			}
+			if(recipe instanceof IDynamicRecipe) for(Variant v : ((IDynamicRecipe) recipe).getNEIVariants()) for(ItemStack stack : v.outputs) {
+				if(stack != null && NEIServerUtils.areStacksSameTypeCrafting(stack, result)) hasMatch = true;
 			}
 			if(recipe.outputFluid != null) for(FluidStack fluid : recipe.outputFluid) {
 				if(areItemsAndMetaEqual(ItemFluidIcon.make(fluid), result)) hasMatch = true;
 			}
 
-			if(hasMatch) this.arecipes.add(new RecipeSet(recipe));
+			if(hasMatch) this.arecipes.add(new RecipeSet(recipe, result, true));
 		}
 	}
 
@@ -293,7 +337,7 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 				if(ModItems.excludeNEI.contains(stack.getItem())) continue outer;
 			}
 
-			if(hasMatch) this.arecipes.add(new RecipeSet(recipe));
+			if(hasMatch) this.arecipes.add(new RecipeSet(recipe, ingredient, false));
 		}
 	}
 

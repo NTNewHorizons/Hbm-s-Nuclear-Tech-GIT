@@ -1,15 +1,10 @@
 package com.hbm.inventory.container;
 
-import com.hbm.inventory.FluidContainerRegistry;
 import com.hbm.inventory.SlotCraftingOutput;
 import com.hbm.inventory.SlotNonRetarded;
 import com.hbm.inventory.SlotTakeOnly;
-import com.hbm.inventory.fluid.Fluids;
-import com.hbm.items.ModItems;
-import com.hbm.items.machine.ItemMachineUpgrade;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph;
 
-import api.hbm.energymk2.IBatteryItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Slot;
@@ -84,13 +79,11 @@ public class ContainerMachineLithograph extends ContainerBase {
 		return original;
 	}
 
+	/** The machine's own slot rules decide, so shift click and automation agree */
 	private int targetFor(ItemStack stack) {
-		if(stack.getItem() instanceof IBatteryItem || stack.getItem() == ModItems.battery_creative) return indexOf(TileEntityMachineLithograph.SLOT_BATTERY);
-		if(stack.getItem() == ModItems.photomask) return indexOf(TileEntityMachineLithograph.SLOT_MASK);
-		if(stack.getItem() instanceof ItemMachineUpgrade) return litho.isUpgradeValid(stack) ? indexOf(TileEntityMachineLithograph.SLOT_UPGRADE_1) : -1;
-		if(TileEntityMachineLithograph.isExposable(stack)) return indexOf(TileEntityMachineLithograph.SLOT_IN);
-		if(litho.isItemValidForSlot(TileEntityMachineLithograph.SLOT_COOLANT_IN_FILL, stack) && FluidContainerRegistry.getFluidType(stack) != Fluids.NONE) return indexOf(TileEntityMachineLithograph.SLOT_COOLANT_IN_FILL);
-		if(litho.isItemValidForSlot(TileEntityMachineLithograph.SLOT_COOLANT_OUT_FILL, stack)) return indexOf(TileEntityMachineLithograph.SLOT_COOLANT_OUT_FILL);
+		int[] order = {TileEntityMachineLithograph.SLOT_BATTERY, TileEntityMachineLithograph.SLOT_MASK, TileEntityMachineLithograph.SLOT_UPGRADE_1,
+				TileEntityMachineLithograph.SLOT_IN, TileEntityMachineLithograph.SLOT_COOLANT_IN_FILL, TileEntityMachineLithograph.SLOT_COOLANT_OUT_FILL};
+		for(int slot : order) if(litho.isItemValidForSlot(slot, stack)) return indexOf(slot);
 		return -1;
 	}
 }

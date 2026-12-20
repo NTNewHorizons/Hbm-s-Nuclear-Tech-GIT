@@ -27,7 +27,10 @@ public class HbmLateMixinLoader implements ILateMixinLoader {
 			mixins.add("oc.MixinOCGraphicsCard");
 			mixins.add("oc.MixinOCDriverGraphicsCard");
 			mixins.add("oc.MixinOCMachine");
+			mixins.add("oc.MixinOCDriverAPU");
 		}
+		// electronics rework: molecular assemblers follow the OC chip quality rule too
+		if(loadedMods.contains("appliedenergistics2")) mixins.add("ae2.MixinAE2PatternHelper");
 		return mixins;
 	}
 }

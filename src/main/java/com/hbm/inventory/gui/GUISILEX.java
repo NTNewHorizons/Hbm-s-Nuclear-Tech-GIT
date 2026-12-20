@@ -17,7 +17,6 @@ import com.hbm.util.i18n.I18nUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.item.ItemStack;
@@ -83,7 +82,7 @@ public class GUISILEX extends GuiInfoContainer {
 		if(silex.mode != EnumWavelengths.NULL) {
 			float freq = 0.05F * (float)Math.pow(2, silex.mode.ordinal());
 			int color = (silex.mode != EnumWavelengths.VISIBLE) ? silex.mode.guiColor : Color.HSBtoRGB(silex.getWorldObj().getTotalWorldTime() / 50.0F, 0.5F, 1F) & 16777215;
-			drawWave(81, 46, 16, 84, 0.5F, freq, color, 3F, 1F);
+			drawWave(81, 46, 16, 84, 0.5F, freq, color, 3F, silex.getWorldObj().getTotalWorldTime());
 		}
 
 		if(silex.tank.getFill() > 0) {
@@ -103,39 +102,5 @@ public class GUISILEX extends GuiInfoContainer {
 
 		int i = silex.getFluidScaled(52);
 		drawTexturedModalRect(guiLeft + 8, guiTop + 42, 176, silex.tank.getTankType() == Fluids.PEROXIDE ? 43 : 50, i, 7);
-	}
-
-	private void drawWave(int x, int y, int height, int width, float resolution, float freq, int color, float thickness, float mult) {
-		float samples = ((float)width) / resolution;
-		float scale = ((float)height)/2F;
-		float offset = (float)((float)silex.getWorldObj().getTotalWorldTime() % (4*Math.PI/freq));//((width/3)*Math.PI/3));//(2.05F*width*freq));
-		for(int i = 1; i < samples; i++) {
-			double currentX = offset + x + i*resolution;
-			double nextX = offset + x + (i+1)*resolution;
-			double currentY = y + scale*Math.sin(freq*currentX);
-			double nextY = y + scale*Math.sin(freq*nextX);
-			drawLine(thickness, color, currentX-offset, currentY, nextX-offset, nextY);
-
-
-		}
-	}
-
-	private void drawLine(float width, int color, double x1, double y1, double x2, double y2) {
-
-		GL11.glPushMatrix();
-		GL11.glDisable(GL11.GL_TEXTURE_2D);
-		GL11.glDisable(GL11.GL_LIGHTING);
-		GL11.glLineWidth(width);
-
-		Tessellator tessellator = Tessellator.instance;
-		tessellator.startDrawing(1);
-		tessellator.setColorOpaque_I(color);
-
-		tessellator.addVertex(guiLeft + x1, guiTop + y1, this.zLevel);
-		tessellator.addVertex(guiLeft + x2, guiTop + y2, this.zLevel);
-		tessellator.draw();
-
-		GL11.glEnable(GL11.GL_TEXTURE_2D);
-		GL11.glPopMatrix();
 	}
 }

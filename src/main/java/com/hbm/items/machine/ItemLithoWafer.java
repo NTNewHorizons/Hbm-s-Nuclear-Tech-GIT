@@ -2,6 +2,7 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
+import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
 import com.hbm.lib.RefStrings;
 import com.hbm.util.ChipQuality;
@@ -31,7 +32,7 @@ public class ItemLithoWafer extends Item {
 	/** 528 only: a bare wafer doped by ion implantation in the cyclotron, required before the first coat */
 	public static final int PHASE_IMPLANTED = 3;
 
-	private static final int Q = ChipQuality.values().length; // 5
+	private static final int Q = ChipQuality.META_RANGE;
 	private static final int PHASES = 4;
 	private static final int LAYERS = 16;
 
@@ -59,7 +60,7 @@ public class ItemLithoWafer extends Item {
 	public static CrystalKind getKind(ItemStack stack) { return getKind(stack.getItemDamage()); }
 	public static int getLayers(ItemStack stack) { return getLayers(stack.getItemDamage()); }
 	public static int getPhase(ItemStack stack) { return getPhase(stack.getItemDamage()); }
-	public static ChipQuality getQuality(ItemStack stack) { return ChipQuality.byOrdinal(stack.getItemDamage() % Q); }
+	public static ChipQuality getQuality(ItemStack stack) { return getQuality(stack.getItemDamage()); }
 
 	@Override
 	public String getItemStackDisplayName(ItemStack stack) {
@@ -76,7 +77,27 @@ public class ItemLithoWafer extends Item {
 		list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.phase." + phase));
 		list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.layers", layers, kind.getLayers()));
 		if(quality != ChipQuality.NONE) list.add(quality.color + I18nUtil.resolveKey(quality.getUnlocalized()));
-		list.add(kind.wavelength.textColor + I18nUtil.resolveKey("lithography.wavelength", I18nUtil.resolveKey(kind.wavelength.name)));
+		if(phase == PHASE_COATED) list.add(kind.wavelength.textColor + I18nUtil.resolveKey("lithography.wavelength", I18nUtil.resolveKey(kind.wavelength.name)));
+		String next = nextStep(stack.getItemDamage());
+		if(next != null) for(String line : I18nUtil.resolveKeyArray(next, kind.getEtchant().getLocalizedName())) list.add(EnumChatFormatting.DARK_AQUA + line);
+	}
+
+	/** Lang key of what to do with a wafer next, so the chain can be followed without a quest book; null if nothing */
+	public static String nextStep(int meta) {
+		CrystalKind kind = getKind(meta);
+		int layers = getLayers(meta);
+		int phase = getPhase(meta);
+		ChipQuality quality = getQuality(meta);
+		if(quality == ChipQuality.DAMAGED) {
+			if(phase == PHASE_CLEAN && layers == kind.getLayers()) return kind.getLowerKind() != null ? "lithography.next.damagedFinishedLower" : "lithography.next.damagedFinished";
+			return "lithography.next.scrap";
+		}
+		if(LithographyRecipes.isDiceable(meta)) return "lithography.next.dice";
+		if(phase == PHASE_CLEAN && layers == 0 && kind.needsImplantation()) return "lithography.next.implant";
+		if(LithographyRecipes.isCoatable(meta)) return "lithography.next.coat";
+		if(phase == PHASE_COATED) return "lithography.next.expose";
+		if(phase == PHASE_EXPOSED) return "lithography.next.etch";
+		return null;
 	}
 
 	@Override

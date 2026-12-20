@@ -1,0 +1,64 @@
+package com.hbm.mixin.late.ae2;
+
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import com.hbm.handler.oc.OCQuality;
+
+import appeng.api.AEApi;
+import appeng.api.storage.data.IAEItemStack;
+import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
+/**
+ * Electronics rework: AE2 crafting patterns (molecular assembler) follow the same chip quality rule as the crafting
+ * table. AE2 asks the recipe itself for the result, which skips the CraftingManager mixin, so the pattern's output gets
+ * the quality of its worst ingredient here, a pattern with a damaged chip in a tier 3 part is invalid, and an assembler
+ * refuses a substitution that would change the quality of what the pattern promised.
+ */
+@Pseudo
+@Mixin(targets = "appeng.helpers.PatternHelper", remap = false)
+public abstract class MixinAE2PatternHelper {
+
+	@Shadow @Final private InventoryCrafting crafting;
+	@Shadow @Final @Mutable private ItemStack correctOutput;
+	@Shadow @Final private IAEItemStack[] outputs;
+	@Shadow @Final private IAEItemStack[] condensedOutputs;
+	@Shadow @Final private boolean isCrafting;
+
+	@Inject(method = "<init>(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;)V", at = @At("RETURN"), require = 0)
+	private void ntnh$qualityOutput(ItemStack is, World w, CallbackInfo ci) {
+		if(!isCrafting || correctOutput == null) return;
+		ItemStack adjusted = OCQuality.adjustCraftingResult(correctOutput, crafting);
+		if(adjusted == correctOutput) return;
+		if(adjusted == null) throw new IllegalStateException("No pattern here!"); // AE2 treats this as an invalid pattern
+		this.correctOutput = adjusted;
+		ntnh$replace(outputs, adjusted);
+		ntnh$replace(condensedOutputs, adjusted);
+	}
+
+	private static void ntnh$replace(IAEItemStack[] stacks, ItemStack adjusted) {
+		if(stacks == null || stacks.length == 0 || stacks[0] == null) return;
+		IAEItemStack replacement = AEApi.instance().storage().createItemStack(adjusted);
+		if(replacement == null) return;
+		replacement.setStackSize(stacks[0].getStackSize());
+		stacks[0] = replacement;
+	}
+
+	@Inject(method = "getOutput(Lnet/minecraft/inventory/InventoryCrafting;Lnet/minecraft/world/World;)Lnet/minecraft/item/ItemStack;", at = @At("RETURN"), cancellable = true, require = 0)
+	private void ntnh$checkSubstitution(InventoryCrafting inv, World w, CallbackInfoReturnable<ItemStack> cir) {
+		ItemStack promised = cir.getReturnValue();
+		if(promised == null || !OCQuality.isOC(promised)) return;
+		// what the items really in the assembler make: no quality change through substitution, no damaged tier 3 parts
+		ItemStack real = OCQuality.adjustCraftingResult(promised, inv);
+		if(real == null || !ItemStack.areItemStackTagsEqual(real, promised)) cir.setReturnValue(null);
+	}
+}

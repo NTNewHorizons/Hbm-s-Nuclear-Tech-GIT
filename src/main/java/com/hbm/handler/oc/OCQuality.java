@@ -7,6 +7,9 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.UniqueIdentifier;
 import net.minecraft.item.ItemStack;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Chip quality of OpenComputers parts. Parts soldered at the soldering station get the quality of the worst chip
  * they were made from, OC drivers read it back through the late mixins to scale call budget, RAM size and disk speed.
@@ -32,16 +35,38 @@ public class OCQuality {
 	}
 
 	/**
+	 * Tier of the OC parts that are made from chips, by their OC item name (li.cil.oc.api.Items). Parts that are not
+	 * listed (new ones from an OC update, cables, tools, ...) are neutral: they carry no quality and accept anything.
+	 * Servers and APUs count as tier 3, RAM goes 1, 2, 2, 2, 3, 3 (ram2-4 are tier 1.5-2.5).
+	 */
+	private static final Map<String, Integer> TIERS = new HashMap<>();
+
+	static {
+		for(int i = 1; i <= 3; i++) {
+			for(String part : new String[] {"cpu", "graphicsCard", "hdd", "componentBus", "dataCard", "case", "screen"}) TIERS.put(part + i, i);
+			TIERS.put("server" + i, 3);
+		}
+		for(int i = 1; i <= 2; i++) {
+			for(String part : new String[] {"redstoneCard", "wlanCard", "microcontrollerCase", "droneCase", "tabletCase"}) TIERS.put(part + i, i);
+		}
+		for(int i = 1; i <= 6; i++) TIERS.put("ram" + i, i == 1 ? 1 : i <= 4 ? 2 : 3);
+		for(String part : new String[] {"apu1", "apu2", "apuCreative", "serverCreative", "terminalServer"}) TIERS.put(part, 3);
+	}
+
+	/** Tier of an OC part made from chips, -1 if it is not one */
+	public static int tier(ItemStack stack) {
+		if(!isOC(stack)) return -1;
+		String name = name(stack);
+		Integer tier = name != null ? TIERS.get(name) : null;
+		return tier != null ? tier : -1;
+	}
+
+	/**
 	 * OC parts of tier 2 and up are built from lithography chips, so an untagged one is imprecise, not neutral.
 	 * Tier 1 parts (press chips, transistors, ...) are neutral and do not limit the quality of what they go into.
 	 */
 	public static boolean carriesQuality(ItemStack stack) {
-		if(!isOC(stack)) return false;
-		String name = name(stack);
-		if(name == null) return false;
-		if(name.startsWith("ram")) return !name.equals("ram1");
-		if(name.startsWith("apu") || name.startsWith("server")) return true;
-		return name.endsWith("2") || name.endsWith("3");
+		return tier(stack) >= 2;
 	}
 
 	/** Quality the soldered output should get, NONE if the output is not an OC part. */
@@ -52,28 +77,26 @@ public class OCQuality {
 
 	/** Damaged chips only fit tier 1-2 parts, cursed (digamma) chips fit any OC part. */
 	public static boolean allows(ItemStack output, ChipQuality quality) {
-		if(quality != ChipQuality.DAMAGED || !isOC(output)) return true;
-		String name = name(output);
-		if(name == null) return true;
-		if(name.startsWith("apu") || name.startsWith("server") || name.startsWith("terminalServer")) return false;
-		// ram1-6 are tiers 1, 1.5, 2, 2.5, 3, 3.5 (OC divides the sub-tier by two): only ram5/ram6 are tier 3
-		if(name.startsWith("ram")) return !(name.equals("ram5") || name.equals("ram6"));
-		return !name.endsWith("3");
+		return quality != ChipQuality.DAMAGED || tier(output) < 3;
 	}
 
+	private static final RecipeOverclock OVERCLOCK = new RecipeOverclock();
+
 	/**
-	 * Crafting table: returns the result with the worst ingredient quality applied, null if a damaged ingredient would
-	 * go into a part that does not accept it, or the result itself when nothing applies.
+	 * The one quality rule for everything crafted from a grid (crafting table, AE2 patterns): the result gets the
+	 * quality of its worst ingredient, whatever tag the recipe itself put on it; null if a damaged ingredient would go
+	 * into a part that does not accept it. The overclock recipe is the one exception, its result keeps its tags.
+	 * Returns the result itself when nothing changes.
 	 */
 	public static ItemStack adjustCraftingResult(ItemStack result, net.minecraft.inventory.InventoryCrafting inv) {
 		if(result == null || inv == null || !isOC(result)) return result;
-		if(result.hasTagCompound() && result.stackTagCompound.hasKey(ChipQuality.NBT_KEY)) return result; // e.g. overclock recipe
+		if(OVERCLOCK.getCraftingResult(inv) != null) return result;
 		ItemStack[] ingredients = new ItemStack[inv.getSizeInventory()];
 		for(int i = 0; i < ingredients.length; i++) ingredients[i] = inv.getStackInSlot(i);
 		ChipQuality q = worst(ingredients);
-		if(q == ChipQuality.NONE || q == ChipQuality.IMPRECISE) return result;
 		if(!allows(result, q)) return null;
-		return ChipQuality.apply(result.copy(), q);
+		ItemStack adjusted = ChipQuality.apply(result.copy(), q);
+		return ItemStack.areItemStackTagsEqual(adjusted, result) ? result : adjusted;
 	}
 
 	public static String name(ItemStack stack) {

@@ -1,9 +1,9 @@
--- me-archiver: the naive reference archiver for the NTM ME Data Bridge.
--- Stores every matter pattern as one file, no compression, no cache, no prefetch.
--- It works, but it wastes disk space and keeps autocrafting waiting. Writing a better one is the point.
+-- me-archiver: the simple reference archiver for the NTM ME Data Bridge.
+-- Keeps every data block as one file. It works, but every file costs extra drive space:
+-- packing blocks into bigger files, spreading them over servers and answering faster is the point of writing your own.
 --
--- usage: me-archiver [directory]       (default: /home/me-archive)
--- Read /usr/share/me-archiver/README.txt for the pattern format and the full bridge API.
+-- usage: me-archiver [directory]       (default: /home/me-archive/<bridge id>)
+-- Read /usr/share/me-archiver/README.txt for how the bridge works and its full API.
 
 local component = require("component")
 local filesystem = require("filesystem")
@@ -17,81 +17,71 @@ end
 
 local bridge = component.ntm_me_bridge
 local args = shell.parse(...)
-local dir = args[1] or "/home/me-archive"
+-- one folder per bridge: its id stays the same when the bridge is moved
+local dir = args[1] or filesystem.concat("/home/me-archive", bridge.getId())
 filesystem.makeDirectory(dir)
 
+-- file name of a block id: letters, digits and -_.@ stay, everything else becomes %XX, so two ids never share a file
 local function path(id)
-  return filesystem.concat(dir, (id:gsub("[^%w%-_%.@#]", "_")) .. ".ntp")
+  local name = id:gsub("[^%w%-_%.@]", function(c) return string.format("%%%02X", c:byte()) end)
+  return filesystem.concat(dir, name .. ".blk")
 end
 
-local function load(id)
-  local file = io.open(path(id), "rb")
+local function readFile(p)
+  local file = io.open(p, "rb")
   if not file then return nil end
   local data = file:read("*a")
   file:close()
   return data
 end
 
--- write to a temporary file, read it back, then move it into place: a full disk never leaves a
--- truncated pattern behind that was already acknowledged
+-- write, read back, then confirm: a full drive never confirms a block that is not really there
 local function store(id, data)
-  local final = path(id)
-  local temp = final .. ".tmp"
-  local file, reason = io.open(temp, "wb")
+  local p = path(id)
+  local file, reason = io.open(p, "wb")
   if not file then return false, reason end
   local ok, err = file:write(data)
   file:close()
-  if not ok then filesystem.remove(temp) return false, err end
-  local check = io.open(temp, "rb")
-  local written = check and check:read("*a")
-  if check then check:close() end
-  if written ~= data then filesystem.remove(temp) return false, "verification failed (disk full?)" end
-  filesystem.remove(final)
-  if not filesystem.rename(temp, final) then return false, "rename failed" end
+  if not ok or readFile(p) ~= data then
+    filesystem.remove(p)
+    return false, err or "verification failed (drive full?)"
+  end
   return true
 end
 
-print("me-archiver: storing patterns in " .. dir .. " (Ctrl+C to stop)")
-local stored, served, missing = 0, 0, 0
+print("me-archiver: keeping data blocks in " .. dir .. " (Ctrl+C to stop)")
+local stored, freed, checked = 0, 0, 0
 
 while true do
   local request = bridge.pull()
   if request then
-    if request.type == "commit" then
+    if request.type == "store" then
       local ok, reason = store(request.id, request.data)
       if ok then
         bridge.ack(request.id)
         stored = stored + 1
       else
-        -- not acknowledged: the bridge hands the commit out again after its lease runs out
+        -- not confirmed: the bridge hands the block out again after 10 seconds
         io.stderr:write("cannot store " .. request.id .. ": " .. tostring(reason) .. "\n")
         os.sleep(1)
       end
-    elseif request.type == "fetch" then
-      local data = load(request.id)
-      if data then
-        local ok, reason = bridge.supply(request.id, data)
-        if ok then
-          served = served + 1
-        elseif reason == "cache_full" or reason == "not_ready" then
-          os.sleep(0.5) -- temporary: the fetch comes back after the lease, the data is fine
-        else
-          missing = missing + 1 -- wrong_data: the bridge already marked the type lost
-          io.stderr:write("pattern corrupted: " .. request.id .. "\n")
-        end
+    elseif request.type == "free" then
+      filesystem.remove(path(request.id))
+      freed = freed + 1
+    elseif request.type == "verify" then
+      local data = readFile(path(request.id))
+      if data and bridge.supply(request.id, data) then
+        checked = checked + 1
       else
-        missing = missing + 1
-        bridge.reportLost(request.id) -- the items stay safe, the type is marked lost until the pattern comes back
-        io.stderr:write("pattern missing: " .. request.id .. "\n")
+        -- the type stays frozen (items safe, not available) until the block comes back
+        io.stderr:write("block missing or damaged: " .. request.id .. "\n")
       end
-    elseif request.type == "trigger" then
-      print(string.format("trigger: %s dropped to %d", request.id, request.count))
     end
   else
-    -- sleep until the bridge signals new work (or Ctrl+C); the timeout is only a safety net
+    -- sleep until the bridge signals new work (or Ctrl+C); the timeout keeps the bridge seeing a running archiver
     local name = event.pullMultiple(5, "me_request", "interrupted")
     if name == "interrupted" then break end
   end
 end
 
-print(string.format("stopped: %d stored, %d served, %d missing", stored, served, missing))
+print(string.format("stopped: %d stored, %d freed, %d checks passed", stored, freed, checked))
