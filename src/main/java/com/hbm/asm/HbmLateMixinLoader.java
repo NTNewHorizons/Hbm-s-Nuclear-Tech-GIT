@@ -31,6 +31,10 @@ public class HbmLateMixinLoader implements ILateMixinLoader {
 		}
 		// electronics rework: molecular assemblers follow the OC chip quality rule too
 		if(loadedMods.contains("appliedenergistics2")) mixins.add("ae2.MixinAE2PatternHelper");
+		if(loadedMods.contains("TConstruct")) {
+			mixins.add("MixinToolCore");
+			mixins.add("MixinDynamicToolPart");
+		}
 		return mixins;
 	}
 }

@@ -228,6 +228,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 					audio = rebootAudio(audio);
 				}
 
+				audio.keepAlive();
 				audio.updateVolume(getVolume(2F));
 				audio.updatePitch((audioDuration - 10) / 100F + 0.5F);
 
@@ -239,6 +240,16 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 				}
 			}
 		}
+	}
+
+	@Override public void onChunkUnload() {
+		super.onChunkUnload();
+		if(audio != null) { audio.stopSound(); audio = null; }
+	}
+
+	@Override public void invalidate() {
+		super.invalidate();
+		if(audio != null) { audio.stopSound(); audio = null; }
 	}
 	
 	public boolean rotationIsValid(int silexMeta, int felMeta) {
@@ -305,7 +316,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 
 	@Override
 	public AudioWrapper createAudioLoop() {
-		return MainRegistry.proxy.getLoopedSound("hbm:block.fel", xCoord, yCoord, zCoord, 2.0F, 10F, 2.0F);
+		return MainRegistry.proxy.getLoopedSound("hbm:block.fel", xCoord, yCoord, zCoord, 2.0F, 10F, 2.0F, 10);
 	}
 
 	@Override
