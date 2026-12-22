@@ -44,7 +44,7 @@ public class OCQuality {
 
 	static {
 		for(int i = 1; i <= 3; i++) {
-			for(String part : new String[] {"cpu", "graphicsCard", "hdd", "componentBus", "dataCard", "case", "screen"}) TIERS.put(part + i, i);
+			for(String part : new String[] {"chip", "cpu", "graphicsCard", "hdd", "componentBus", "dataCard", "case", "screen"}) TIERS.put(part + i, i);
 			TIERS.put("server" + i, 3);
 		}
 		for(int i = 1; i <= 2; i++) {

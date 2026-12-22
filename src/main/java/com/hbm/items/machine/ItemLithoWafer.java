@@ -90,6 +90,7 @@ public class ItemLithoWafer extends Item {
 		int phase = getPhase(meta);
 		ChipQuality quality = getQuality(meta);
 		if(quality == ChipQuality.DAMAGED) {
+			if(LithographyRecipes.isEtchable(kind, meta)) return "lithography.next.etch";
 			if(phase == PHASE_CLEAN && layers == kind.getLayers()) return kind.getLowerKind() != null ? "lithography.next.damagedFinishedLower" : "lithography.next.damagedFinished";
 			return "lithography.next.scrap";
 		}

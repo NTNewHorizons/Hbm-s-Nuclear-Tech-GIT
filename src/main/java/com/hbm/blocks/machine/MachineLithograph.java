@@ -62,6 +62,7 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 
 	@Override public int[] getDimensions() { return new int[] {HEIGHT - 1, 0, HALF_LENGTH, HALF_LENGTH, 1, 1}; }
 	@Override public int getOffset() { return placeOffset; }
+	@Override protected boolean isCorePreview() { return placeOffset == 0; }
 
 	public static class Core extends BlockICFStruct {
 		public Core() { super(Material.iron); }

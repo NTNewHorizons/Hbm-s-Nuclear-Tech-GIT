@@ -58,16 +58,26 @@ while true do
     if request.type == "store" then
       local ok, reason = store(request.id, request.data)
       if ok then
-        bridge.ack(request.id)
-        stored = stored + 1
+        if bridge.ack(request.id) then
+          stored = stored + 1
+        else
+          -- the items left meanwhile; an id is never used twice, so this cannot hit another block
+          filesystem.remove(path(request.id))
+        end
       else
         -- not confirmed: the bridge hands the block out again after 10 seconds
         io.stderr:write("cannot store " .. request.id .. ": " .. tostring(reason) .. "\n")
         os.sleep(1)
       end
     elseif request.type == "free" then
-      filesystem.remove(path(request.id))
-      freed = freed + 1
+      local p = path(request.id)
+      if filesystem.exists(p) then filesystem.remove(p) end
+      if filesystem.exists(p) then
+        -- not confirmed: the bridge asks again after 10 seconds
+        io.stderr:write("cannot delete " .. request.id .. "\n")
+      elseif bridge.freed(request.id) then
+        freed = freed + 1
+      end
     elseif request.type == "verify" then
       local data = readFile(path(request.id))
       if data and bridge.supply(request.id, data) then

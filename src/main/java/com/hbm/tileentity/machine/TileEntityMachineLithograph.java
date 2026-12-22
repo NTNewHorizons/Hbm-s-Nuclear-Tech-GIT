@@ -621,7 +621,11 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public boolean canTakeHeatedCoolant(ItemStack stack) {
 		FluidType type = coolantOut.getTankType();
 		if(stack == null || type == Fluids.NONE) return false;
-		if(stack.getItem() instanceof IFillableItem) return ((IFillableItem) stack.getItem()).acceptsFluid(type, stack);
+		if(stack.getItem() instanceof IFillableItem) {
+			ItemStack copy = stack.copy();
+			IFillableItem fillable = (IFillableItem) copy.getItem();
+			return fillable.acceptsFluid(type, copy) && fillable.tryFill(type, 1, copy) < 1;
+		}
 		return FluidContainerRegistry.getFluidContent(stack, type) <= 0 && FluidContainerRegistry.getFullContainer(stack, type) != null;
 	}
 

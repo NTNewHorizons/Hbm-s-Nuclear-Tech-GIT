@@ -16,7 +16,7 @@ public class HazardTypeDigamma extends HazardTypeBase {
 
 	@Override
 	public void onUpdate(EntityLivingBase target, float level, ItemStack stack) {
-		ContaminationUtil.applyDigammaData(target, level / 20F);
+		ContaminationUtil.applyDigammaData(target, level * stack.stackSize / 20F);
 	}
 
 	@Override

@@ -15,6 +15,9 @@ import com.hbm.handler.oc.OCQuality;
 import com.hbm.util.ChipQuality;
 import com.hbm.util.ContaminationUtil;
 
+import li.cil.oc.api.Driver;
+import li.cil.oc.api.driver.Item;
+import li.cil.oc.api.driver.item.CallBudget;
 import li.cil.oc.api.machine.MachineHost;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
@@ -35,6 +38,7 @@ public abstract class MixinOCMachine {
 
 	@Shadow public abstract MachineHost host();
 	@Shadow public abstract boolean crash(String message);
+	@Shadow private double cost;
 	@Shadow public abstract void setCostPerTick(double value);
 	@Shadow public abstract double getCostPerTick();
 	@Shadow private double maxCallBudget;
@@ -50,20 +54,30 @@ public abstract class MixinOCMachine {
 	@Unique private double ntnh$budgetBase = -1D;
 	@Unique private long ntnh$ticks;
 
+	/** The host sets its plain cost, some (drones) on every start: the overclock surcharge always goes on top */
+	@Inject(method = "setCostPerTick(D)V", at = @At("RETURN"), require = 0)
+	private void ntnh$overclockCost(double value, CallbackInfo ci) {
+		this.cost *= ntnh$powerMult;
+	}
+
 	@Inject(method = "onHostChanged()V", at = @At("RETURN"), require = 0)
 	private void ntnh$scanParts(CallbackInfo ci) {
 		int overclocked = 0;
 		int cursed = 0;
-		boolean cursedProcessor = false;
+		int budgetParts = 0;
+		double curseLoss = 0D;
 		MachineHost host = host();
 		if(host != null && host.internalComponents() != null) {
 			for(ItemStack stack : host.internalComponents()) {
 				if(stack == null) continue;
+				Item driver = Driver.driverFor(stack, host.getClass());
+				double budget = driver instanceof CallBudget ? ((CallBudget) driver).getCallBudget(stack) : 0D;
+				if(driver instanceof CallBudget) budgetParts++;
 				if(OCQuality.isOverclocked(stack)) overclocked++;
 				if(OCQuality.isCursed(stack)) {
 					cursed++;
 					String name = OCQuality.name(stack);
-					if(name != null && (name.startsWith("cpu") || name.startsWith("apu"))) cursedProcessor = true;
+					if(name != null && (name.startsWith("cpu") || name.startsWith("apu"))) curseLoss += budget / ChipQuality.CURSED.performance - budget;
 				}
 			}
 		}
@@ -71,13 +85,13 @@ public abstract class MixinOCMachine {
 		double mult = 1D + OCQuality.OVERCLOCK_POWER * overclocked;
 		if(mult != ntnh$powerMult) {
 			double base = getCostPerTick() / ntnh$powerMult;
-			setCostPerTick(base * mult);
 			ntnh$powerMult = mult;
+			setCostPerTick(base);
 		}
 
 		ntnh$cursedParts = cursed;
-		// the nominal budget without the curse: only a cursed processor already reports 90%, a cursed card or stick does not
-		ntnh$budgetBase = cursed > 0 ? this.maxCallBudget / (cursedProcessor ? ChipQuality.CURSED.performance : 1D) : -1D;
+		// the nominal budget without the curse: OC averages processors and memory, only cursed processors report 90%
+		ntnh$budgetBase = cursed > 0 ? this.maxCallBudget + (budgetParts > 0 ? curseLoss / budgetParts : 0D) : -1D;
 	}
 
 	@Inject(method = "update()V", at = @At("HEAD"), require = 0)

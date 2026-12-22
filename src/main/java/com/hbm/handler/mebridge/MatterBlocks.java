@@ -26,7 +26,7 @@ import net.minecraft.world.WorldSavedData;
  * A block is 1 KB with a fixed layout (see {@link #block}). Most of it repeats: between the blocks of a type, between
  * the types of an item and the items of a mod, and between bridges. Only a small part is unique noise. So a simple
  * archiver that keeps every block as it is fills its drives fast, and a smart one that keeps every shared part once
- * holds up to 20 times more; the noise is the floor no code can go below. Everything comes from a secret world key:
+ * holds up to 6 times more; the noise is the floor no code can go below. Everything comes from a secret world key:
  * a block can be rebuilt from what was stored, never made up.
  */
 public class MatterBlocks {
@@ -89,22 +89,22 @@ public class MatterBlocks {
 
 	// block layout, 1024 bytes
 	public static final int MANIFEST = 124;
-	public static final int MOD_PART = 192;
-	public static final int ITEM_PART = 256;
-	public static final int TYPE_PART = 384;
-	public static final int NOISE = 64;
+	public static final int MOD_PART = 128;
+	public static final int ITEM_PART = 192;
+	public static final int TYPE_PART = 320;
+	public static final int NOISE = 256;
 	public static final int BLOCK_BYTES = 4 + MANIFEST + MOD_PART + ITEM_PART + TYPE_PART + NOISE;
 
 	/**
 	 * Block number n of a type in a bridge. Needs the key: call {@link #loadKey} on the server thread first.
 	 * <pre>
 	 * offset size
-	 *    0     4  "NTB1"
+	 *    0     4  "NTB2"
 	 *    4   124  manifest, text: "type=&lt;type id&gt;;block=&lt;n&gt;;items=&lt;first&gt;-&lt;last&gt;;" padded with '.'
-	 *  128   192  mod part:  the same for every type of the mod ("hbm", "minecraft", ...)
-	 *  320   256  item part: the same for every metadata and NBT variant of the item ("hbm:ingot_steel")
-	 *  576   384  type part: the same for every block of the type, in every bridge
-	 *  960    64  noise: unique to this bridge, type and block
+	 *  128   128  mod part:  the same for every type of the mod ("hbm", "minecraft", ...)
+	 *  256   192  item part: the same for every metadata and NBT variant of the item ("hbm:ingot_steel")
+	 *  448   320  type part: the same for every block of the type, in every bridge
+	 *  768   256  noise: unique to this bridge, type and block
 	 * </pre>
 	 * The type id is "&lt;mod&gt;:&lt;item&gt;@&lt;meta&gt;[#&lt;nbt hash&gt;]". All parts but the manifest are random bytes from the key.
 	 */
@@ -117,7 +117,7 @@ public class MatterBlocks {
 		String mod = colon >= 0 ? item.substring(0, colon) : "?";
 
 		byte[] out = new byte[BLOCK_BYTES];
-		int pos = put(out, 0, "NTB1".getBytes(StandardCharsets.US_ASCII));
+		int pos = put(out, 0, "NTB2".getBytes(StandardCharsets.US_ASCII));
 		pos = put(out, pos, manifest(typeId, n));
 		pos = put(out, pos, stream(key, "mod|" + mod, MOD_PART));
 		pos = put(out, pos, stream(key, "item|" + item, ITEM_PART));
@@ -127,8 +127,8 @@ public class MatterBlocks {
 	}
 
 	private static byte[] manifest(String typeId, int n) {
-		long first = (long) n * BridgeStorage.ITEMS_PER_BLOCK;
-		String text = "type=" + typeId + ";block=" + n + ";items=" + first + "-" + (first + BridgeStorage.ITEMS_PER_BLOCK - 1) + ";";
+		long first = (long) n * BridgeStorage.itemsPerBlock();
+		String text = "type=" + typeId + ";block=" + n + ";items=" + first + "-" + (first + BridgeStorage.itemsPerBlock() - 1) + ";";
 		byte[] out = new byte[MANIFEST];
 		java.util.Arrays.fill(out, (byte) '.');
 		byte[] b = text.getBytes(StandardCharsets.UTF_8);

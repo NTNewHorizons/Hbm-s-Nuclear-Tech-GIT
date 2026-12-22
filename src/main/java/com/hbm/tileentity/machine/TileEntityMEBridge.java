@@ -78,12 +78,14 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	private Object node; // IGridNode, kept as Object so the class loads without AE2
 	private Object gridBlock;
 	private Object inventory;
-	private final List<Object[]> corrections = new ArrayList<>(); // {ItemStack, Long delta}
+	private final List<Object[]> corrections = new ArrayList<>(); // {ItemStack, Long delta, IGrid}
 	private int lastPowerBucket = -1;
 	/** Set from the OC thread, the cell array update is posted on the server thread */
 	private volatile boolean cellsChanged;
 	private boolean wasActive;
 	private boolean clocksStarted;
+	/** Programs may change the rules and the priority. Kept by the tile: a moved bridge is locked again. */
+	public volatile boolean policyUnlocked;
 
 	/** Server tick of the last pull() */
 	private volatile long lastPull = -1_000_000;
@@ -186,9 +188,16 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		if(AE2_LOADED) updateAE2();
 	}
 
-	/** The network counted voided items as stored, post a correction next tick */
+	/** The network counted items that are gone now, post a correction next tick */
 	public synchronized void queueCorrection(ItemStack stack, long delta) {
-		corrections.add(new Object[] {stack.copy(), delta});
+		Object grid = AE2_LOADED ? countingGrid() : null;
+		if(grid != null) corrections.add(new Object[] {stack.copy(), delta, grid});
+	}
+
+	/** The grid that counts this bridge's items, null while the bridge is not part of a network's storage */
+	@Optional.Method(modid = "appliedenergistics2")
+	private Object countingGrid() {
+		return wasActive && node != null && ((IGridNode) node).isActive() ? ((IGridNode) node).getGrid() : null;
 	}
 
 	/*
@@ -240,14 +249,16 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		}
 		if(!todo.isEmpty()) {
 			List<IAEItemStack> changes = new ArrayList<>();
+			Object counting = countingGrid();
 			for(Object[] c : todo) {
+				if(c[2] != counting) continue; // AE2 rereads the storage when it joins or leaves a network
 				IAEItemStack s = AEApi.instance().storage().createItemStack((ItemStack) c[0]);
 				if(s == null) continue;
 				s.setStackSize((Long) c[1]);
 				changes.add(s);
 			}
 			IStorageGrid sg = grid.getCache(IStorageGrid.class);
-			if(sg != null) sg.postAlterationOfStoredItems(StorageChannel.ITEMS, changes, new MachineSource(this));
+			if(sg != null && !changes.isEmpty()) sg.postAlterationOfStoredItems(StorageChannel.ITEMS, changes, new MachineSource(this));
 		}
 
 		// AE2 decides whether a storage provider counts when the cell array is updated: tell it whenever the node
@@ -365,6 +376,18 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		chat(player, "tile.machine_me_bridge.status.blocks", s.getStoredBlocks(), s.getStoredBlocks() * BridgeStorage.BLOCK_BYTES / 1024, s.getPendingBlocks(), BridgeStorage.MAX_PENDING);
 		chat(player, archiver ? "tile.machine_me_bridge.status.archiver" : "tile.machine_me_bridge.status.noArchiver");
 		if(s.getFrozenTypes() > 0) chat(player, "tile.machine_me_bridge.status.frozen", s.getFrozenTypes());
+		chat(player, policyUnlocked ? "tile.machine_me_bridge.policy.unlocked" : "tile.machine_me_bridge.policy.locked");
+	}
+
+	/** Screwdriver: whether programs may change the rules and the priority. Needs build rights on a secured network. */
+	public void onPlayerTogglePolicy(EntityPlayer player) {
+		if(AE2_LOADED && !mayBuild(player)) {
+			chat(player, "tile.machine_me_bridge.noPermission");
+			return;
+		}
+		policyUnlocked = !policyUnlocked;
+		chat(player, policyUnlocked ? "tile.machine_me_bridge.policy.unlocked" : "tile.machine_me_bridge.policy.locked");
+		this.markDirty();
 	}
 
 	private static void chat(EntityPlayer player, String key, Object... args) {
@@ -437,6 +460,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		super.readFromNBT(nbt);
 		this.dataId = nbt.hasKey("dataId") ? nbt.getString("dataId") : null;
 		this.ownerId = nbt.hasKey("owner") ? nbt.getInteger("owner") : -1;
+		this.policyUnlocked = nbt.getBoolean("policyUnlocked");
 		this.nodeTag = nbt.hasKey("node") ? nbt.getCompoundTag("node") : null;
 		this.data = null;
 		// bridges from before the data moved out of the tile
@@ -452,6 +476,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		super.writeToNBT(nbt);
 		if(dataId != null) nbt.setString("dataId", dataId);
 		nbt.setInteger("owner", ownerId);
+		nbt.setBoolean("policyUnlocked", policyUnlocked);
 		if(AE2_LOADED && node != null) writeNodeAE2(nbt);
 	}
 
@@ -472,7 +497,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		return "ntm_me_bridge";
 	}
 
-	@Callback(direct = true, doc = "function():table -- next request {type=\"store\", id=string, data=string} (keep it, then ack(id)), {type=\"free\", id=string} (delete it) or {type=\"verify\", id=string} (supply(id, data)); nil if none")
+	@Callback(direct = true, doc = "function():table -- next request {type=\"store\", id=string, data=string} (keep it, then ack(id)), {type=\"free\", id=string} (delete it, then freed(id)) or {type=\"verify\", id=string} (supply(id, data)); nil if none")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] pull(Context context, Arguments args) {
 		subscribe(context);
@@ -488,10 +513,16 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		return new Object[] {out};
 	}
 
-	@Callback(direct = true, doc = "function(id:string):boolean -- the block of a store request is kept on a drive")
+	@Callback(direct = true, doc = "function(id:string):boolean -- the block of a store request is kept on a drive; false: it is not needed any more, delete it")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] ack(Context context, Arguments args) {
 		return new Object[] {getStorage().ack(args.checkString(0))};
+	}
+
+	@Callback(direct = true, doc = "function(id:string):boolean -- the block of a free request is deleted")
+	@Optional.Method(modid = "OpenComputers")
+	public Object[] freed(Context context, Arguments args) {
+		return new Object[] {getStorage().freed(args.checkString(0))};
 	}
 
 	@Callback(direct = true, doc = "function(id:string, data:string):boolean -- hands a stored block back (answer to verify); a wrong block freezes its type")
@@ -538,7 +569,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		out.put("pendingBlocks", s.getPendingBlocks());
 		out.put("maxPending", BridgeStorage.MAX_PENDING);
 		out.put("blockBytes", BridgeStorage.BLOCK_BYTES);
-		out.put("itemsPerBlock", BridgeStorage.ITEMS_PER_BLOCK);
+		out.put("itemsPerBlock", BridgeStorage.itemsPerBlock());
 		out.put("queue", s.getQueueSize());
 		out.put("frozenTypes", s.getFrozenTypes());
 		out.put("bytes", s.getStoredBlocks() * BridgeStorage.BLOCK_BYTES); // what a naive archiver keeps: compare with your drives
@@ -548,13 +579,17 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		out.put("failedChecks", s.failedChecks);
 		out.put("voided", s.voided);
 		out.put("opsPerSecond", opsPerSecond);
+		out.put("policyUnlocked", policyUnlocked);
 		return new Object[] {out};
 	}
 
-	@Callback(direct = true, doc = "function(id:string[, rule:table]) -- rule {max=number, void=boolean}: keep at most max items of the type, void the rest if void is true; no rule clears it")
+	private static final String POLICY_LOCKED = "locked: a player has to use a screwdriver on the bridge first";
+
+	@Callback(direct = true, doc = "function(id:string[, rule:table]) -- rule {max=number, void=boolean}: keep at most max items of the type, void the rest if void is true; no rule clears it. Needs a bridge unlocked with a screwdriver")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] setRule(Context context, Arguments args) {
 		String id = args.checkString(0);
+		if(!policyUnlocked) return new Object[] {null, POLICY_LOCKED};
 		if(!args.isTable(1)) { getStorage().setRule(id, null); return new Object[] {true}; }
 		Map table = args.checkTable(1);
 		Rule rule = new Rule();
@@ -577,12 +612,13 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		return new Object[] {out};
 	}
 
-	@Callback(direct = true, doc = "function([priority:number]):number -- gets or sets the storage priority")
+	@Callback(direct = true, doc = "function([priority:number]):number -- gets or sets the storage priority. Setting needs a bridge unlocked with a screwdriver")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] priority(Context context, Arguments args) {
 		BridgeSavedData d = getData();
 		if(d == null) return new Object[] {0};
 		if(args.count() > 0) {
+			if(!policyUnlocked) return new Object[] {null, POLICY_LOCKED};
 			d.priority = args.checkInteger(0);
 			d.storage.dirty = true;
 			this.cellsChanged = true;

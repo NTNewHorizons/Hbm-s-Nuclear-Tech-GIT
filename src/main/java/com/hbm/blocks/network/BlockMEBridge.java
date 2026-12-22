@@ -9,6 +9,7 @@ import com.hbm.lib.RefStrings;
 import com.hbm.tileentity.machine.TileEntityMEBridge;
 import com.hbm.util.i18n.I18nUtil;
 
+import api.hbm.block.IToolable;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.BlockContainer;
@@ -24,7 +25,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
 /** ME Data Bridge: connects an AE2 network to an OpenComputers computer, which keeps the items as data on its drives. */
-public class BlockMEBridge extends BlockContainer implements ITooltipProvider {
+public class BlockMEBridge extends BlockContainer implements ITooltipProvider, IToolable {
 
 	@SideOnly(Side.CLIENT) private IIcon icon;
 	@SideOnly(Side.CLIENT) private IIcon top;
@@ -118,6 +119,17 @@ public class BlockMEBridge extends BlockContainer implements ITooltipProvider {
 		}
 	}
 
+	/** Screwdriver: programs may (not) change the rules and the priority */
+	@Override
+	public boolean onScrew(World world, EntityPlayer player, int x, int y, int z, int side, float fX, float fY, float fZ, ToolType tool) {
+		if(tool != ToolType.SCREWDRIVER) return false;
+		if(!world.isRemote) {
+			TileEntity te = world.getTileEntity(x, y, z);
+			if(te instanceof TileEntityMEBridge) ((TileEntityMEBridge) te).onPlayerTogglePolicy(player);
+		}
+		return true;
+	}
+
 	/** Right click with an empty hand: status; sneaking: write off lost types */
 	@Override
 	public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
@@ -158,7 +170,7 @@ public class BlockMEBridge extends BlockContainer implements ITooltipProvider {
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
-		list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("tile.machine_me_bridge.capacity", BridgeStorage.ITEMS_PER_BLOCK, BridgeStorage.BLOCK_BYTES / 1024));
+		list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("tile.machine_me_bridge.capacity", BridgeStorage.itemsPerBlock(), BridgeStorage.BLOCK_BYTES / 1024));
 		for(String line : I18nUtil.resolveKeyArray("tile.machine_me_bridge.desc")) list.add(EnumChatFormatting.DARK_GRAY + line);
 		if(stack.hasTagCompound() && stack.stackTagCompound.hasKey(DATA_KEY)) {
 			NBTTagCompound data = stack.stackTagCompound.getCompoundTag(DATA_KEY);

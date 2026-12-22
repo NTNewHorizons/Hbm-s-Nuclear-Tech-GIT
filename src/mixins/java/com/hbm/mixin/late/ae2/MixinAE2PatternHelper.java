@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -14,6 +15,7 @@ import com.hbm.handler.oc.OCQuality;
 
 import appeng.api.AEApi;
 import appeng.api.storage.data.IAEItemStack;
+import appeng.util.Platform;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -29,6 +31,7 @@ import net.minecraft.world.World;
 public abstract class MixinAE2PatternHelper {
 
 	@Shadow @Final private InventoryCrafting crafting;
+	@Shadow @Final private InventoryCrafting testFrame;
 	@Shadow @Final @Mutable private ItemStack correctOutput;
 	@Shadow @Final private IAEItemStack[] outputs;
 	@Shadow @Final private IAEItemStack[] condensedOutputs;
@@ -51,6 +54,12 @@ public abstract class MixinAE2PatternHelper {
 		if(replacement == null) return;
 		replacement.setStackSize(stacks[0].getStackSize());
 		stacks[0] = replacement;
+	}
+
+	/** The slot test compares with correctOutput, so its result needs the same adjustment */
+	@Redirect(method = "isValidItemForSlot(ILnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;)Z", at = @At(value = "INVOKE", target = "Lappeng/util/Platform;isItemStackIdentical(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"), require = 0)
+	private boolean ntnh$compareAdjusted(ItemStack correct, ItemStack test) {
+		return Platform.isItemStackIdentical(correct, OCQuality.adjustCraftingResult(test, testFrame));
 	}
 
 	@Inject(method = "getOutput(Lnet/minecraft/inventory/InventoryCrafting;Lnet/minecraft/world/World;)Lnet/minecraft/item/ItemStack;", at = @At("RETURN"), cancellable = true, require = 0)
