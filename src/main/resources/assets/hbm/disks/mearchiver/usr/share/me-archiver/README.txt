@@ -52,6 +52,9 @@ API (component ntm_me_bridge)
                             setRule and priority(n) only work after a player with build rights on the ME network
                             used a screwdriver on the bridge (again to lock it), else nil and the reason
 
+  The server changing the number of items per block makes the bridge hand out every block again. A type stays
+  frozen until all its new blocks are confirmed.
+
   Requests that get no answer are handed out again after 10 seconds, so a crashed archiver loses nothing.
   Restarting it is enough.
 

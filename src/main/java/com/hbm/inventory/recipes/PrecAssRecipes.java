@@ -46,8 +46,6 @@ public class PrecAssRecipes extends GenericRecipes<GenericRecipe> {
 	@Override
 	public void registerDefaults() {
 
-		LithographyRecipes.registerPrecAss(this);
-		
 		registerPair(new GenericRecipe("precass.crystalcircuit").setup(600, 20_000L)
 				.inputItems(quantumChips(4),
 						new ComparableStack(ModItems.ingot_cft, 4),

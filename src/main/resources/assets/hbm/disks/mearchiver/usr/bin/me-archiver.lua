@@ -6,6 +6,7 @@
 -- Read /usr/share/me-archiver/README.txt for how the bridge works and its full API.
 
 local component = require("component")
+local computer = require("computer")
 local filesystem = require("filesystem")
 local event = require("event")
 local shell = require("shell")
@@ -19,7 +20,22 @@ local bridge = component.ntm_me_bridge
 local args = shell.parse(...)
 -- one folder per bridge: its id stays the same when the bridge is moved
 local dir = args[1] or filesystem.concat("/home/me-archive", bridge.getId())
+if not filesystem.isDirectory(dir) and bridge.getStats().blocks > 0 then
+  io.stderr:write("The bridge has stored blocks, but there is no archive in " .. dir .. ".\n")
+  io.stderr:write("Put its drive back in. If the data is gone for good, create the directory and start again.\n")
+  return
+end
 filesystem.makeDirectory(dir)
+
+-- blocks are written here first; one file per computer, so archivers sharing the directory do not collide
+local temp = filesystem.concat(dir, "tmp-" .. computer.address())
+local drive = filesystem.get(temp).address
+
+-- a missing file only means "deleted" while the drive it was on is still there
+local function driveAvailable()
+  local fs = filesystem.get(temp)
+  return fs ~= nil and fs.address == drive and filesystem.isDirectory(dir)
+end
 
 -- file name of a block id: letters, digits and -_.@ stay, everything else becomes %XX, so two ids never share a file
 local function path(id)
@@ -36,17 +52,20 @@ local function readFile(p)
 end
 
 -- write, read back, then confirm: a full drive never confirms a block that is not really there
+-- the finished file replaces the old one in one step, a stored block is never left half written
 local function store(id, data)
   local p = path(id)
-  local file, reason = io.open(p, "wb")
+  if readFile(p) == data then return true end
+  local file, reason = io.open(temp, "wb")
   if not file then return false, reason end
   local ok, err = file:write(data)
   file:close()
-  if not ok or readFile(p) ~= data then
-    filesystem.remove(p)
-    return false, err or "verification failed (drive full?)"
+  if ok and readFile(temp) == data then
+    ok, err = filesystem.rename(temp, p)
+    if ok then return true end
   end
-  return true
+  filesystem.remove(temp)
+  return false, err or "verification failed (drive full?)"
 end
 
 print("me-archiver: keeping data blocks in " .. dir .. " (Ctrl+C to stop)")
@@ -72,7 +91,7 @@ while true do
     elseif request.type == "free" then
       local p = path(request.id)
       if filesystem.exists(p) then filesystem.remove(p) end
-      if filesystem.exists(p) then
+      if filesystem.exists(p) or not driveAvailable() then
         -- not confirmed: the bridge asks again after 10 seconds
         io.stderr:write("cannot delete " .. request.id .. "\n")
       elseif bridge.freed(request.id) then

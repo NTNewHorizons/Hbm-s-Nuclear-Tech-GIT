@@ -851,6 +851,7 @@ public class MainRegistry {
 
 		/// IGNORE ///
 		for(int i = 1; i <= 8; i++) ignoreMappings.add("hbm:item.gasflame" + i);
+		ignoreMappings.add("hbm:item.photomask");
 		ignoreMappings.add("hbm:item.cyclotron_tower");
 		ignoreMappings.add("hbm:item.magnet_dee");
 		ignoreMappings.add("hbm:item.centrifuge_tower");

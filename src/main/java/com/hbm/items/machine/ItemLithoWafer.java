@@ -80,7 +80,7 @@ public class ItemLithoWafer extends Item {
 		if(quality != ChipQuality.NONE) list.add(quality.color + I18nUtil.resolveKey(quality.getUnlocalized()));
 		if(phase == PHASE_COATED) list.add(kind.wavelength.textColor + I18nUtil.resolveKey("lithography.wavelength", I18nUtil.resolveKey(kind.wavelength.name)));
 		String next = nextStep(stack.getItemDamage());
-		if(next != null) for(String line : I18nUtil.resolveKeyArray(next, kind.getEtchant().getLocalizedName())) list.add(EnumChatFormatting.DARK_AQUA + line);
+		if(next != null) list.add(EnumChatFormatting.DARK_AQUA + I18nUtil.resolveKey(next));
 	}
 
 	/** Lang key of what to do with a wafer next, so the chain can be followed without a quest book; null if nothing */
@@ -89,12 +89,8 @@ public class ItemLithoWafer extends Item {
 		int layers = getLayers(meta);
 		int phase = getPhase(meta);
 		ChipQuality quality = getQuality(meta);
-		if(quality == ChipQuality.DAMAGED) {
-			if(LithographyRecipes.isEtchable(kind, meta)) return "lithography.next.etch";
-			if(phase == PHASE_CLEAN && layers == kind.getLayers()) return kind.getLowerKind() != null ? "lithography.next.damagedFinishedLower" : "lithography.next.damagedFinished";
-			return "lithography.next.scrap";
-		}
 		if(LithographyRecipes.isDiceable(meta)) return "lithography.next.dice";
+		if(quality == ChipQuality.DAMAGED && !LithographyRecipes.isEtchable(kind, meta)) return "lithography.next.scrap";
 		if(phase == PHASE_CLEAN && layers == 0 && kind.needsImplantation()) return "lithography.next.implant";
 		if(LithographyRecipes.isCoatable(meta)) return "lithography.next.coat";
 		if(phase == PHASE_COATED) return "lithography.next.expose";

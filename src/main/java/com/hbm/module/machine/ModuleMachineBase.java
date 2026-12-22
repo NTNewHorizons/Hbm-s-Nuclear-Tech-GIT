@@ -6,7 +6,6 @@ import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
-import com.hbm.inventory.recipes.loader.IDynamicRecipe;
 import com.hbm.items.machine.ItemBlueprints;
 import com.hbm.util.InventoryUtil;
 
@@ -90,31 +89,14 @@ public abstract class ModuleMachineBase {
 		return true;
 	}
 
-	/** Outputs of a dynamic recipe, read from the input before it gets used up (like PUREX custom fuels) */
-	protected IOutput[] pendingDynamic;
-
-	/** The item outputs of the recipe for what is in the input slots right now (dynamic recipes depend on it) */
-	protected IOutput[] outputsOf(GenericRecipe recipe) {
-		if(recipe instanceof IDynamicRecipe) {
-			ItemStack[] in = new ItemStack[inputSlots.length];
-			for(int i = 0; i < in.length; i++) in[i] = slots[inputSlots[i]];
-			return ((IDynamicRecipe) recipe).getOutputs(in);
-		}
-		return recipe.outputItem;
-	}
-
 	/** Whether the machine can hold the output produced by the recipe */
 	protected boolean canFitOutput(GenericRecipe recipe) {
 
-		IOutput[] outputs = outputsOf(recipe);
-		// a dynamic recipe that makes nothing, or more than the machine has slots for, must not eat its input
-		if(recipe instanceof IDynamicRecipe && (outputs == null || outputs.length > outputSlots.length)) return false;
-
-		if(outputs != null) {
-			for(int i = 0; i < Math.min(outputs.length, outputSlots.length); i++) {
+		if(recipe.outputItem != null) {
+			for(int i = 0; i < Math.min(recipe.outputItem.length, outputSlots.length); i++) {
 				ItemStack stack = slots[outputSlots[i]];
 				if(stack == null) continue; // always continue if output slot is free
-				IOutput output = outputs[i];
+				IOutput output = recipe.outputItem[i];
 				if(output.possibleMultiOutput()) return false; // output slot needs to be empty to decide on multi outputs
 				ItemStack single = output.getSingle();
 				if(single == null) return false; // shouldn't be possible but better safe than sorry
@@ -151,8 +133,6 @@ public abstract class ModuleMachineBase {
 	/** Part 1 of the process completion, uses up input */
 	protected void consumeInput(GenericRecipe recipe) {
 
-		if(recipe instanceof IDynamicRecipe) pendingDynamic = outputsOf(recipe);
-
 		if(recipe.inputItem != null) {
 			for(int i = 0; i < Math.min(recipe.inputItem.length, inputSlots.length); i++) {
 				slots[inputSlots[i]].stackSize -= recipe.inputItem[i].stacksize;
@@ -170,11 +150,9 @@ public abstract class ModuleMachineBase {
 	/** Part 2 of the process completion, generated output */
 	protected void produceItem(GenericRecipe recipe) {
 
-		IOutput[] outputs = recipe instanceof IDynamicRecipe ? pendingDynamic : recipe.outputItem;
-		pendingDynamic = null;
-		if(outputs != null) {
-			for(int i = 0; i < Math.min(outputs.length, outputSlots.length); i++) {
-				ItemStack collapse = outputs[i].collapse();
+		if(recipe.outputItem != null) {
+			for(int i = 0; i < Math.min(recipe.outputItem.length, outputSlots.length); i++) {
+				ItemStack collapse = recipe.outputItem[i].collapse();
 				if(slots[outputSlots[i]] == null) {
 					slots[outputSlots[i]] = collapse;
 				} else {

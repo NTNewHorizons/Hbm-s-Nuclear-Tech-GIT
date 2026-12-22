@@ -44,16 +44,8 @@ public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 	@Override public String getFileName() { return "hbmChemicalPlant.json"; }
 	@Override public GenericRecipe instantiateRecipe(String name) { return new GenericRecipe(name); }
 
-	/** Unified lithography recipes: not part of the recipe file, so they exist with custom files too */
-	@Override
-	public void registerPost() {
-		LithographyRecipes.registerChemicalPlantPost(this);
-	}
-
 	@Override
 	public void registerDefaults() {
-
-		LithographyRecipes.registerChemicalPlant(this);
 
 		/// REGULAR FLUIDS ///
 		this.register(new GenericRecipe("chem.hydrogen").setupNamed(20, 400).setIcon(ModItems.gas_full, Fluids.HYDROGEN.getID())
@@ -627,6 +619,8 @@ public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 			.inputItems(new ComparableStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 4), new OreDictStack(CO.wireDense(), 1))
 			.outputItems(new ItemStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 9)));
 		}
+
+		LithographyRecipes.registerChemicalPlant(this);
 	}
 
 	public static HashMap getRecipes() {

@@ -25,9 +25,9 @@ import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
+import com.hbm.items.machine.ItemBlueprints;
 import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
-import com.hbm.items.machine.ItemPhotomask;
 import com.hbm.lib.Library;
 import com.hbm.module.machine.ModuleMachineLithograph;
 import com.hbm.module.portmanager.ModulePortManFluidAdaptive;
@@ -69,7 +69,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 
 	// slots
 	public static final int SLOT_BATTERY = 0;
-	public static final int SLOT_MASK = 1;
+	public static final int SLOT_BLUEPRINT = 1;
 	public static final int SLOT_IN = 2;
 	public static final int SLOT_OUT = 3;
 	public static final int SLOT_UPGRADE_1 = 4;
@@ -115,7 +115,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public int maturityKind = -1;
 
 	// GUI info, synced
-	/** Kind of the wafer in the machine (or of the mask if there is none), -1 if neither */
+	/** Kind of the wafer in the machine, -1 if none */
 	public int activeKind = -1;
 	/** Upgrade levels, see {@link #upgradeConfig()} */
 	public int upgrades;
@@ -137,7 +137,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public static final int STATUS_RUNNING = 1;
 	public static final int STATUS_NO_BEAM = 2;
 	public static final int STATUS_WRONG_BEAM = 3;
-	public static final int STATUS_NO_MASK = 4;
 	public static final int STATUS_NO_COOLANT = 5;
 	public static final int STATUS_NO_POWER = 6;
 	public static final int STATUS_OUTPUT_FULL = 7;
@@ -247,6 +246,10 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 
 		// the selected recipe is the coolant, like the supercomputer: it types both tanks
 		GenericRecipe recipe = module.getRecipe();
+		if(recipe != null && recipe.isPooled() && !recipe.isPartOfPool(ItemBlueprints.grabPool(slots[SLOT_BLUEPRINT]))) {
+			module.setRecipe("null", false);
+			recipe = null;
+		}
 		module.setupTanks(recipe);
 		coolantIn.loadTank(SLOT_COOLANT_IN_FILL, SLOT_COOLANT_IN_EMPTY, slots);
 		coolantOut.unloadTank(SLOT_COOLANT_OUT_FILL, SLOT_COOLANT_OUT_EMPTY, slots);
@@ -268,8 +271,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 
 		this.waferLayer = kind != null ? ItemLithoWafer.getLayers(wafer) : -1;
 		this.waferLayers = kind != null ? kind.getLayers() : 0;
-		CrystalKind shown = kind != null ? kind : maskKind();
-		this.activeKind = shown != null ? shown.ordinal() : -1;
+		this.activeKind = kind != null ? kind.ordinal() : -1;
 		this.blockedSlot = -1;
 
 		if(kind == null) {
@@ -299,7 +301,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 				// the beam went away or the coolant ran out in the middle of an exposure: the batch is scrapped
 				this.failure = this.status == STATUS_NO_COOLANT ? STATUS_OVERHEATED : STATUS_BEAM_LOST;
 				this.failureTimer = FAILURE_DISPLAY;
-				scrap(kind, wafer);
+				scrap(kind);
 			}
 		}
 
@@ -314,11 +316,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		if(stack == null || stack.getItem() != ModItems.litho_wafer) return false;
 		CrystalKind kind = ItemLithoWafer.getKind(stack);
 		return ItemLithoWafer.getPhase(stack) == ItemLithoWafer.PHASE_COATED && ItemLithoWafer.getLayers(stack) < kind.getLayers();
-	}
-
-	protected CrystalKind maskKind() {
-		ItemStack mask = slots[SLOT_MASK];
-		return mask != null && mask.getItem() == ModItems.photomask ? ItemPhotomask.getKind(mask) : null;
 	}
 
 	/** Upgrade levels in one number: speed, effect, power, overdrive, two bits each */
@@ -339,7 +336,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		CrystalKind kind = exposure.kind;
 		if(!hasBeam()) return STATUS_NO_BEAM;
 		if(beam != kind.wavelength) return STATUS_WRONG_BEAM; // every kind needs exactly its own FEL crystal
-		if(maskKind() != kind) return STATUS_NO_MASK;
 		if(coolantIn.getTankType() != exposure.coolantIn.type || coolantIn.getFill() < exposure.coolantIn.fill) return STATUS_NO_COOLANT;
 		if(exposure.coolantOut != null && (coolantOut.getTankType() != exposure.coolantOut.type || coolantOut.getFill() + exposure.coolantOut.fill > coolantOut.getMaxFill())) return STATUS_COOLANT_OUT_FULL;
 		if(this.power < exposure.consumption) return STATUS_NO_POWER;
@@ -348,7 +344,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		boolean finalLayer = layers >= kind.getLayers();
 		// every result the exposure could have needs room before it starts: a ruined exposure, and on the last layer
 		// every quality that can still be rolled. Nothing is ever thrown out of the machine.
-		if(!canOutput(scrapOf(kind, wafer), SLOT_OUT_SCRAP)) return blocked(SLOT_OUT_SCRAP);
+		if(!canOutput(scrapOf(kind), SLOT_OUT_SCRAP)) return blocked(SLOT_OUT_SCRAP);
 		if(finalLayer && module.progress <= 0D) {
 			for(ChipQuality q : LithographyRecipes.finalQualities(kind)) {
 				if(!canOutput(ItemLithoWafer.make(kind, layers, ItemLithoWafer.PHASE_EXPOSED, q), slotFor(q))) return blocked(slotFor(q));
@@ -378,8 +374,8 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		return InventoryUtil.doesStackDataMatch(out, stack) && out.stackSize + stack.stackSize <= out.getMaxStackSize();
 	}
 
-	protected static ItemStack scrapOf(CrystalKind kind, ItemStack wafer) {
-		return ItemLithoWafer.make(kind, ItemLithoWafer.getLayers(wafer), ItemLithoWafer.PHASE_EXPOSED, ChipQuality.DAMAGED);
+	protected static ItemStack scrapOf(CrystalKind kind) {
+		return ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_EXPOSED, ChipQuality.DAMAGED);
 	}
 
 	protected void finishExposure(Exposure exposure, int layers, boolean finalLayer) {
@@ -405,12 +401,11 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	}
 
 	/**
-	 * Beam or coolant loss: the wafer becomes damaged scrap that keeps its real layer count, so it can only be stripped
-	 * or recycled. It never counts as a finished wafer (no dicing, no downgrade): ruining an exposure on purpose is no
-	 * shortcut. Photomasks are reusable tools and do not wear.
+	 * Beam or coolant loss: the wafer becomes scrap that can only be stripped or recycled. It never counts as a finished
+	 * wafer (no dicing, no downgrade): ruining an exposure on purpose is no shortcut.
 	 */
-	protected void scrap(CrystalKind kind, ItemStack wafer) {
-		output(scrapOf(kind, wafer), SLOT_OUT_SCRAP);
+	protected void scrap(CrystalKind kind) {
+		output(scrapOf(kind), SLOT_OUT_SCRAP);
 		this.decrStackSize(SLOT_IN, 1);
 		resetProgress();
 		this.markDirty();
@@ -560,7 +555,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		return beam != EnumWavelengths.NULL;
 	}
 
-	/** Client: the exposure the GUI shows (the wafer's kind, or the mask's if there is no wafer), null if none */
+	/** Client: the exposure the GUI shows null without a wafer */
 	@SideOnly(Side.CLIENT)
 	public Exposure getShownExposure() {
 		GenericRecipe recipe = module.getRecipe();
@@ -608,9 +603,8 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public boolean isItemValidForSlot(int slot, ItemStack stack) {
 		if(stack == null) return false;
 		if(slot == SLOT_BATTERY) return isBattery(stack);
-		// mask and wafer must be of the same kind: automation never puts in a pair the machine cannot run
-		if(slot == SLOT_MASK) return stack.getItem() == ModItems.photomask && (!isExposable(slots[SLOT_IN]) || ItemLithoWafer.getKind(slots[SLOT_IN]) == ItemPhotomask.getKind(stack));
-		if(slot == SLOT_IN) return isExposable(stack) && (maskKind() == null || maskKind() == ItemLithoWafer.getKind(stack));
+		if(slot == SLOT_BLUEPRINT) return stack.getItem() == ModItems.blueprints;
+		if(slot == SLOT_IN) return isExposable(stack);
 		if(slot == SLOT_COOLANT_IN_FILL) return isFluidContainer(stack, coolantIn);
 		if(slot == SLOT_COOLANT_OUT_FILL) return canTakeHeatedCoolant(stack);
 		if(slot == SLOT_UPGRADE_1 || slot == SLOT_UPGRADE_2) return this.isUpgradeValid(stack);
@@ -639,12 +633,10 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		// fillable items are emptied or filled in place: take them out once they are done
 		if(slot == SLOT_COOLANT_IN_FILL) return !isFluidContainer(stack, coolantIn);
 		if(slot == SLOT_COOLANT_OUT_FILL) return !canTakeHeatedCoolant(stack);
-		// a wafer that does not match the mask can be taken back out before it is exposed
-		if(slot == SLOT_IN) return module.progress <= 0D && maskKind() != null && isExposable(stack) && ItemLithoWafer.getKind(stack) != maskKind();
 		return false;
 	}
 
-	private static final int[] ACCESSIBLE = new int[] {SLOT_MASK, SLOT_IN, SLOT_OUT, SLOT_OUT_PERFECT, SLOT_OUT_DAMAGED, SLOT_OUT_SCRAP,
+	private static final int[] ACCESSIBLE = new int[] {SLOT_IN, SLOT_OUT, SLOT_OUT_PERFECT, SLOT_OUT_DAMAGED, SLOT_OUT_SCRAP,
 			SLOT_COOLANT_IN_FILL, SLOT_COOLANT_IN_EMPTY, SLOT_COOLANT_OUT_FILL, SLOT_COOLANT_OUT_EMPTY};
 
 	@Override

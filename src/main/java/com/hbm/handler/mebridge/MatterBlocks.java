@@ -1,5 +1,6 @@
 package com.hbm.handler.mebridge;
 
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -32,7 +33,8 @@ import net.minecraft.world.WorldSavedData;
 public class MatterBlocks {
 
 	private static volatile byte[] cachedKey;
-	private static World cachedKeyWorld;
+	/** Weak, so a closed world is not kept in memory */
+	private static WeakReference<World> cachedKeyWorld = new WeakReference<>(null);
 
 	/** Stable id of an item type: registry name, meta and a hash of the NBT */
 	public static String typeId(ItemStack stack) {
@@ -183,7 +185,7 @@ public class MatterBlocks {
 		MinecraftServer server = MinecraftServer.getServer();
 		if(server == null || server.worldServerForDimension(0) == null) return;
 		World overworld = server.worldServerForDimension(0);
-		if(cachedKey != null && cachedKeyWorld == overworld) return;
+		if(cachedKey != null && cachedKeyWorld.get() == overworld) return;
 		WorldKey data = (WorldKey) overworld.mapStorage.loadData(WorldKey.class, WorldKey.NAME);
 		if(data == null || data.key == null || data.key.length == 0) {
 			data = new WorldKey(WorldKey.NAME);
@@ -194,7 +196,7 @@ public class MatterBlocks {
 			overworld.mapStorage.setData(WorldKey.NAME, data);
 		}
 		cachedKey = data.key;
-		cachedKeyWorld = overworld;
+		cachedKeyWorld = new WeakReference<>(overworld);
 	}
 
 	public static class WorldKey extends WorldSavedData {

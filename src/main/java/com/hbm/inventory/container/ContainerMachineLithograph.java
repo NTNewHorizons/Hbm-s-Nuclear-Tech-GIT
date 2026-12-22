@@ -25,8 +25,7 @@ public class ContainerMachineLithograph extends ContainerBase {
 		this.litho = te;
 
 		add(new SlotNonRetarded(te, TileEntityMachineLithograph.SLOT_BATTERY, 152, 81));
-		// the photomask sits where the chemical plant has its blueprint
-		add(new SlotNonRetarded(te, TileEntityMachineLithograph.SLOT_MASK, 35, 126));
+		add(new SlotNonRetarded(te, TileEntityMachineLithograph.SLOT_BLUEPRINT, 35, 126));
 		add(new SlotNonRetarded(te, TileEntityMachineLithograph.SLOT_IN, 8, 99));
 		add(new SlotCraftingOutput(invPlayer.player, te, TileEntityMachineLithograph.SLOT_OUT_PERFECT, 62, 99));
 		add(new SlotCraftingOutput(invPlayer.player, te, TileEntityMachineLithograph.SLOT_OUT, 80, 99));
@@ -81,7 +80,7 @@ public class ContainerMachineLithograph extends ContainerBase {
 
 	/** The machine's own slot rules decide, so shift click and automation agree */
 	private int targetFor(ItemStack stack) {
-		int[] order = {TileEntityMachineLithograph.SLOT_BATTERY, TileEntityMachineLithograph.SLOT_MASK, TileEntityMachineLithograph.SLOT_UPGRADE_1,
+		int[] order = {TileEntityMachineLithograph.SLOT_BATTERY, TileEntityMachineLithograph.SLOT_BLUEPRINT, TileEntityMachineLithograph.SLOT_UPGRADE_1,
 				TileEntityMachineLithograph.SLOT_IN, TileEntityMachineLithograph.SLOT_COOLANT_IN_FILL, TileEntityMachineLithograph.SLOT_COOLANT_OUT_FILL};
 		for(int slot : order) if(litho.isItemValidForSlot(slot, stack)) return indexOf(slot);
 		return -1;

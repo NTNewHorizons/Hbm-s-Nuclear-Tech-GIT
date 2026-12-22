@@ -79,6 +79,8 @@ public class BridgeStorage {
 		boolean released;
 		/** Unconfirmed blocks are older than STALE_TICKS (worked out every tick) */
 		public boolean stale;
+		/** All blocks are stored again after a migration: frozen until every one is confirmed */
+		public boolean migrating;
 
 		public TypeEntry(String id, ItemStack proto) {
 			this.id = id;
@@ -99,7 +101,7 @@ public class BridgeStorage {
 		}
 
 		public boolean isFrozen() {
-			return !failed.isEmpty() || stale;
+			return !failed.isEmpty() || stale || migrating;
 		}
 
 		TypeEntry snapshot() {
@@ -109,6 +111,7 @@ public class BridgeStorage {
 			t.pending.putAll(pending);
 			t.failed.addAll(failed);
 			t.stale = stale;
+			t.migrating = migrating;
 			return t;
 		}
 	}
@@ -452,7 +455,7 @@ public class BridgeStorage {
 		t.handedOut.remove(r.block);
 		queue.remove(r.key());
 		inflight.remove(r.key());
-		if(t.pending.isEmpty()) t.stale = false;
+		if(t.pending.isEmpty()) t.stale = t.migrating = false;
 		dirty = true;
 		return true;
 	}
@@ -480,10 +483,8 @@ public class BridgeStorage {
 		Lease asked = inflight.remove(r.key());
 		verified++;
 		if(asked != null) verifyTicks += Math.max(0, now - asked.since);
-		if(t.failed.remove(r.block)) {
-			if(t.failed.isEmpty()) lostRevision++;
-			dirty = true;
-		}
+		if(t.failed.remove(r.block) && t.failed.isEmpty()) lostRevision++;
+		dirty = true;
 		return true;
 	}
 
@@ -537,6 +538,7 @@ public class BridgeStorage {
 			tag.setString("bridgeLabel", t.label);
 			tag.setIntArray("bridgeFailedBlocks", toArray(t.failed));
 			tag.setIntArray("bridgePending", toArray(t.pending.keySet()));
+			tag.setBoolean("bridgeMigrating", t.migrating);
 			NBTTagList allocations = new NBTTagList();
 			for(Map.Entry<Integer, Long> e : t.allocations.entrySet()) {
 				NBTTagCompound a = new NBTTagCompound();
@@ -616,9 +618,11 @@ public class BridgeStorage {
 				t.allocations.clear();
 				t.allocations.put(0, ++lastAllocation);
 				for(int b = 0; b < t.blocks(); b++) t.pending.put(b, now);
+				t.migrating = true;
 				dirty = true;
 			} else {
 				for(int b : tag.getIntArray("bridgePending")) if(b < t.blocks()) t.pending.put(b, now);
+				t.migrating = tag.getBoolean("bridgeMigrating") && !t.pending.isEmpty();
 				t.handedOut.addAll(t.pending.keySet()); // not known any more, a needless free does no harm
 				for(int b : tag.getIntArray("bridgeFailedBlocks")) if(b < t.blocks() && !t.pending.containsKey(b)) t.failed.add(b);
 			}

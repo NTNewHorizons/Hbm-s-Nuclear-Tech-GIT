@@ -27,7 +27,7 @@ import net.minecraft.util.ResourceLocation;
 /**
  * Built on the chemical plant GUI (texture derived from gui_chemplant.png): coolant tanks on the left and right,
  * the beam screen where the extra input tanks were, the quality gauges where the extra output tanks were,
- * recipe selector and photomask at the bottom.
+ * recipe selector at the bottom.
  */
 public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 
@@ -42,7 +42,7 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		this.ySize = 256;
 	}
 
-	@Override public int[][] getSelectorPositions() { return new int[][] {{7, 125, TileEntityMachineLithograph.SLOT_MASK}}; }
+	@Override public int[][] getSelectorPositions() { return new int[][] {{7, 125, TileEntityMachineLithograph.SLOT_BLUEPRINT}}; }
 	@Override public IControlReceiver getControlReceiver() { return this.litho; }
 	@Override public ResourceLocation getTexture() { return texture; }
 

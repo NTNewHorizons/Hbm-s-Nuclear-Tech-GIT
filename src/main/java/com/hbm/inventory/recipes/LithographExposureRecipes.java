@@ -4,20 +4,11 @@ import java.util.Locale;
 
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.inventory.FluidStack;
-import com.hbm.inventory.RecipesCommon.ComparableStack;
-import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
 import com.hbm.inventory.recipes.LithographyRecipes.Coolant;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
-import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutput;
-import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutputMulti;
-import com.hbm.items.ModItems;
-import com.hbm.items.machine.ItemLithoWafer;
-import com.hbm.util.ChipQuality;
-
-import net.minecraft.item.ItemStack;
 
 /**
  * Exposure recipes of the lithograph: one per coolant, like the supercomputer. Every crystal kind runs on each of

@@ -68,17 +68,9 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 	@Override public String getFileName() { return "hbmAssemblyMachine.json"; }
 	@Override public GenericRecipe instantiateRecipe(String name) { return new GenericRecipe(name); }
 
-	/** Unified lithography recipes: not part of the recipe file, so they exist with custom files too */
-	@Override
-	public void registerPost() {
-		LithographyRecipes.registerAssemblerPost(this);
-		LithographyRecipes.registerBridge(this);
-	}
-
 	@Override
 	public void registerDefaults() {
 
-		LithographyRecipes.registerAssembler(this);
 		boolean no528 = !GeneralConfig.enable528;
 
 		// plates and ingots
@@ -2179,6 +2171,9 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 				new ComparableStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 10)
 			));
 		}
+
+		LithographyRecipes.registerAssembler(this);
+		LithographyRecipes.registerBridge(this);
 	}
 
 	public static HashMap getRecipes() {
