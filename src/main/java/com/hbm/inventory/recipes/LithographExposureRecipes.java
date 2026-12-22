@@ -2,6 +2,7 @@ package com.hbm.inventory.recipes;
 
 import java.util.Locale;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.fluid.Fluids;
@@ -43,12 +44,17 @@ public class LithographExposureRecipes extends GenericRecipes<GenericRecipe> {
 
 	/** The coolant of an exposure recipe (its fluid input), null if none */
 	public static Coolant coolantOf(GenericRecipe recipe) {
+		if(!ElectronicsConfig.photolithography) return null;
 		if(recipe == null || recipe.inputFluid == null || recipe.inputFluid.length == 0) return null;
 		return Coolant.fromFluid(recipe.inputFluid[0].type);
 	}
 
 	@Override
+	public boolean allowEmptyRecipeList() { return !ElectronicsConfig.photolithography; }
+
+	@Override
 	public void registerDefaults() {
+		if(!ElectronicsConfig.photolithography) return;
 		CrystalKind logic = CrystalKind.LOGIC;
 		for(Coolant coolant : Coolant.values()) {
 			GenericRecipe recipe = new GenericRecipe(name(coolant)).setupNamed((int) Math.max(1, Math.round(logic.duration * coolant.timeMult)), logic.power)

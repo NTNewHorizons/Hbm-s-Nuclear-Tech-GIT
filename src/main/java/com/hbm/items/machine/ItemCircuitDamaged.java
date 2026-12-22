@@ -2,6 +2,7 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.lib.RefStrings;
@@ -48,7 +49,7 @@ public class ItemCircuitDamaged extends Item {
 	@SideOnly(Side.CLIENT)
 	public void getSubItems(Item item, CreativeTabs tab, List list) {
 		for(EnumCircuitType type : EnumCircuitType.values()) {
-			if(ChipQuality.isChip(type.ordinal()) && type != EnumCircuitType.CHIP) list.add(new ItemStack(item, 1, type.ordinal()));
+			if(ChipQuality.isChip(type.ordinal()) && type != EnumCircuitType.CHIP && (ElectronicsConfig.cursedChips || type != EnumCircuitType.CHIP_DIGAMMA)) list.add(new ItemStack(item, 1, type.ordinal()));
 		}
 	}
 

@@ -59,7 +59,7 @@ public abstract class MixinOCMachine {
 		if(host != null && host.internalComponents() != null) {
 			for(ItemStack stack : host.internalComponents()) {
 				if(stack == null) continue;
-				if(ChipQuality.isOverclocked(stack)) overclocked++;
+				if(OCQuality.isOverclocked(stack)) overclocked++;
 				if(OCQuality.isCursed(stack)) {
 					cursed++;
 					String name = OCQuality.name(stack);

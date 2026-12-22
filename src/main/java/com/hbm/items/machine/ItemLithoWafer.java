@@ -2,6 +2,7 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
 import com.hbm.lib.RefStrings;
@@ -103,7 +104,7 @@ public class ItemLithoWafer extends Item {
 	@Override
 	@SideOnly(Side.CLIENT)
 	public void getSubItems(Item item, CreativeTabs tab, List list) {
-		for(CrystalKind kind : CrystalKind.values()) list.add(make(kind, 0, PHASE_CLEAN, ChipQuality.NONE));
+		for(CrystalKind kind : CrystalKind.values()) if(ElectronicsConfig.cursedChips || !kind.isCursed()) list.add(make(kind, 0, PHASE_CLEAN, ChipQuality.NONE));
 	}
 
 	@Override

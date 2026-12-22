@@ -1,5 +1,6 @@
 package com.hbm.handler.oc;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.util.ChipQuality;
 
 import cpw.mods.fml.common.Loader;
@@ -71,7 +72,7 @@ public class OCQuality {
 
 	/** Quality the soldered output should get, NONE if the output is not an OC part. */
 	public static ChipQuality forOutput(ItemStack output, ItemStack... ingredients) {
-		if(!isOC(output)) return ChipQuality.NONE;
+		if(!ElectronicsConfig.ocChipQuality || !isOC(output)) return ChipQuality.NONE;
 		return worst(ingredients);
 	}
 
@@ -89,7 +90,7 @@ public class OCQuality {
 	 * Returns the result itself when nothing changes.
 	 */
 	public static ItemStack adjustCraftingResult(ItemStack result, net.minecraft.inventory.InventoryCrafting inv) {
-		if(result == null || inv == null || !isOC(result)) return result;
+		if(!ElectronicsConfig.ocChipQuality || result == null || inv == null || !isOC(result)) return result;
 		if(OVERCLOCK.getCraftingResult(inv) != null) return result;
 		ItemStack[] ingredients = new ItemStack[inv.getSizeInventory()];
 		for(int i = 0; i < ingredients.length; i++) ingredients[i] = inv.getStackInSlot(i);
@@ -114,12 +115,13 @@ public class OCQuality {
 	 * cursed 90% on average; a running machine with a cursed part makes its call budget fluctuate between 40% and 140%.
 	 */
 	public static double factor(ItemStack stack) {
+		if(!ElectronicsConfig.ocChipQuality) return 1D;
 		if(stack == null || !stack.hasTagCompound() || !stack.stackTagCompound.hasKey(ChipQuality.NBT_KEY)) return 1D;
 		ChipQuality q = ChipQuality.byOrdinal(stack.stackTagCompound.getInteger(ChipQuality.NBT_KEY));
 		switch(q) {
-		case PERFECT: return ChipQuality.PERFECT.performance + (ChipQuality.isOverclocked(stack) ? OVERCLOCK_BONUS : 0D);
+		case PERFECT: return ChipQuality.PERFECT.performance + (isOverclocked(stack) ? OVERCLOCK_BONUS : 0D);
 		case DAMAGED: return ChipQuality.DAMAGED.performance;
-		case CURSED: return ChipQuality.CURSED.performance;
+		case CURSED: return ElectronicsConfig.cursedChips ? ChipQuality.CURSED.performance : 1D;
 		default: return 1D;
 		}
 	}
@@ -131,12 +133,18 @@ public class OCQuality {
 
 	/** Only perfect processors, APUs, graphics cards and memory can be overclocked, and only once. */
 	public static boolean canOverclock(ItemStack stack) {
+		if(!ElectronicsConfig.ocOverclocking) return false;
 		if(!isOC(stack) || ChipQuality.of(stack) != ChipQuality.PERFECT || ChipQuality.isOverclocked(stack)) return false;
 		String name = name(stack);
 		return name != null && (name.startsWith("cpu") || name.startsWith("apu") || name.startsWith("graphicsCard") || name.startsWith("ram"));
 	}
 
+	/** Whether the part is overclocked and overclocking has an effect */
+	public static boolean isOverclocked(ItemStack stack) {
+		return ElectronicsConfig.ocOverclocking && ChipQuality.isOverclocked(stack);
+	}
+
 	public static boolean isCursed(ItemStack stack) {
-		return stack != null && stack.hasTagCompound() && stack.stackTagCompound.getInteger(ChipQuality.NBT_KEY) == ChipQuality.CURSED.ordinal() && stack.stackTagCompound.hasKey(ChipQuality.NBT_KEY);
+		return ElectronicsConfig.ocChipQuality && ElectronicsConfig.cursedChips && stack != null && stack.hasTagCompound() && stack.stackTagCompound.getInteger(ChipQuality.NBT_KEY) == ChipQuality.CURSED.ordinal() && stack.stackTagCompound.hasKey(ChipQuality.NBT_KEY);
 	}
 }

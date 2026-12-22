@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.fusion.MachineFusionTorus;
 import com.hbm.inventory.material.Mats;
@@ -40,9 +41,11 @@ public class ConstructionHandler extends NEIUniversalHandler {
 			return recipes ? bufferedRecipes : bufferedTools;
 		}
 
-		ItemStack[] lithograph = com.hbm.blocks.machine.MachineLithograph.parts();
-		bufferedRecipes.put(lithograph, new ItemStack(ModBlocks.machine_lithograph));
-		bufferedTools.put(lithograph, new ItemStack(ModBlocks.struct_lithograph_core));
+		if(ElectronicsConfig.photolithography) {
+			ItemStack[] lithograph = com.hbm.blocks.machine.MachineLithograph.parts();
+			bufferedRecipes.put(lithograph, new ItemStack(ModBlocks.machine_lithograph));
+			bufferedTools.put(lithograph, new ItemStack(ModBlocks.struct_lithograph_core));
+		}
 
 		/* WATZ */
 		ItemStack[] watz = new ItemStack[] {

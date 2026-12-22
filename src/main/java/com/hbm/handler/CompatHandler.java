@@ -1,5 +1,6 @@
 package com.hbm.handler;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.items.machine.ItemRTTYCard;
 import com.hbm.items.ModItems;
@@ -249,7 +250,7 @@ public class CompatHandler {
 
             // Recipes must be initialized here, since if they were initialized in `CraftingManager` then the disk item would not be created yet.
             addShapelessAuto(disks.get("PWRangler").item, "oc:floppy", new ItemStack(ModBlocks.pwr_casing));
-            if(disks.get("MEArchiver").item != null) addShapelessAuto(disks.get("MEArchiver").item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.items.machine.ItemCircuit.EnumCircuitType.CHIP_LOGIC.ordinal()));
+            if(ElectronicsConfig.meDataBridge && disks.get("MEArchiver").item != null) addShapelessAuto(disks.get("MEArchiver").item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.inventory.recipes.LithographyRecipes.bridgeChip().ordinal()));
 
             logger.info("OpenComputers disk recipe added for PWRangler.");
         } else {
@@ -261,8 +262,10 @@ public class CompatHandler {
             RecipeSorter.register("hbm:navigationUpgrade", RecipeNavigationUpgrade.class, Category.SHAPELESS, "after:forge:shapelessore");
             GameRegistry.addRecipe(new RecipeNavigationUpgrade());
             // electronics rework: perfect OC parts + 2 tantalum capacitors -> overclocked
-            RecipeSorter.register("hbm:ocOverclock", com.hbm.handler.oc.RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
-            GameRegistry.addRecipe(new com.hbm.handler.oc.RecipeOverclock());
+            if(ElectronicsConfig.ocOverclocking) {
+                RecipeSorter.register("hbm:ocOverclock", com.hbm.handler.oc.RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
+                GameRegistry.addRecipe(new com.hbm.handler.oc.RecipeOverclock());
+            }
             logger.info("Registered OC navigation upgrade map swap recipe.");
         } catch(Throwable t) {
             logger.error("Failed to register OC navigation upgrade recipe", t);

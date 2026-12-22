@@ -2,6 +2,7 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
 import com.hbm.lib.RefStrings;
@@ -43,6 +44,7 @@ public class ItemLithoCrystal extends Item {
 	@SideOnly(Side.CLIENT)
 	public void getSubItems(Item item, CreativeTabs tab, List list) {
 		for(CrystalKind kind : CrystalKind.values()) {
+			if(kind.isCursed() && !ElectronicsConfig.cursedChips) continue;
 			for(ChipQuality q : LithographyRecipes.finalQualities(kind)) {
 				list.add(new ItemStack(item, 1, LithographyRecipes.encodeCrystal(kind, q)));
 			}

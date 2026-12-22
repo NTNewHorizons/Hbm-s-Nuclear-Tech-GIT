@@ -2,6 +2,7 @@ package com.hbm.main;
 
 import java.awt.Color;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockAshes;
@@ -839,11 +840,11 @@ public class ModEventHandlerClient {
 		}
 
 		// electronics rework: quality and overclock of OpenComputers parts
-		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(com.hbm.util.ChipQuality.NBT_KEY) && com.hbm.handler.oc.OCQuality.isOC(stack)) {
+		if(ElectronicsConfig.ocChipQuality && stack.hasTagCompound() && stack.getTagCompound().hasKey(com.hbm.util.ChipQuality.NBT_KEY) && com.hbm.handler.oc.OCQuality.isOC(stack)) {
 			com.hbm.util.ChipQuality q = com.hbm.util.ChipQuality.of(stack);
 			list.add(q.color + I18nUtil.resolveKey(q.getUnlocalized()) + EnumChatFormatting.GRAY + " (" + Math.round(com.hbm.handler.oc.OCQuality.factor(stack) * 100) + "%)");
-			if(com.hbm.util.ChipQuality.isOverclocked(stack)) list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("lithography.overclocked"));
-			if(q == com.hbm.util.ChipQuality.CURSED) list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("lithography.cursedHint"));
+			if(com.hbm.handler.oc.OCQuality.isOverclocked(stack)) list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("lithography.overclocked"));
+			if(com.hbm.handler.oc.OCQuality.isCursed(stack)) list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("lithography.cursedHint"));
 			else if(com.hbm.handler.oc.OCQuality.canOverclock(stack)) list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("lithography.overclockHint"));
 		}
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_LORE_KEY)) {

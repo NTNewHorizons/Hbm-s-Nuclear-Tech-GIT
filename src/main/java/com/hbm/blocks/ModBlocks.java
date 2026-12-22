@@ -1,5 +1,6 @@
 package com.hbm.blocks;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.BlockEnums.*;
 import com.hbm.blocks.bomb.*;
 import com.hbm.blocks.fluid.*;
@@ -2124,8 +2125,8 @@ public class ModBlocks {
 		machine_gascent = new MachineGasCent(Material.iron).setBlockName("machine_gascent").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel");
 		machine_fel = new MachineFEL(Material.iron).setBlockName("machine_fel").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel");
 		machine_silex = new MachineSILEX(Material.iron).setBlockName("machine_silex").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel");
-		machine_me_bridge = new BlockMEBridge().setBlockName("machine_me_bridge").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab);
-		struct_lithograph_core = new MachineLithograph.Core().setBlockName("struct_lithograph_core").setHardness(5F).setResistance(10F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":struct_icf_core");
+		machine_me_bridge = new BlockMEBridge().setBlockName("machine_me_bridge").setHardness(5.0F).setResistance(10.0F).setCreativeTab(ElectronicsConfig.meDataBridge ? MainRegistry.machineTab : null);
+		struct_lithograph_core = new MachineLithograph.Core().setBlockName("struct_lithograph_core").setHardness(5F).setResistance(10F).setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.machineTab : null).setBlockTextureName(RefStrings.MODID + ":struct_icf_core");
 		machine_lithograph = new MachineLithograph(Material.iron).setBlockName("machine_lithograph").setHardness(5.0F).setResistance(10.0F).setBlockTextureName(RefStrings.MODID + ":block_steel");
 		machine_rotary_furnace = new MachineRotaryFurnace(Material.iron).setBlockName("machine_rotary_furnace").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":brick_fire");
 		machine_crystallizer = new MachineCrystallizer(Material.iron).setBlockName("machine_crystallizer").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":machine_crystallizer");

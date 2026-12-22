@@ -822,6 +822,7 @@ public class MainRegistry {
 		StructureConfig.loadFromConfig(config);
 		SpaceConfig.loadFromConfig(config);
 		TinkersConfig.loadFromConfig(config);
+		ElectronicsConfig.loadFromConfig(config);
 
 		config.save();
 

@@ -52,6 +52,10 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 		bindTexture(ResourceManager.lithograph_tex);
 		ResourceManager.lithograph.renderPart("Frame");
 
+		float fan = machine == null ? 0 : machine.prevAnim + (machine.anim - machine.prevAnim) * interp;
+		renderFan("FanFront", 4.5, fan);
+		renderFan("FanBack", -4.5, fan);
+
 		// The carriage runs along the bed. The wafer scans across its cross slide.
 		GL11.glPushMatrix();
 		double phase = time * Math.PI / 60;
@@ -95,6 +99,15 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 		ResourceManager.lithograph.renderPart("Glass");
 		renderTerminal(machine, ticks, running);
 		GL11.glPopAttrib();
+	}
+
+	private static void renderFan(String part, double z, float anim) {
+		GL11.glPushMatrix();
+		GL11.glTranslated(0.625, 0, z);
+		GL11.glRotated(-anim * 45 % 360D, 0, 1, 0);
+		GL11.glTranslated(-0.625, 0, -z);
+		ResourceManager.lithograph.renderPart(part);
+		GL11.glPopMatrix();
 	}
 
 	private void renderTerminal(TileEntityMachineLithograph machine, long ticks, boolean running) {

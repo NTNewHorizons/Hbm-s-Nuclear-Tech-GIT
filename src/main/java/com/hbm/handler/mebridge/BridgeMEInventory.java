@@ -1,5 +1,6 @@
 package com.hbm.handler.mebridge;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.tileentity.machine.TileEntityMEBridge;
 
 import appeng.api.AEApi;
@@ -27,7 +28,7 @@ public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 
 	@Override
 	public IAEItemStack injectItems(IAEItemStack input, Actionable mode, BaseActionSource src) {
-		if(input == null || bridge.getWorldObj() == null) return input;
+		if(input == null || bridge.getWorldObj() == null || !ElectronicsConfig.meDataBridge) return input;
 		ItemStack stack = input.getItemStack();
 		BridgeStorage storage = bridge.getStorage();
 		long voidedBefore = storage.voided;
@@ -76,7 +77,7 @@ public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 	@Override public StorageChannel getChannel() { return StorageChannel.ITEMS; }
 	@Override public AccessRestriction getAccess() { return AccessRestriction.READ_WRITE; }
 	@Override public boolean isPrioritized(IAEItemStack input) { return input != null && bridge.getStorage().getType(MatterBlocks.typeId(input.getItemStack())) != null; }
-	@Override public boolean canAccept(IAEItemStack input) { return input != null && bridge.getWorldObj() != null && bridge.getStorage().canAccept(input.getItemStack()); }
+	@Override public boolean canAccept(IAEItemStack input) { return ElectronicsConfig.meDataBridge && input != null && bridge.getWorldObj() != null && bridge.getStorage().canAccept(input.getItemStack()); }
 	@Override public int getPriority() { return bridge.getBridgePriority(); }
 	@Override public int getSlot() { return 0; }
 	@Override public boolean validForPass(int pass) { return true; }

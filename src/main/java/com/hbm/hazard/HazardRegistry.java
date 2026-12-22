@@ -1,5 +1,6 @@
 package com.hbm.hazard;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.hazard.modifier.HazardModifierCustomFuel;
 import static com.hbm.blocks.ModBlocks.*;
 import static com.hbm.items.ModItems.*;
@@ -605,7 +606,7 @@ public class HazardRegistry {
 
 		if(!(GeneralConfig.enableLBSM && GeneralConfig.enableLBSMSafeCrates))	HazardSystem.trafos.add(new HazardTransformerRadiationContainer());
 		if(!(GeneralConfig.enableLBSM && GeneralConfig.enableLBSMSafeMEDrives))	HazardSystem.trafos.add(new HazardTransformerRadiationME());
-		HazardSystem.trafos.add(new com.hbm.hazard.transformer.HazardTransformerCursed()); // electronics rework: cursed chips
+		if(ElectronicsConfig.cursedChips)	HazardSystem.trafos.add(new com.hbm.hazard.transformer.HazardTransformerCursed()); // electronics rework: cursed chips
 	}
 
 	private static HazardData makeData() { return new HazardData(); }

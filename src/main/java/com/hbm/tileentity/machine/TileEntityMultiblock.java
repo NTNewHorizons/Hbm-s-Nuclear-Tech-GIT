@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 
 import cpw.mods.fml.relauncher.Side;
@@ -17,7 +18,7 @@ public class TileEntityMultiblock extends TileEntity {
 		if(!worldObj.isRemote) {
 			
 			if(getBlockType() == ModBlocks.struct_lithograph_core) {
-				if(worldObj.getTotalWorldTime() % 10 == 0)
+				if(ElectronicsConfig.photolithography && worldObj.getTotalWorldTime() % 10 == 0)
 					((com.hbm.blocks.machine.MachineLithograph) ModBlocks.machine_lithograph).assemble(worldObj, xCoord, yCoord, zCoord);
 				return;
 			}

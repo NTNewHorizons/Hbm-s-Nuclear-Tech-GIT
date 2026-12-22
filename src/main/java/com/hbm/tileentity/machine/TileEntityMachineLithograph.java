@@ -129,6 +129,10 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	private int failure;
 	private int failureTimer;
 
+	/** Fan rotation, client only */
+	public int anim;
+	public int prevAnim;
+
 	public static final int STATUS_IDLE = 0;
 	public static final int STATUS_RUNNING = 1;
 	public static final int STATUS_NO_BEAM = 2;
@@ -224,7 +228,11 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public void updateEntity() {
 
 		updateLadder();
-		if(worldObj.isRemote) return;
+		if(worldObj.isRemote) {
+			this.prevAnim = this.anim;
+			if(this.status == STATUS_RUNNING) this.anim++;
+			return;
+		}
 
 		if(moduleFluidPorts == null) moduleFluidPorts = new ModulePortManFluidAdaptive(this).setInputTanks(coolantIn).setOutputTanks(coolantOut);
 		if(modulePowerPorts == null) modulePowerPorts = new ModulePortManPower(this).onlyInput();

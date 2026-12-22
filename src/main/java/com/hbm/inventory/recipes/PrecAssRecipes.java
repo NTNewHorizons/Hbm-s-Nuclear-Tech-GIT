@@ -2,6 +2,7 @@ package com.hbm.inventory.recipes;
 
 import static com.hbm.inventory.OreDictManager.*;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.config.GeneralConfig;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.OreDictManager.DictFrame;
@@ -37,17 +38,22 @@ public class PrecAssRecipes extends GenericRecipes<GenericRecipe> {
 	@Override public String getFileName() { return "hbmPrecisionAssembly.json"; }
 	@Override public GenericRecipe instantiateRecipe(String name) { return new GenericRecipe(name); }
 
+	/** Only perfect chips with photolithography, any chip without */
+	private static ComparableStack quantumChips(int amount) {
+		return ElectronicsConfig.photolithography ? ChipQuality.perfectInput(EnumCircuitType.CHIP_QUANTUM, amount) : new ComparableStack(ModItems.circuit, amount, EnumCircuitType.CHIP_QUANTUM);
+	}
+
 	@Override
 	public void registerDefaults() {
 
 		LithographyRecipes.registerPrecAss(this);
 		
 		registerPair(new GenericRecipe("precass.crystalcircuit").setup(600, 20_000L)
-				.inputItems(ChipQuality.perfectInput(EnumCircuitType.CHIP_QUANTUM, 4), // perfect chips only
+				.inputItems(quantumChips(4),
 						new ComparableStack(ModItems.ingot_cft, 4),
 						new ComparableStack(ModItems.circuit, 16, EnumCircuitType.PCB),
 						new OreDictStack(GOLD.wireFine(), 32))
-				.inputItemsEx(ChipQuality.perfectInput(EnumCircuitType.CHIP_QUANTUM, 8),
+				.inputItemsEx(quantumChips(8),
 						new ComparableStack(ModItems.circuit, 16, EnumCircuitType.CAPACITOR_TANTALIUM),
 						new ComparableStack(ModItems.ingot_cft, 4),
 						new ComparableStack(ModItems.circuit, 16, EnumCircuitType.PCB),
@@ -79,7 +85,24 @@ public class PrecAssRecipes extends GenericRecipes<GenericRecipe> {
 							new OreDictStack(GOLD.wireFine(), 4)).setPools(POOL_PREFIX_528 + "chip"),
 					DictFrame.fromOne(ModItems.circuit, EnumCircuitType.CHIP), 90, GeneralConfig.enableExpensiveMode ? 50 : 90);
 			
-			// precass.chip_bismoid / precass.chip_quantum: replaced by photolithography (LithographyRecipes)
+			if(!ElectronicsConfig.photolithography) {
+				registerPair(new GenericRecipe("precass.chip_bismoid").setup(200, 1_000L)
+						.inputItems(new ComparableStack(ModItems.circuit, 4, EnumCircuitType.SILICON),
+								new ComparableStack(ModItems.plate_polymer, 8),
+								new OreDictStack(ANY_BISMOID.nugget(), 2),
+								new OreDictStack(GOLD.wireFine(), 4))
+						.inputFluids(new FluidStack(Fluids.PERFLUOROMETHYL, 500)).setPools(POOL_PREFIX_528 + "chip_bismoid"),
+						DictFrame.fromOne(ModItems.circuit, EnumCircuitType.CHIP_BISMOID), 75, GeneralConfig.enableExpensiveMode ? 50 : 75);
+
+				registerPair(new GenericRecipe("precass.chip_quantum").setup(300, 20_000L)
+						.inputItems(new ComparableStack(ModItems.circuit, 8, EnumCircuitType.SILICON),
+								new OreDictStack(BSCCO.wireDense(), 2),
+								new OreDictStack(ANY_HARDPLASTIC.ingot(), 4),
+								new ComparableStack(ModItems.pellet_charged, 4),
+								new OreDictStack(GOLD.wireFine(), 8))
+						.inputFluids(new FluidStack(Fluids.HELIUM4, 250)).setPools(POOL_PREFIX_528 + "chip_quantum"),
+						DictFrame.fromOne(ModItems.circuit, EnumCircuitType.CHIP_QUANTUM), 90, GeneralConfig.enableExpensiveMode ? 50 : 75);
+			}
 
 			registerPair(new GenericRecipe("precass.atomic_clock").setup(200, 2_000L)
 					.inputItems(new ComparableStack(ModItems.circuit, 8, EnumCircuitType.CHIP),

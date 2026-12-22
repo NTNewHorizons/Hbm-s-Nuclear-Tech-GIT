@@ -2,6 +2,7 @@ package com.hbm.items;
 
 import java.util.HashSet;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.VersatileConfig;
 import com.hbm.handler.BucketHandler;
@@ -3044,10 +3045,10 @@ public class ModItems {
 		entanglement_kit = new ItemCustomLore().setUnlocalizedName("entanglement_kit").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":entanglement_kit");
 
 		circuit = new ItemCircuit().setUnlocalizedName("circuit").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":circuit");
-		circuit_damaged = new ItemCircuitDamaged().setUnlocalizedName("circuit_damaged").setCreativeTab(MainRegistry.partsTab);
-		litho_wafer = new ItemLithoWafer().setUnlocalizedName("litho_wafer").setCreativeTab(MainRegistry.partsTab);
-		litho_crystal = new ItemLithoCrystal().setUnlocalizedName("litho_crystal").setCreativeTab(MainRegistry.partsTab);
-		photomask = new ItemPhotomask().setUnlocalizedName("photomask").setCreativeTab(MainRegistry.controlTab);
+		circuit_damaged = new ItemCircuitDamaged().setUnlocalizedName("circuit_damaged").setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.partsTab : null);
+		litho_wafer = new ItemLithoWafer().setUnlocalizedName("litho_wafer").setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.partsTab : null);
+		litho_crystal = new ItemLithoCrystal().setUnlocalizedName("litho_crystal").setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.partsTab : null);
+		photomask = new ItemPhotomask().setUnlocalizedName("photomask").setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.controlTab : null);
 		drive = new ItemDrive().setUnlocalizedName("drive").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":drive");
 		crt_display = new Item().setUnlocalizedName("crt_display").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":crt_display");
 		circuit_star_piece = (ItemEnumMulti) new ItemEnumMulti(ScrapType.class, true, true).setUnlocalizedName("circuit_star_piece").setCreativeTab(null);
