@@ -28,9 +28,19 @@ public class HbmLateMixinLoader implements ILateMixinLoader {
 			mixins.add("oc.MixinOCDriverGraphicsCard");
 			mixins.add("oc.MixinOCMachine");
 			mixins.add("oc.MixinOCDriverAPU");
+			mixins.add("oc.MixinOCItemUtils");
+			mixins.add("oc.MixinOCExtendedRecipe");
+			if(loadedMods.contains("ProjRed|Expansion")) {
+				mixins.add("projectred.MixinPRAutoCrafter");
+				mixins.add("projectred.MixinPRProjectBench");
+				mixins.add("projectred.MixinPRProjectSlot");
+			}
 		}
-		// electronics rework: molecular assemblers follow the OC chip quality rule too
-		if(loadedMods.contains("appliedenergistics2")) mixins.add("ae2.MixinAE2PatternHelper");
+		// electronics rework: molecular assemblers and terminals follow the OC chip quality rule too
+		if(loadedMods.contains("appliedenergistics2")) {
+			mixins.add("ae2.MixinAE2PatternHelper");
+			mixins.add("ae2.MixinAE2Platform");
+		}
 		if(loadedMods.contains("TConstruct")) {
 			mixins.add("MixinToolCore");
 			mixins.add("MixinDynamicToolPart");

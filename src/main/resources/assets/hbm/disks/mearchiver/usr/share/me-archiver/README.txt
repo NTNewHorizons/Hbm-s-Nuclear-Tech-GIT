@@ -27,6 +27,7 @@ HOW IT GOES
                                                     (false: no longer needed, delete it)
   items go out  -> {type="free", id=...}             the block is no longer needed, delete it, then
                                                     bridge.freed(id)
+                                                    (comes after the next world save, usually within a minute)
   now and then  -> {type="verify", id=...}           read the block back and bridge.supply(id, data)
 
   A check must be answered within 3 seconds. If it gets no answer in time or a wrong one, that item type is
@@ -34,13 +35,14 @@ HOW IT GOES
   blocks may wait for their ack; blocks not confirmed within 30 seconds freeze their type too. New items are only
   taken, and items only come out, while an archiver runs (calls pull() at least every 10 seconds).
 
-  A bug in your program never deletes items. A player at the bridge can write off types whose data is gone for
-  good: sneak + right click with an empty hand, twice. A plain right click shows what the bridge is doing.
+  A bug in your program never deletes items. A player at the bridge can write off the items of lost blocks: sneak +
+  right click with an empty hand, twice. The bridge then asks for every other block of that type, which stays frozen
+  until all of them came back. A plain right click shows what the bridge is doing.
 
 API (component ntm_me_bridge)
   pull()                    next request (see above) or nil. A computer that calls pull() also gets the
                             signal me_request(type, id) whenever there is new work: no need to poll.
-  ack(id)                   the block of a store request is on a drive: true, or false if it is no longer needed
+  ack(id)                   the block of a store request you got from pull() is on a drive: true, or false if it is no longer needed
   freed(id)                 the block of a free request is deleted
   supply(id, data)          hands a block back (answer to verify): true, or false if it is wrong
   getId()                   the bridge's id: stays the same when it is moved, a good folder name
@@ -48,6 +50,7 @@ API (component ntm_me_bridge)
                             and the total number of types
   getStats()                types, items, blocks, pendingBlocks, frozenTypes, verified, failedChecks, ...
   setRule(id, {max=, void=}) keep at most max items of a type, void the rest if void is true
+                            (up to 1024 rules)
   getRules(), priority([n])
                             setRule and priority(n) only work after a player with build rights on the ME network
                             used a screwdriver on the bridge (again to lock it), else nil and the reason

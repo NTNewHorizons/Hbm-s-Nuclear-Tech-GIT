@@ -83,7 +83,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	/** Output slots by result: SLOT_OUT takes intermediate layers and imprecise wafers */
 	public static final int SLOT_OUT_PERFECT = 11;
 	public static final int SLOT_OUT_DAMAGED = 12;
-	/** Wafers ruined by a beam or coolant loss */
+	/** Wafers ruined by a beam loss */
 	public static final int SLOT_OUT_SCRAP = 13;
 
 	public static final int MATURITY_CAP = 32;
@@ -125,8 +125,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	/** Layer the wafer in the machine is at (exposures done) and how many it needs, -1 if no wafer */
 	public int waferLayer = -1;
 	public int waferLayers;
-	/** Last ruined exposure (STATUS_BEAM_LOST / STATUS_OVERHEATED) and how much longer it is shown */
-	private int failure;
+	/** How much longer a ruined exposure is shown */
 	private int failureTimer;
 
 	/** Fan rotation, client only */
@@ -141,7 +140,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public static final int STATUS_NO_POWER = 6;
 	public static final int STATUS_OUTPUT_FULL = 7;
 	public static final int STATUS_BEAM_LOST = 8;
-	public static final int STATUS_OVERHEATED = 10;
 	public static final int STATUS_NO_RECIPE = 11;
 	public static final int STATUS_COOLANT_OUT_FULL = 12;
 
@@ -297,16 +295,15 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 				if(module.progress >= 1D) {
 					finishExposure(exposure, layers, finalLayer);
 				}
-			} else if(module.progress > 0D && beamGrace <= 0 && (this.status == STATUS_NO_BEAM || this.status == STATUS_WRONG_BEAM || this.status == STATUS_NO_COOLANT)) {
-				// the beam went away or the coolant ran out in the middle of an exposure: the batch is scrapped
-				this.failure = this.status == STATUS_NO_COOLANT ? STATUS_OVERHEATED : STATUS_BEAM_LOST;
+			} else if(module.progress > 0D && beamGrace <= 0 && (this.status == STATUS_NO_BEAM || this.status == STATUS_WRONG_BEAM)) {
+				// the beam went away in the middle of an exposure: the wafer is scrapped
 				this.failureTimer = FAILURE_DISPLAY;
 				scrap(kind);
 			}
 		}
 
 		// a ruined exposure stays on the screen for a while instead of one tick
-		if(this.failureTimer > 0 && this.status != STATUS_RUNNING) this.status = this.failure;
+		if(this.failureTimer > 0 && this.status != STATUS_RUNNING) this.status = STATUS_BEAM_LOST;
 
 		this.networkPackNT(50);
 	}
@@ -401,7 +398,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	}
 
 	/**
-	 * Beam or coolant loss: the wafer becomes scrap that can only be stripped or recycled. It never counts as a finished
+	 * Beam loss: the wafer becomes scrap that can only be stripped or recycled. It never counts as a finished
 	 * wafer (no dicing, no downgrade): ruining an exposure on purpose is no shortcut.
 	 */
 	protected void scrap(CrystalKind kind) {

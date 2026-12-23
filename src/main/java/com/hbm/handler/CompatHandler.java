@@ -250,7 +250,7 @@ public class CompatHandler {
 
             // Recipes must be initialized here, since if they were initialized in `CraftingManager` then the disk item would not be created yet.
             addShapelessAuto(disks.get("PWRangler").item, "oc:floppy", new ItemStack(ModBlocks.pwr_casing));
-            if(ElectronicsConfig.meDataBridge && disks.get("MEArchiver").item != null) addShapelessAuto(disks.get("MEArchiver").item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.inventory.recipes.LithographyRecipes.bridgeChip().ordinal()));
+            if(ElectronicsConfig.meDataBridge && Loader.isModLoaded("appliedenergistics2") && disks.get("MEArchiver").item != null) addShapelessAuto(disks.get("MEArchiver").item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.inventory.recipes.LithographyRecipes.bridgeChip().ordinal()));
 
             logger.info("OpenComputers disk recipe added for PWRangler.");
         } else {

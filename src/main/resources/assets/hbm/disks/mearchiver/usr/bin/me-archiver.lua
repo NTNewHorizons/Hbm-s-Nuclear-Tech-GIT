@@ -19,7 +19,7 @@ end
 local bridge = component.ntm_me_bridge
 local args = shell.parse(...)
 -- one folder per bridge: its id stays the same when the bridge is moved
-local dir = args[1] or filesystem.concat("/home/me-archive", bridge.getId())
+local dir = args[1] and shell.resolve(args[1]) or filesystem.concat("/home/me-archive", bridge.getId())
 if not filesystem.isDirectory(dir) and bridge.getStats().blocks > 0 then
   io.stderr:write("The bridge has stored blocks, but there is no archive in " .. dir .. ".\n")
   io.stderr:write("Put its drive back in. If the data is gone for good, create the directory and start again.\n")

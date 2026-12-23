@@ -5,7 +5,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 /**
- * A block the FEL beam passes through and feeds, like the lithograph. The FEL looks up the receiving tile
+ * A block that takes in the FEL beam (the beam ends there), like the lithograph. The FEL looks up the receiving tile
  * (usually the multiblock core) and hands it the current wavelength every tick the beam hits the block.
  * The tile should implement {@link api.hbm.tile.IFELReceiver}.
  */

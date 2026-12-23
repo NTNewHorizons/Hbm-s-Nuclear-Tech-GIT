@@ -65,8 +65,8 @@ public abstract class MixinAE2PatternHelper {
 	@Inject(method = "getOutput(Lnet/minecraft/inventory/InventoryCrafting;Lnet/minecraft/world/World;)Lnet/minecraft/item/ItemStack;", at = @At("RETURN"), cancellable = true, require = 0)
 	private void ntnh$checkSubstitution(InventoryCrafting inv, World w, CallbackInfoReturnable<ItemStack> cir) {
 		ItemStack promised = cir.getReturnValue();
-		if(promised == null || !OCQuality.isOC(promised)) return;
-		// what the items really in the assembler make: no quality change through substitution, no damaged tier 3 parts
+		if(promised == null) return;
+		// what the items really in the assembler make: no quality change through substitution, no damaged parts where they do not fit
 		ItemStack real = OCQuality.adjustCraftingResult(promised, inv);
 		if(real == null || !ItemStack.areItemStackTagsEqual(real, promised)) cir.setReturnValue(null);
 	}

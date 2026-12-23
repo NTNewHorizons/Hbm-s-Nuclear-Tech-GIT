@@ -283,13 +283,19 @@ public class LithographyRecipes {
 		return ItemLithoWafer.getPhase(meta) == ItemLithoWafer.PHASE_CLEAN && ItemLithoWafer.getLayers(meta) == kind.getLayers() && isFinal(kind, ItemLithoWafer.getQuality(meta));
 	}
 
-	/** {layers, phase} of every damaged wafer state: finished (clean or exposed) and scrap at any layer (exposed) */
-	private static List<int[]> damagedStates(CrystalKind kind) {
-		List<int[]> list = new ArrayList<>();
+	/** {layers, phase} of every damaged wafer state: finished (clean or exposed) and scrap (exposed, no layers) */
+	private static int[][] damagedStates(CrystalKind kind) {
 		int layers = kind.getLayers();
-		list.add(new int[] {layers, ItemLithoWafer.PHASE_CLEAN});
-		for(int l = 0; l <= layers; l++) list.add(new int[] {l, ItemLithoWafer.PHASE_EXPOSED});
-		return list;
+		return new int[][] {{layers, ItemLithoWafer.PHASE_CLEAN}, {layers, ItemLithoWafer.PHASE_EXPOSED}, {0, ItemLithoWafer.PHASE_EXPOSED}};
+	}
+
+	/** Nuggets of what a wafer, crystal or chip is made of */
+	private static ItemStack substrate(boolean gaas, int amount) {
+		return new ItemStack(gaas ? ModItems.nugget_gaas : ModItems.nugget_silicon, amount);
+	}
+
+	private static boolean isGaAs(EnumCircuitType chip) {
+		return chip == EnumCircuitType.GASCHIP || chip == EnumCircuitType.HFCHIP || chip == EnumCircuitType.MOLYCHIP;
 	}
 
 	public static ChipQuality[] finalQualities(CrystalKind kind) {
@@ -414,29 +420,29 @@ public class LithographyRecipes {
 		if(!ElectronicsConfig.photolithography) return;
 		for(CrystalKind kind : CrystalKind.values()) {
 			for(int[] state : damagedStates(kind)) {
-				ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, state[0], state[1], ChipQuality.DAMAGED)), new ItemStack(ModItems.nugget_silicon, 4));
+				ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, state[0], state[1], ChipQuality.DAMAGED)), substrate(kind == CrystalKind.GAAS, 4));
 			}
-			ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), new ItemStack(ModItems.nugget_silicon, 1));
+			ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), substrate(kind == CrystalKind.GAAS, 1));
 		}
 		for(EnumCircuitType type : EnumCircuitType.values()) {
-			if(ChipQuality.isChip(type.ordinal())) ShredderRecipes.setRecipe(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), new ItemStack(ModItems.nugget_silicon, 1));
+			if(ChipQuality.isChip(type.ordinal())) ShredderRecipes.setRecipe(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), substrate(isGaAs(type), 1));
 		}
 	}
 
 	/*
 	 * Centrifuge: full recycling of damaged crystals and chips. It only gives back what went in: a bare crystal is
-	 * silicon (the dopant of a whole wafer is spread over its crystals, too little to recover), a packaged chip also
+	 * silicon or gallium arsenide (the dopant of a whole wafer is spread over its crystals, too little to recover), a packaged chip also
 	 * returns the gold of its bond wires and the polymer of its case.
 	 */
 	public static void registerCentrifuge() {
 		if(!ElectronicsConfig.photolithography) return;
 		for(CrystalKind kind : CrystalKind.values()) {
-			CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), new ItemStack[] {new ItemStack(ModItems.nugget_silicon, 2)});
+			CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), new ItemStack[] {substrate(kind == CrystalKind.GAAS, 1)});
 		}
 		for(EnumCircuitType type : EnumCircuitType.values()) {
 			if(!ChipQuality.isChip(type.ordinal()) || type == EnumCircuitType.CHIP) continue;
 			CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), new ItemStack[] {
-					new ItemStack(ModItems.nugget_silicon, 2), new ItemStack(net.minecraft.init.Items.gold_nugget, 1), new ItemStack(ModItems.powder_polymer, 1)});
+					substrate(isGaAs(type), 1), new ItemStack(net.minecraft.init.Items.gold_nugget, 1), new ItemStack(ModItems.powder_polymer, 1)});
 		}
 	}
 

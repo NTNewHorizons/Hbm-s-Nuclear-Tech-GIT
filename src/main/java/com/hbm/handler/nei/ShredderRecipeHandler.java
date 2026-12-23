@@ -101,7 +101,6 @@ public class ShredderRecipeHandler extends TemplateRecipeHandler implements ICom
 		if((outputId.equals("shredding")) && getClass() == ShredderRecipeHandler.class) {
 			Map<Object, Object> recipes = ShredderRecipes.getShredderRecipes();
 			for(Map.Entry<Object, Object> recipe : recipes.entrySet()) {
-			if(isSecret(recipe)) continue;
 				if(isSecret(recipe)) continue;
 				this.arecipes.add(new SmeltingSet(((ComparableStack) recipe.getKey()).toStack(), (ItemStack) recipe.getValue()));
 			}

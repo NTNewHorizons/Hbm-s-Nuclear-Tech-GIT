@@ -36,25 +36,20 @@ public class OCQuality {
 	}
 
 	/**
-	 * Tier of the OC parts that are made from chips, by their OC item name (li.cil.oc.api.Items). Parts that are not
-	 * listed (new ones from an OC update, cables, tools, ...) are neutral: they carry no quality and accept anything.
-	 * Servers and APUs count as tier 3, RAM goes 1, 2, 2, 2, 3, 3 (ram2-4 are tier 1.5-2.5).
+	 * Tier of the OC parts whose quality does something, and of the chips they are made from, by their OC item name
+	 * (li.cil.oc.api.Items). Everything else (cases, screens, cards, upgrades, ...) is neutral: it carries no quality,
+	 * and it takes no damaged parts, because the disassembler would give them back as good ones.
+	 * RAM goes 1, 2, 2, 2, 3, 3 (ram2-4 are tier 1.5-2.5).
 	 */
 	private static final Map<String, Integer> TIERS = new HashMap<>();
 
 	static {
-		for(int i = 1; i <= 3; i++) {
-			for(String part : new String[] {"chip", "cpu", "graphicsCard", "hdd", "componentBus", "dataCard", "case", "screen"}) TIERS.put(part + i, i);
-			TIERS.put("server" + i, 3);
-		}
-		for(int i = 1; i <= 2; i++) {
-			for(String part : new String[] {"redstoneCard", "wlanCard", "microcontrollerCase", "droneCase", "tabletCase"}) TIERS.put(part + i, i);
-		}
+		for(int i = 1; i <= 3; i++) for(String part : new String[] {"chip", "cpu", "graphicsCard", "hdd"}) TIERS.put(part + i, i);
 		for(int i = 1; i <= 6; i++) TIERS.put("ram" + i, i == 1 ? 1 : i <= 4 ? 2 : 3);
-		for(String part : new String[] {"apu1", "apu2", "apuCreative", "serverCreative", "terminalServer"}) TIERS.put(part, 3);
+		for(String part : new String[] {"apu1", "apu2", "apuCreative"}) TIERS.put(part, 3);
 	}
 
-	/** Tier of an OC part made from chips, -1 if it is not one */
+	/** Tier of an OC part that carries a quality, -1 if it is neutral or no OC part */
 	public static int tier(ItemStack stack) {
 		if(!isOC(stack)) return -1;
 		String name = name(stack);
@@ -70,15 +65,24 @@ public class OCQuality {
 		return tier(stack) >= 2;
 	}
 
-	/** Quality the soldered output should get, NONE if the output is not an OC part. */
-	public static ChipQuality forOutput(ItemStack output, ItemStack... ingredients) {
-		if(!ElectronicsConfig.ocChipQuality || !isOC(output)) return ChipQuality.NONE;
-		return worst(ingredients);
+	/** An OC part made from damaged chips */
+	public static boolean isDamagedPart(ItemStack stack) {
+		return ElectronicsConfig.ocChipQuality && stack != null && stack.hasTagCompound() && ChipQuality.of(stack) == ChipQuality.DAMAGED && isOC(stack);
 	}
 
-	/** Damaged chips only fit tier 1-2 parts, cursed (digamma) chips fit any OC part. */
-	public static boolean allows(ItemStack output, ChipQuality quality) {
-		return quality != ChipQuality.DAMAGED || tier(output) < 3;
+	/**
+	 * Quality of what is made from the ingredients, NONE if it is neutral. Null if it does not take damaged ones: they
+	 * only fit tier 1-2 parts that carry a quality. Cursed (digamma) chips fit any OC part.
+	 */
+	public static ChipQuality forOutput(ItemStack output, ItemStack... ingredients) {
+		if(!ElectronicsConfig.ocChipQuality) return ChipQuality.NONE;
+		int tier = tier(output);
+		if(tier < 0) {
+			for(ItemStack stack : ingredients) if(isDamagedPart(stack)) return null;
+			return ChipQuality.NONE;
+		}
+		ChipQuality q = worst(ingredients);
+		return q == ChipQuality.DAMAGED && tier >= 3 ? null : q;
 	}
 
 	private static final RecipeOverclock OVERCLOCK = new RecipeOverclock();
@@ -90,14 +94,29 @@ public class OCQuality {
 	 * Returns the result itself when nothing changes.
 	 */
 	public static ItemStack adjustCraftingResult(ItemStack result, net.minecraft.inventory.InventoryCrafting inv) {
-		if(!ElectronicsConfig.ocChipQuality || result == null || inv == null || !isOC(result)) return result;
-		if(OVERCLOCK.getCraftingResult(inv) != null) return result;
+		if(!ElectronicsConfig.ocChipQuality || result == null || inv == null) return result;
 		ItemStack[] ingredients = new ItemStack[inv.getSizeInventory()];
 		for(int i = 0; i < ingredients.length; i++) ingredients[i] = inv.getStackInSlot(i);
-		ChipQuality q = worst(ingredients);
-		if(!allows(result, q)) return null;
+		ChipQuality q = forOutput(result, ingredients);
+		if(q == null) return null;
+		if(tier(result) < 0 || OVERCLOCK.getCraftingResult(inv) != null) return result;
 		ItemStack adjusted = ChipQuality.apply(result.copy(), q);
 		return ItemStack.areItemStackTagsEqual(adjusted, result) ? result : adjusted;
+	}
+
+	/**
+	 * Disassembling returns the parts of the recipe, which have no quality: they get the one of the disassembled part.
+	 * Tier 1 parts are neutral, they only get it from a tier 1 part and never a better one.
+	 */
+	public static void adjustDisassembled(ItemStack part, ItemStack[] ingredients) {
+		if(!ElectronicsConfig.ocChipQuality || ingredients == null) return;
+		int partTier = tier(part);
+		if(partTier < 0) return;
+		ChipQuality q = ChipQuality.of(part);
+		for(ItemStack stack : ingredients) {
+			int tier = tier(stack);
+			if(tier >= 2 || tier == 1 && partTier == 1 && q != ChipQuality.PERFECT) ChipQuality.apply(stack, q);
+		}
 	}
 
 	public static String name(ItemStack stack) {

@@ -2,6 +2,7 @@ package com.hbm.handler.mebridge;
 
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.tileentity.machine.TileEntityMEBridge;
+import com.hbm.util.InventoryUtil;
 
 import appeng.api.AEApi;
 import appeng.api.config.AccessRestriction;
@@ -71,6 +72,17 @@ public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 			stack.setStackSize(t.count);
 			out.add(stack);
 		}
+		return out;
+	}
+
+	/** AE2 asks for single types often (level emitters, storage monitors), its default builds the whole list each time */
+	@Override
+	public IAEItemStack getAvailableItem(IAEItemStack request, int iteration) {
+		ItemStack stack = request.getItemStack();
+		BridgeStorage.TypeEntry type = bridge.getStorage().getType(MatterBlocks.typeId(stack));
+		if(type == null || type.count <= 0 || !InventoryUtil.doesStackDataMatch(type.proto, stack)) return null;
+		IAEItemStack out = request.copy();
+		out.setStackSize(type.count);
 		return out;
 	}
 

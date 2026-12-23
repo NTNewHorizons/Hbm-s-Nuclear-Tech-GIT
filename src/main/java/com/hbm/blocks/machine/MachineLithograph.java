@@ -1,5 +1,7 @@
 package com.hbm.blocks.machine;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.tileentity.machine.TileEntityMultiblock;
@@ -105,13 +107,14 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		if(world.setBlock(x, y, z, this, offset + dir.ordinal(), 3)) fillSpace(world, x + dir.offsetX * o, y, z + dir.offsetZ * o, dir, -o);
 	}
 
-	@Override public int quantityDropped(java.util.Random random) { return 0; }
-
+	/** The core and all building materials, whatever breaks it. Once the core is gone the other blocks drop nothing. */
 	@Override
-	public void onBlockHarvested(World world, int x, int y, int z, int meta, EntityPlayer player) {
-		if(world.isRemote || player.capabilities.isCreativeMode || findCore(world, x, y, z) == null) return;
-		dropBlockAsItem(world, x, y, z, new ItemStack(ModBlocks.struct_lithograph_core));
-		for(ItemStack part : parts()) dropBlockAsItem(world, x, y, z, part);
+	public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int meta, int fortune) {
+		ArrayList<ItemStack> list = new ArrayList<>();
+		if(findCore(world, x, y, z) == null) return list;
+		list.add(new ItemStack(ModBlocks.struct_lithograph_core));
+		Collections.addAll(list, parts());
+		return list;
 	}
 
 	@Override
