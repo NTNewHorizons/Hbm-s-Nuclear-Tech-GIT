@@ -14,6 +14,7 @@ import com.hbm.module.ModuleBurnTime;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.i18n.I18nUtil;
 
 import cpw.mods.fml.relauncher.Side;
@@ -260,6 +261,38 @@ public class TileEntityFurnaceIron extends TileEntityMachineBase implements IGUI
 		if(type == UpgradeType.SPEED) {
 			info.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey(this.KEY_DELAY, "-" + (level * 50 / 3) + "%"));
 		}
+	}
+
+	protected PortDef[] cachedPorts;
+
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10);
+			ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
+			int fx = xCoord - dir.offsetX;
+			int fz = zCoord - dir.offsetZ;
+			int rx = xCoord + rot.offsetX;
+			int rz = zCoord + rot.offsetZ;
+			int frx = fx + rot.offsetX;
+			int frz = fz + rot.offsetZ;
+
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord, yCoord, zCoord, dir, rot.getOpposite(), ForgeDirection.DOWN),
+					PortDef.make(rx, yCoord, rz, dir, rot, ForgeDirection.DOWN),
+					PortDef.make(fx, yCoord, fz, dir.getOpposite(), rot.getOpposite(), ForgeDirection.DOWN),
+					PortDef.make(frx, yCoord, frz, dir.getOpposite(), rot, ForgeDirection.DOWN),
+					PortDef.make(xCoord, yCoord + 1, zCoord, dir, rot.getOpposite(), ForgeDirection.UP),
+					PortDef.make(rx, yCoord + 1, rz, dir, rot, ForgeDirection.UP),
+					PortDef.make(fx, yCoord + 1, fz, dir.getOpposite(), rot.getOpposite(), ForgeDirection.UP),
+					PortDef.make(frx, yCoord + 1, frz, dir.getOpposite(), rot, ForgeDirection.UP),
+			};
+		}
+		return cachedPorts;
+	}
+
+	@Override
+	public PortDef[] getItemOutputPorts() {
+		return getPorts();
 	}
 
 	@Override

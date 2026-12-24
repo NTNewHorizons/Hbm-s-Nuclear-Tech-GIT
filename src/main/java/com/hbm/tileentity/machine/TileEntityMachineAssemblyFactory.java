@@ -116,6 +116,12 @@ public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase impl
 	}
 
 	@Override
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		for(int k = 0; k < 4; k++) if(slot == 17 + k * 14) return true;
+		return false;
+	}
+
+	@Override
 	public boolean isItemValidForSlot(int slot, ItemStack stack) {
 		if(slot == 0) return true; // battery
 		for(int i = 0; i < 4; i++) if(slot == 4 + i * 14 && stack.getItem() == ModItems.blueprints) return true;

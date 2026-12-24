@@ -35,6 +35,10 @@ public abstract class TileEntityMachineBase extends TileEntityLoadedBase impleme
 		return TilePortShapes.around(xCoord, yCoord, zCoord);
 	}
 
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		return canExtractItem(slot, stack, side);
+	}
+
 	private String customName;
 
 	public TileEntityMachineBase(int slotCount) {

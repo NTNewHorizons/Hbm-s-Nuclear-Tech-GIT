@@ -244,6 +244,11 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 	}
 
 	@Override
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		return slot >= 7 && slot <= 9;
+	}
+
+	@Override
 	public int[] getAccessibleSlotsFromSide(int side) {
 		return new int[] {4, 5, 6, 7, 8, 9};
 	}

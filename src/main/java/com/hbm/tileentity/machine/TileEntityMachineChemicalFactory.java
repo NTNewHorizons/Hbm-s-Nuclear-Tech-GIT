@@ -149,6 +149,14 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase impl
 	}
 
 	@Override
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		return (slot >= 8 && slot <= 10)
+				|| (slot >= 15 && slot <= 17)
+				|| (slot >= 22 && slot <= 24)
+				|| (slot >= 29 && slot <= 31);
+	}
+
+	@Override
 	public boolean isItemValidForSlot(int slot, ItemStack stack) {
 		if(slot == 0) return true; // battery
 		for(int i = 0; i < 4; i++) if(slot == 4 + i * 7 && stack.getItem() == ModItems.blueprints) return true;

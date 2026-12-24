@@ -80,17 +80,22 @@ public abstract class GuiInfoContainer extends GuiContainer implements INEIGuiHa
 
 			lines.add(I18nUtil.resolveKey("upgrade.gui.title"));
 
+			HashMap<UpgradeType, Integer> validUpgrades = provider.getValidUpgrades();
+
 			for(UpgradeType type : UpgradeType.values()) {
 				if(provider.canProvideInfo(type, 0, false)) {
-					int maxLevel = provider.getValidUpgrades().get(type);
+					int maxLevel = validUpgrades.get(type);
 					switch(type) {
 					case SPEED: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.speed", maxLevel)); break;
 					case POWER: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.power", maxLevel)); break;
 					case EFFECT: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.effectiveness", maxLevel)); break;
 					case AFTERBURN: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.afterburner", maxLevel)); break;
 					case OVERDRIVE: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.overdrive", maxLevel)); break;
+					case EXPORT: lines.add(" " + I18nUtil.resolveKey("upgrade.gui.export")); break;
 					default: break;
 					}
+				} else if(type == UpgradeType.EXPORT && validUpgrades != null && validUpgrades.containsKey(type)) {
+					lines.add(" " + I18nUtil.resolveKey("upgrade.gui.export"));
 				}
 			}
 		}

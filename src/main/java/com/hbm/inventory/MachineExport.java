@@ -65,13 +65,19 @@ public class MachineExport {
 		int side = direction.ordinal();
 		for (int slot : source.getAccessibleSlotsFromSide(side)) {
 			ItemStack stack = source.getStackInSlot(slot);
-			if (stack == null || stack.stackSize <= 0 || !source.canExtractItem(slot, stack, side))
+			if (stack == null || stack.stackSize <= 0 || !source.canExtractItem(slot, stack, side)
+					|| !machine.canExportItem(slot, stack, side))
 				continue;
 			int transferred = insert(target, stack, direction.getOpposite().ordinal());
 			if (transferred > 0) {
 				source.decrStackSize(slot, transferred);
 				machine.markDirty();
 				target.markDirty();
+				if (target instanceof TileEntityProxyBase) {
+					TileEntity core = ((TileEntityProxyBase) target).getTE();
+					if (core != null && core != target)
+						core.markDirty();
+				}
 			}
 		}
 	}
