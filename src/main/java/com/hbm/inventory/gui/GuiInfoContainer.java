@@ -412,31 +412,22 @@ public abstract class GuiInfoContainer extends GuiContainer implements INEIGuiHa
 		return Collections.emptyList();
 	}
 
-	/** A sine wave as a laser beam (SILEX, lithograph), time: world time for the scrolling */
+	/** A sine wave as a laser beam (SILEX, lithograph), time: world time for the scrolling. Leaves the GL state as it found it */
 	protected void drawWave(int x, int y, int height, int width, float resolution, float freq, int color, float thickness, long time) {
 		float samples = ((float) width) / resolution;
 		float scale = ((float) height) / 2F;
 		float offset = (float) (time % (4 * Math.PI / freq));
-		for(int i = 1; i < samples; i++) {
-			double currentX = offset + x + i * resolution;
-			double nextX = offset + x + (i + 1) * resolution;
-			double currentY = y + scale * Math.sin(freq * currentX);
-			double nextY = y + scale * Math.sin(freq * nextX);
-			drawLine(thickness, color, currentX - offset, currentY, nextX - offset, nextY);
-		}
-	}
-
-	/** A line in GUI coordinates, leaves the GL state as it found it */
-	protected void drawLine(float width, int color, double x1, double y1, double x2, double y2) {
 		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT);
 		GL11.glDisable(GL11.GL_TEXTURE_2D);
 		GL11.glDisable(GL11.GL_LIGHTING);
-		GL11.glLineWidth(width);
+		GL11.glLineWidth(thickness);
 		net.minecraft.client.renderer.Tessellator tessellator = net.minecraft.client.renderer.Tessellator.instance;
-		tessellator.startDrawing(GL11.GL_LINES);
+		tessellator.startDrawing(GL11.GL_LINE_STRIP);
 		tessellator.setColorOpaque_I(color);
-		tessellator.addVertex(guiLeft + x1, guiTop + y1, this.zLevel);
-		tessellator.addVertex(guiLeft + x2, guiTop + y2, this.zLevel);
+		for(int i = 1; i < samples + 1; i++) {
+			double waveX = x + i * resolution;
+			tessellator.addVertex(guiLeft + waveX, guiTop + y + scale * Math.sin(freq * (offset + waveX)), this.zLevel);
+		}
 		tessellator.draw();
 		GL11.glPopAttrib();
 	}

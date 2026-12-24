@@ -6,8 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.config.ClientConfig;
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.config.GeneralConfig;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.RecipesCommon.AStack;
@@ -188,6 +189,11 @@ public class LithographyRecipes {
 
 	/** Whether the kind has recipes at all */
 	private static boolean isEnabled(CrystalKind kind) { return ElectronicsConfig.cursedChips || !kind.isCursed(); }
+
+	/** Chips that come out of packaging, so there is a damaged version (the press makes plain microchips) */
+	public static boolean canBeDamaged(EnumCircuitType type) {
+		return ChipQuality.isChip(type.ordinal()) && type != EnumCircuitType.CHIP && (ElectronicsConfig.cursedChips || type != EnumCircuitType.CHIP_DIGAMMA);
+	}
 
 	private static ComparableStack wafer(CrystalKind kind, int layers, int phase, ChipQuality quality) {
 		return new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, layers, phase, quality));
@@ -419,13 +425,14 @@ public class LithographyRecipes {
 	public static void registerShredder() {
 		if(!ElectronicsConfig.photolithography) return;
 		for(CrystalKind kind : CrystalKind.values()) {
+			if(!isEnabled(kind)) continue;
 			for(int[] state : damagedStates(kind)) {
 				ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, state[0], state[1], ChipQuality.DAMAGED)), substrate(kind == CrystalKind.GAAS, 4));
 			}
 			ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), substrate(kind == CrystalKind.GAAS, 1));
 		}
 		for(EnumCircuitType type : EnumCircuitType.values()) {
-			if(ChipQuality.isChip(type.ordinal())) ShredderRecipes.setRecipe(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), substrate(isGaAs(type), 1));
+			if(canBeDamaged(type)) ShredderRecipes.setRecipe(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), substrate(isGaAs(type), 1));
 		}
 	}
 
@@ -437,10 +444,11 @@ public class LithographyRecipes {
 	public static void registerCentrifuge() {
 		if(!ElectronicsConfig.photolithography) return;
 		for(CrystalKind kind : CrystalKind.values()) {
+			if(!isEnabled(kind)) continue;
 			CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), new ItemStack[] {substrate(kind == CrystalKind.GAAS, 1)});
 		}
 		for(EnumCircuitType type : EnumCircuitType.values()) {
-			if(!ChipQuality.isChip(type.ordinal()) || type == EnumCircuitType.CHIP) continue;
+			if(!canBeDamaged(type)) continue;
 			CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), new ItemStack[] {
 					substrate(isGaAs(type), 1), new ItemStack(net.minecraft.init.Items.gold_nugget, 1), new ItemStack(ModItems.powder_polymer, 1)});
 		}
@@ -464,8 +472,12 @@ public class LithographyRecipes {
 	 */
 	public static List<Pair<Object, Object>> getExposureRecipes() {
 		List<Pair<Object, Object>> list = new ArrayList<>();
-		ItemStack[] coolants = new ItemStack[Coolant.values().length];
-		for(Coolant c : Coolant.values()) coolants[c.ordinal()] = ItemFluidIcon.make(c.getInput(), COOLANT_PER_EXPOSURE);
+		List<ItemStack> coolantList = new ArrayList<>();
+		for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) {
+			if(LithographExposureRecipes.coolantOf(recipe) != null) coolantList.add(ItemFluidIcon.make(recipe.inputFluid[0]));
+		}
+		if(coolantList.isEmpty()) return list;
+		ItemStack[] coolants = coolantList.toArray(new ItemStack[0]);
 		for(CrystalKind kind : CrystalKind.values()) {
 			if(isHiddenFromNEI(ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE))) continue;
 			int layers = kind.getLayers();
@@ -492,9 +504,17 @@ public class LithographyRecipes {
 
 	/**
 	 * The digamma (cursed) branch is a secret: its wafers, crystals and chips and every recipe that uses them
-	 * stay out of NEI. The recipes still work.
+	 * stay out of NEI, unless the client shows secrets. The recipes still work.
 	 */
 	public static boolean isHiddenFromNEI(ItemStack stack) {
+		return hidesSecrets() && isSecret(stack);
+	}
+
+	private static boolean hidesSecrets() {
+		return ClientConfig.NEI_HIDE_SECRETS.get() || !ElectronicsConfig.cursedChips;
+	}
+
+	private static boolean isSecret(ItemStack stack) {
 		if(stack == null || stack.getItem() == null) return false;
 		int meta = stack.getItemDamage();
 		if(stack.getItem() == ModItems.litho_wafer) return ItemLithoWafer.getKind(meta) == CrystalKind.DIGAMMA;
@@ -505,30 +525,35 @@ public class LithographyRecipes {
 
 	/** True if anything in a recipe ingredient/result object (stack, array, list, AStack) is hidden */
 	public static boolean containsHidden(Object o) {
+		return hidesSecrets() && containsSecret(o);
+	}
+
+	private static boolean containsSecret(Object o) {
 		if(o == null) return false;
-		if(o instanceof ItemStack) return isHiddenFromNEI((ItemStack) o);
+		if(o instanceof ItemStack) return isSecret((ItemStack) o);
 		if(o instanceof AStack) {
-			for(ItemStack s : ((AStack) o).extractForNEI()) if(isHiddenFromNEI(s)) return true;
+			for(ItemStack s : ((AStack) o).extractForNEI()) if(isSecret(s)) return true;
 			return false;
 		}
-		if(o instanceof Object[]) { for(Object e : (Object[]) o) if(containsHidden(e)) return true; return false; }
-		if(o instanceof Iterable) { for(Object e : (Iterable) o) if(containsHidden(e)) return true; return false; }
+		if(o instanceof Object[]) { for(Object e : (Object[]) o) if(containsSecret(e)) return true; return false; }
+		if(o instanceof Iterable) { for(Object e : (Iterable) o) if(containsSecret(e)) return true; return false; }
 		return false;
 	}
 
 	/** Answers per recipe, worked out once: NEI asks for every recipe of every machine on each lookup */
-	private static final java.util.Map<GenericRecipe, Boolean> hiddenRecipes = new java.util.WeakHashMap<>();
+	private static final java.util.Map<GenericRecipe, Boolean> secretRecipes = new java.util.WeakHashMap<>();
 
 	/** A generic recipe that NEI should not list */
 	public static boolean isHiddenFromNEI(GenericRecipe recipe) {
-		Boolean hidden = hiddenRecipes.get(recipe);
-		if(hidden == null) {
-			hidden = false;
-			if(recipe.inputItem != null) for(AStack a : recipe.inputItem) if(containsHidden(a)) hidden = true;
-			if(recipe.outputItem != null) for(IOutput out : recipe.outputItem) if(containsHidden(out.getAllPossibilities())) hidden = true;
-			hiddenRecipes.put(recipe, hidden);
+		if(!hidesSecrets()) return false;
+		Boolean secret = secretRecipes.get(recipe);
+		if(secret == null) {
+			secret = false;
+			if(recipe.inputItem != null) for(AStack a : recipe.inputItem) if(containsSecret(a)) secret = true;
+			if(recipe.outputItem != null) for(IOutput out : recipe.outputItem) if(containsSecret(out.getAllPossibilities())) secret = true;
+			secretRecipes.put(recipe, secret);
 		}
-		return hidden;
+		return secret;
 	}
 
 	public static int encodeCrystal(CrystalKind kind, ChipQuality q) {

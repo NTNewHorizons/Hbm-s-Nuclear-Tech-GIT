@@ -215,7 +215,7 @@ public class CompatHandler {
         disks.put("PWRangler", new FloppyDisk("PWRangler", OCColors.CYAN.ordinal()));
 
         // electronics rework: naive reference archiver for the ME Data Bridge
-        disks.put("MEArchiver", new FloppyDisk("MEArchiver", OCColors.LIME.ordinal()));
+        if(ElectronicsConfig.meDataBridge && Loader.isModLoaded("appliedenergistics2")) disks.put("MEArchiver", new FloppyDisk("MEArchiver", OCColors.LIME.ordinal()));
 
         // begin registering disks
         Logger logger = LogManager.getLogger("HBM");
@@ -250,7 +250,8 @@ public class CompatHandler {
 
             // Recipes must be initialized here, since if they were initialized in `CraftingManager` then the disk item would not be created yet.
             addShapelessAuto(disks.get("PWRangler").item, "oc:floppy", new ItemStack(ModBlocks.pwr_casing));
-            if(ElectronicsConfig.meDataBridge && Loader.isModLoaded("appliedenergistics2") && disks.get("MEArchiver").item != null) addShapelessAuto(disks.get("MEArchiver").item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.inventory.recipes.LithographyRecipes.bridgeChip().ordinal()));
+            FloppyDisk archiver = disks.get("MEArchiver");
+            if(archiver != null && archiver.item != null) addShapelessAuto(archiver.item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.inventory.recipes.LithographyRecipes.bridgeChip().ordinal()));
 
             logger.info("OpenComputers disk recipe added for PWRangler.");
         } else {
@@ -261,14 +262,18 @@ public class CompatHandler {
         try {
             RecipeSorter.register("hbm:navigationUpgrade", RecipeNavigationUpgrade.class, Category.SHAPELESS, "after:forge:shapelessore");
             GameRegistry.addRecipe(new RecipeNavigationUpgrade());
-            // electronics rework: perfect OC parts + 2 tantalum capacitors -> overclocked
-            if(ElectronicsConfig.ocOverclocking) {
-                RecipeSorter.register("hbm:ocOverclock", com.hbm.handler.oc.RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
-                GameRegistry.addRecipe(new com.hbm.handler.oc.RecipeOverclock());
-            }
             logger.info("Registered OC navigation upgrade map swap recipe.");
         } catch(Throwable t) {
             logger.error("Failed to register OC navigation upgrade recipe", t);
+        }
+
+        // electronics rework: perfect OC parts + 2 tantalum capacitors -> overclocked
+        if(ElectronicsConfig.ocOverclocking) try {
+            RecipeSorter.register("hbm:ocOverclock", com.hbm.handler.oc.RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
+            GameRegistry.addRecipe(new com.hbm.handler.oc.RecipeOverclock());
+            logger.info("Registered OC overclocking recipe.");
+        } catch(Throwable t) {
+            logger.error("Failed to register OC overclocking recipe", t);
         }
     
         // boom, OC disks loaded 

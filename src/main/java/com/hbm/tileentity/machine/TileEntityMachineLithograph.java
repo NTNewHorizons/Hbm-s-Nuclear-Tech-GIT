@@ -59,7 +59,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 /**
  * Exposes coated wafers with the FEL beam. One exposure = one layer. The quality is rolled once, when the last layer
- * is exposed; everything before that is deterministic. A beam loss during an exposure scraps the wafer.
+ * is finished; everything before that is deterministic. A beam loss during an exposure scraps the wafer.
  * <p>
  * Like the SILEX, the machine runs its own cycle (beam, coolant, quality roll, four outputs) instead of the module's
  * update(); the module holds the selected coolant recipe and the cycle progress, so there is one progress value for
@@ -107,8 +107,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public int cycleConfig = -1;
 	/** After a reload the FEL may tick later than the lithograph: no beam-loss penalty for a moment */
 	private int beamGrace;
-	/** Quality rolled when the final exposure started, NONE for intermediate layers */
-	public ChipQuality pending = ChipQuality.NONE;
 
 	/** Process maturity (yield learning): consecutive final exposures of the same kind */
 	public int maturity;
@@ -149,8 +147,8 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 
 	public TileEntityMachineLithograph() {
 		super(14);
-		this.coolantIn = new FluidTank(Fluids.WATER, 16_000);
-		this.coolantOut = new FluidTank(Fluids.SPENTSTEAM, 16_000);
+		this.coolantIn = new FluidTank(Fluids.NONE, 16_000);
+		this.coolantOut = new FluidTank(Fluids.NONE, 16_000);
 		this.module = new ModuleMachineLithograph(0, this, slots, SLOT_IN, SLOT_OUT, coolantIn, coolantOut);
 	}
 
@@ -260,7 +258,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		Exposure exposure = kind != null ? new Exposure(recipe, kind, upgrades, effectiveMaturity(kind)) : null;
 
 		// progress belongs to one wafer and one set of upgrades: a swapped wafer or an upgrade changed in the middle
-		// of an exposure starts it over (the quality was rolled with the old upgrades)
+		// of an exposure starts it over
 		if(module.progress > 0D && (kind == null || wafer.getItemDamage() != this.activeMeta || this.cycleConfig != upgrades)) resetProgress();
 
 		// the buffer must hold at least a second of the most expensive exposure this machine can run right now
@@ -285,7 +283,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 				if(module.progress <= 0D) {
 					this.activeMeta = wafer.getItemDamage();
 					this.cycleConfig = upgrades;
-					if(finalLayer) this.pending = exposure.roll(worldObj.rand.nextDouble() * 100D);
 				}
 
 				this.power -= exposure.consumption;
@@ -340,15 +337,14 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		int layers = ItemLithoWafer.getLayers(wafer) + 1;
 		boolean finalLayer = layers >= kind.getLayers();
 		// every result the exposure could have needs room before it starts: a ruined exposure, and on the last layer
-		// every quality that can still be rolled. Nothing is ever thrown out of the machine.
+		// every quality that can be rolled. Nothing is ever thrown out of the machine.
 		if(!canOutput(scrapOf(kind), SLOT_OUT_SCRAP)) return blocked(SLOT_OUT_SCRAP);
-		if(finalLayer && module.progress <= 0D) {
+		if(finalLayer) {
 			for(ChipQuality q : LithographyRecipes.finalQualities(kind)) {
 				if(!canOutput(ItemLithoWafer.make(kind, layers, ItemLithoWafer.PHASE_EXPOSED, q), slotFor(q))) return blocked(slotFor(q));
 			}
-		} else {
-			ChipQuality q = finalLayer ? this.pending : ChipQuality.NONE;
-			if(!canOutput(ItemLithoWafer.make(kind, layers, ItemLithoWafer.PHASE_EXPOSED, q), slotFor(q))) return blocked(slotFor(q));
+		} else if(!canOutput(ItemLithoWafer.make(kind, layers, ItemLithoWafer.PHASE_EXPOSED, ChipQuality.NONE), SLOT_OUT)) {
+			return blocked(SLOT_OUT);
 		}
 		return STATUS_RUNNING;
 	}
@@ -377,7 +373,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 
 	protected void finishExposure(Exposure exposure, int layers, boolean finalLayer) {
 		CrystalKind kind = exposure.kind;
-		ChipQuality quality = finalLayer ? this.pending : ChipQuality.NONE;
+		ChipQuality quality = finalLayer ? exposure.roll(worldObj.rand.nextDouble() * 100D) : ChipQuality.NONE;
 		output(ItemLithoWafer.make(kind, layers, ItemLithoWafer.PHASE_EXPOSED, quality), slotFor(quality));
 		this.decrStackSize(SLOT_IN, 1);
 
@@ -385,12 +381,11 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		if(exposure.coolantOut != null) coolantOut.setFill(coolantOut.getFill() + exposure.coolantOut.fill);
 
 		if(finalLayer) {
-			if(this.maturityKind == kind.ordinal()) {
-				this.maturity = Math.min(MATURITY_CAP, this.maturity + 1);
-			} else {
+			if(this.maturityKind != kind.ordinal()) {
 				this.maturityKind = kind.ordinal();
-				this.maturity = this.maturity / 2; // switching recipes lets the bonus decay instead of wiping it
+				this.maturity /= 2; // switching recipes lets the bonus decay instead of wiping it
 			}
+			this.maturity = Math.min(MATURITY_CAP, this.maturity + 1);
 		}
 
 		resetProgress();
@@ -423,7 +418,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 
 	protected void resetProgress() {
 		module.progress = 0D;
-		this.pending = ChipQuality.NONE;
 		this.activeMeta = -1;
 		this.cycleConfig = -1;
 	}
@@ -470,7 +464,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 			this.maturityFactor = 1D - 0.5D * maturity / MATURITY_CAP;
 			this.modeFactor = GeneralConfig.enable528 ? 0.6D : 1D;
 
-			double p = kind.isCursed() ? 0 : Math.max(0, (kind.basePerfect + coolantPerfect) * speedFactor * modeFactor);
+			double p = kind.isCursed() ? 0 : Math.max(0, Math.min(100, (kind.basePerfect + coolantPerfect) * speedFactor * modeFactor));
 			double d = Math.max(0, (kind.baseDamaged + coolantDamaged + overdriveDamaged) * effectFactor * maturityFactor);
 			this.perfect = p;
 			this.damaged = Math.min(100D - p, d);
@@ -479,7 +473,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 			this.duration = Math.max(1D, kind.duration * (double) base / CrystalKind.LOGIC.duration);
 			this.speed = (1D + speedLvl / 3D + overdriveLvl) / (1D + 0.25D * effectLvl);
 			double mult = 1D - powerLvl * 0.25D + speedLvl + overdriveLvl * 10D / 3D;
-			this.consumption = (long) (kind.power * Math.max(1, recipe.power) / CrystalKind.LOGIC.power * mult);
+			this.consumption = Math.max(1, (long) (kind.power * (double) Math.max(1, recipe.power) / CrystalKind.LOGIC.power * mult));
 		}
 
 		/** roll: uniform in [0, 100) */
@@ -567,7 +561,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		power = nbt.getLong("power");
 		coolantIn.readFromNBT(nbt, "ci");
 		coolantOut.readFromNBT(nbt, "co");
-		pending = ChipQuality.byOrdinal(nbt.getInteger("pending"));
 		maturity = nbt.getInteger("maturity");
 		maturityKind = nbt.hasKey("maturityKind") ? nbt.getInteger("maturityKind") : -1;
 		activeMeta = nbt.hasKey("activeMeta") ? nbt.getInteger("activeMeta") : -1;
@@ -583,7 +576,6 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		nbt.setLong("power", power);
 		coolantIn.writeToNBT(nbt, "ci");
 		coolantOut.writeToNBT(nbt, "co");
-		nbt.setInteger("pending", pending.ordinal());
 		nbt.setInteger("maturity", maturity);
 		nbt.setInteger("maturityKind", maturityKind);
 		nbt.setInteger("activeMeta", activeMeta);
@@ -612,6 +604,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 	public boolean canTakeHeatedCoolant(ItemStack stack) {
 		FluidType type = coolantOut.getTankType();
 		if(stack == null || type == Fluids.NONE) return false;
+		if(stack.getItem() == ModItems.fluid_barrel_infinite) return true;
 		if(stack.getItem() instanceof IFillableItem) {
 			ItemStack copy = stack.copy();
 			IFillableItem fillable = (IFillableItem) copy.getItem();
@@ -689,6 +682,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		}
 		if(type == UpgradeType.OVERDRIVE) {
 			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, 1 + Math.min(level, 3), 1 + Math.min(level, 3) * 10D / 3D);
+			if(!extendedInfo) return;
 			info.add(EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.upgrade.damagedFlat", "+" + (Math.min(level, 3) * 5)));
 		}
 		info.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.upgrade.restart"));

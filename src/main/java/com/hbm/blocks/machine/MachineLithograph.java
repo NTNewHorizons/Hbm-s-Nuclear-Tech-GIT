@@ -117,6 +117,12 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		return list;
 	}
 
+	/** Explosions always drop all of it, the chance would be rolled for every stack on its own */
+	@Override
+	public void dropBlockAsItemWithChance(World world, int x, int y, int z, int meta, float chance, int fortune) {
+		super.dropBlockAsItemWithChance(world, x, y, z, meta, 1F, fortune);
+	}
+
 	@Override
 	public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
 		return this.standardOpenBehavior(world, x, y, z, player, 0);
@@ -150,6 +156,7 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 	}
 
 	@Override
+	@SideOnly(Side.CLIENT)
 	public void printHook(Pre event, World world, int x, int y, int z) {
 		int[] pos = this.findCore(world, x, y, z);
 		if(pos == null) return;

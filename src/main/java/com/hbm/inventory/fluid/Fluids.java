@@ -543,8 +543,9 @@ public class Fluids {
 		AIRBLAST =				new FluidType("AIRBLAST",			0xFFDADA, 0, 3, 0, EnumSymbol.NONE).setTemp(1_200).addTraits(GASEOUS);
 		FLUE =					new FluidType("FLUE",				0x131313, 1, 4, 1, EnumSymbol.NONE).addContainers(new CD_Gastank(0xFF4545, 0xFFE97F)).addTraits(new FT_Flammable(25_000), GASEOUS, new FT_Polluting().burn(PollutionType.SOOT, SOOT_GAS).release(PollutionType.SOOT, SOOT_GAS * 5));
 		TITANIUM_TETRACHLORIDE =new FluidType("TITANIUM_TETRACHLORIDE",0xDBF796, 3, 0, 2, EnumSymbol.NOWATER).addContainers(new CD_Canister(0xE1E549)).addTraits(LIQUID);
-		PHOTORESIST =			new FluidType("PHOTORESIST",		0xC8742A, 2, 1, 0, EnumSymbol.NONE).addContainers(new CD_Canister(0xD8843A)).addTraits(LIQUID, VISCOUS);
-		if(!ElectronicsConfig.photolithography) PHOTORESIST.addTraits(NOCON, NOID);
+		PHOTORESIST =			new FluidType("PHOTORESIST",		0xC8742A, 2, 1, 0, EnumSymbol.NONE).addTraits(LIQUID, VISCOUS);
+		if(ElectronicsConfig.photolithography) PHOTORESIST.addContainers(new CD_Canister(0xD8843A));
+		else PHOTORESIST.addTraits(NOCON, NOID);
 		
 		// ^ ^ ^ ^ ^ ^ ^ ^
 		//ADD NEW FLUIDS HERE

@@ -19,17 +19,33 @@ end
 local bridge = component.ntm_me_bridge
 local args = shell.parse(...)
 -- one folder per bridge: its id stays the same when the bridge is moved
-local dir = args[1] and shell.resolve(args[1]) or filesystem.concat("/home/me-archive", bridge.getId())
-if not filesystem.isDirectory(dir) and bridge.getStats().blocks > 0 then
+local id, stats = bridge.getId(), bridge.getStats()
+if not id or not stats then
+  io.stderr:write("The ME Data Bridge does not answer.\n")
+  return
+end
+local dir = args[1] and shell.resolve(args[1]) or filesystem.concat("/home/me-archive", id)
+if not filesystem.isDirectory(dir) and stats.blocks > 0 then
   io.stderr:write("The bridge has stored blocks, but there is no archive in " .. dir .. ".\n")
   io.stderr:write("Put its drive back in. If the data is gone for good, create the directory and start again.\n")
   return
 end
-filesystem.makeDirectory(dir)
+if not filesystem.isDirectory(dir) then
+  local ok, reason = filesystem.makeDirectory(dir)
+  if not ok then
+    io.stderr:write("Cannot create " .. dir .. ": " .. tostring(reason or "is the drive read-only?") .. "\n")
+    return
+  end
+end
 
 -- blocks are written here first; one file per computer, so archivers sharing the directory do not collide
 local temp = filesystem.concat(dir, "tmp-" .. computer.address())
-local drive = filesystem.get(temp).address
+local fs = filesystem.get(temp)
+if not fs then
+  io.stderr:write("There is no drive at " .. dir .. ".\n")
+  return
+end
+local drive = fs.address
 
 -- a missing file only means "deleted" while the drive it was on is still there
 local function driveAvailable()
@@ -37,9 +53,10 @@ local function driveAvailable()
   return fs ~= nil and fs.address == drive and filesystem.isDirectory(dir)
 end
 
--- file name of a block id: letters, digits and -_.@ stay, everything else becomes %XX, so two ids never share a file
+-- file name of a block id: small letters, digits and -_.@ stay, everything else becomes %XX, so two ids never share a
+-- file (capital letters too: a server on Windows does not tell them apart)
 local function path(id)
-  local name = id:gsub("[^%w%-_%.@]", function(c) return string.format("%%%02X", c:byte()) end)
+  local name = id:gsub("[^%l%d%-_%.@]", function(c) return string.format("%%%02X", c:byte()) end)
   return filesystem.concat(dir, name .. ".blk")
 end
 

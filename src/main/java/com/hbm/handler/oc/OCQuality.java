@@ -85,6 +85,12 @@ public class OCQuality {
 		return q == ChipQuality.DAMAGED && tier >= 3 ? null : q;
 	}
 
+	/** Whether an ingredient can stand in for another one without changing what a recipe makes: OC parts need the same quality and overclock */
+	public static boolean sameQuality(ItemStack wanted, ItemStack found) {
+		if(!ElectronicsConfig.ocChipQuality || !isOC(found)) return true;
+		return ChipQuality.of(wanted) == ChipQuality.of(found) && ChipQuality.isOverclocked(wanted) == ChipQuality.isOverclocked(found);
+	}
+
 	private static final RecipeOverclock OVERCLOCK = new RecipeOverclock();
 
 	/**
@@ -94,7 +100,7 @@ public class OCQuality {
 	 * Returns the result itself when nothing changes.
 	 */
 	public static ItemStack adjustCraftingResult(ItemStack result, net.minecraft.inventory.InventoryCrafting inv) {
-		if(!ElectronicsConfig.ocChipQuality || result == null || inv == null) return result;
+		if(!ElectronicsConfig.ocChipQuality || result == null || inv == null || !Loader.isModLoaded("OpenComputers")) return result;
 		ItemStack[] ingredients = new ItemStack[inv.getSizeInventory()];
 		for(int i = 0; i < ingredients.length; i++) ingredients[i] = inv.getStackInSlot(i);
 		ChipQuality q = forOutput(result, ingredients);

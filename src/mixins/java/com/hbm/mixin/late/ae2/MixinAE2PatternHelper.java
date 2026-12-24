@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -48,12 +49,22 @@ public abstract class MixinAE2PatternHelper {
 		ntnh$replace(condensedOutputs, adjusted);
 	}
 
+	@Unique
 	private static void ntnh$replace(IAEItemStack[] stacks, ItemStack adjusted) {
 		if(stacks == null || stacks.length == 0 || stacks[0] == null) return;
 		IAEItemStack replacement = AEApi.instance().storage().createItemStack(adjusted);
 		if(replacement == null) return;
 		replacement.setStackSize(stacks[0].getStackSize());
 		stacks[0] = replacement;
+	}
+
+	/**
+	 * AE2 tests every slot on its own against the pattern's other ingredients: with one imprecise chip left a perfect one
+	 * changes nothing, so it would take perfect chips for all of them
+	 */
+	@Inject(method = "isValidItemForSlot(ILnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;)Z", at = @At("HEAD"), cancellable = true, require = 0)
+	private void ntnh$sameQuality(int slot, ItemStack stack, World w, CallbackInfoReturnable<Boolean> cir) {
+		if(isCrafting && stack != null && !OCQuality.sameQuality(crafting.getStackInSlot(slot), stack)) cir.setReturnValue(false);
 	}
 
 	/** The slot test compares with correctOutput, so its result needs the same adjustment */

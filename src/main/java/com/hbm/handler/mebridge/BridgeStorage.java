@@ -2,7 +2,6 @@ package com.hbm.handler.mebridge;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -37,8 +36,7 @@ import net.minecraft.nbt.NBTTagList;
  * <li>A bug in the program never deletes items. Only a player at the bridge can write off the items of lost blocks.</li>
  * </ul>
  * Threads: OC direct callbacks run on the OC executor thread, AE2 and the tile on the server thread. Every public
- * method is synchronized and nothing here touches the world. OC signals are collected under the lock and sent by the
- * tile after it ({@link #drainSignals}).
+ * method is synchronized and nothing here touches the world. The tile sends the OC signals ({@link #takeSignal}).
  */
 public class BridgeStorage {
 
@@ -46,7 +44,7 @@ public class BridgeStorage {
 	public static final int BLOCK_BYTES = MatterBlocks.BLOCK_BYTES;
 	/** Items one data block holds: the balance knob of the bridge (an AE2 cell holds 8 items per byte) */
 	public static long itemsPerBlock() {
-		return ElectronicsConfig.meBridgeItemsPerBlock;
+		return Math.max(1, ElectronicsConfig.meBridgeItemsPerBlock);
 	}
 
 	/** Blocks that may wait for their ack */
@@ -199,7 +197,9 @@ public class BridgeStorage {
 	/** By request key: handed out, not answered yet */
 	private final LinkedHashMap<String, Lease> inflight = new LinkedHashMap<>();
 	private final Map<String, Rule> rules = new HashMap<>();
-	private final List<Request> signals = new ArrayList<>();
+	/** A pull() found nothing since the last signal: the next request wakes the computers up, once */
+	private boolean waiting = true;
+	private boolean signal;
 	private final Random rand = new Random();
 	private int pendingTotal;
 	private long lastAllocation;
@@ -209,7 +209,7 @@ public class BridgeStorage {
 	public volatile boolean archiverOnline;
 	/** Server time as of the last tick, readable from the OC thread */
 	private volatile long now;
-	/** Something persistent changed, the tile should mark its data dirty */
+	/** Something persistent changed since the last save */
 	public volatile boolean dirty;
 
 	// statistics
@@ -295,7 +295,7 @@ public class BridgeStorage {
 		}
 	}
 
-	private static boolean sameType(ItemStack a, ItemStack b) {
+	static boolean sameType(ItemStack a, ItemStack b) {
 		return InventoryUtil.doesStackDataMatch(a, b);
 	}
 
@@ -305,7 +305,10 @@ public class BridgeStorage {
 		LinkedHashMap<String, Request> list = r.kind.equals("verify") ? checks : queue;
 		if(inflight.containsKey(key) || list.containsKey(key)) return false;
 		list.put(key, r);
-		signals.add(r);
+		if(waiting) {
+			waiting = false;
+			signal = true;
+		}
 		return true;
 	}
 
@@ -321,12 +324,11 @@ public class BridgeStorage {
 		Rule rule = rules.get(id);
 		long wanted = amount;
 		if(rule != null && rule.max >= 0) wanted = Math.max(0, Math.min(amount, rule.max - current));
-		long toVoid = rule != null && rule.voidExcess ? amount - wanted : 0;
-
 		// room: the blocks the type has, plus new blocks while the buffer is not full
 		int newBlocks = openFrees >= MAX_OPEN_FREES ? 0 : Math.max(0, MAX_PENDING - pendingTotal);
-		long room = (blocksFor(current) + (long) newBlocks) * itemsPerBlock() - current;
+		long room = Math.min(Integer.MAX_VALUE, blocksFor(current) + (long) newBlocks) * itemsPerBlock() - current;
 		long stored = Math.max(0, Math.min(wanted, room));
+		long toVoid = rule != null && rule.voidExcess && stored == wanted ? amount - wanted : 0; // only what is over the limit, not what has no room
 		if(stored <= 0 && toVoid <= 0) return 0;
 		if(simulate) return stored + toVoid;
 
@@ -358,9 +360,8 @@ public class BridgeStorage {
 	}
 
 	/** Returns how many were taken. Nothing comes out without a running archiver or from a frozen type. */
-	public synchronized long extract(ItemStack stack, long amount, boolean simulate) {
+	public synchronized long extract(String id, ItemStack stack, long amount, boolean simulate) {
 		if(amount <= 0 || !archiverOnline) return 0;
-		String id = MatterBlocks.typeId(stack);
 		TypeEntry entry = types.get(id);
 		if(entry == null || entry.count <= 0 || entry.isFrozen() || !sameType(entry.proto, stack)) return 0;
 		long take = Math.min(amount, entry.count);
@@ -423,12 +424,11 @@ public class BridgeStorage {
 		return snapshotTypes(0, Integer.MAX_VALUE);
 	}
 
-	/** Requests queued since the last call, to signal OC computers outside the lock */
-	public synchronized List<Request> drainSignals() {
-		if(signals.isEmpty()) return Collections.emptyList();
-		List<Request> list = new ArrayList<>(signals);
-		signals.clear();
-		return list;
+	/** Whether there is new work for computers that found nothing to do */
+	public synchronized boolean takeSignal() {
+		boolean s = signal;
+		signal = false;
+		return s;
 	}
 
 	public synchronized int getLostRevision() {
@@ -482,7 +482,10 @@ public class BridgeStorage {
 	public synchronized Request pull() {
 		checkServed = !checks.isEmpty() && (!checkServed || queue.isEmpty());
 		Iterator<Request> it = (checkServed ? checks : queue).values().iterator();
-		if(!it.hasNext()) return null;
+		if(!it.hasNext()) {
+			waiting = true;
+			return null;
+		}
 		Request r = it.next();
 		it.remove();
 		inflight.put(r.key(), new Lease(r, now));
@@ -549,6 +552,7 @@ public class BridgeStorage {
 			return false;
 		}
 		Lease asked = inflight.remove(r.key());
+		checks.remove(r.key());
 		t.setChecked(r.block);
 		verified++;
 		if(asked != null) verifyTicks += Math.max(0, now - asked.since);
@@ -603,6 +607,7 @@ public class BridgeStorage {
 	}
 
 	public synchronized void writeToNBT(NBTTagCompound nbt) {
+		dirty = false;
 		nbt.setInteger("format", 4);
 		nbt.setLong("itemsPerBlock", itemsPerBlock());
 		nbt.setLong("lastAllocation", lastAllocation);
@@ -665,7 +670,8 @@ public class BridgeStorage {
 		checks.clear();
 		heldFrees.clear();
 		inflight.clear();
-		signals.clear();
+		waiting = true;
+		signal = false;
 		savedFrees = openFrees = 0;
 		pendingTotal = 0;
 		totalItems = 0;
@@ -673,7 +679,7 @@ public class BridgeStorage {
 		// blocks from before format 4 have another layout, and the number of items is part of a block: when either
 		// changed, the old blocks are freed and everything is handed out as new (format 1 had no blocks on drives yet)
 		int format = nbt.getInteger("format");
-		long oldPerBlock = format < 4 ? 1024 : nbt.getLong("itemsPerBlock");
+		long oldPerBlock = format < 4 ? 1024 : Math.max(1, nbt.getLong("itemsPerBlock"));
 		boolean migrate = format < 4 || oldPerBlock != itemsPerBlock();
 		lastAllocation = nbt.getLong("lastAllocation");
 		NBTTagList list = nbt.getTagList("types", 10);

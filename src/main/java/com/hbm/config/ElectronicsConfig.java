@@ -32,8 +32,8 @@ public class ElectronicsConfig {
 		ocChipQuality = CommonConfig.createConfigBool(config, CATEGORY, "21.05_ocChipQuality", "OpenComputers parts take the quality of their worst chip, which changes their performance. False makes every part run at OpenComputers' own values and also turns off 21.06", true);
 		ocOverclocking = CommonConfig.createConfigBool(config, CATEGORY, "21.06_ocOverclocking", "Perfect OpenComputers parts can be overclocked with tantalum capacitors", true);
 		meDataBridge = CommonConfig.createConfigBool(config, CATEGORY, "21.07_meDataBridge", "The ME Data Bridge, which stores AE2 items as data on OpenComputers drives. When false it cannot be crafted, and bridges that already exist only give items back and take no new ones", true);
-		meBridgeItemsPerBlock = CommonConfig.createConfigInt(config, CATEGORY, "21.08_meBridgeItemsPerBlock", "How many items one 1 KB data block of the ME Data Bridge stands for: more items need fewer drives. "
-				+ "Changing it in an existing world makes every bridge store all its data again: item types are frozen until their new blocks are on the drives", 64, 1, 1_000_000);
+		meBridgeItemsPerBlock = Math.max(1, CommonConfig.createConfigInt(config, CATEGORY, "21.08_meBridgeItemsPerBlock", "How many items one 1 KB data block of the ME Data Bridge stands for: more items need fewer drives. "
+				+ "Changing it in an existing world makes every bridge store all its data again: item types are frozen until their new blocks are on the drives", 64, 1, 1_000_000));
 
 		photolithography &= enabled;
 		meDataBridge &= enabled;

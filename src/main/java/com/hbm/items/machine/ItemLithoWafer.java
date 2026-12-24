@@ -54,8 +54,8 @@ public class ItemLithoWafer extends Item {
 	}
 
 	public static CrystalKind getKind(int meta) { return CrystalKind.byOrdinal(meta / (Q * PHASES * LAYERS)); }
-	public static int getLayers(int meta) { return (meta / (Q * PHASES)) % LAYERS; }
-	public static int getPhase(int meta) { return (meta / Q) % PHASES; }
+	public static int getLayers(int meta) { return (Math.max(0, meta) / (Q * PHASES)) % LAYERS; }
+	public static int getPhase(int meta) { return (Math.max(0, meta) / Q) % PHASES; }
 	public static ChipQuality getQuality(int meta) { return ChipQuality.byOrdinal(meta % Q); }
 
 	public static CrystalKind getKind(ItemStack stack) { return getKind(stack.getItemDamage()); }

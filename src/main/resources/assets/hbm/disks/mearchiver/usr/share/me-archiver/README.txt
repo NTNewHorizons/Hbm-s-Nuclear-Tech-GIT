@@ -41,7 +41,8 @@ HOW IT GOES
 
 API (component ntm_me_bridge)
   pull()                    next request (see above) or nil. A computer that calls pull() also gets the
-                            signal me_request(type, id) whenever there is new work: no need to poll.
+                            signal me_request when there is new work after a nil: no need to poll, but
+                            call pull() until it returns nil.
   ack(id)                   the block of a store request you got from pull() is on a drive: true, or false if it is no longer needed
   freed(id)                 the block of a free request is deleted
   supply(id, data)          hands a block back (answer to verify): true, or false if it is wrong

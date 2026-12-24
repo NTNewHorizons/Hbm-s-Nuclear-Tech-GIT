@@ -59,6 +59,7 @@ import com.hbm.handler.EntityEffectHandler;
 import com.hbm.handler.HTTPHandler;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.handler.atmosphere.ChunkAtmosphereManager;
+import com.hbm.handler.mebridge.BridgeSavedData;
 import com.hbm.handler.neutron.NeutronNodeWorld;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.pollution.PollutionHandler.PollutionType;
@@ -848,6 +849,11 @@ public class ModEventHandler {
 	@SubscribeEvent
 	public void onUnload(WorldEvent.Unload event) {
 		NeutronNodeWorld.streamWorlds.remove(event.world);
+	}
+
+	@SubscribeEvent
+	public void onSave(WorldEvent.Save event) {
+		if(event.world.provider.dimensionId == 0) BridgeSavedData.deleteDiscarded(event.world);
 	}
 
 	public static boolean didSit = false;

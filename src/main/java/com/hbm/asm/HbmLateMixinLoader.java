@@ -35,11 +35,11 @@ public class HbmLateMixinLoader implements ILateMixinLoader {
 				mixins.add("projectred.MixinPRProjectBench");
 				mixins.add("projectred.MixinPRProjectSlot");
 			}
-		}
-		// electronics rework: molecular assemblers and terminals follow the OC chip quality rule too
-		if(loadedMods.contains("appliedenergistics2")) {
-			mixins.add("ae2.MixinAE2PatternHelper");
-			mixins.add("ae2.MixinAE2Platform");
+			// molecular assemblers and terminals follow the chip quality rule too
+			if(loadedMods.contains("appliedenergistics2")) {
+				mixins.add("ae2.MixinAE2PatternHelper");
+				mixins.add("ae2.MixinAE2Platform");
+			}
 		}
 		if(loadedMods.contains("TConstruct")) {
 			mixins.add("MixinToolCore");

@@ -68,7 +68,7 @@ public enum ChipQuality {
 
 	/** The worse of two qualities, NONE is ignored. */
 	public static ChipQuality worst(ChipQuality a, ChipQuality b) {
-		if(a == null || a == NONE) return b;
+		if(a == null || a == NONE) return b != null ? b : NONE;
 		if(b == null || b == NONE) return a;
 		return a.rank() <= b.rank() ? a : b;
 	}

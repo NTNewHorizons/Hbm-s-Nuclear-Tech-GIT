@@ -2,7 +2,6 @@ package com.hbm.handler.mebridge;
 
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.tileentity.machine.TileEntityMEBridge;
-import com.hbm.util.InventoryUtil;
 
 import appeng.api.AEApi;
 import appeng.api.config.AccessRestriction;
@@ -12,9 +11,11 @@ import appeng.api.storage.IMEInventoryHandler;
 import appeng.api.storage.StorageChannel;
 import appeng.api.storage.data.IAEItemStack;
 import appeng.api.storage.data.IItemList;
+import cpw.mods.fml.common.Optional;
 import net.minecraft.item.ItemStack;
 
 /** The AE2 view of a bridge. All decisions are made by {@link BridgeStorage}, this only converts stacks. */
+@Optional.Interface(iface = "appeng.api.storage.IMEInventoryHandler", modid = "appliedenergistics2")
 public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 
 	private final TileEntityMEBridge bridge;
@@ -51,10 +52,11 @@ public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 	public IAEItemStack extractItems(IAEItemStack request, Actionable mode, BaseActionSource src) {
 		if(request == null || bridge.getWorldObj() == null) return null;
 		ItemStack requested = request.getItemStack();
-		BridgeStorage.TypeEntry type = bridge.getStorage().getType(MatterBlocks.typeId(requested));
+		String id = MatterBlocks.typeId(requested);
+		BridgeStorage.TypeEntry type = bridge.getStorage().getType(id);
 		if(type == null) return null;
 		ItemStack proto = type.proto;
-		long got = bridge.getStorage().extract(requested, request.getStackSize(), mode == Actionable.SIMULATE);
+		long got = bridge.getStorage().extract(id, requested, request.getStackSize(), mode == Actionable.SIMULATE);
 		if(got <= 0) return null;
 		if(mode == Actionable.MODULATE) bridge.markDirty();
 		IAEItemStack out = AEApi.instance().storage().createItemStack(proto); // exactly what was stored
@@ -80,7 +82,7 @@ public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 	public IAEItemStack getAvailableItem(IAEItemStack request, int iteration) {
 		ItemStack stack = request.getItemStack();
 		BridgeStorage.TypeEntry type = bridge.getStorage().getType(MatterBlocks.typeId(stack));
-		if(type == null || type.count <= 0 || !InventoryUtil.doesStackDataMatch(type.proto, stack)) return null;
+		if(type == null || type.count <= 0 || !BridgeStorage.sameType(type.proto, stack)) return null;
 		IAEItemStack out = request.copy();
 		out.setStackSize(type.count);
 		return out;

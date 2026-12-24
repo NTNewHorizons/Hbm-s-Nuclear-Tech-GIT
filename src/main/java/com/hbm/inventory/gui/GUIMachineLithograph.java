@@ -151,7 +151,7 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 
 		Exposure exposure = litho.getShownExposure();
 		// the real consumption depends on the wafer and the upgrades, not on the recipe's logic crystal value
-		this.renderStandardLEDs(litho.module.didProcess, litho.module.getRecipe() != null, exposure != null && litho.power >= exposure.consumption, 51, 121, 195, 0);
+		this.renderStandardLEDs(litho.status == TileEntityMachineLithograph.STATUS_RUNNING, litho.module.getRecipe() != null, exposure != null && litho.power >= exposure.consumption, 51, 121, 195, 0);
 		this.renderRecipeIcons();
 
 		litho.coolantIn.renderTank(guiLeft + 8, guiTop + 52, this.zLevel, 16, 34);
@@ -168,6 +168,7 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 			if(goodH > 0) drawRect(guiLeft + 98, guiTop + 52 - goodH, guiLeft + 114, guiTop + 52, cursed() ? 0xFF8B0000 : 0xFF40E0E0);
 			if(badH > 0) drawRect(guiLeft + 116, guiTop + 52 - badH, guiLeft + 132, guiTop + 52, 0xFFC02020);
 		}
+		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F); // drawRect leaves its color behind
 
 		// beam screen
 		if(litho.hasBeamClient() && litho.beam != EnumWavelengths.NULL) {

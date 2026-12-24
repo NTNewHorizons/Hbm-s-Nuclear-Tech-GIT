@@ -167,6 +167,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 
 			} else {
 				this.progress = 0;
+				this.pendingQuality = ChipQuality.NONE;
+				this.blockReason = BLOCK_NONE;
 				this.consumption = 100;
 				intendedMaxPower = 2000;
 			}
@@ -295,7 +297,7 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 		if(recipe != null) {
 			buf.writeInt(Item.getIdFromItem(recipe.output.getItem()));
 			buf.writeInt(recipe.output.getItemDamage());
-			buf.writeByte(this.pendingQuality.ordinal());
+			buf.writeByte((this.pendingQuality != null ? this.pendingQuality : ChipQuality.NONE).ordinal());
 			buf.writeByte(this.blockReason);
 		}
 		this.tank.serialize(buf);

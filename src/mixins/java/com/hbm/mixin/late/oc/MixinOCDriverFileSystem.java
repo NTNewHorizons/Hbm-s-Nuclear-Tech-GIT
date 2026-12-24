@@ -25,7 +25,7 @@ import net.minecraft.item.ItemStack;
 @Mixin(targets = "li.cil.oc.integration.opencomputers.DriverFileSystem$", remap = false)
 public abstract class MixinOCDriverFileSystem {
 
-	private static final String TARGET = "createEnvironment(Lnet/minecraft/item/ItemStack;IILli/cil/oc/api/network/EnvironmentHost;I)Lli/cil/oc/api/network/ManagedEnvironment;";
+	@Unique private static final String ntnh$TARGET = "createEnvironment(Lnet/minecraft/item/ItemStack;IILli/cil/oc/api/network/EnvironmentHost;I)Lli/cil/oc/api/network/ManagedEnvironment;";
 	@Unique private static final int ntnh$MAX_SPEED = 5;
 	@Unique private static final ThreadLocal<Boolean> ntnh$inside = new ThreadLocal<>();
 
@@ -34,7 +34,7 @@ public abstract class MixinOCDriverFileSystem {
 		throw new AbstractMethodError();
 	}
 
-	@Inject(method = TARGET, at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = ntnh$TARGET, at = @At("HEAD"), cancellable = true, require = 0)
 	private void ntnh$qualitySpeed(ItemStack stack, int capacity, int platterCount, EnvironmentHost host, int speed, CallbackInfoReturnable<ManagedEnvironment> cir) {
 		if(Boolean.TRUE.equals(ntnh$inside.get())) return;
 		double factor = OCQuality.factor(stack);

@@ -10,6 +10,7 @@ import com.hbm.tileentity.machine.TileEntityMEBridge;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.block.IToolable;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.BlockContainer;
@@ -26,6 +27,8 @@ import net.minecraft.world.World;
 
 /** ME Data Bridge: connects an AE2 network to an OpenComputers computer, which keeps the items as data on its drives. */
 public class BlockMEBridge extends BlockContainer implements ITooltipProvider, IToolable {
+
+	private static final boolean AE2_LOADED = Loader.isModLoaded("appliedenergistics2");
 
 	@SideOnly(Side.CLIENT) private IIcon icon;
 	@SideOnly(Side.CLIENT) private IIcon top;
@@ -115,7 +118,7 @@ public class BlockMEBridge extends BlockContainer implements ITooltipProvider, I
 		if(placer instanceof EntityPlayer) bridge.setOwner((EntityPlayer) placer);
 		if(stack.hasTagCompound() && stack.stackTagCompound.hasKey(DATA_KEY)) {
 			String id = stack.stackTagCompound.getCompoundTag(DATA_KEY).getString("id");
-			if(!id.isEmpty()) bridge.adoptData(id);
+			bridge.adoptData(id);
 		}
 	}
 
@@ -147,7 +150,7 @@ public class BlockMEBridge extends BlockContainer implements ITooltipProvider, I
 	@Override
 	@SideOnly(Side.CLIENT)
 	public void registerBlockIcons(IIconRegister reg) {
-		if(cpw.mods.fml.common.Loader.isModLoaded("appliedenergistics2")) {
+		if(AE2_LOADED) {
 			// an AE2 device, so it wears AE2's own textures (referenced from the AE2 jar, nothing is copied)
 			this.icon = reg.registerIcon("appliedenergistics2:BlockCraftingStorage");
 			this.top = reg.registerIcon("appliedenergistics2:BlockIOPortSide");
@@ -164,7 +167,7 @@ public class BlockMEBridge extends BlockContainer implements ITooltipProvider, I
 	@Override
 	@SideOnly(Side.CLIENT)
 	public IIcon getIcon(int side, int meta) {
-		if(cpw.mods.fml.common.Loader.isModLoaded("appliedenergistics2")) return side == 0 ? bottom : side == 1 ? icon : top;
+		if(AE2_LOADED) return side == 0 ? bottom : side == 1 ? icon : top;
 		return side < 2 ? top : icon;
 	}
 

@@ -41,7 +41,7 @@ public class MatterBlocks {
 		UniqueIdentifier uid = GameRegistry.findUniqueIdentifierFor(stack.getItem());
 		String name = uid != null ? uid.modId + ":" + uid.name : String.valueOf(Item.getIdFromItem(stack.getItem()));
 		String id = name + "@" + stack.getItemDamage();
-		if(stack.hasTagCompound() && !stack.stackTagCompound.hasNoTags()) {
+		if(stack.hasTagCompound()) {
 			byte[] hash = sha256(canonical(stack.stackTagCompound).getBytes(StandardCharsets.UTF_8));
 			StringBuilder hex = new StringBuilder("#");
 			for(int i = 0; i < 8; i++) hex.append(String.format("%02x", hash[i]));
@@ -65,9 +65,8 @@ public class MatterBlocks {
 			return sb.append('}').toString();
 		}
 		if(tag instanceof NBTTagList) {
-			NBTTagList copy = (NBTTagList) tag.copy();
 			StringBuilder sb = new StringBuilder("[");
-			while(copy.tagCount() > 0) sb.append(canonical(copy.removeTag(0))).append(',');
+			for(Object o : ((NBTTagList) tag).tagList) sb.append(canonical((NBTBase) o)).append(',');
 			return sb.append(']').toString();
 		}
 		if(tag instanceof NBTTagByteArray) {
@@ -197,6 +196,12 @@ public class MatterBlocks {
 		}
 		cachedKey = data.key;
 		cachedKeyWorld = new WeakReference<>(overworld);
+	}
+
+	/** On server stop, the next world has its own key */
+	public static synchronized void unloadKey() {
+		cachedKey = null;
+		cachedKeyWorld.clear();
 	}
 
 	public static class WorldKey extends WorldSavedData {

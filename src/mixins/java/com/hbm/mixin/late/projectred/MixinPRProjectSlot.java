@@ -7,7 +7,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.hbm.handler.oc.OCQuality;
-import com.hbm.util.ChipQuality;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
@@ -19,6 +18,6 @@ public abstract class MixinPRProjectSlot {
 
 	@Inject(method = "ingredientMatch(Lnet/minecraft/item/crafting/IRecipe;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z", at = @At("RETURN"), cancellable = true, require = 0)
 	private void ntnh$sameQuality(IRecipe recipe, ItemStack wanted, ItemStack found, CallbackInfoReturnable<Boolean> cir) {
-		if(cir.getReturnValue() && OCQuality.isOC(found) && ChipQuality.of(wanted) != ChipQuality.of(found)) cir.setReturnValue(false);
+		if(cir.getReturnValue() && !OCQuality.sameQuality(wanted, found)) cir.setReturnValue(false);
 	}
 }

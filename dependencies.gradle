@@ -18,13 +18,9 @@ dependencies {
         transitive = false
     }
 
-	runtimeOnlyNonPublishable('com.github.GTNewHorizons:OpenComputers:1.13.5-GTNH:dev') {
-		transitive = false
-	}
-
-	runtimeOnlyNonPublishable('com.github.GTNewHorizons:ForgeMultipart:2.0.1:dev') {
-		transitive = false
-	}
+    runtimeOnlyNonPublishable('com.github.GTNewHorizons:OpenComputers:1.13.5-GTNH:dev') {
+        transitive = false
+    }
 
     implementation('com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-1081-GTNH:dev') {
         transitive = false

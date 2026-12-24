@@ -4,6 +4,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.MachineLithograph;
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.render.util.SmallBlockPronter;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -27,6 +28,7 @@ public class RenderMultiblock extends TileEntitySpecialRenderer {
 
 		if(te.getBlockType() == ModBlocks.struct_lithograph_core) {
 			ForgeDirection dir = ForgeDirection.getOrientation(te.getBlockMetadata());
+			if(!ElectronicsConfig.photolithography || dir.offsetX == 0 && dir.offsetZ == 0) return;
 			ForgeDirection side = dir.getRotation(ForgeDirection.UP);
 			GL11.glPushMatrix();
 			GL11.glTranslated(x, y, z);
