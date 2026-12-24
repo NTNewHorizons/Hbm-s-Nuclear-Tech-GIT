@@ -1,7 +1,7 @@
 package com.hbm.entity.projectile;
 
 import api.hbm.entity.IRadarDetectableNT;
-import com.google.common.collect.ImmutableSet;
+import com.hbm.entity.logic.EntityChunkLoader;
 import com.hbm.entity.logic.IChunkLoader;
 import com.hbm.items.weapon.ItemAmmoRailgun;
 import com.hbm.items.weapon.ItemAmmoRailgun.RailgunSabot;
@@ -11,12 +11,8 @@ import com.hbm.particle.helper.ExplosionCreator;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
-import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ForgeChunkManager;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class EntityRailgunProjectile extends EntityThrowableNT implements IChunkLoader, IRadarDetectableNT {
 	public boolean sabotSeparation = false;
@@ -24,7 +20,7 @@ public class EntityRailgunProjectile extends EntityThrowableNT implements IChunk
 	public com.hbm.inventory.fluid.FluidType fluidType = com.hbm.inventory.fluid.Fluids.NONE;
 	public short fluidFill = 0;
 
-	private ForgeChunkManager.Ticket loaderTicket;
+	private EntityChunkLoader chunkLoader;
 
 	public EntityRailgunProjectile(World world) {
 		super(world);
@@ -40,14 +36,8 @@ public class EntityRailgunProjectile extends EntityThrowableNT implements IChunk
 
 	@Override
 	public void init(ForgeChunkManager.Ticket ticket) {
-		if(!worldObj.isRemote && ticket != null) {
-			if(loaderTicket == null) {
-				loaderTicket = ticket;
-				loaderTicket.bindEntity(this);
-				loaderTicket.getModData();
-			}
-			ForgeChunkManager.forceChunk(loaderTicket, new ChunkCoordIntPair(chunkCoordX, chunkCoordZ));
-		}
+		if(this.chunkLoader == null) this.chunkLoader = new EntityChunkLoader(this);
+		this.chunkLoader.setTicket(ticket);
 	}
 
 	@Override
@@ -87,10 +77,7 @@ public class EntityRailgunProjectile extends EntityThrowableNT implements IChunk
 	}
 
 	public void clearChunkLoader() {
-		if(!worldObj.isRemote && loaderTicket != null) {
-			ForgeChunkManager.releaseTicket(loaderTicket);
-			this.loaderTicket = null;
-		}
+		if(this.chunkLoader != null) this.chunkLoader.clear();
 	}
 
 	public EntityRailgunProjectile setType(int type) {
@@ -106,28 +93,18 @@ public class EntityRailgunProjectile extends EntityThrowableNT implements IChunk
 		}
 	}
 
-	public void killAndClear() {
-		this.setDead();
+	@Override
+	public void setDead() {
+		super.setDead();
 		this.clearChunkLoader();
 	}
 
-	List<ChunkCoordIntPair> loadedChunks = new ArrayList<ChunkCoordIntPair>();
+	public void killAndClear() {
+		this.setDead();
+	}
 
 	public void loadNeighboringChunks(int newChunkX, int newChunkZ) {
-		if(!worldObj.isRemote && loaderTicket != null) {
-
-			for(ChunkCoordIntPair chunk : ImmutableSet.copyOf(loaderTicket.getChunkList())) {
-				ForgeChunkManager.unforceChunk(loaderTicket, chunk);
-			}
-
-			loadedChunks.clear();
-			loadedChunks.add(new ChunkCoordIntPair(newChunkX, newChunkZ));
-			//loadedChunks.add(new ChunkCoordIntPair(newChunkX + (int) Math.floor((this.posX + this.motionX) / 16D), newChunkZ + (int) Math.floor((this.posZ + this.motionZ) / 16D)));
-
-			for(ChunkCoordIntPair chunk : loadedChunks) {
-				ForgeChunkManager.forceChunk(loaderTicket, chunk);
-			}
-		}
+		if(this.chunkLoader != null) this.chunkLoader.loadChunk(newChunkX, newChunkZ);
 	}
 
 	@Override
