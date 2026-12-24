@@ -2365,6 +2365,8 @@ public class ModItems {
 	public static Item conveyor_wand;
 
 	public static Item swarm_member;
+	
+	public static Item ingot_son;
 
 	public static void initializeItem() {
 
@@ -4955,6 +4957,8 @@ public class ModItems {
 		conveyor_wand = new ItemConveyorWand().setUnlocalizedName("conveyor_wand").setCreativeTab(MainRegistry.machineTab).setFull3D().setTextureName(RefStrings.MODID + ":wand_s");
 
 		swarm_member = new Item().setUnlocalizedName("swarm_member").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":sat_scanner");
+		
+		ingot_son = new IngotSon().setUnlocalizedName("ingot_son").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":" + IngotSon.getTexture());
 
 		if (Loader.isModLoaded("OpenComputers")) {
 			rtty_card = new ItemRTTYCard().setUnlocalizedName("rtty_card").setMaxStackSize(1).setCreativeTab(MainRegistry.machineTab).setTextureName(RefStrings.MODID + ":rtty_card");
@@ -7283,6 +7287,8 @@ public class ModItems {
 		GameRegistry.registerItem(template_folder, template_folder.getUnlocalizedName());
 		GameRegistry.registerItem(nothing, nothing.getUnlocalizedName());
 		GameRegistry.registerItem(broken_item, broken_item.getUnlocalizedName());
+		
+		GameRegistry.registerItem(ingot_son, ingot_son.getUnlocalizedName());
 
 		if (Loader.isModLoaded("OpenComputers")) {
 			GameRegistry.registerItem(rtty_card, rtty_card.getUnlocalizedName());
