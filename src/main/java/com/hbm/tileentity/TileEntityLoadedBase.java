@@ -37,9 +37,12 @@ public class TileEntityLoadedBase extends TileEntity implements ILoadedTile, IBu
 	 * Multiblocks can override {@link #queryRedstonePower()} to check multiple input positions.
 	 */
 	public boolean isRedstonePowered() {
-		if(redstoneDirty && hasWorldObj()) {
-			redstonePowered = queryRedstonePower();
-			redstoneDirty = false;
+		if(hasWorldObj()) {
+			if(worldObj.isRemote) return queryRedstonePower();
+			if(redstoneDirty) {
+				redstonePowered = queryRedstonePower();
+				redstoneDirty = false;
+			}
 		}
 		return redstonePowered;
 	}
