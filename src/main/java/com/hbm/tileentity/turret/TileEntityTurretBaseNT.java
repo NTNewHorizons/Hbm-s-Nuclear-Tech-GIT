@@ -56,6 +56,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.potion.Potion;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
@@ -106,6 +109,8 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	//how many ticks until the next check
 	public int searchTimer;
 
+	public boolean upsideDown = false;
+
 	public long power;
 
 	public boolean targetPlayers = false;
@@ -141,6 +146,23 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.solderer(xCoord, yCoord, zCoord, this.getBlockMetadata()); return cachedPorts; }
 	
 	@Override
+	public Packet getDescriptionPacket() {
+		NBTTagCompound nbt = new NBTTagCompound();
+		nbt.setBoolean("upsideDown", this.upsideDown);
+		return new S35PacketUpdateTileEntity(this.xCoord, this.yCoord, this.zCoord, 0, nbt);
+	}
+
+	@Override
+	public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+		this.upsideDown = pkt.func_148857_g().getBoolean("upsideDown");
+	}
+
+	@Override
+	public boolean canConnect(ForgeDirection dir) {
+		return dir != ForgeDirection.UP && dir != ForgeDirection.DOWN && dir != ForgeDirection.UNKNOWN;
+	}
+
+	@Override
 	public void readFromNBT(NBTTagCompound nbt) {
 		super.readFromNBT(nbt);
 
@@ -151,6 +173,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		this.targetMobs = nbt.getBoolean("targetMobs");
 		this.targetMachines = nbt.getBoolean("targetMachines");
 		this.stattrak = nbt.getInteger("stattrak");
+		this.upsideDown = nbt.getBoolean("upsideDown");
 	}
 
 	@Override
@@ -164,6 +187,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		nbt.setBoolean("targetMobs", this.targetMobs);
 		nbt.setBoolean("targetMachines", this.targetMachines);
 		nbt.setInteger("stattrak", this.stattrak);
+		nbt.setBoolean("upsideDown", this.upsideDown);
 	}
 
 	public void manualSetup() { }
@@ -274,6 +298,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		buf.writeBoolean(this.targetMobs);
 		buf.writeBoolean(this.targetMachines);
 		buf.writeInt(this.stattrak);
+		buf.writeBoolean(this.upsideDown);
 	}
 
 	@Override
@@ -289,6 +314,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		this.targetMobs = buf.readBoolean();
 		this.targetMachines = buf.readBoolean();
 		this.stattrak = buf.readInt();
+		this.upsideDown = buf.readBoolean();
 	}
 
 	@Override
@@ -564,10 +590,18 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		double pitchDeg = Math.toDegrees(pitch);
 
 		//check if the entity is within swivel range
-		if(pitchDeg < -this.getTurretDepression() || pitchDeg > this.getTurretElevation())
+		if(!this.isWithinSwivelRange(pitchDeg))
 			return false;
 
 		return !Library.isObstructedOpaque(worldObj, ent.xCoord, ent.yCoord, ent.zCoord, pos.xCoord, pos.yCoord, pos.zCoord);
+	}
+
+	/**
+	 * Depression and elevation are relative to the base, so pitch is inverted when upside down
+	 */
+	protected boolean isWithinSwivelRange(double pitchDeg) {
+		if(this.isUpsideDown()) pitchDeg = -pitchDeg;
+		return pitchDeg >= -this.getTurretDepression() && pitchDeg <= this.getTurretElevation();
 	}
 
 	/**
@@ -711,6 +745,13 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	}
 
 	/**
+	 * Ceiling-mounted state; rotationYaw and rotationPitch always remain in world space
+	 */
+	public boolean isUpsideDown() {
+		return this.upsideDown;
+	}
+
+	/**
 	 * The pivot point of the turret, larger models have a default of 1.5
 	 * @return
 	 */
@@ -740,7 +781,18 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	 */
 	public Vec3 getTurretPos() {
 		Vec3 offset = getHorizontalOffset();
-		return Vec3.createVectorHelper(xCoord + offset.xCoord, yCoord + getHeightOffset(), zCoord + offset.zCoord);
+		double height = this.isUpsideDown() ? 1D - getHeightOffset() : getHeightOffset();
+		return Vec3.createVectorHelper(xCoord + offset.xCoord, yCoord + height, zCoord + offset.zCoord);
+	}
+
+	/**
+	 * Transforms a gun-local offset (X along the barrel) into world space
+	 */
+	protected Vec3 createGunOffset(double x, double y, double z) {
+		Vec3 vec = this.isUpsideDown() ? Vec3.createVectorHelper(x, -y, -z) : Vec3.createVectorHelper(x, y, z);
+		vec.rotateAroundZ((float) -this.rotationPitch);
+		vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
+		return vec;
 	}
 
 	/**
@@ -869,8 +921,10 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		Vec3 spawn = this.getCasingSpawnPos();
 		NBTTagCompound data = new NBTTagCompound();
 		data.setString("type", "casing");
-		data.setFloat("pitch", (float) -rotationPitch);
-		data.setFloat("yaw", (float) rotationYaw);
+		//flipping both angles over points the ejector in the same direction, but rolled by 180°
+		boolean upsideDown = this.isUpsideDown();
+		data.setFloat("pitch", (float) (upsideDown ? Math.PI + rotationPitch : -rotationPitch));
+		data.setFloat("yaw", (float) (upsideDown ? Math.PI + rotationYaw : rotationYaw));
 		data.setBoolean("crouched", false);
 		data.setString("name", cachedCasingConfig.getName());
 		if(ej != null) data.setInteger("ej", ej.getId());
@@ -999,7 +1053,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	@Override
 	@Optional.Method(modid = "OpenComputers")
 	public boolean canConnectNode(ForgeDirection side) {
-		return side == ForgeDirection.DOWN;
+		return side == (this.isUpsideDown() ? ForgeDirection.UP : ForgeDirection.DOWN);
 	}
 
 	@Override

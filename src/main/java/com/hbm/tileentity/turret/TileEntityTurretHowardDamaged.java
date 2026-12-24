@@ -83,20 +83,14 @@ public class TileEntityTurretHowardDamaged extends TileEntityTurretHoward {
 					EntityDamageUtil.attackEntityFromIgnoreIFrame(this.target, ModDamageSource.shrapnel, getBaseDamage() + worldObj.rand.nextInt(2));
 
 				Vec3 pos = this.getTurretPos();
-				Vec3 vec = Vec3.createVectorHelper(this.getBarrelLength(), 0, 0);
-				vec.rotateAroundZ((float) -this.rotationPitch);
-				vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
-
-				Vec3 hOff = Vec3.createVectorHelper(0, 0.25, 0);
-				hOff.rotateAroundZ((float) -this.rotationPitch);
-				hOff.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
+				Vec3 vec = this.createGunOffset(this.getBarrelLength(), 0.25, 0);
 
 				NBTTagCompound data = new NBTTagCompound();
 				data.setString("type", "vanillaExt");
 				data.setString("mode", "largeexplode");
 				data.setFloat("size", 1.5F);
 				data.setByte("count", (byte)1);
-				PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, pos.xCoord + vec.xCoord + hOff.xCoord, pos.yCoord + vec.yCoord + hOff.yCoord, pos.zCoord + vec.zCoord + hOff.zCoord), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 50));
+				PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 50));
 			}
 		}
 	}

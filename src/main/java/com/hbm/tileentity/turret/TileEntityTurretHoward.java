@@ -197,9 +197,7 @@ public class TileEntityTurretHoward extends TileEntityTurretRadarCommandBase {
 	protected Vec3 getCasingSpawnPos() {
 
 		Vec3 pos = this.getTurretPos();
-		Vec3 vec = Vec3.createVectorHelper(-0.875, 0.2, -0.125);
-		vec.rotateAroundZ((float) -this.rotationPitch);
-		vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
+		Vec3 vec = this.createGunOffset(-0.875, 0.2, -0.125);
 
 		return Vec3.createVectorHelper(pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord);
 	}

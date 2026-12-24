@@ -675,6 +675,10 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 	public double[][] getAABBExtras() {
 		return new double[0][0];
 	}
+
+	public double[][] getAABBExtras(ForgeDirection placedSide) {
+		return getAABBExtras();
+	}
 	//You do not want to know how many sacrifices were needed to make this section work 
 	// (in total not just 3 lines)
 	public int[][] getAllPorts(ForgeDirection dir) {
@@ -955,7 +959,7 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 			}
 			
 			// boo-yeah
-			for(double[] extra : this.getAABBExtras()) {
+			for(double[] extra : this.getAABBExtras(placedSide)) {
 				if(extra.length > 6) {
 					if(extra[6] == 1) {
 						// backwards compatibility for heat ports, a color of "1" just defaults to orange
