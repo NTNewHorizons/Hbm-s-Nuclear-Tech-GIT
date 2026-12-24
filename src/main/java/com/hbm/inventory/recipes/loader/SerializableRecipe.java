@@ -102,6 +102,7 @@ public abstract class SerializableRecipe {
 		recipeHandlers.add(BlastFurnaceRecipesNT.INSTANCE);
 		recipeHandlers.add(RockMillRecipes.INSTANCE);
 		recipeHandlers.add(SuperComputerRecipes.INSTANCE);
+		recipeHandlers.add(LithographExposureRecipes.INSTANCE);
 		recipeHandlers.add(SpaceAssemblerRecipes.INSTANCE);
 
 		recipeHandlers.add(new MatDistribution());
@@ -277,7 +278,8 @@ public abstract class SerializableRecipe {
 			if("nbt".equals(type)) {
 				Item item = (Item) Item.itemRegistry.getObject(array.get(1).getAsString());
 				NBTBase nbt = array.size() > 4 ? JsonToNBT.func_150315_a(array.get(4).getAsString()) : null;
-				return new NBTStack(item, stacksize, 0).withNBT(nbt instanceof NBTTagCompound ? (NBTTagCompound) nbt : null);
+				int meta = array.size() > 3 ? array.get(3).getAsInt() : 0;
+				return new NBTStack(item, stacksize, meta).withNBT(nbt instanceof NBTTagCompound ? (NBTTagCompound) nbt : null);
 			}
 			if("item".equals(type)) {
 				Item item = (Item) Item.itemRegistry.getObject(array.get(1).getAsString());

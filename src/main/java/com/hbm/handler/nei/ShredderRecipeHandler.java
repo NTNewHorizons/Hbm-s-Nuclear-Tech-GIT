@@ -11,6 +11,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.imc.ICompatNHNEI;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.gui.GUIMachineShredder;
+import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.ShredderRecipes;
 import com.hbm.items.ModItems;
 import com.hbm.lib.RefStrings;
@@ -90,11 +91,17 @@ public class ShredderRecipeHandler extends TemplateRecipeHandler implements ICom
 		return RefStrings.MODID + ":textures/gui/nei/gui_nei_shredder.png";
 	}
 
+	/** The digamma branch of the lithography stays out of NEI (its scrap recipes still work) */
+	private static boolean isSecret(Map.Entry<Object, Object> recipe) {
+		return LithographyRecipes.isHiddenFromNEI(((ComparableStack) recipe.getKey()).toStack()) || LithographyRecipes.isHiddenFromNEI((ItemStack) recipe.getValue());
+	}
+
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results) {
 		if((outputId.equals("shredding")) && getClass() == ShredderRecipeHandler.class) {
 			Map<Object, Object> recipes = ShredderRecipes.getShredderRecipes();
 			for(Map.Entry<Object, Object> recipe : recipes.entrySet()) {
+				if(isSecret(recipe)) continue;
 				this.arecipes.add(new SmeltingSet(((ComparableStack) recipe.getKey()).toStack(), (ItemStack) recipe.getValue()));
 			}
 		} else {
@@ -106,6 +113,7 @@ public class ShredderRecipeHandler extends TemplateRecipeHandler implements ICom
 	public void loadCraftingRecipes(ItemStack result) {
 		Map<Object, Object> recipes = ShredderRecipes.getShredderRecipes();
 		for(Map.Entry<Object, Object> recipe : recipes.entrySet()) {
+			if(isSecret(recipe)) continue;
 			if(NEIServerUtils.areStacksSameType((ItemStack) recipe.getValue(), result))
 				this.arecipes.add(new SmeltingSet(((ComparableStack) recipe.getKey()).toStack(), (ItemStack) recipe.getValue()));
 		}
@@ -124,6 +132,7 @@ public class ShredderRecipeHandler extends TemplateRecipeHandler implements ICom
 	public void loadUsageRecipes(ItemStack ingredient) {
 		Map<Object, Object> recipes = ShredderRecipes.getShredderRecipes();
 		for(Map.Entry<Object, Object> recipe : recipes.entrySet()) {
+			if(isSecret(recipe)) continue;
 			if(NEIServerUtils.areStacksSameTypeCrafting(ingredient, ((ComparableStack) recipe.getKey()).toStack()))
 				this.arecipes.add(new SmeltingSet(((ComparableStack) recipe.getKey()).toStack(), (ItemStack) recipe.getValue()));
 		}

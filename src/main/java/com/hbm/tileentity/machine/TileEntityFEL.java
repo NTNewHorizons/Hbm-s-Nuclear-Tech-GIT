@@ -22,7 +22,9 @@ import com.hbm.util.ContaminationUtil;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
 
+import api.hbm.block.IFELReceiverBlock;
 import api.hbm.energymk2.IEnergyReceiverMK2;
+import api.hbm.tile.IFELReceiver;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
@@ -136,6 +138,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 				}
 				
 				power -= req;
+				this.missingValidSilex = true; // worked out again on every trace: a target that went away shows ERR again
 				for(int i = 3; i < range; i++) {
 				
 					int x = xCoord + dir.offsetX * i;
@@ -143,7 +146,18 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 					int z = zCoord + dir.offsetZ * i;
 					
 					Block b = worldObj.getBlock(x, y, z);
-					
+
+					// A receiver terminates the beam, including a hit on its casing.
+					if(b instanceof IFELReceiverBlock) {
+						TileEntity receiver = ((IFELReceiverBlock) b).getReceiverTile(worldObj, x, y, z, dir);
+						if(receiver instanceof IFELReceiver) {
+							((IFELReceiver) receiver).receiveBeam(this.mode);
+							this.missingValidSilex = false; // a fed receiver is a valid target, the GUI shows LIVE instead of ERR
+						}
+						this.distance = i;
+						break;
+					}
+
 					if(!(b.getMaterial().isOpaque()) && b != Blocks.tnt) {
 						this.distance = range;
 						silexSpacing = false;
@@ -158,9 +172,9 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 							TileEntitySILEX silex = (TileEntitySILEX) te;
 							int meta = silex.getBlockMetadata() - BlockDummyable.offset;
 							if(rotationIsValid(meta, this.getBlockMetadata() - BlockDummyable.offset) && i >= 5 && silexSpacing == false	) {
+								this.missingValidSilex = false; // a correctly placed SILEX is a valid target, fed this tick or before
 								if(silex.mode != this.mode) {
 									silex.mode = this.mode;
-									this.missingValidSilex = false;
 									silexSpacing = true;
 									continue;
 								} 
@@ -287,7 +301,6 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 		power = nbt.getLong("power");
 		mode = EnumWavelengths.valueOf(nbt.getString("mode"));
 		isOn = nbt.getBoolean("isOn");
-		missingValidSilex = nbt.getBoolean("valid");
 		distance = nbt.getInteger("distance");
 	}
 	
@@ -298,7 +311,6 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 		nbt.setLong("power", power);
 		nbt.setString("mode", mode.toString());
 		nbt.setBoolean("isOn", isOn);
-		nbt.setBoolean("valid", missingValidSilex);
 		nbt.setInteger("distance", distance);
 	}
 

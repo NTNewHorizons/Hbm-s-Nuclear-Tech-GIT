@@ -17,7 +17,9 @@ import com.hbm.inventory.container.ContainerMachineSolderingStation;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.gui.GUIMachineSolderingStation;
+import com.hbm.handler.oc.OCQuality;
 import com.hbm.inventory.recipes.SolderingRecipes;
+import com.hbm.util.ChipQuality;
 import com.hbm.inventory.recipes.SolderingRecipes.SolderingRecipe;
 import com.hbm.items.machine.ItemMachineUpgrade;
 import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
@@ -88,6 +90,13 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 	}
 
 	private SolderingRecipe recipe;
+	/** Quality the current output will get (OC parts only), null if it does not take these damaged chips */
+	private ChipQuality pendingQuality = ChipQuality.NONE;
+	/** Why a found recipe does not run (synced for the GUI): 0 fine, 1 a damaged chip cannot go into this part, 2 the output slot holds a different quality */
+	public int blockReason;
+	public static final int BLOCK_NONE = 0;
+	public static final int BLOCK_QUALITY = 1;
+	public static final int BLOCK_OUTPUT = 2;
 
 	@Override
 	public void updateEntity() {
@@ -114,6 +123,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 				this.consumption *= Math.pow(2, blackLevel);
 				intendedMaxPower = consumption * 20;
 
+				this.pendingQuality = OCQuality.forOutput(recipe.output, slots[0], slots[1], slots[2], slots[3], slots[4], slots[5]);
+
 				if(canProcess(recipe)) {
 					this.progress += (1 + blackLevel);
 					this.power -= this.consumption;
@@ -123,6 +134,7 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 						this.consumeItems(recipe);
 
 						ItemStack outputCopy = getRecipeOutputCopy(recipe);
+						ChipQuality.apply(outputCopy, this.pendingQuality); // OC parts take the quality of their worst chip
 
 						if(slots[6] == null) {
 							slots[6] = outputCopy;
@@ -132,12 +144,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 							if(ItemStack.areItemStackTagsEqual(slots[6], outputCopy)) {
 								slots[6].stackSize += outputCopy.stackSize;
 							} else {
-								// Fallback: should not happen due to canProcess guard, but avoid losing NBT
-								if(slots[6].stackSize + outputCopy.stackSize <= slots[6].getMaxStackSize()) {
-									slots[6].stackSize += outputCopy.stackSize;
-								} else {
-									slots[6] = outputCopy;
-								}
+								// should not happen due to the canProcess guard: never merge unequal tags, drop the new output instead
+								worldObj.spawnEntityInWorld(new net.minecraft.entity.item.EntityItem(worldObj, xCoord + 0.5, yCoord + 1.5, zCoord + 0.5, outputCopy));
 							}
 						}
 
@@ -159,6 +167,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 
 			} else {
 				this.progress = 0;
+				this.pendingQuality = ChipQuality.NONE;
+				this.blockReason = BLOCK_NONE;
 				this.consumption = 100;
 				intendedMaxPower = 2000;
 			}
@@ -171,6 +181,13 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 
 	public boolean canProcess(SolderingRecipe recipe) {
 
+		this.blockReason = BLOCK_NONE;
+		if(this.pendingQuality == null) { this.blockReason = BLOCK_QUALITY; return false; } // damaged chips only fit some parts
+		if(slots[6] != null && !ItemStack.areItemStackTagsEqual(slots[6], ChipQuality.apply(recipe.output.copy(), this.pendingQuality))) {
+			if(slots[6].isItemEqual(recipe.output) && !isLinkedCard(recipe.output)) this.blockReason = BLOCK_OUTPUT;
+			return false;
+		}
+
 		if(this.power < this.consumption) return false;
 
 		if(recipe.fluid != null) {
@@ -181,6 +198,7 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 		if(collisionPrevention && recipe.fluid == null && this.tank.getFill() > 0) return false;
 
 		if(slots[6] != null) {
+			// the output must have exactly the tags of what this recipe makes now (quality tags must never merge), checked above
 			if(slots[6].getItem() != recipe.output.getItem()) return false;
 			if(slots[6].getItemDamage() != recipe.output.getItemDamage()) return false;
 			if(slots[6].stackSize + recipe.output.stackSize > slots[6].getMaxStackSize()) return false;
@@ -279,6 +297,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 		if(recipe != null) {
 			buf.writeInt(Item.getIdFromItem(recipe.output.getItem()));
 			buf.writeInt(recipe.output.getItemDamage());
+			buf.writeByte((this.pendingQuality != null ? this.pendingQuality : ChipQuality.NONE).ordinal());
+			buf.writeByte(this.blockReason);
 		}
 		this.tank.serialize(buf);
 	}
@@ -296,8 +316,11 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 		if(buf.readBoolean()) {
 			int id = buf.readInt();
 			this.display = new ItemStack(Item.getItemById(id), 1, buf.readInt());
+			ChipQuality.apply(this.display, ChipQuality.byOrdinal(buf.readByte())); // preview with the quality it will have
+			this.blockReason = buf.readByte();
 		} else {
 			this.display = null;
+			this.blockReason = BLOCK_NONE;
 		}
 
 		this.tank.deserialize(buf);

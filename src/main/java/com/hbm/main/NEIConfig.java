@@ -5,6 +5,7 @@ import codechicken.nei.api.IConfigureNEI;
 import codechicken.nei.api.IHighlightHandler;
 import codechicken.nei.api.ItemInfo.Layout;
 import codechicken.nei.recipe.*;
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockPlushie.TileEntityPlushie;
 import com.hbm.config.ClientConfig;
@@ -55,6 +56,26 @@ public class NEIConfig implements IConfigureNEI {
 		}
 
 		for(int i = 0; i < EnumIngotMetal.values().length; i++) API.hideItem(new ItemStack(ModItems.ingot_metal, 1, i));
+
+		// electronics rework: the digamma (cursed) branch of lithography is a secret
+		for(Item item : new Item[] {ModItems.circuit, ModItems.circuit_damaged}) {
+			ItemStack stack = new ItemStack(item, 1, com.hbm.items.machine.ItemCircuit.EnumCircuitType.CHIP_DIGAMMA.ordinal());
+			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
+		}
+		for(int meta = 0; meta <= com.hbm.inventory.recipes.LithographyRecipes.crystalMaxMeta(); meta++) {
+			ItemStack stack = new ItemStack(ModItems.litho_crystal, 1, meta);
+			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
+		}
+		for(int meta = 0; meta <= com.hbm.inventory.recipes.LithographyRecipes.waferMaxMeta(); meta++) {
+			ItemStack stack = new ItemStack(ModItems.litho_wafer, 1, meta);
+			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
+		}
+		if(!ElectronicsConfig.photolithography) {
+			for(Item item : new Item[] {ModItems.circuit_damaged, ModItems.litho_wafer, ModItems.litho_crystal}) API.hideItem(new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));
+			API.hideItem(new ItemStack(ModBlocks.struct_lithograph_core));
+			API.hideItem(new ItemStack(ModBlocks.machine_lithograph));
+		}
+		if(!ElectronicsConfig.meDataBridge) API.hideItem(new ItemStack(ModBlocks.machine_me_bridge, 1, OreDictionary.WILDCARD_VALUE));
 		for(ItemStack stack : TinkersCompat.duplicates) API.hideItem(stack);
 
 		//Some things are even beyond my control...or are they?

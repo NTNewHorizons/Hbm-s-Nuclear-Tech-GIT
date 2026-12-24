@@ -1,5 +1,6 @@
 package com.hbm.handler;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.items.machine.ItemRTTYCard;
 import com.hbm.items.ModItems;
@@ -213,6 +214,9 @@ public class CompatHandler {
         // Idea/Code by instantnootles
         disks.put("PWRangler", new FloppyDisk("PWRangler", OCColors.CYAN.ordinal()));
 
+        // electronics rework: naive reference archiver for the ME Data Bridge
+        if(ElectronicsConfig.meDataBridge && Loader.isModLoaded("appliedenergistics2")) disks.put("MEArchiver", new FloppyDisk("MEArchiver", OCColors.LIME.ordinal()));
+
         // begin registering disks
         Logger logger = LogManager.getLogger("HBM");
         logger.info("Loading OpenComputers disks...");
@@ -246,6 +250,8 @@ public class CompatHandler {
 
             // Recipes must be initialized here, since if they were initialized in `CraftingManager` then the disk item would not be created yet.
             addShapelessAuto(disks.get("PWRangler").item, "oc:floppy", new ItemStack(ModBlocks.pwr_casing));
+            FloppyDisk archiver = disks.get("MEArchiver");
+            if(archiver != null && archiver.item != null) addShapelessAuto(archiver.item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.inventory.recipes.LithographyRecipes.bridgeChip().ordinal()));
 
             logger.info("OpenComputers disk recipe added for PWRangler.");
         } else {
@@ -259,6 +265,15 @@ public class CompatHandler {
             logger.info("Registered OC navigation upgrade map swap recipe.");
         } catch(Throwable t) {
             logger.error("Failed to register OC navigation upgrade recipe", t);
+        }
+
+        // electronics rework: perfect OC parts + 2 tantalum capacitors -> overclocked
+        if(ElectronicsConfig.ocOverclocking) try {
+            RecipeSorter.register("hbm:ocOverclock", com.hbm.handler.oc.RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
+            GameRegistry.addRecipe(new com.hbm.handler.oc.RecipeOverclock());
+            logger.info("Registered OC overclocking recipe.");
+        } catch(Throwable t) {
+            logger.error("Failed to register OC overclocking recipe", t);
         }
     
         // boom, OC disks loaded 

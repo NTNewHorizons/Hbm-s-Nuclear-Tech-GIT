@@ -173,6 +173,8 @@ public class ShredderRecipes extends SerializableRecipe {
 	@Override
 	public void registerDefaults() {
 
+		LithographyRecipes.registerShredder();
+
 		/* Primary recipes */
 		ShredderRecipes.setRecipe(Items.wheat, new ItemStack(ModItems.flour));
 

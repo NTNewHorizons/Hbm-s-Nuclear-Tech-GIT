@@ -724,8 +724,12 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 		return result;
 	}
 	
+	/** Hologram of a multiblock core: the core faces the player and stays where it is placed, on walls and ceilings too */
+	protected boolean isCorePreview() { return false; }
+
 	@SideOnly(Side.CLIENT)
 	public void drawPlacementHighlight(EntityPlayer player, float interp) {
+		boolean core = isCorePreview();
 		MovingObjectPosition mop = EntityDamageUtil.getMouseOver(player, 5.0D);
 
 		if(mop != null && mop.typeOfHit == mop.typeOfHit.BLOCK) {
@@ -744,7 +748,7 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 			// The direction the player is facing, for offsetting the block away from the player
 			ForgeDirection facing = ForgeDirection.NORTH;
 
-			if(placedSide == ForgeDirection.UP || placedSide == ForgeDirection.DOWN) {
+			if(core || placedSide == ForgeDirection.UP || placedSide == ForgeDirection.DOWN) {
 				if(i == 0) facing = ForgeDirection.getOrientation(2);
 				if(i == 1) facing = ForgeDirection.getOrientation(5);
 				if(i == 2) facing = ForgeDirection.getOrientation(3);
@@ -763,7 +767,9 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 			int originZ = z + facing.offsetZ * o;
 
 			// Modify offsets to handle differing rotations and placing blocks on walls
-			if(placedSide == ForgeDirection.DOWN) {
+			if(core) {
+				// a single block, it stays where it is placed
+			} else if(placedSide == ForgeDirection.DOWN) {
 				int[] dim = getDimensions();
 				originY -= dim[0] + dim[1];
 			} else if(placedSide != ForgeDirection.UP) {

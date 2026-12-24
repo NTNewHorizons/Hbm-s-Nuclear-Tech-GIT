@@ -29,6 +29,7 @@ public class CommonConfig {
 	public static final String CATEGORY_POLLUTION = "18_pollution";
 	public static final String CATEGORY_WEAPONS = "19_weapons";
 	public static final String CATEGORY_TINKERS = "20_tinkers";
+	public static final String CATEGORY_ELECTRONICS = "21_electronics";
 
 	public static final String CATEGORY_528 = "528";
 	public static final String CATEGORY_LBSM = "LESS BULLSHIT MODE";

@@ -93,18 +93,23 @@ public abstract class GuiInfoContainerProcessor extends GuiInfoContainer {
 	
 	/** Renders the standard double LEDs which are 3x6 pixels large and two pixels apart */
 	protected void renderStandardLEDs(boolean didProcess, GenericRecipe recipe, long power, int lX, int lY, int sX, int sY) {
+		renderStandardLEDs(didProcess, recipe != null, recipe != null && power >= recipe.power, lX, lY, sX, sY);
+	}
+
+	/** For machines whose real consumption is not the recipe's (the lithograph scales it by the wafer and the upgrades) */
+	protected void renderStandardLEDs(boolean didProcess, boolean hasRecipe, boolean hasPower, int lX, int lY, int sX, int sY) {
 
 		/// LEFT LED
 		if(didProcess) {
 			drawTexturedModalRect(guiLeft + lX, guiTop + lY, sX, sY, 3, 6);
-		} else if(recipe != null) {
+		} else if(hasRecipe) {
 			drawTexturedModalRect(guiLeft + lX, guiTop + lY, sX - 3, sY, 3, 6);
 		}
 
 		/// RIGHT LED
 		if(didProcess) {
 			drawTexturedModalRect(guiLeft + lX + 5, guiTop + lY, sX, sY, 3, 6);
-		} else if(recipe != null && power >= recipe.power) {
+		} else if(hasPower) {
 			drawTexturedModalRect(guiLeft + lX + 5, guiTop + lY, sX - 3, sY, 3, 6);
 		}
 	}

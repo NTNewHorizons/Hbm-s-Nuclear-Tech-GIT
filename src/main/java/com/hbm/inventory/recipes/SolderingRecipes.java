@@ -10,6 +10,7 @@ import static com.hbm.inventory.OreDictManager.*;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.GeneralConfig;
 import com.hbm.inventory.FluidStack;
@@ -36,6 +37,16 @@ import net.minecraftforge.oredict.OreDictionary;
 public class SolderingRecipes extends SerializableRecipe {
 
 	public static List<SolderingRecipe> recipes = new ArrayList();
+
+	/** Chips in AE2 storage components, none without the option */
+	private static AStack[] ae2Chips(AStack chips) {
+		return ElectronicsConfig.ae2StorageChips ? new AStack[] {chips} : new AStack[] {};
+	}
+
+	/** Chips in OpenComputers microchips, none without the option */
+	private static AStack[] ocChips(AStack chips) {
+		return ElectronicsConfig.ocChipRecipes ? new AStack[] {chips} : new AStack[] {};
+	}
 
 	@Override
 	public void registerDefaults() {
@@ -285,7 +296,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(ModItems.ingot_desh, 1)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CHIP_LOGIC)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -297,7 +308,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 0)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_LOGIC)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -309,7 +320,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 1)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_BISMOID)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -321,7 +332,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 2)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_QUANTUM)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -333,7 +344,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 3)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.GASCHIP)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -345,7 +356,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 4)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 4, EnumCircuitType.GASCHIP)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -357,7 +368,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 5)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_DENSE)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -369,7 +380,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 6)},
-			new AStack[] {},
+			ae2Chips(com.hbm.util.ChipQuality.perfectInput(EnumCircuitType.CHIP_DENSE, 4)), // perfect chips only
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 		}
@@ -398,6 +409,18 @@ public class SolderingRecipes extends SerializableRecipe {
 			new AStack[] {}
 		));
 
+		// digamma chips fit tier 1 too: cursed microchips
+		if(ElectronicsConfig.ocChipQuality && ElectronicsConfig.cursedChips) recipes.add(new SolderingRecipe(
+			new ItemStack(GameRegistry.findItem("OpenComputers", "item"), 8, 24),
+			120, 200,
+			new AStack[] {
+				new ComparableStack(Items.redstone, 4),
+				new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CHIP_DIGAMMA),
+				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 23)},
+			new AStack[] {},
+			new AStack[] {}
+		));
+
 		// Recipe 12
 		recipes.add(new SolderingRecipe(
 			new ItemStack(GameRegistry.findItem("OpenComputers", "item"), 4, 25),
@@ -406,7 +429,19 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(Items.redstone, 4),
 				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 8, 24),
 				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 23)},
-			new AStack[] {},
+			ocChips(new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CHIP_LOGIC)),
+			new AStack[] {}
+		));
+
+		// tier 2 parts accept damaged logic chips, the result is damaged (60%)
+		if(ElectronicsConfig.ocChipQuality) recipes.add(new SolderingRecipe(
+			new ItemStack(GameRegistry.findItem("OpenComputers", "item"), 4, 25),
+			120, 200,
+			new AStack[] {
+				new ComparableStack(Items.redstone, 4),
+				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 8, 24),
+				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 23)},
+			new AStack[] {new ComparableStack(ModItems.circuit_damaged, 1, EnumCircuitType.CHIP_LOGIC)},
 			new AStack[] {}
 		));
 
@@ -418,9 +453,34 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(Items.redstone, 4),
 				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 25),
 				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 23)},
-			new AStack[] {},
+			ocChips(new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CHIP_BISMOID)),
 			new AStack[] {}
 		));
+
+		// digamma chips fit any tier, the parts made from them are cursed
+		if(ElectronicsConfig.ocChipQuality && ElectronicsConfig.cursedChips) {
+		recipes.add(new SolderingRecipe(
+			new ItemStack(GameRegistry.findItem("OpenComputers", "item"), 4, 25),
+			120, 200,
+			new AStack[] {
+				new ComparableStack(Items.redstone, 4),
+				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 8, 24),
+				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 23)},
+			new AStack[] {new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CHIP_DIGAMMA)},
+			new AStack[] {}
+		));
+
+		recipes.add(new SolderingRecipe(
+			new ItemStack(GameRegistry.findItem("OpenComputers", "item"), 2, 26),
+			120, 200,
+			new AStack[] {
+				new ComparableStack(Items.redstone, 4),
+				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 25),
+				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 23)},
+			new AStack[] {new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CHIP_DIGAMMA)},
+			new AStack[] {}
+		));
+		}
 
 		// Recipe 14
 		recipes.add(new SolderingRecipe(
@@ -969,7 +1029,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(ModItems.ingot_tcalloy, 1)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CHIP_LOGIC)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -981,7 +1041,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 35)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_LOGIC)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -993,7 +1053,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 36)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_BISMOID)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -1005,7 +1065,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 37)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_QUANTUM)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -1017,7 +1077,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 38)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.GASCHIP)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -1029,7 +1089,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 57)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 4, EnumCircuitType.GASCHIP)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -1041,7 +1101,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 58)},
-			new AStack[] {},
+			ae2Chips(new ComparableStack(ModItems.circuit, 2, EnumCircuitType.CHIP_DENSE)),
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 
@@ -1053,7 +1113,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 59)},
-			new AStack[] {},
+			ae2Chips(com.hbm.util.ChipQuality.perfectInput(EnumCircuitType.CHIP_DENSE, 4)), // perfect chips only
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 

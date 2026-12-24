@@ -417,4 +417,23 @@ public abstract class GuiInfoContainer extends GuiContainer implements INEIGuiHa
 		return Collections.emptyList();
 	}
 
+	/** A sine wave as a laser beam (SILEX, lithograph), time: world time for the scrolling. Leaves the GL state as it found it */
+	protected void drawWave(int x, int y, int height, int width, float resolution, float freq, int color, float thickness, long time) {
+		float samples = ((float) width) / resolution;
+		float scale = ((float) height) / 2F;
+		float offset = (float) (time % (4 * Math.PI / freq));
+		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT);
+		GL11.glDisable(GL11.GL_TEXTURE_2D);
+		GL11.glDisable(GL11.GL_LIGHTING);
+		GL11.glLineWidth(thickness);
+		net.minecraft.client.renderer.Tessellator tessellator = net.minecraft.client.renderer.Tessellator.instance;
+		tessellator.startDrawing(GL11.GL_LINE_STRIP);
+		tessellator.setColorOpaque_I(color);
+		for(int i = 1; i < samples + 1; i++) {
+			double waveX = x + i * resolution;
+			tessellator.addVertex(guiLeft + waveX, guiTop + y + scale * Math.sin(freq * (offset + waveX)), this.zLevel);
+		}
+		tessellator.draw();
+		GL11.glPopAttrib();
+	}
 }

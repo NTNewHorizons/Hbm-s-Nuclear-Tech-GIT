@@ -2,6 +2,7 @@ package com.hbm.items;
 
 import java.util.HashSet;
 
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.VersatileConfig;
 import com.hbm.handler.BucketHandler;
@@ -742,6 +743,9 @@ public class ModItems {
 	public static Item parts_legendary;
 
 	public static Item circuit;
+	public static Item circuit_damaged;
+	public static Item litho_wafer;
+	public static Item litho_crystal;
 	public static Item drive;
 
 	public static Item crt_display;
@@ -3041,6 +3045,9 @@ public class ModItems {
 		entanglement_kit = new ItemCustomLore().setUnlocalizedName("entanglement_kit").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":entanglement_kit");
 
 		circuit = new ItemCircuit().setUnlocalizedName("circuit").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":circuit");
+		circuit_damaged = new ItemCircuitDamaged().setUnlocalizedName("circuit_damaged").setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.partsTab : null);
+		litho_wafer = new ItemLithoWafer().setUnlocalizedName("litho_wafer").setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.partsTab : null);
+		litho_crystal = new ItemLithoCrystal().setUnlocalizedName("litho_crystal").setCreativeTab(ElectronicsConfig.photolithography ? MainRegistry.partsTab : null);
 		drive = new ItemDrive().setUnlocalizedName("drive").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":drive");
 		crt_display = new Item().setUnlocalizedName("crt_display").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":crt_display");
 		circuit_star_piece = (ItemEnumMulti) new ItemEnumMulti(ScrapType.class, true, true).setUnlocalizedName("circuit_star_piece").setCreativeTab(null);
@@ -5707,6 +5714,9 @@ public class ModItems {
 
 		//Circuits
 		GameRegistry.registerItem(circuit, circuit.getUnlocalizedName());
+		GameRegistry.registerItem(circuit_damaged, circuit_damaged.getUnlocalizedName());
+		GameRegistry.registerItem(litho_wafer, litho_wafer.getUnlocalizedName());
+		GameRegistry.registerItem(litho_crystal, litho_crystal.getUnlocalizedName());
 		GameRegistry.registerItem(drive, drive.getUnlocalizedName());
 		GameRegistry.registerItem(crt_display, crt_display.getUnlocalizedName());
 		GameRegistry.registerItem(circuit_star_piece, circuit_star_piece.getUnlocalizedName());

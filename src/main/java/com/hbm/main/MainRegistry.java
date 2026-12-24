@@ -17,6 +17,7 @@ import com.hbm.handler.*;
 import com.hbm.handler.atmosphere.ChunkAtmosphereManager;
 import com.hbm.handler.ae2.AE2CompatHandler;
 import com.hbm.handler.imc.*;
+import com.hbm.handler.mebridge.MatterBlocks;
 import com.hbm.handler.microblocks.MicroBlocksCompatHandler;
 import com.hbm.handler.neutron.NeutronHandler;
 import com.hbm.handler.pollution.PollutionHandler;
@@ -109,6 +110,7 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 
 @Mod(modid = RefStrings.MODID, name = RefStrings.NAME, version = RefStrings.VERSION, dependencies = "after:TConstruct")
 public class MainRegistry {
@@ -805,6 +807,11 @@ public class MainRegistry {
 		}
 	}
 
+	@EventHandler
+	public void serverStopped(FMLServerStoppedEvent event) {
+		MatterBlocks.unloadKey();
+	}
+
 	private void loadConfig(FMLPreInitializationEvent event) {
 
 		Configuration config = new Configuration(event.getSuggestedConfigurationFile());
@@ -822,6 +829,7 @@ public class MainRegistry {
 		StructureConfig.loadFromConfig(config);
 		SpaceConfig.loadFromConfig(config);
 		TinkersConfig.loadFromConfig(config);
+		ElectronicsConfig.loadFromConfig(config);
 
 		config.save();
 
@@ -850,6 +858,7 @@ public class MainRegistry {
 
 		/// IGNORE ///
 		for(int i = 1; i <= 8; i++) ignoreMappings.add("hbm:item.gasflame" + i);
+		ignoreMappings.add("hbm:item.photomask");
 		ignoreMappings.add("hbm:item.cyclotron_tower");
 		ignoreMappings.add("hbm:item.magnet_dee");
 		ignoreMappings.add("hbm:item.centrifuge_tower");

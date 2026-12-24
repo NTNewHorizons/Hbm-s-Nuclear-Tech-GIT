@@ -2,11 +2,14 @@ package com.hbm.module.machine;
 
 import java.util.List;
 
+import com.hbm.handler.oc.OCQuality;
+import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
 import com.hbm.items.machine.ItemBlueprints;
+import com.hbm.util.InventoryUtil;
 
 import api.hbm.energymk2.IEnergyHandlerMK2;
 import cpw.mods.fml.common.network.ByteBufUtils;
@@ -56,7 +59,7 @@ public abstract class ModuleMachineBase {
 			if(recipes != null) for(GenericRecipe nextRec : recipes) {
 				if(nextRec.getInternalName().equals(this.recipe)) continue;
 				if(nextRec.inputItem == null) continue;
-				if(nextRec.inputItem[0].matchesRecipe(itemToSwitchBy, true)) { // perform the switch
+				if(matches(nextRec.inputItem[0], itemToSwitchBy, true)) { // perform the switch
 					this.recipe = nextRec.getInternalName();
 					return false; // cancel the recipe this tick since we need to do the previous checking all over again
 				}
@@ -71,11 +74,16 @@ public abstract class ModuleMachineBase {
 		return canFitOutput(recipe);
 	}
 
+	/** The outputs of generic recipes carry no quality, so damaged OC parts are not accepted */
+	private static boolean matches(AStack input, ItemStack stack, boolean ignoreSize) {
+		return input.matchesRecipe(stack, ignoreSize) && !OCQuality.isDamagedPart(stack);
+	}
+
 	protected boolean hasInput(GenericRecipe recipe) {
 
 		if(recipe.inputItem != null) {
 			for(int i = 0; i < Math.min(recipe.inputItem.length, inputSlots.length); i++) {
-				if(!recipe.inputItem[i].matchesRecipe(slots[inputSlots[i]], false)) return false;
+				if(!matches(recipe.inputItem[i], slots[inputSlots[i]], false)) return false;
 			}
 		}
 
@@ -99,8 +107,7 @@ public abstract class ModuleMachineBase {
 				if(output.possibleMultiOutput()) return false; // output slot needs to be empty to decide on multi outputs
 				ItemStack single = output.getSingle();
 				if(single == null) return false; // shouldn't be possible but better safe than sorry
-				if(stack.getItem() != single.getItem()) return false;
-				if(stack.getItemDamage() != single.getItemDamage()) return false;
+				if(!InventoryUtil.doesStackDataMatch(stack, single)) return false; // item, meta and tags: quality tags of lithography chips must not mix
 				if(stack.stackSize + single.stackSize > stack.getMaxStackSize()) return false;
 			}
 		}
@@ -215,14 +222,14 @@ public abstract class ModuleMachineBase {
 		if(recipe.inputItem == null) return false;
 
 		for(int i = 0; i < Math.min(inputSlots.length, recipe.inputItem.length); i++) {
-			if(inputSlots[i] == slot && recipe.inputItem[i].matchesRecipe(stack, true)) return true;
+			if(inputSlots[i] == slot && matches(recipe.inputItem[i], stack, true)) return true;
 		}
 
 		if(recipe.autoSwitchGroup != null) {
 			List<GenericRecipe> recipes = (List<GenericRecipe>) this.getRecipeSet().autoSwitchGroups.get(recipe.autoSwitchGroup); // why the FUCK does this need a cast
 			if(recipes != null) for(GenericRecipe newRec : recipes) {
 				if(newRec.inputItem == null) continue;
-				if(inputSlots.length > 0 && inputSlots[0] == slot && newRec.inputItem[0].matchesRecipe(stack, true)) {
+				if(inputSlots.length > 0 && inputSlots[0] == slot && matches(newRec.inputItem[0], stack, true)) {
 					return true;
 				}
 			}
