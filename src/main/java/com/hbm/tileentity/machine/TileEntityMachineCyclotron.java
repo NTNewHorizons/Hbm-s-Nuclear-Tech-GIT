@@ -365,6 +365,11 @@ public class TileEntityMachineCyclotron extends TileEntityMachineBase implements
 	}
 
 	@Override
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		return slot >= 6 && slot <= 8;
+	}
+
+	@Override
 	public int[] getAccessibleSlotsFromSide(int x, int y, int z, int side) {
 
 		for(int i = 2; i < 6; i++) {
