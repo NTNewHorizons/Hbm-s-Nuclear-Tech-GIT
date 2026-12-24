@@ -16,7 +16,6 @@ import li.cil.oc.api.network.SimpleComponent;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.MathHelper;
-import net.minecraftforge.common.util.ForgeDirection;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
 public class TileEntityPileControl extends TileEntityPileDeviceBase implements IRORInteractive, SimpleComponent, CompatHandler.OCComponent {
@@ -68,8 +67,7 @@ public class TileEntityPileControl extends TileEntityPileDeviceBase implements I
 				}
 			}
 			
-			ForgeDirection dir = this.getOrientation();
-			boolean redstone = worldObj.getIndirectPowerOutput(xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ, dir.getOpposite().ordinal());
+			boolean redstone = isRedstonePowered();
 
 			if(redstone && !wasRedstone) this.setTarget(1D);
 			if(!redstone && wasRedstone) this.setTarget(0D);

@@ -79,7 +79,7 @@ public class TileEntityPileLoader extends TileEntityPileDeviceBase implements IS
 				}
 			}
 			
-			boolean redstone = worldObj.getIndirectPowerOutput(xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ, dir.getOpposite().ordinal());
+			boolean redstone = isRedstonePowered();
 			if(redstone && !wasRedstone && this.delay <= 0 && this.level <= 0) this.loading = true;
 			this.wasRedstone = redstone;
 			
