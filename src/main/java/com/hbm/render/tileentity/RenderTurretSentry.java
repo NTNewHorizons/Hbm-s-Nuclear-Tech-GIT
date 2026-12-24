@@ -28,6 +28,14 @@ public class RenderTurretSentry extends TileEntitySpecialRenderer implements IIt
 		GL11.glEnable(GL11.GL_CULL_FACE);
 		GL11.glShadeModel(GL11.GL_SMOOTH);
 		
+		//rolling over inverts both yaw and pitch
+		int orientation = 1;
+		if(turret.isUpsideDown()) {
+			GL11.glTranslated(0, 1, 0);
+			GL11.glRotated(180, 0, 0, 1);
+			orientation = -1;
+		}
+
 		boolean damaged = te instanceof TileEntityTurretSentryDamaged;
 
 		if(damaged)
@@ -40,11 +48,11 @@ public class RenderTurretSentry extends TileEntitySpecialRenderer implements IIt
 		double yaw = -Math.toDegrees(turret.lastRotationYaw + (turret.rotationYaw - turret.lastRotationYaw) * interp);
 		double pitch = Math.toDegrees(turret.lastRotationPitch + (turret.rotationPitch - turret.lastRotationPitch) * interp);
 		
-		GL11.glRotated(yaw, 0, 1, 0);
+		GL11.glRotated(yaw * orientation, 0, 1, 0);
 		ResourceManager.turret_sentry.renderPart("Pivot");
 		
 		GL11.glTranslated(0, 1.25, 0);
-		GL11.glRotated(-pitch, 1, 0, 0);
+		GL11.glRotated(-pitch * orientation, 1, 0, 0);
 		GL11.glTranslated(0, -1.25, 0);
 		ResourceManager.turret_sentry.renderPart("Body");
 		ResourceManager.turret_sentry.renderPart("Drum");

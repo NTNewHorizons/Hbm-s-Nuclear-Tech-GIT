@@ -22,17 +22,18 @@ public class RenderTurretHowardDamaged extends RenderTurretBase {
 		GL11.glEnable(GL11.GL_CULL_FACE);
 		GL11.glShadeModel(GL11.GL_SMOOTH);
 
+		int orientation = this.setupOrientation(turret);
 		bindTexture(ResourceManager.turret_base_rusted);
 		ResourceManager.turret_chekhov.renderPart("Base");
 		double yaw = -Math.toDegrees(turret.lastRotationYaw + (turret.rotationYaw - turret.lastRotationYaw) * interp) - 90D;
 		double pitch = Math.toDegrees(turret.lastRotationPitch + (turret.rotationPitch - turret.lastRotationPitch) * interp);
 		
-		GL11.glRotated(yaw, 0, 1, 0);
+		GL11.glRotated(yaw * orientation, 0, 1, 0);
 		bindTexture(ResourceManager.turret_carriage_ciws_rusted);
 		ResourceManager.turret_howard_damaged.renderPart("Carriage");
 		
 		GL11.glTranslated(0, 2.25, 0);
-		GL11.glRotated(pitch, 0, 0, 1);
+		GL11.glRotated(pitch * orientation, 0, 0, 1);
 		GL11.glTranslated(0, -2.25, 0);
 		bindTexture(ResourceManager.turret_howard_rusted);
 		ResourceManager.turret_howard_damaged.renderPart("Body");

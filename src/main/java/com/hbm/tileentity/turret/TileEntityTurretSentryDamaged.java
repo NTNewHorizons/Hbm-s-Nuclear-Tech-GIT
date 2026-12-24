@@ -62,7 +62,6 @@ public class TileEntityTurretSentryDamaged extends TileEntityTurretSentry {
 
 				Vec3 pos = this.getTurretPos();
 				Vec3 vec = Vec3.createVectorHelper(0, 0, 0);
-				Vec3 side = Vec3.createVectorHelper(0, 0, 0);
 
 				this.cachedCasingConfig = conf.casing;
 
@@ -70,12 +69,7 @@ public class TileEntityTurretSentryDamaged extends TileEntityTurretSentry {
 					this.worldObj.playSoundEffect(xCoord, yCoord, zCoord, "hbm:turret.sentry_fire", 2.0F, 1.0F);
 					this.spawnBullet(conf);
 
-					vec = Vec3.createVectorHelper(this.getBarrelLength(), 0, 0);
-					vec.rotateAroundZ((float) -this.rotationPitch);
-					vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
-
-					side = Vec3.createVectorHelper(0.125 * (shotSide ? 1 : -1), 0, 0);
-					side.rotateAroundY((float) -(this.rotationYaw));
+					vec = this.createGunOffset(this.getBarrelLength(), 0, -0.125);
 
 				} else {
 					this.worldObj.playSoundEffect(xCoord, yCoord, zCoord, "hbm:turret.sentry_fire", 2.0F, 0.75F);
@@ -93,7 +87,7 @@ public class TileEntityTurretSentryDamaged extends TileEntityTurretSentry {
 				data.setString("mode", "largeexplode");
 				data.setFloat("size", 1F);
 				data.setByte("count", (byte) 1);
-				PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, pos.xCoord + vec.xCoord + side.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord + side.zCoord), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 50));
+				PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 50));
 
 				if(shotSide) {
 					this.didJustShootLeft = true;

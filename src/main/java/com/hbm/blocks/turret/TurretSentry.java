@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 public class TurretSentry extends BlockContainer {
 
@@ -38,6 +39,12 @@ public class TurretSentry extends BlockContainer {
 		} else {
 			return false;
 		}
+	}
+
+	// meta 1 = upside down
+	@Override
+	public int onBlockPlaced(World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ, int meta) {
+		return side == ForgeDirection.DOWN.ordinal() ? 1 : 0;
 	}
 
 	@Override

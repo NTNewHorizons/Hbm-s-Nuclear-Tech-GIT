@@ -139,9 +139,7 @@ public class TileEntityTurretJeremy extends TileEntityTurretBaseNT {
 	protected Vec3 getCasingSpawnPos() {
 
 		Vec3 pos = this.getTurretPos();
-		Vec3 vec = Vec3.createVectorHelper(-2, 0, 0);
-		vec.rotateAroundZ((float) -this.rotationPitch);
-		vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
+		Vec3 vec = this.createGunOffset(-2, 0, 0);
 
 		return Vec3.createVectorHelper(pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord);
 	}

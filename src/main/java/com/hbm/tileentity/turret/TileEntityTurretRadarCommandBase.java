@@ -164,7 +164,7 @@ public abstract class TileEntityTurretRadarCommandBase extends TileEntityTurretB
 		double pitchDeg = Math.toDegrees(pitch);
 
 		//check if the entity is within swivel range
-		if(pitchDeg < -this.getTurretDepression() || pitchDeg > this.getTurretElevation())
+		if(!this.isWithinSwivelRange(pitchDeg))
 			return false;
 
 		return !Library.isObstructedOpaque(worldObj, ent.xCoord, ent.yCoord, ent.zCoord, pos.xCoord, pos.yCoord, pos.zCoord);
