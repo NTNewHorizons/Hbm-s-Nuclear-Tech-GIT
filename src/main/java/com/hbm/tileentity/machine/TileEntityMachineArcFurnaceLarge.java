@@ -60,6 +60,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 	public boolean hasMaterial;
 	public int delay;
 	public int upgrade;
+	private int outputMask;
 
 	public float lid;
 	public float prevLid;
@@ -96,10 +97,18 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 	@Override
 	public void setInventorySlotContents(int i, ItemStack stack) {
 		super.setInventorySlotContents(i, stack);
+		if(i > 4 && i < 25) this.outputMask &= ~(1 << (i - 5));
 
 		if(stack != null && stack.getItem() instanceof ItemMachineUpgrade && i == 4) {
 			worldObj.playSoundEffect(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, NTMSounds.UPGRADE_PLUG, 1.0F, 1.0F);
 		}
+	}
+
+	@Override
+	public ItemStack decrStackSize(int slot, int amount) {
+		ItemStack result = super.decrStackSize(slot, amount);
+		if(slot > 4 && slot < 25 && slots[slot] == null) this.outputMask &= ~(1 << (slot - 5));
+		return result;
 	}
 
 	@Override
@@ -280,6 +289,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 				if(toMove > 0) {
 					this.decrStackSize(q, toMove);
 					slots[i].stackSize += toMove;
+					this.outputMask &= ~(1 << (i - 5));
 					markDirty = true;
 				}
 				if(slots[q] == null) break;
@@ -291,6 +301,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 				int toMove = Math.min(max, slots[q].stackSize);
 				slots[i] = slots[q].copy();
 				slots[i].stackSize = toMove;
+				this.outputMask &= ~(1 << (i - 5));
 				this.decrStackSize(q, toMove);
 				markDirty = true;
 				if(slots[q] == null) break;
@@ -326,6 +337,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 				int amount = slots[i].stackSize;
 				slots[i] = recipe.solidOutput.copy();
 				slots[i].stackSize *= amount;
+				this.outputMask |= 1 << (i - 5);
 			}
 
 			if(liquidMode && recipe.fluidOutput != null) {
@@ -415,6 +427,13 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 		return false;
 	}
 
+	@Override
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		if(slot < 3) return lid >= 1 && stack.getItem() != ModItems.arc_electrode;
+		if(slot > 4 && slot < 25) return lid > 0 && (this.outputMask & (1 << (slot - 5))) != 0 && ArcFurnaceRecipes.getOutput(stack, this.liquidMode) == null;
+		return false;
+	}
+
 	public void addToStack(MaterialStack matStack) {
 
 		for(MaterialStack mat : liquids) {
@@ -456,17 +475,29 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 				if(slots[i] == null) {
 					if(is.stackSize > maxStackSize) {
 						split = is.splitStack(maxStackSize);
-						if(modulate) slots[i] = split;
+						if(modulate) {
+							slots[i] = split;
+							this.outputMask &= ~(1 << (i - 5));
+						}
 					} else {
-						if(modulate) slots[i] = is;
+						if(modulate) {
+							slots[i] = is;
+							this.outputMask &= ~(1 << (i - 5));
+						}
 						return null;
 					}
 				} else if(ItemStackUtil.areStacksCompatible(is, slots[i]) && slots[i].stackSize < maxStackSize) {
 					if(is.stackSize > maxStackSize - slots[i].stackSize) {
 						is.splitStack(maxStackSize - slots[i].stackSize);
-						if(modulate) slots[i].stackSize = maxStackSize;
+						if(modulate) {
+							slots[i].stackSize = maxStackSize;
+							this.outputMask &= ~(1 << (i - 5));
+						}
 					} else {
-						if(modulate) slots[i].stackSize += is.stackSize;
+						if(modulate) {
+							slots[i].stackSize += is.stackSize;
+							this.outputMask &= ~(1 << (i - 5));
+						}
 						return null;
 					}
 				}
@@ -506,12 +537,18 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 				if(ItemStackUtil.areStacksCompatible(is, slots[i])) {
 					if(req > slots[i].stackSize) {
 						req -= slots[i].stackSize;
-						if(modulate) slots[i] = null;
+						if(modulate) {
+							slots[i] = null;
+							this.outputMask &= ~(1 << (i - 5));
+						}
 					} else if(req < slots[i].stackSize) {
 						if(modulate) slots[i].stackSize -= req;
 						return is;
 					} else {
-						if(modulate) slots[i] = null;
+						if(modulate) {
+							slots[i] = null;
+							this.outputMask &= ~(1 << (i - 5));
+						}
 						return is;
 					}
 				}
@@ -614,6 +651,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 		this.progress = nbt.getFloat("progress");
 		this.lid = nbt.getFloat("lid");
 		this.delay = nbt.getInteger("delay");
+		this.outputMask = nbt.getInteger("outputMask");
 
 		int count = nbt.getShort("count");
 		liquids.clear();
@@ -631,6 +669,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 		nbt.setFloat("progress", progress);
 		nbt.setFloat("lid", lid);
 		nbt.setInteger("delay", delay);
+		nbt.setInteger("outputMask", outputMask);
 
 		int count = liquids.size();
 		nbt.setShort("count", (short) count);
@@ -720,8 +759,14 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase impl
 	}
 
 	@Override
+	public PortDef[] getItemOutputPorts() {
+		return getPorts();
+	}
+
+	@Override
 	public HashMap<UpgradeType, Integer> getValidUpgrades() {
 		HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
+		upgrades.put(UpgradeType.EXPORT, 1);
 		upgrades.put(UpgradeType.SPEED, 3);
 		return upgrades;
 	}

@@ -234,6 +234,11 @@ public class TileEntityMachinePUREX extends TileEntityMachineBase implements IEn
 	}
 
 	@Override
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		return slot >= 7 && slot <= 12;
+	}
+
+	@Override
 	public int[] getAccessibleSlotsFromSide(int side) {
 		return new int[] {4, 5, 6, 7, 8, 9, 10, 11, 12};
 	}
@@ -299,8 +304,14 @@ public class TileEntityMachinePUREX extends TileEntityMachineBase implements IEn
 	}
 
 	@Override
+	public PortDef[] getItemOutputPorts() {
+		return getPorts();
+	}
+
+	@Override
 	public HashMap<UpgradeType, Integer> getValidUpgrades() {
 		HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
+		upgrades.put(UpgradeType.EXPORT, 1);
 		upgrades.put(UpgradeType.SPEED, 3);
 		upgrades.put(UpgradeType.POWER, 3);
 		upgrades.put(UpgradeType.OVERDRIVE, 3);

@@ -2,10 +2,12 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
+import com.hbm.inventory.MachineExport;
 import com.hbm.items.ModItems;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.util.i18n.I18nUtil;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -15,6 +17,7 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
 
 public class ItemMachineUpgrade extends Item {
@@ -57,6 +60,20 @@ public class ItemMachineUpgrade extends Item {
 					}
 				}
 			}
+		}
+
+		if(this == ModItems.upgrade_export) {
+			if(open instanceof GuiContainer) {
+				Container container = ((GuiContainer) open).inventorySlots;
+				if(container.inventorySlots.size() > 0) {
+					IInventory inv = container.getSlot(0).inventory;
+					if(inv instanceof TileEntity && inv instanceof IUpgradeInfoProvider && ((IUpgradeInfoProvider) inv).isUpgradeValid(itemstack)) {
+						Block block = ((TileEntity) inv).getBlockType();
+						if(block != null) list.add(IUpgradeInfoProvider.getStandardLabel(block));
+					}
+				}
+			}
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.upgrade_export.desc", MachineExport.MAX_ITEMS_PER_EXPORT, MachineExport.EXPORT_INTERVAL));
 		}
 
 		if(this == ModItems.upgrade_radius) {
@@ -127,7 +144,8 @@ public class ItemMachineUpgrade extends Item {
 		LM_CENTRIFUGE(true),
 		LM_CRYSTALLIZER(true),
 		GS_SPEED,
-		CLAUDE;
+		CLAUDE,
+		EXPORT;
 
 		public boolean mutex = false;
 
