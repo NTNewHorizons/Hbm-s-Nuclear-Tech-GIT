@@ -14,14 +14,15 @@ concurrency:
 jobs:
   check:
     name: Check committed line endings
-    if: ${{ !startsWith(github.event.pull_request.head.ref, 'eol-fixes/') }}
+    if: ${{ !(startsWith(github.event.pull_request.head.ref, 'eol-fixes/') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
     steps:
       - name: Checkout PR contents for normalization
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # PR files are used only for Git's attribute-based normalization.
           # Never run scripts, actions, builds, or tests from this checkout.
@@ -35,6 +36,21 @@ jobs:
         run: |
           git -C pr -c core.safecrlf=false add --renormalize .
           git -C pr diff --cached --exit-code --stat
+
+      - name: Close stale fix PR
+        if: >-
+          steps.check.outcome == 'success' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIX_BRANCH: eol-fixes/pr-${{ github.event.pull_request.number }}
+        run: |
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+            --head "$FIX_BRANCH" --json number --jq '.[0].number // empty')
+          if [[ -n "$pr" ]]; then
+            gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --delete-branch \
+              --comment "Line endings were fixed in the original PR."
+          fi
 
       - name: Verify the PR still points to this revision
         id: revision
