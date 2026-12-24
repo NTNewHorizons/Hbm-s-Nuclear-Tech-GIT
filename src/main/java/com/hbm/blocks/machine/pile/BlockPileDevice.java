@@ -8,6 +8,7 @@ import com.hbm.blocks.ILookOverlay;
 import com.hbm.blocks.ITooltipProvider;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.main.NTMSounds;
+import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.machine.pile.TileEntityPileControl;
 import com.hbm.tileentity.machine.pile.TileEntityPileCore;
 import com.hbm.tileentity.machine.pile.TileEntityPileLoader;
@@ -44,6 +45,12 @@ public class BlockPileDevice extends BlockContainer implements IBlockMulti, ILoo
 
 	public BlockPileDevice() {
 		super(Material.iron);
+	}
+
+	@Override
+	public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+		super.onNeighborBlockChange(world, x, y, z, neighbor);
+		TileEntityLoadedBase.invalidateRedstone(world, x, y, z);
 	}
 
 	@Override
