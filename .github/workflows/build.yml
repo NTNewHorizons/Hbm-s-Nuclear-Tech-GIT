@@ -27,14 +27,14 @@ jobs:
       ORG_GRADLE_PROJECT_compressedJar: "true"
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The job token can write releases. Don't leave it in .git/config, where the
           # Gradle build (PR code on pull_request runs) could read it. Nothing here pushes.
           persist-credentials: false
 
       - name: Set up build and server JDKs
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: |
             8
@@ -103,7 +103,7 @@ jobs:
       # Configure Gradle for optimal use in GitHub Actions, including caching of downloaded dependencies.
       # See: https://github.com/gradle/actions/blob/main/setup-gradle/README.md
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Build with Gradle Wrapper
         run: ./gradlew build
@@ -115,7 +115,7 @@ jobs:
 
       - name: Upload server smoke test logs
         if: ${{ !cancelled() && steps.server_smoke_test.outputs.run_dir != '' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: server-logs
           path: |
@@ -126,7 +126,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload release JAR
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: |
             ./build/libs/HBM-NTM-*.jar
@@ -138,7 +138,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload dev JAR
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ./build/libs/HBM-NTM-*-dev.jar
           archive: false
