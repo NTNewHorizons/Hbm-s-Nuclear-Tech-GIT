@@ -231,7 +231,7 @@ public class SolderingRecipes extends SerializableRecipe {
 
 		recipes.add(new SolderingRecipe(new ItemStack(ModItems.upgrade_export), 200, 1_000,
 				new AStack[] {new ComparableStack(ModItems.circuit, 4, EnumCircuitType.VACUUM_TUBE), new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CAPACITOR)},
-				new AStack[] {new ComparableStack(ModItems.upgrade_template), new ComparableStack(Blocks.hopper)},
+				new AStack[] {new ComparableStack(ModItems.upgrade_template), new ComparableStack(ModBlocks.crane_extractor)},
 				new AStack[] {}
 		));
 

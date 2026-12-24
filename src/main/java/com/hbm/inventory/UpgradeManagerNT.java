@@ -38,7 +38,7 @@ public class UpgradeManagerNT {
 		checkSlotsInternal(te, slots, start, end);
 		if(getLevel(UpgradeType.EXPORT) > 0 && te instanceof TileEntityMachineBase
 		&& te.getWorldObj() != null && !te.getWorldObj().isRemote
-		&& te.getWorldObj().getTotalWorldTime() % 8 == 0) {
+		&& te.getWorldObj().getTotalWorldTime() % MachineExport.EXPORT_INTERVAL == 0) {
 			MachineExport.export((TileEntityMachineBase) te);
 		}
 	}

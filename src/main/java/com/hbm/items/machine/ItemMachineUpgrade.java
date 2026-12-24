@@ -2,6 +2,7 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
+import com.hbm.inventory.MachineExport;
 import com.hbm.items.ModItems;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.util.i18n.I18nUtil;
@@ -72,8 +73,7 @@ public class ItemMachineUpgrade extends Item {
 					}
 				}
 			}
-			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.upgrade_export.desc"));
-			list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("item.upgrade_export.note"));
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.upgrade_export.desc", MachineExport.MAX_ITEMS_PER_EXPORT, MachineExport.EXPORT_INTERVAL));
 		}
 
 		if(this == ModItems.upgrade_radius) {
