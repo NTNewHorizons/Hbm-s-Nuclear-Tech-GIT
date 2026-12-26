@@ -319,6 +319,8 @@ public class CelestialBody {
 
 	// he has ceased to be
 	public static void degas(World world) {
+		if(getBodyOrNull(world.provider.dimensionId) == null) return;
+
 		HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits = getTraits(world);
 
 		currentTraits.remove(CBT_Atmosphere.class);
@@ -327,6 +329,8 @@ public class CelestialBody {
 	}
 
 	public static boolean consumeGas(World world, FluidType fluid, double amount) {
+		if(getBodyOrNull(world.provider.dimensionId) == null) return false;
+
 		HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits = getTraits(world);
 
 		CBT_Atmosphere atmosphere = (CBT_Atmosphere) currentTraits.get(CBT_Atmosphere.class);
@@ -358,6 +362,8 @@ public class CelestialBody {
 	}
 
 	public static void emitGas(World world, FluidType fluid, double amount) {
+		if(getBodyOrNull(world.provider.dimensionId) == null) return;
+
 		HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits = getTraits(world);
 
 		CBT_Atmosphere atmosphere = (CBT_Atmosphere) currentTraits.get(CBT_Atmosphere.class);
