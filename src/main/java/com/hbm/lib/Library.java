@@ -10,6 +10,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.entity.mob.EntityHunterChopper;
 import com.hbm.entity.projectile.EntityChopperMine;
 import com.hbm.interfaces.Spaghetti;
+import com.hbm.handler.tinkers.SmelteryFluidReceiver;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.ModItems;
 import net.minecraft.block.Block;
@@ -100,6 +101,11 @@ public class Library {
 		}
 
 		return false;
+	}
+
+	/** Same as canConnectFluid, but for fluid ducts, which also connect to the Tinkers smeltery */
+	public static boolean canConnectDuct(IBlockAccess world, int x, int y, int z, ForgeDirection dir /* duct's connecting side */, FluidType type) {
+		return canConnectFluid(world, x, y, z, dir, type) || SmelteryFluidReceiver.canConnect(world.getTileEntity(x, y, z), dir.getOpposite(), type);
 	}
 
 	public static EntityLivingBase getClosestEntityForChopper(World world, double x, double y, double z, double radius) {

@@ -234,7 +234,7 @@ public class FluidDuctStandard extends FluidDuctBase implements IBlockMulti, ILo
 	}
 
 	public boolean canConnectTo(IBlockAccess world, int x, int y, int z, ForgeDirection dir, FluidType type) {
-		return Library.canConnectFluid(world, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, dir, type);
+		return Library.canConnectDuct(world, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, dir, type);
 	}
 
 	@Override
