@@ -23,6 +23,7 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
 import com.hbm.items.machine.ItemLithoWafer;
+import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
 import com.hbm.util.ChipQuality;
 import com.hbm.util.ItemStackUtil;
 import com.hbm.util.i18n.I18nUtil;
@@ -473,8 +474,11 @@ public class LithographyRecipes {
 	public static List<Pair<Object, Object>> getExposureRecipes() {
 		List<Pair<Object, Object>> list = new ArrayList<>();
 		List<ItemStack> coolantList = new ArrayList<>();
+		List<GenericRecipe> exposures = new ArrayList<>();
 		for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) {
-			if(LithographExposureRecipes.coolantOf(recipe) != null) coolantList.add(ItemFluidIcon.make(recipe.inputFluid[0]));
+			if(LithographExposureRecipes.coolantOf(recipe) == null) continue;
+			coolantList.add(ItemFluidIcon.make(recipe.inputFluid[0]));
+			exposures.add(recipe);
 		}
 		if(coolantList.isEmpty()) return list;
 		ItemStack[] coolants = coolantList.toArray(new ItemStack[0]);
@@ -493,7 +497,12 @@ public class LithographyRecipes {
 				} else {
 					ChipQuality[] qualities = finalQualities(kind);
 					ItemStack[] outs = new ItemStack[qualities.length];
-					for(int q = 0; q < qualities.length; q++) outs[q] = ItemStackUtil.addTooltipToStack(ItemLithoWafer.make(kind, layers, ItemLithoWafer.PHASE_EXPOSED, qualities[q]), EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.nei.oneOf"));
+					for(int q = 0; q < qualities.length; q++) {
+						List<String> tooltip = new ArrayList<>();
+						tooltip.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.nei.oneOf"));
+						for(GenericRecipe recipe : exposures) tooltip.add(recipe.getLocalizedName() + ": " + qualities[q].color + LithographExposureRecipes.chance(new Exposure(recipe, kind, 0, 0), qualities[q]));
+						outs[q] = ItemStackUtil.addTooltipToStack(ItemLithoWafer.make(kind, layers, ItemLithoWafer.PHASE_EXPOSED, qualities[q]), tooltip.toArray(new String[0]));
+					}
 					out = outs;
 				}
 				list.add(new Pair<Object, Object>(in, out));
@@ -554,6 +563,29 @@ public class LithographyRecipes {
 			secretRecipes.put(recipe, secret);
 		}
 		return secret;
+	}
+
+	/** What tells apart recipes whose products share a name: the layer, the quality or the source wafer. Null for all other recipes. */
+	public static String getLabel(GenericRecipe recipe) {
+		if(recipe.inputItem == null || recipe.inputItem.length == 0 || !(recipe.inputItem[0] instanceof ComparableStack)) return null;
+		ComparableStack in = (ComparableStack) recipe.inputItem[0];
+		if(in.item == ModItems.litho_crystal) {
+			ChipQuality quality = crystalQuality(in.meta);
+			return quality == ChipQuality.DAMAGED ? null : I18nUtil.resolveKey(quality.getUnlocalized()); // damaged chips have it in their name
+		}
+		if(in.item != ModItems.litho_wafer) return null;
+
+		CrystalKind kind = ItemLithoWafer.getKind(in.meta);
+		int layers = ItemLithoWafer.getLayers(in.meta);
+		int phase = ItemLithoWafer.getPhase(in.meta);
+		ChipQuality quality = ItemLithoWafer.getQuality(in.meta);
+		if(recipe.outputItem != null && recipe.outputItem.length > 0 && recipe.outputItem[0] instanceof ChanceOutput) {
+			ItemStack out = ((ChanceOutput) recipe.outputItem[0]).stack;
+			if(out.getItem() == ModItems.litho_wafer && ItemLithoWafer.getKind(out) != kind) return I18nUtil.resolveKey("lithography.label.from", I18nUtil.resolveKey(kind.getUnlocalized()));
+		}
+		if(quality == ChipQuality.DAMAGED && layers == 0) return I18nUtil.resolveKey("lithography.label.scrapped");
+		if(quality != ChipQuality.NONE) return I18nUtil.resolveKey(quality.getUnlocalized());
+		return I18nUtil.resolveKey("lithography.gui.layer", phase == ItemLithoWafer.PHASE_EXPOSED ? layers : layers + 1, kind.getLayers());
 	}
 
 	public static int encodeCrystal(CrystalKind kind, ChipQuality q) {

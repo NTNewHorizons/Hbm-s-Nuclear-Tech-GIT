@@ -1,5 +1,6 @@
 package com.hbm.inventory.recipes;
 
+import java.util.List;
 import java.util.Locale;
 
 import com.hbm.config.ElectronicsConfig;
@@ -9,6 +10,12 @@ import com.hbm.inventory.recipes.LithographyRecipes.Coolant;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
+import com.hbm.items.machine.ItemLithoWafer;
+import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
+import com.hbm.util.ChipQuality;
+import com.hbm.util.i18n.I18nUtil;
+
+import net.minecraft.util.EnumChatFormatting;
 
 /**
  * Exposure recipes of the lithograph: one per coolant, like the supercomputer. Every crystal kind runs on each of
@@ -27,7 +34,7 @@ public class LithographExposureRecipes extends GenericRecipes<GenericRecipe> {
 	@Override public int outputFluidLimit() { return 1; }
 
 	@Override public String getFileName() { return "hbmLithograph.json"; }
-	@Override public GenericRecipe instantiateRecipe(String name) { return new GenericRecipe(name); }
+	@Override public GenericRecipe instantiateRecipe(String name) { return new ExposureRecipe(name); }
 
 	public static String name(Coolant coolant) {
 		return PREFIX + coolant.name().toLowerCase(Locale.US);
@@ -48,11 +55,49 @@ public class LithographExposureRecipes extends GenericRecipes<GenericRecipe> {
 		if(!ElectronicsConfig.photolithography) return;
 		CrystalKind logic = CrystalKind.LOGIC;
 		for(Coolant coolant : Coolant.values()) {
-			GenericRecipe recipe = new GenericRecipe(name(coolant)).setupNamed((int) Math.max(1, Math.round(logic.duration * coolant.timeMult)), logic.power)
+			GenericRecipe recipe = new ExposureRecipe(name(coolant)).setupNamed((int) Math.max(1, Math.round(logic.duration * coolant.timeMult)), logic.power)
 					.setIcon(ItemFluidIcon.make(coolant.getInput(), LithographyRecipes.COOLANT_PER_EXPOSURE))
 					.inputFluids(new FluidStack(coolant.getInput(), LithographyRecipes.COOLANT_PER_EXPOSURE));
 			if(coolant.getOutput() != null) recipe.outputFluids(new FluidStack(coolant.getOutput(), LithographyRecipes.COOLANT_PER_EXPOSURE));
 			this.register(recipe);
+		}
+	}
+
+	/** Chance of a quality as text, e.g. "8%" */
+	public static String chance(Exposure exposure, ChipQuality quality) {
+		double chance = exposure.getChance(quality);
+		return String.format(Locale.US, chance == Math.rint(chance) ? "%.0f%%" : "%.1f%%", chance);
+	}
+
+	/** Also lists the chances of every crystal kind, without upgrades and process maturity */
+	public static class ExposureRecipe extends GenericRecipe {
+
+		public ExposureRecipe(String name) { super(name); }
+
+		@Override
+		public List<String> print() {
+			List<String> list = super.print();
+			if(coolantOf(this) == null) return list;
+			list.add(EnumChatFormatting.BOLD + I18nUtil.resolveKey("lithography.gui.baseChances") + ":");
+			list.add("  " + join(ChipQuality.PERFECT, ChipQuality.IMPRECISE, ChipQuality.DAMAGED));
+			for(CrystalKind kind : CrystalKind.values()) {
+				if(LithographyRecipes.isHiddenFromNEI(ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE))) continue;
+				Exposure exposure = new Exposure(this, kind, 0, 0);
+				ChipQuality[] qualities = LithographyRecipes.finalQualities(kind);
+				String[] chances = new String[qualities.length];
+				for(int i = 0; i < qualities.length; i++) {
+					chances[i] = qualities[i].color + chance(exposure, qualities[i]);
+					if(qualities[i] == ChipQuality.CURSED) chances[i] += " " + I18nUtil.resolveKey(qualities[i].getUnlocalized());
+				}
+				list.add("  " + EnumChatFormatting.GRAY + I18nUtil.resolveKey(kind.getUnlocalized()) + ": " + String.join(EnumChatFormatting.GRAY + " / ", chances));
+			}
+			return list;
+		}
+
+		private static String join(ChipQuality... qualities) {
+			String[] names = new String[qualities.length];
+			for(int i = 0; i < names.length; i++) names[i] = qualities[i].color + I18nUtil.resolveKey(qualities[i].getUnlocalized());
+			return String.join(EnumChatFormatting.GRAY + " / ", names);
 		}
 	}
 }

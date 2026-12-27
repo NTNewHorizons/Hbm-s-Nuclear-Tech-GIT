@@ -484,6 +484,17 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 			return ChipQuality.IMPRECISE;
 		}
 
+		/** Chance of a quality in percent */
+		public double getChance(ChipQuality quality) {
+			switch(quality) {
+			case PERFECT: return perfect;
+			case DAMAGED: return damaged;
+			case IMPRECISE: return kind.isCursed() ? 0 : 100D - perfect - damaged;
+			case CURSED: return kind.isCursed() ? 100D - damaged : 0;
+			default: return 0;
+			}
+		}
+
 		/** Ticks per layer with upgrades */
 		public double getTicks() {
 			return duration / speed;
