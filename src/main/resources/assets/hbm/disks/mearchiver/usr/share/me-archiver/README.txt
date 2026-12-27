@@ -54,7 +54,9 @@ API (component ntm_me_bridge)
                             (up to 1024 rules)
   getRules(), priority([n])
                             setRule and priority(n) only work after a player with build rights on the ME network
-                            used a screwdriver on the bridge (again to lock it), else nil and the reason
+                            used a screwdriver on the bridge (again to lock it), else nil and the reason.
+                            A secured network that player may not build on locks the bridge again and
+                            clears its rules and priority
 
   The server changing the number of items per block makes the bridge hand out every block again. A type stays
   frozen until all its new blocks are confirmed.

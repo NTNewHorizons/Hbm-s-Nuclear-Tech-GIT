@@ -21,6 +21,7 @@ import com.hbm.handler.mebridge.MatterBlocks;
 import com.hbm.main.MainRegistry;
 
 import appeng.api.AEApi;
+import appeng.api.config.SecurityPermissions;
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.GridNotification;
 import appeng.api.networking.IGrid;
@@ -28,6 +29,7 @@ import appeng.api.networking.IGridBlock;
 import appeng.api.networking.IGridHost;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.events.MENetworkPowerIdleChange;
+import appeng.api.networking.security.ISecurityGrid;
 import appeng.api.networking.security.MachineSource;
 import appeng.api.networking.storage.IStorageGrid;
 import appeng.api.storage.ICellContainer;
@@ -268,6 +270,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		IGridNode n = (IGridNode) node;
 		IGrid grid = n.getGrid();
 		if(grid == null) return;
+		checkPolicy(grid);
 
 		List<Object[]> todo;
 		synchronized(this) {
@@ -302,6 +305,26 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 			lastPowerBucket = bucket;
 			grid.postEvent(new MENetworkPowerIdleChange(n));
 		}
+	}
+
+	/**
+	 * The bridge may have been unlocked before it joined this network: a secured one only keeps rules and priority
+	 * approved on a network of the same owner, or by somebody with build rights here.
+	 */
+	@Optional.Method(modid = "appliedenergistics2")
+	private void checkPolicy(IGrid grid) {
+		BridgeSavedData d = getData();
+		if(d == null || !policyUnlocked && d.priority == 0 && !d.storage.hasRules()) return;
+		ISecurityGrid security = grid.getCache(ISecurityGrid.class);
+		if(security == null || !security.isAvailable() || d.policyNetwork != -1 && d.policyNetwork == security.getOwner()) return;
+		if(security.hasPermission(d.policyBy, SecurityPermissions.BUILD)) return;
+		synchronized(d.storage) { // setRule runs on the OC thread
+			policyUnlocked = false;
+			d.storage.clearRules();
+		}
+		d.priority = 0;
+		cellsChanged = true;
+		this.markDirty();
 	}
 
 	@Optional.Method(modid = "appliedenergistics2")
@@ -422,9 +445,20 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 			chat(player, "tile.machine_me_bridge.noPermission");
 			return;
 		}
+		if(AE2_LOADED && !policyUnlocked) approvePolicy(player);
 		policyUnlocked = !policyUnlocked;
 		chat(player, policyUnlocked ? "tile.machine_me_bridge.policy.unlocked" : "tile.machine_me_bridge.policy.locked");
 		this.markDirty();
+	}
+
+	@Optional.Method(modid = "appliedenergistics2")
+	private void approvePolicy(EntityPlayer player) {
+		BridgeSavedData d = getData();
+		if(d == null) return;
+		IGrid grid = node != null ? ((IGridNode) node).getGrid() : null;
+		ISecurityGrid security = grid != null ? grid.getCache(ISecurityGrid.class) : null;
+		d.policyBy = AEApi.instance().registries().players().getID(player);
+		d.policyNetwork = security != null ? security.getOwner() : -1;
 	}
 
 	private static void chat(EntityPlayer player, String key, Object... args) {
@@ -472,8 +506,8 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	@Optional.Method(modid = "appliedenergistics2")
 	private boolean mayBuild(EntityPlayer player) {
 		if(node == null || ((IGridNode) node).getGrid() == null) return true;
-		appeng.api.networking.security.ISecurityGrid security = ((IGridNode) node).getGrid().getCache(appeng.api.networking.security.ISecurityGrid.class);
-		return security == null || security.hasPermission(player, appeng.api.config.SecurityPermissions.BUILD);
+		ISecurityGrid security = ((IGridNode) node).getGrid().getCache(ISecurityGrid.class);
+		return security == null || security.hasPermission(player, SecurityPermissions.BUILD);
 	}
 
 	/** The placer becomes the node's owner, like with AE2's own devices */
@@ -649,14 +683,21 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		String id = args.checkString(0);
 		if(!policyUnlocked) return new Object[] {null, POLICY_LOCKED};
 		BridgeStorage storage = getDataOC().storage;
-		if(!args.isTable(1)) { storage.setRule(id, null); return new Object[] {true}; }
+		if(!args.isTable(1)) return applyRule(storage, id, null);
 		Map table = args.checkTable(1);
 		Rule rule = new Rule();
 		if(table.get("max") instanceof Number) rule.max = ((Number) table.get("max")).longValue();
 		if(table.get("max") instanceof Double && ((Double) table.get("max")).isNaN()) return new Object[] {null, "max is not a number"};
 		if(table.get("void") instanceof Boolean) rule.voidExcess = (Boolean) table.get("void");
-		if(!storage.setRule(id, rule)) return new Object[] {null, "id too long or too many rules (at most " + BridgeStorage.MAX_RULES + ")"};
-		return new Object[] {true};
+		return applyRule(storage, id, rule);
+	}
+
+	private Object[] applyRule(BridgeStorage storage, String id, Rule rule) {
+		synchronized(storage) { // the network may lock the bridge meanwhile
+			if(!policyUnlocked) return new Object[] {null, POLICY_LOCKED};
+			if(!storage.setRule(id, rule)) return new Object[] {null, "id too long or too many rules (at most " + BridgeStorage.MAX_RULES + ")"};
+			return new Object[] {true};
+		}
 	}
 
 	@Callback(direct = true, limit = 4, doc = "function():table -- all rules")

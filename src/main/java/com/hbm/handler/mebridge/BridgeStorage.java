@@ -573,6 +573,15 @@ public class BridgeStorage {
 		return true;
 	}
 
+	public synchronized void clearRules() {
+		rules.clear();
+		dirty = true;
+	}
+
+	public synchronized boolean hasRules() {
+		return !rules.isEmpty();
+	}
+
 	public synchronized Map<String, Rule> getRules() {
 		return new HashMap<>(rules);
 	}

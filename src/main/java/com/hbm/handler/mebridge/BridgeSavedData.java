@@ -26,6 +26,10 @@ public class BridgeSavedData extends WorldSavedData {
 
 	public final BridgeStorage storage;
 	public int priority;
+	/** AE2 player id of whoever let programs set the rules and the priority, -1 if unknown */
+	public int policyBy = -1;
+	/** AE2 player id of the owner of the secured network that was approved on, -1 if it was not secured */
+	public int policyNetwork = -1;
 	/** "dim:x:y:z" of the bridge using this data, empty while it is an item */
 	public String boundTo = "";
 	/** False: the file is there but could not be read. The bridge stays offline and the file is never overwritten. */
@@ -113,6 +117,8 @@ public class BridgeSavedData extends WorldSavedData {
 	public void readFromNBT(NBTTagCompound nbt) {
 		storage.readFromNBT(nbt.getCompoundTag("bridge"));
 		priority = nbt.getInteger("priority");
+		policyBy = nbt.hasKey("policyBy") ? nbt.getInteger("policyBy") : -1;
+		policyNetwork = nbt.hasKey("policyNetwork") ? nbt.getInteger("policyNetwork") : -1;
 		boundTo = nbt.getString("boundTo");
 		readable = true;
 		saved = true;
@@ -125,6 +131,8 @@ public class BridgeSavedData extends WorldSavedData {
 		storage.writeToNBT(bridge);
 		nbt.setTag("bridge", bridge);
 		nbt.setInteger("priority", priority);
+		nbt.setInteger("policyBy", policyBy);
+		nbt.setInteger("policyNetwork", policyNetwork);
 		nbt.setString("boundTo", boundTo);
 	}
 }
