@@ -4,6 +4,7 @@ import com.hbm.handler.ae2.AE2CompatHandler;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.tileentity.TileEntityProxyBase;
 import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.tileentity.network.TileEntityCraneInserter;
 import com.hbm.util.InventoryUtil;
 import com.hbm.util.fauxpointtwelve.DirPos;
 
@@ -12,6 +13,8 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.tileentity.TileEntityDropper;
+import net.minecraft.tileentity.TileEntityHopper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -49,15 +52,13 @@ public class MachineExport {
 
 		TileEntity sourceTile = world.getTileEntity(x - direction.offsetX, y - direction.offsetY,
 				z - direction.offsetZ);
-		if (sourceTile != machine && (!(sourceTile instanceof TileEntityProxyBase)
-				|| ((TileEntityProxyBase) sourceTile).getTE() != machine))
+		if (!isPartOf(sourceTile, machine))
 			return 0;
 		if (!(sourceTile instanceof ISidedInventory))
 			return 0;
 
 		TileEntity targetTile = world.getTileEntity(x, y, z);
-		if (targetTile == machine
-				|| targetTile instanceof TileEntityProxyBase && ((TileEntityProxyBase) targetTile).getTE() == machine)
+		if (isPartOf(targetTile, machine) || feedsInto(targetTile, machine))
 			return 0;
 		IInventory target = null;
 		if (targetTile instanceof IInventory) {
@@ -97,6 +98,29 @@ public class MachineExport {
 			}
 		}
 		return maxItems - remaining;
+	}
+
+	private static boolean isPartOf(TileEntity tile, TileEntityMachineBase machine) {
+		return tile == machine
+				|| tile instanceof TileEntityProxyBase && ((TileEntityProxyBase) tile).getTE() == machine;
+	}
+
+	private static boolean feedsInto(TileEntity tile, TileEntityMachineBase machine) {
+		ForgeDirection output;
+		if (tile instanceof TileEntityCraneInserter) {
+			output = ((TileEntityCraneInserter) tile).getOutputSide();
+		} else if (tile instanceof TileEntityHopper || tile instanceof TileEntityDropper) {
+			// the 8 bit is the redstone state
+			output = ForgeDirection.getOrientation(tile.getBlockMetadata() & 7);
+		} else {
+			return false;
+		}
+
+		int x = tile.xCoord + output.offsetX;
+		int y = tile.yCoord + output.offsetY;
+		int z = tile.zCoord + output.offsetZ;
+		World world = machine.getWorldObj();
+		return world.blockExists(x, y, z) && isPartOf(world.getTileEntity(x, y, z), machine);
 	}
 
 	static int insert(IInventory target, ItemStack stack, int side, int maxItems) {
