@@ -19,6 +19,7 @@ import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutput;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemFluidIcon;
+import com.hbm.items.machine.ItemLithoCrystal;
 import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
 import com.hbm.util.ChipQuality;
@@ -87,7 +88,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			}
 
 			machine(ModBlocks.machine_chemical_plant, "autoswitch.lithoCoat", X_COAT, Y_MAIN);
-			row(X_COAT, Y_INPUT, fluids("chem.lithoCoat." + id() + ".0"));
+			row(X_COAT, Y_INPUT, fluids("chem.lithoCoat." + LithographyRecipes.id(kind) + ".0"));
 			arrow(X_COAT, Y_INPUT + 9, X_COAT, Y_MAIN - 9);
 			arrow(X_BARE + 9, Y_MAIN, X_COAT - 9, Y_MAIN);
 			item(coated, X_COATED, Y_MAIN);
@@ -95,9 +96,8 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 
 			List<Object> beam = new ArrayList<>();
 			beam.add(LithographyRecipes.getLaserCrystal(kind));
-			List<ItemStack> coolants = new ArrayList<>();
-			for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) if(LithographExposureRecipes.coolantOf(recipe) != null) coolants.add(ItemFluidIcon.make(recipe.inputFluid[0]));
-			if(!coolants.isEmpty()) beam.add(coolants.toArray(new ItemStack[0]));
+			ItemStack[] coolants = LithographExposureRecipes.getCoolants();
+			if(coolants.length > 0) beam.add(coolants);
 			machine(ModBlocks.machine_lithograph, X_EXPOSE, Y_MAIN);
 			row(X_EXPOSE, Y_INPUT, beam);
 			arrow(X_EXPOSE, Y_INPUT + 9, X_EXPOSE, Y_MAIN - 9);
@@ -106,7 +106,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			arrow(X_EXPOSE + 9, Y_MAIN, X_EXPOSED - 9, Y_MAIN);
 
 			machine(ModBlocks.machine_chemical_plant, "autoswitch.lithoEtch." + kind.getEtchant().getName().toLowerCase(Locale.US), X_EXPOSE, Y_ETCH);
-			row(X_EXPOSE, Y_ETCHANT, fluids("chem.lithoEtch." + id() + "." + qualities[0].name().toLowerCase(Locale.US)));
+			row(X_EXPOSE, Y_ETCHANT, fluids("chem.lithoEtch." + LithographyRecipes.id(kind) + "." + LithographyRecipes.id(qualities[0])));
 			arrow(X_EXPOSE, Y_ETCHANT - 9, X_EXPOSE, Y_ETCH + 9);
 			line(X_EXPOSED, Y_MAIN + 9, X_EXPOSED, Y_ETCH);
 			arrow(X_EXPOSED, Y_ETCH, X_EXPOSE + 9, Y_ETCH);
@@ -121,10 +121,8 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 
 		private void label(ChipQuality quality, int y) {
 			String label = I18nUtil.resolveKey(quality.getUnlocalized());
-			for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) if(LithographExposureRecipes.coolantOf(recipe) != null) {
-				label += ": " + LithographExposureRecipes.chance(new Exposure(recipe, kind, 0, 0), quality);
-				break;
-			}
+			List<GenericRecipe> exposures = LithographExposureRecipes.getExposures();
+			if(!exposures.isEmpty()) label += ": " + LithographExposureRecipes.chance(new Exposure(exposures.get(0), kind, 0, 0), quality);
 			text(label, X_WAFER - 9, y - 19);
 		}
 
@@ -137,7 +135,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			line(X_WAFER + 9, y, X_DICE - 9, y);
 			machine(ModBlocks.machine_assembly_machine, "autoswitch.lithoDice", X_DICE, y);
 			arrow(X_DICE + 9, y, X_CRYSTAL - 9, y);
-			item(new ItemStack(ModItems.litho_crystal, quality == ChipQuality.PERFECT ? kind.dies * 2 : kind.dies, LithographyRecipes.encodeCrystal(kind, quality)), X_CRYSTAL, y);
+			item(LithographyRecipes.dicedCrystals(kind, quality), X_CRYSTAL, y);
 			line(X_CRYSTAL + 9, y, X_PACK - 9, y);
 			machine(ModBlocks.machine_assembly_machine, "autoswitch.lithoPackage", X_PACK, y);
 			arrow(X_PACK + 9, y, X_CHIP - 9, y);
@@ -157,7 +155,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 		/** What can be done with a damaged wafer, one branch below the other */
 		private void addDamaged(int y) {
 			int row = y;
-			GenericRecipe strip = ChemicalPlantRecipes.INSTANCE.recipeNameMap.get("chem.lithoStrip." + id());
+			GenericRecipe strip = ChemicalPlantRecipes.INSTANCE.recipeNameMap.get("chem.lithoStrip." + LithographyRecipes.id(kind));
 			if(strip != null) {
 				branch(ModBlocks.machine_chemical_plant, "autoswitch.lithoStrip", ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE), y, row);
 				if(strip.outputItem[0] instanceof ChanceOutput) text(Math.round(((ChanceOutput) strip.outputItem[0]).chance * 100) + "%", X_CRYSTAL + 11, y - 4);
@@ -180,10 +178,6 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			item(result, X_CRYSTAL, y);
 		}
 
-		private String id() {
-			return kind.name().toLowerCase(Locale.US);
-		}
-
 		private int rowY(int row) {
 			return Y_QUALITY + row * ROW;
 		}
@@ -200,7 +194,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 	/** The kind a wafer, crystal or finished chip belongs to, null for everything else */
 	private static CrystalKind kindOf(ItemStack stack) {
 		if(stack.getItem() == ModItems.litho_wafer) return ItemLithoWafer.getKind(stack);
-		if(stack.getItem() == ModItems.litho_crystal) return LithographyRecipes.crystalKind(stack.getItemDamage());
+		if(stack.getItem() == ModItems.litho_crystal) return ItemLithoCrystal.getKind(stack.getItemDamage());
 		if(stack.getItem() == ModItems.circuit) {
 			for(CrystalKind kind : CrystalKind.values()) for(EnumCircuitType type : LithographyRecipes.getChips(kind)) if(type.ordinal() == stack.getItemDamage()) return kind;
 		}
@@ -208,7 +202,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 	}
 
 	private void addTree(CrystalKind kind) {
-		if(kind == null || LithographyRecipes.isHiddenFromNEI(ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE))) return;
+		if(kind == null || LithographyRecipes.isHiddenFromNEI(kind)) return;
 		this.arecipes.add(new Tree(kind));
 	}
 

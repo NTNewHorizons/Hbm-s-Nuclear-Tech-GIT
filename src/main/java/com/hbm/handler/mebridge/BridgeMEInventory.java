@@ -39,7 +39,6 @@ public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 		if(!simulate) {
 			long voided = storage.voided - voidedBefore;
 			if(voided > 0) bridge.queueCorrection(stack, -voided); // the network counted voided items as stored
-			if(accepted > 0) bridge.markDirty();
 		}
 		long left = input.getStackSize() - accepted;
 		if(left <= 0) return null;
@@ -58,7 +57,6 @@ public class BridgeMEInventory implements IMEInventoryHandler<IAEItemStack> {
 		ItemStack proto = type.proto;
 		long got = bridge.getStorage().extract(id, requested, request.getStackSize(), mode == Actionable.SIMULATE);
 		if(got <= 0) return null;
-		if(mode == Actionable.MODULATE) bridge.markDirty();
 		IAEItemStack out = AEApi.instance().storage().createItemStack(proto); // exactly what was stored
 		if(out == null) return null;
 		out.setStackSize(got);

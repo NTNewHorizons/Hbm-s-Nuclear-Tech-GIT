@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.machine.MachineLithograph;
 import com.hbm.blocks.machine.fusion.MachineFusionTorus;
 import com.hbm.inventory.material.Mats;
 import com.hbm.items.ModItems;
@@ -42,7 +43,7 @@ public class ConstructionHandler extends NEIUniversalHandler {
 		}
 
 		if(ElectronicsConfig.photolithography) {
-			ItemStack[] lithograph = com.hbm.blocks.machine.MachineLithograph.parts();
+			ItemStack[] lithograph = MachineLithograph.parts();
 			bufferedRecipes.put(lithograph, new ItemStack(ModBlocks.machine_lithograph));
 			bufferedTools.put(lithograph, new ItemStack(ModBlocks.struct_lithograph_core));
 		}

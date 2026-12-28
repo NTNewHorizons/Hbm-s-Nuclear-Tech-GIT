@@ -51,7 +51,7 @@ public abstract class MixinOCMachine {
 
 	@Unique private double ntnh$powerMult = 1D;
 	@Unique private int ntnh$cursedParts;
-	@Unique private double ntnh$budgetBase = -1D;
+	@Unique private double ntnh$budgetBase;
 	@Unique private long ntnh$ticks;
 
 	/** The host sets its plain cost, some (drones) on every start: the overclock surcharge always goes on top */
@@ -91,12 +91,12 @@ public abstract class MixinOCMachine {
 
 		ntnh$cursedParts = cursed;
 		// the nominal budget without the curse: OC averages processors and memory, only cursed processors report 90%
-		ntnh$budgetBase = cursed > 0 ? this.maxCallBudget + (budgetParts > 0 ? curseLoss / budgetParts : 0D) : -1D;
+		ntnh$budgetBase = this.maxCallBudget + (budgetParts > 0 ? curseLoss / budgetParts : 0D);
 	}
 
 	@Inject(method = "update()V", at = @At("HEAD"), require = 0)
 	private void ntnh$cursedTick(CallbackInfo ci) {
-		if(ntnh$cursedParts <= 0 || ntnh$budgetBase < 0) return;
+		if(ntnh$cursedParts <= 0) return;
 		MachineHost host = host();
 		if(host == null || host.world() == null || host.world().isRemote || !isRunning()) return;
 		ntnh$ticks++;

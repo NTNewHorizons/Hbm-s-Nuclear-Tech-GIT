@@ -23,7 +23,7 @@ public abstract class MixinAE2Platform {
 	@Inject(method = "findMatchingRecipe(Lnet/minecraft/inventory/InventoryCrafting;Lnet/minecraft/world/World;)Lnet/minecraft/item/crafting/IRecipe;", at = @At("RETURN"), cancellable = true, require = 0)
 	private static void ntnh$qualityRecipe(InventoryCrafting inv, World world, CallbackInfoReturnable<IRecipe> cir) {
 		IRecipe recipe = cir.getReturnValue();
-		IRecipe wrapped = QualityRecipe.wrap(recipe, inv);
+		IRecipe wrapped = QualityRecipe.wrap(recipe);
 		if(wrapped != recipe) cir.setReturnValue(wrapped);
 	}
 }

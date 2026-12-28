@@ -1,6 +1,7 @@
 package com.hbm.inventory.container;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.hbm.inventory.RecipesCommon.AStack;
@@ -96,13 +97,14 @@ public class ContainerMachineSolderingStation extends ContainerValidated {
 	 */
 	private int[] groupFor(ItemStack stack) {
 		List<Integer> candidates = new ArrayList<>();
-		AStack[][] lists = {SolderingRecipes.toppings.toArray(new AStack[0]), SolderingRecipes.pcb.toArray(new AStack[0]), SolderingRecipes.solder.toArray(new AStack[0])};
-		for(int g = 0; g < 3; g++) for(AStack t : lists[g]) if(t.matchesRecipe(stack, true)) { candidates.add(g); break; }
+		if(contains(SolderingRecipes.toppings, stack)) candidates.add(0);
+		if(contains(SolderingRecipes.pcb, stack)) candidates.add(1);
+		if(contains(SolderingRecipes.solder, stack)) candidates.add(2);
 		if(candidates.isEmpty()) return null;
 		if(candidates.size() == 1) return GROUPS[candidates.get(0)];
 		for(int g : candidates) for(int i = GROUPS[g][0]; i < GROUPS[g][1]; i++) {
 			ItemStack in = solderer.getStackInSlot(i);
-			if(in != null && in.getItem() == stack.getItem() && in.getItemDamage() == stack.getItemDamage()) return GROUPS[g];
+			if(in != null && in.isItemEqual(stack)) return GROUPS[g];
 		}
 		for(int g : candidates) if(fitsARecipe(stack, g)) return GROUPS[g];
 		return GROUPS[candidates.get(0)];
@@ -111,19 +113,19 @@ public class ContainerMachineSolderingStation extends ContainerValidated {
 	/** Is there a recipe that takes this item in group g together with everything already in the machine? */
 	private boolean fitsARecipe(ItemStack stack, int g) {
 		for(SolderingRecipe recipe : SolderingRecipes.recipes) {
-			AStack[][] groups = {recipe.toppings, recipe.pcb, recipe.solder};
-			if(!contains(groups[g], stack)) continue;
+			List<List<AStack>> groups = Arrays.asList(Arrays.asList(recipe.toppings), Arrays.asList(recipe.pcb), Arrays.asList(recipe.solder));
+			if(!contains(groups.get(g), stack)) continue;
 			boolean fits = true;
 			for(int other = 0; other < 3 && fits; other++) for(int i = GROUPS[other][0]; i < GROUPS[other][1]; i++) {
 				ItemStack in = solderer.getStackInSlot(i);
-				if(in != null && !contains(groups[other], in)) { fits = false; break; }
+				if(in != null && !contains(groups.get(other), in)) { fits = false; break; }
 			}
 			if(fits) return true;
 		}
 		return false;
 	}
 
-	private static boolean contains(AStack[] list, ItemStack stack) {
+	private static boolean contains(Iterable<AStack> list, ItemStack stack) {
 		for(AStack a : list) if(a.matchesRecipe(stack, true)) return true;
 		return false;
 	}

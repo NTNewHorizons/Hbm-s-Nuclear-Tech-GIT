@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.hbm.blocks.ModBlocks;
@@ -14,11 +15,14 @@ import com.hbm.handler.CompatHandler;
 import com.hbm.handler.mebridge.BridgeMEInventory;
 import com.hbm.handler.mebridge.BridgeSavedData;
 import com.hbm.handler.mebridge.BridgeStorage;
+import com.hbm.handler.mebridge.BridgeStorage.Kind;
 import com.hbm.handler.mebridge.BridgeStorage.Request;
 import com.hbm.handler.mebridge.BridgeStorage.Rule;
 import com.hbm.handler.mebridge.BridgeStorage.TypeEntry;
 import com.hbm.handler.mebridge.MatterBlocks;
 import com.hbm.main.MainRegistry;
+import com.hbm.tileentity.IPersistentNBT;
+import com.hbm.util.Compat;
 
 import appeng.api.AEApi;
 import appeng.api.config.SecurityPermissions;
@@ -28,6 +32,7 @@ import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridBlock;
 import appeng.api.networking.IGridHost;
 import appeng.api.networking.IGridNode;
+import appeng.api.networking.events.MENetworkCellArrayUpdate;
 import appeng.api.networking.events.MENetworkPowerIdleChange;
 import appeng.api.networking.security.ISecurityGrid;
 import appeng.api.networking.security.MachineSource;
@@ -41,6 +46,7 @@ import appeng.api.util.AECableType;
 import appeng.api.util.AEColor;
 import appeng.api.util.DimensionalCoord;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import li.cil.oc.api.machine.Arguments;
@@ -67,10 +73,10 @@ import net.minecraftforge.common.util.ForgeDirection;
 	@Optional.Interface(iface = "appeng.api.storage.ICellContainer", modid = "appliedenergistics2"),
 	@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")
 })
-public class TileEntityMEBridge extends TileEntity implements ICellContainer, SimpleComponent, CompatHandler.OCComponent {
+public class TileEntityMEBridge extends TileEntity implements ICellContainer, SimpleComponent, CompatHandler.OCComponent, IPersistentNBT {
 
-	private static final boolean AE2_LOADED = cpw.mods.fml.common.Loader.isModLoaded("appliedenergistics2");
-	private static final boolean OC_LOADED = cpw.mods.fml.common.Loader.isModLoaded("OpenComputers");
+	private static final boolean AE2_LOADED = Loader.isModLoaded("appliedenergistics2");
+	private static final boolean OC_LOADED = Loader.isModLoaded(Compat.MOD_OC);
 	/** An archiver that waits for work still pulls every 5 seconds */
 	public static final long ARCHIVER_TIMEOUT = 200;
 
@@ -82,16 +88,13 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	private volatile BridgeSavedData data;
 	/** Client and pre-load stand-in, never saved */
 	private BridgeStorage dummy;
-	/** Data of a bridge saved before the data moved out of the tile, moved over on first access */
-	private NBTTagCompound legacy;
 	/** AE2 player id of whoever placed the bridge (secured networks check it), -1 if unknown */
 	public int ownerId = -1;
 	private NBTTagCompound nodeTag;
 
 	private Object node; // IGridNode, kept as Object so the class loads without AE2
-	private Object gridBlock;
 	private Object inventory;
-	private final List<Object[]> corrections = new ArrayList<>(); // {ItemStack, Long delta, IGrid}
+	private final List<Correction> corrections = new ArrayList<>();
 	private int lastPowerBucket = -1;
 	/** AE2 has to read the cell array again, posted on the next tick */
 	private boolean cellsChanged;
@@ -121,6 +124,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	public synchronized BridgeSavedData getData() {
 		if(data != null) return data;
 		if(worldObj == null || worldObj.isRemote || MinecraftServer.getServer() == null) return null;
+		MatterBlocks.loadKey(); // block data is made from the world key, the OC thread needs it loaded
 		String here = BridgeSavedData.pos(worldObj, xCoord, yCoord, zCoord);
 		BridgeSavedData bound = null;
 		if(dataId != null) {
@@ -137,11 +141,6 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 			bound = BridgeSavedData.get(dataId);
 		}
 		bound.boundTo = here;
-		if(legacy != null) {
-			bound.storage.readFromNBT(legacy.getCompoundTag("bridge"));
-			bound.priority = legacy.getInteger("priority");
-			legacy = null;
-		}
 		clocksStarted = false;
 		bound.markDirty();
 		data = bound; // last, the OC thread may use it from here on
@@ -158,8 +157,24 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		return te instanceof TileEntityMEBridge && id.equals(((TileEntityMEBridge) te).dataId);
 	}
 
+	public static final String DATA_KEY = "bridgeData";
+
+	/** The dropped item carries the id of the data (and a summary for the tooltip), never the index itself. A bridge with nothing worth keeping drops as a plain block. */
+	@Override
+	public void writeNBT(NBTTagCompound nbt) {
+		BridgeSavedData d = getData();
+		if(d.isPristine()) return;
+		NBTTagCompound tag = new NBTTagCompound();
+		tag.setString("id", dataId);
+		tag.setInteger("types", d.storage.getTypeCount());
+		tag.setLong("items", d.storage.totalItems);
+		nbt.setTag(DATA_KEY, tag);
+	}
+
 	/** Takes over the data an item carried (placement) */
-	public void adoptData(String id) {
+	@Override
+	public void readNBT(NBTTagCompound nbt) {
+		String id = nbt.getCompoundTag(DATA_KEY).getString("id");
 		if(!BridgeSavedData.isValidId(id)) return;
 		this.dataId = id;
 		this.data = null;
@@ -168,17 +183,9 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		this.cellsChanged = true;
 	}
 
-	/** Id the dropped item carries, null if there is nothing worth keeping (it drops as a plain block) */
-	public String dropId() {
-		BridgeSavedData d = getData();
-		if(d == null || d.isPristine()) return null;
-		return dataId;
-	}
-
 	/** The block is gone: the data is free for the item, or cleared if there is nothing worth keeping */
 	public void releaseData() {
 		BridgeSavedData d = getData();
-		if(d == null) return;
 		d.boundTo = "";
 		if(d.isPristine()) d.discard();
 		d.markDirty();
@@ -197,7 +204,6 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	@Override
 	public void updateEntity() {
 		if(worldObj.isRemote) return;
-		MatterBlocks.loadKey(); // block data is made from the world key, the OC thread needs it loaded
 		BridgeStorage storage = getStorage();
 		long time = worldObj.getTotalWorldTime();
 		if(!clocksStarted) {
@@ -217,7 +223,20 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	/** The network counted items that are gone now, post a correction next tick */
 	public synchronized void queueCorrection(ItemStack stack, long delta) {
 		Object grid = AE2_LOADED ? countingGrid() : null;
-		if(grid != null) corrections.add(new Object[] {stack.copy(), delta, grid});
+		if(grid != null) corrections.add(new Correction(stack.copy(), delta, grid));
+	}
+
+	private static class Correction {
+		final ItemStack stack;
+		final long delta;
+		/** IGrid */
+		final Object grid;
+
+		Correction(ItemStack stack, long delta, Object grid) {
+			this.stack = stack;
+			this.delta = delta;
+			this.grid = grid;
+		}
 	}
 
 	/** The grid that counts this bridge's items, null while the bridge is not part of a network's storage */
@@ -259,8 +278,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	@Optional.Method(modid = "appliedenergistics2")
 	private void updateAE2() {
 		if(node == null) {
-			gridBlock = new BridgeGridBlock();
-			IGridNode created = AEApi.instance().createGridNode((IGridBlock) gridBlock);
+			IGridNode created = AEApi.instance().createGridNode(new BridgeGridBlock());
 			// owner first, like AE2's own devices: a secured network checks the node's player before it connects
 			if(nodeTag != null) created.loadFromNBT("node", nodeTag);
 			if(ownerId >= 0) created.setPlayerID(ownerId);
@@ -272,7 +290,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		if(grid == null) return;
 		checkPolicy(grid);
 
-		List<Object[]> todo;
+		List<Correction> todo;
 		synchronized(this) {
 			todo = new ArrayList<>(corrections);
 			corrections.clear();
@@ -280,11 +298,11 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		if(!todo.isEmpty()) {
 			List<IAEItemStack> changes = new ArrayList<>();
 			Object counting = countingGrid();
-			for(Object[] c : todo) {
-				if(c[2] != counting) continue; // AE2 rereads the storage when it joins or leaves a network
-				IAEItemStack s = AEApi.instance().storage().createItemStack((ItemStack) c[0]);
+			for(Correction c : todo) {
+				if(c.grid != counting) continue; // AE2 rereads the storage when it joins or leaves a network
+				IAEItemStack s = AEApi.instance().storage().createItemStack(c.stack);
 				if(s == null) continue;
-				s.setStackSize((Long) c[1]);
+				s.setStackSize(c.delta);
 				changes.add(s);
 			}
 			IStorageGrid sg = grid.getCache(IStorageGrid.class);
@@ -314,7 +332,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	@Optional.Method(modid = "appliedenergistics2")
 	private void checkPolicy(IGrid grid) {
 		BridgeSavedData d = getData();
-		if(d == null || !policyUnlocked && d.priority == 0 && !d.storage.hasRules()) return;
+		if(!policyUnlocked && d.priority == 0 && !d.storage.hasRules()) return;
 		ISecurityGrid security = grid.getCache(ISecurityGrid.class);
 		if(security == null || !security.isAvailable() || d.policyNetwork != -1 && d.policyNetwork == security.getOwner()) return;
 		if(security.hasPermission(d.policyBy, SecurityPermissions.BUILD)) return;
@@ -331,7 +349,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	private void updateCells() {
 		IGrid grid = node != null ? ((IGridNode) node).getGrid() : null;
 		cellsChanged = grid == null;
-		if(grid != null) grid.postEvent(new appeng.api.networking.events.MENetworkCellArrayUpdate());
+		if(grid != null) grid.postEvent(new MENetworkCellArrayUpdate());
 	}
 
 	@Override
@@ -373,9 +391,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 
 	@Override
 	@Optional.Method(modid = "appliedenergistics2")
-	public void saveChanges(IMEInventory inv) {
-		this.markDirty();
-	}
+	public void saveChanges(IMEInventory inv) { } // the storage knows when it changed
 
 	@Override
 	public void invalidate() {
@@ -431,10 +447,9 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 			return;
 		}
 		if(copiedId != null) chat(player, "tile.machine_me_bridge.status.copy", copiedId);
-		boolean archiver = worldObj.getTotalWorldTime() - lastPull < ARCHIVER_TIMEOUT;
 		chat(player, "tile.machine_me_bridge.status.items", s.getTypeCount(), s.totalItems);
 		chat(player, "tile.machine_me_bridge.status.blocks", s.getStoredBlocks(), s.getStoredBlocks() * BridgeStorage.BLOCK_BYTES / 1024, s.getPendingBlocks(), BridgeStorage.MAX_PENDING);
-		chat(player, archiver ? "tile.machine_me_bridge.status.archiver" : "tile.machine_me_bridge.status.noArchiver");
+		chat(player, s.archiverOnline ? "tile.machine_me_bridge.status.archiver" : "tile.machine_me_bridge.status.noArchiver");
 		if(s.getFrozenTypes() > 0) chat(player, "tile.machine_me_bridge.status.frozen", s.getFrozenTypes());
 		chat(player, policyUnlocked ? "tile.machine_me_bridge.policy.unlocked" : "tile.machine_me_bridge.policy.locked");
 	}
@@ -454,7 +469,6 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	@Optional.Method(modid = "appliedenergistics2")
 	private void approvePolicy(EntityPlayer player) {
 		BridgeSavedData d = getData();
-		if(d == null) return;
 		IGrid grid = node != null ? ((IGridNode) node).getGrid() : null;
 		ISecurityGrid security = grid != null ? grid.getCache(ISecurityGrid.class) : null;
 		d.policyBy = AEApi.instance().registries().players().getID(player);
@@ -497,7 +511,7 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		long items = 0;
 		for(TypeEntry t : removed) {
 			items += t.count;
-			if(AE2_LOADED) queueCorrection(t.proto, -t.count);
+			queueCorrection(t.proto, -t.count);
 		}
 		chat(player, "tile.machine_me_bridge.writtenOff", removed.size(), items);
 		this.markDirty();
@@ -535,12 +549,6 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		this.policyUnlocked = nbt.getBoolean("policyUnlocked");
 		this.nodeTag = nbt.hasKey("node") ? nbt.getCompoundTag("node") : null;
 		this.data = null;
-		// bridges from before the data moved out of the tile
-		if(this.dataId == null && nbt.hasKey("bridge")) {
-			this.legacy = new NBTTagCompound();
-			legacy.setTag("bridge", nbt.getCompoundTag("bridge"));
-			legacy.setInteger("priority", nbt.getInteger("priority"));
-		}
 	}
 
 	@Override
@@ -569,9 +577,8 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	@Optional.Method(modid = "OpenComputers")
 	private BridgeSavedData getDataOC() throws LimitReachedException {
 		BridgeSavedData d = data;
-		if(d != null && MatterBlocks.isKeyLoaded()) return d;
+		if(d != null) return d;
 		if(FMLCommonHandler.instance().getEffectiveSide() != Side.SERVER) throw new LimitReachedException();
-		MatterBlocks.loadKey();
 		return getData();
 	}
 
@@ -590,9 +597,9 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 		Request r = storage.pull();
 		if(r == null) return new Object[] {null};
 		Map<String, Object> out = new HashMap<>();
-		out.put("type", r.kind);
+		out.put("type", r.kind.name().toLowerCase(Locale.US));
 		out.put("id", r.blockId());
-		if(r.kind.equals("store")) out.put("data", storage.blockData(r));
+		if(r.kind == Kind.STORE) out.put("data", storage.blockData(r));
 		return new Object[] {out};
 	}
 
@@ -718,7 +725,6 @@ public class TileEntityMEBridge extends TileEntity implements ICellContainer, Si
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] priority(Context context, Arguments args) {
 		BridgeSavedData d = getData();
-		if(d == null) return new Object[] {0};
 		if(args.count() > 0) {
 			if(!policyUnlocked) return new Object[] {null, POLICY_LOCKED};
 			d.priority = args.checkInteger(0);

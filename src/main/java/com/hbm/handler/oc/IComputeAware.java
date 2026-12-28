@@ -4,6 +4,4 @@ package com.hbm.handler.oc;
 public interface IComputeAware {
 
 	public void ntnh$setQuality(double factor);
-
-	public double ntnh$getQuality();
 }

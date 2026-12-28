@@ -16,10 +16,10 @@ import net.minecraft.item.ItemStack;
  */
 public class ModuleMachineLithograph extends ModuleMachineBase {
 
-	public ModuleMachineLithograph(int index, IEnergyHandlerMK2 battery, ItemStack[] slots, int in, int out, FluidTank coolantIn, FluidTank coolantOut) {
+	public ModuleMachineLithograph(int index, IEnergyHandlerMK2 battery, ItemStack[] slots, FluidTank coolantIn, FluidTank coolantOut) {
 		super(index, battery, slots);
-		this.inputSlots = new int[] {in};
-		this.outputSlots = new int[] {out};
+		this.inputSlots = new int[0];
+		this.outputSlots = new int[0];
 		this.inputTanks = new FluidTank[] {coolantIn};
 		this.outputTanks = new FluidTank[] {coolantOut};
 	}

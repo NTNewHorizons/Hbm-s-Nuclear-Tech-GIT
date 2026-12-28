@@ -7,6 +7,8 @@ import com.hbm.items.ModItems;
 import com.hbm.inventory.RecipesCommon;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.handler.oc.RecipeOverclock;
+import com.hbm.inventory.recipes.AssemblyMachineRecipes;
 import com.hbm.inventory.recipes.RecipeNavigationUpgrade;
 import com.hbm.lib.RefStrings;
 import com.hbm.main.MainRegistry;
@@ -251,7 +253,7 @@ public class CompatHandler {
             // Recipes must be initialized here, since if they were initialized in `CraftingManager` then the disk item would not be created yet.
             addShapelessAuto(disks.get("PWRangler").item, "oc:floppy", new ItemStack(ModBlocks.pwr_casing));
             FloppyDisk archiver = disks.get("MEArchiver");
-            if(archiver != null && archiver.item != null) addShapelessAuto(archiver.item, "oc:floppy", new ItemStack(ModItems.circuit, 1, com.hbm.inventory.recipes.LithographyRecipes.bridgeChip().ordinal()));
+            if(archiver != null && archiver.item != null) addShapelessAuto(archiver.item, "oc:floppy", new ItemStack(ModItems.circuit, 1, AssemblyMachineRecipes.bridgeChip().ordinal()));
 
             logger.info("OpenComputers disk recipe added for PWRangler.");
         } else {
@@ -269,8 +271,8 @@ public class CompatHandler {
 
         // electronics rework: perfect OC parts + 2 tantalum capacitors -> overclocked
         if(ElectronicsConfig.ocOverclocking) try {
-            RecipeSorter.register("hbm:ocOverclock", com.hbm.handler.oc.RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
-            GameRegistry.addRecipe(new com.hbm.handler.oc.RecipeOverclock());
+            RecipeSorter.register("hbm:ocOverclock", RecipeOverclock.class, Category.SHAPELESS, "after:forge:shapelessore");
+            GameRegistry.addRecipe(new RecipeOverclock());
             logger.info("Registered OC overclocking recipe.");
         } catch(Throwable t) {
             logger.error("Failed to register OC overclocking recipe", t);

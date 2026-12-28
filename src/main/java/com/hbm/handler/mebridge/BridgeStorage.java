@@ -11,8 +11,10 @@ import java.util.Random;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import com.google.common.primitives.Ints;
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.util.InventoryUtil;
+import com.hbm.util.Tuple.Pair;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -44,7 +46,7 @@ public class BridgeStorage {
 	public static final int BLOCK_BYTES = MatterBlocks.BLOCK_BYTES;
 	/** Items one data block holds: the balance knob of the bridge (an AE2 cell holds 8 items per byte) */
 	public static long itemsPerBlock() {
-		return Math.max(1, ElectronicsConfig.meBridgeItemsPerBlock);
+		return ElectronicsConfig.meBridgeItemsPerBlock;
 	}
 
 	/** Blocks that may wait for their ack */
@@ -104,8 +106,7 @@ public class BridgeStorage {
 		}
 
 		long allocationOf(int block) {
-			Map.Entry<Integer, Long> e = allocations.floorEntry(block);
-			return e != null ? e.getValue() : 0;
+			return allocations.floorEntry(block).getValue();
 		}
 
 		public boolean isFrozen() {
@@ -138,14 +139,17 @@ public class BridgeStorage {
 		return count <= 0 ? 0 : (int) Math.min(Integer.MAX_VALUE, (count + perBlock - 1) / perBlock);
 	}
 
-	/** A request for the program: kind "store", "free" or "verify" of one block */
+	/** The program sees the names in lower case */
+	public static enum Kind { STORE, FREE, VERIFY }
+
+	/** A request for the program about one block */
 	public static class Request {
-		public final String kind;
+		public final Kind kind;
 		public final String typeId;
 		public final int block;
 		public final long allocation;
 
-		public Request(String kind, String typeId, int block, long allocation) {
+		public Request(Kind kind, String typeId, int block, long allocation) {
 			this.kind = kind;
 			this.typeId = typeId;
 			this.block = block;
@@ -154,17 +158,12 @@ public class BridgeStorage {
 
 		/** What the program sees: "<type id>/<block number>.<allocation>" */
 		public String blockId() {
-			return BridgeStorage.blockId(typeId, block, allocation);
+			return typeId + "/" + block + "." + allocation;
 		}
 
 		String key() {
 			return kind + "|" + blockId();
 		}
-	}
-
-	/** Allocation 0 is a block from before allocations were numbered, archives have it without a suffix */
-	public static String blockId(String typeId, int block, long allocation) {
-		return typeId + "/" + block + (allocation > 0 ? "." + allocation : "");
 	}
 
 	private static class Lease {
@@ -247,7 +246,7 @@ public class BridgeStorage {
 		while(it.hasNext()) {
 			Lease lease = it.next();
 			Request r = lease.request;
-			boolean verify = r.kind.equals("verify");
+			boolean verify = r.kind == Kind.VERIFY;
 			if(now - lease.since < (verify ? VERIFY_TICKS : LEASE_TICKS)) continue;
 			it.remove();
 			again.add(r);
@@ -272,7 +271,7 @@ public class BridgeStorage {
 		if(t.failed.add(block)) { failedChecks++; dirty = true; }
 	}
 
-	private static Request request(String kind, TypeEntry t, int block) {
+	private static Request request(Kind kind, TypeEntry t, int block) {
 		return new Request(kind, t.id, block, t.allocationOf(block));
 	}
 
@@ -286,11 +285,12 @@ public class BridgeStorage {
 			int s = t.storedBlocks();
 			if(pick >= s) { pick -= s; continue; }
 			// the pick-th block of this type that is not pending
-			int n = 0;
-			for(int b = 0; b < t.blocks(); b++) {
-				if(t.pending.containsKey(b)) continue;
-				if(n++ == pick) { enqueue(request("verify", t, b)); return; }
+			int block = (int) pick;
+			for(int p : t.pending.keySet()) {
+				if(p > block) break;
+				block++;
 			}
+			enqueue(request(Kind.VERIFY, t, block));
 			return;
 		}
 	}
@@ -302,7 +302,7 @@ public class BridgeStorage {
 	/** One queued or handed out request per kind and block */
 	private boolean enqueue(Request r) {
 		String key = r.key();
-		LinkedHashMap<String, Request> list = r.kind.equals("verify") ? checks : queue;
+		LinkedHashMap<String, Request> list = r.kind == Kind.VERIFY ? checks : queue;
 		if(inflight.containsKey(key) || list.containsKey(key)) return false;
 		list.put(key, r);
 		if(waiting) {
@@ -349,13 +349,13 @@ public class BridgeStorage {
 			for(int b = before; b < entry.blocks(); b++) {
 				entry.pending.put(b, now);
 				pendingTotal++;
-				enqueue(request("store", entry, b));
+				enqueue(request(Kind.STORE, entry, b));
 			}
 			totalItems += stored;
 			ops++;
-			dirty = true;
 		}
 		voided += toVoid;
+		dirty = true;
 		return stored + toVoid;
 	}
 
@@ -381,10 +381,10 @@ public class BridgeStorage {
 		for(int b = before - 1; b >= t.blocks(); b--) {
 			boolean pending = t.pending.remove(b) != null;
 			if(pending) pendingTotal--;
-			cancel(request(pending ? "store" : "verify", t, b));
+			cancel(request(pending ? Kind.STORE : Kind.VERIFY, t, b));
 			t.setChecked(b);
 			if(t.handedOut.remove(b) || !pending) {
-				heldFrees.add(request("free", t, b));
+				heldFrees.add(request(Kind.FREE, t, b));
 				openFrees++;
 			}
 			t.released = true;
@@ -449,7 +449,7 @@ public class BridgeStorage {
 			lost.count = 0;
 			for(int b : lost.failed) {
 				lost.count += Math.min(itemsPerBlock(), t.count - b * itemsPerBlock());
-				cancel(request("verify", t, b));
+				cancel(request(Kind.VERIFY, t, b));
 			}
 			removed.add(lost);
 			t.failed.clear();
@@ -464,11 +464,11 @@ public class BridgeStorage {
 			for(int b : lost.failed.headSet(t.blocks())) {
 				t.pending.put(b, now);
 				pendingTotal++;
-				enqueue(request("store", t, b));
+				enqueue(request(Kind.STORE, t, b));
 			}
 			if(t.unchecked.isEmpty()) for(int b = 0; b < t.blocks(); b++) if(!t.pending.containsKey(b)) t.unchecked.add(b);
 			t.checking = !t.unchecked.isEmpty();
-			for(int b : t.unchecked) enqueue(request("verify", t, b));
+			for(int b : t.unchecked) enqueue(request(Kind.VERIFY, t, b));
 		}
 		if(!removed.isEmpty()) { lostRevision++; dirty = true; }
 		return removed;
@@ -489,7 +489,7 @@ public class BridgeStorage {
 		Request r = it.next();
 		it.remove();
 		inflight.put(r.key(), new Lease(r, now));
-		if(r.kind.equals("store")) types.get(r.typeId).handedOut.add(r.block);
+		if(r.kind == Kind.STORE) types.get(r.typeId).handedOut.add(r.block);
 		return r;
 	}
 
@@ -499,7 +499,7 @@ public class BridgeStorage {
 	}
 
 	/** The block an id stands for, null if it is not (or no longer) part of the storage */
-	private Request resolve(String kind, String blockId) {
+	private Request resolve(Kind kind, String blockId) {
 		int slash = blockId.lastIndexOf('/');
 		TypeEntry t = slash < 0 ? null : types.get(blockId.substring(0, slash));
 		if(t == null) return null;
@@ -516,7 +516,7 @@ public class BridgeStorage {
 	 * delete it (or it never got the block).
 	 */
 	public synchronized boolean ack(String blockId) {
-		Request r = resolve("store", blockId);
+		Request r = resolve(Kind.STORE, blockId);
 		if(r == null) return false;
 		TypeEntry t = types.get(r.typeId);
 		if(!t.pending.containsKey(r.block)) return true; // confirmed before
@@ -532,7 +532,7 @@ public class BridgeStorage {
 
 	/** The program deleted a block of a "free" request, until then the request is handed out again */
 	public synchronized boolean freed(String blockId) {
-		String key = "free|" + blockId;
+		String key = Kind.FREE + "|" + blockId;
 		if(inflight.remove(key) == null && queue.remove(key) == null) return false;
 		openFrees--;
 		dirty = true;
@@ -541,7 +541,7 @@ public class BridgeStorage {
 
 	/** The program hands a stored block back (answer to "verify"). A type unfreezes once all its failed blocks came back. */
 	public synchronized boolean supply(String blockId, byte[] data) {
-		Request r = resolve("verify", blockId);
+		Request r = resolve(Kind.VERIFY, blockId);
 		if(r == null) return false;
 		TypeEntry t = types.get(r.typeId);
 		if(t.pending.containsKey(r.block)) return false;
@@ -599,8 +599,8 @@ public class BridgeStorage {
 
 	private List<Request> listFrees() {
 		List<Request> list = new ArrayList<>(heldFrees);
-		for(Lease l : inflight.values()) if(l.request.kind.equals("free")) list.add(l.request);
-		for(Request r : queue.values()) if(r.kind.equals("free")) list.add(r);
+		for(Lease l : inflight.values()) if(l.request.kind == Kind.FREE) list.add(l.request);
+		for(Request r : queue.values()) if(r.kind == Kind.FREE) list.add(r);
 		return list;
 	}
 
@@ -608,16 +608,8 @@ public class BridgeStorage {
 	 * Persistence. Unconfirmed blocks and unfinished frees are handed out again after a load (block data is made from the key, not saved).
 	 */
 
-	private static int[] toArray(java.util.Collection<Integer> blocks) {
-		int[] array = new int[blocks.size()];
-		int i = 0;
-		for(int b : blocks) array[i++] = b;
-		return array;
-	}
-
 	public synchronized void writeToNBT(NBTTagCompound nbt) {
 		dirty = false;
-		nbt.setInteger("format", 4);
 		nbt.setLong("itemsPerBlock", itemsPerBlock());
 		nbt.setLong("lastAllocation", lastAllocation);
 		NBTTagList list = new NBTTagList();
@@ -626,10 +618,10 @@ public class BridgeStorage {
 			t.proto.writeToNBT(tag);
 			tag.setLong("bridgeCount", t.count);
 			tag.setString("bridgeLabel", t.label);
-			tag.setIntArray("bridgeFailedBlocks", toArray(t.failed));
-			tag.setIntArray("bridgePending", toArray(t.pending.keySet()));
+			tag.setIntArray("bridgeFailedBlocks", Ints.toArray(t.failed));
+			tag.setIntArray("bridgePending", Ints.toArray(t.pending.keySet()));
 			tag.setBoolean("bridgeMigrating", t.migrating);
-			tag.setIntArray("bridgeUnchecked", toArray(t.unchecked));
+			tag.setIntArray("bridgeUnchecked", Ints.toArray(t.unchecked));
 			NBTTagList allocations = new NBTTagList();
 			for(Map.Entry<Integer, Long> e : t.allocations.entrySet()) {
 				NBTTagCompound a = new NBTTagCompound();
@@ -642,15 +634,14 @@ public class BridgeStorage {
 		}
 		nbt.setTag("types", list);
 
-		Map<String, List<Integer>> frees = new LinkedHashMap<>();
-		for(Request r : listFrees()) frees.computeIfAbsent(r.allocation + "|" + r.typeId, k -> new ArrayList<>()).add(r.block);
+		Map<Pair<String, Long>, List<Integer>> frees = new LinkedHashMap<>();
+		for(Request r : listFrees()) frees.computeIfAbsent(new Pair<>(r.typeId, r.allocation), k -> new ArrayList<>()).add(r.block);
 		NBTTagList freeList = new NBTTagList();
-		for(Map.Entry<String, List<Integer>> e : frees.entrySet()) {
-			int bar = e.getKey().indexOf('|');
+		for(Map.Entry<Pair<String, Long>, List<Integer>> e : frees.entrySet()) {
 			NBTTagCompound tag = new NBTTagCompound();
-			tag.setLong("allocation", Long.parseLong(e.getKey().substring(0, bar)));
-			tag.setString("id", e.getKey().substring(bar + 1));
-			tag.setIntArray("blocks", toArray(e.getValue()));
+			tag.setLong("allocation", e.getKey().getValue());
+			tag.setString("id", e.getKey().getKey());
+			tag.setIntArray("blocks", Ints.toArray(e.getValue()));
 			freeList.appendTag(tag);
 		}
 		nbt.setTag("frees", freeList);
@@ -685,11 +676,9 @@ public class BridgeStorage {
 		pendingTotal = 0;
 		totalItems = 0;
 
-		// blocks from before format 4 have another layout, and the number of items is part of a block: when either
-		// changed, the old blocks are freed and everything is handed out as new (format 1 had no blocks on drives yet)
-		int format = nbt.getInteger("format");
-		long oldPerBlock = format < 4 ? 1024 : Math.max(1, nbt.getLong("itemsPerBlock"));
-		boolean migrate = format < 4 || oldPerBlock != itemsPerBlock();
+		// the number of items is part of a block: when it changed, the old blocks are freed and everything is handed out as new
+		long oldPerBlock = Math.max(1, nbt.getLong("itemsPerBlock"));
+		boolean migrate = oldPerBlock != itemsPerBlock();
 		lastAllocation = nbt.getLong("lastAllocation");
 		NBTTagList list = nbt.getTagList("types", 10);
 		for(int i = 0; i < list.tagCount(); i++) {
@@ -707,10 +696,9 @@ public class BridgeStorage {
 				NBTTagCompound a = allocations.getCompoundTagAt(j);
 				t.allocations.put(a.getInteger("from"), a.getLong("id"));
 			}
-			if(t.allocations.isEmpty()) t.allocations.put(0, 0L);
 			t.released = true;
 			if(migrate) {
-				if(format >= 2) for(int b = 0; b < blocksFor(t.count, oldPerBlock); b++) if(enqueue(request("free", t, b))) openFrees++;
+				for(int b = 0; b < blocksFor(t.count, oldPerBlock); b++) if(enqueue(request(Kind.FREE, t, b))) openFrees++;
 				t.allocations.clear();
 				t.allocations.put(0, ++lastAllocation);
 				for(int b = 0; b < t.blocks(); b++) t.pending.put(b, now);
@@ -732,13 +720,13 @@ public class BridgeStorage {
 		NBTTagList freeList = nbt.getTagList("frees", 10);
 		for(int i = 0; i < freeList.tagCount(); i++) {
 			NBTTagCompound tag = freeList.getCompoundTagAt(i);
-			for(int b : tag.getIntArray("blocks")) if(enqueue(new Request("free", tag.getString("id"), b, tag.getLong("allocation")))) openFrees++;
+			for(int b : tag.getIntArray("blocks")) if(enqueue(new Request(Kind.FREE, tag.getString("id"), b, tag.getLong("allocation")))) openFrees++;
 		}
 		// after all frees, so a migration has room on the drives
 		for(TypeEntry t : types.values()) {
-			for(int b : t.pending.keySet()) enqueue(request("store", t, b));
-			for(int b : t.unchecked) enqueue(request("verify", t, b));
-			for(int b : t.failed) enqueue(request("verify", t, b));
+			for(int b : t.pending.keySet()) enqueue(request(Kind.STORE, t, b));
+			for(int b : t.unchecked) enqueue(request(Kind.VERIFY, t, b));
+			for(int b : t.failed) enqueue(request(Kind.VERIFY, t, b));
 		}
 
 		rules.clear();
@@ -753,8 +741,7 @@ public class BridgeStorage {
 
 		voided = nbt.getLong("voided");
 		ops = nbt.getLong("ops");
-		// older saves have no answer times: start the average over
-		verified = nbt.hasKey("verifyTicks") ? nbt.getLong("verified") : 0;
+		verified = nbt.getLong("verified");
 		verifyTicks = nbt.getLong("verifyTicks");
 		failedChecks = nbt.getLong("failedChecks");
 	}

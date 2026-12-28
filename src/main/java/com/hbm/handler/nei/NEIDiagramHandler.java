@@ -81,11 +81,15 @@ public abstract class NEIDiagramHandler extends TemplateRecipeHandler implements
 		protected void arrow(int x1, int y1, int x2, int y2) {
 			int dx = Integer.signum(x2 - x1), dy = Integer.signum(y2 - y1);
 			int length = Math.abs(x2 - x1) + Math.abs(y2 - y1);
-			for(int i = 0; i < length; i++) {
-				int half = Math.min(length - i, i < length - 3 ? 1 : 3);
-				int x = x1 + dx * i - (dx < 0 ? 1 : 0), y = y1 + dy * i - (dy < 0 ? 1 : 0);
-				lines.add(dx != 0 ? new int[] {x, y - half, 1, half * 2} : new int[] {x - half, y, half * 2, 1});
-			}
+			int shaft = length - 3;
+			lines.add(segment(x1, y1, dx, dy, 0, shaft, 1));
+			for(int i = 0; i < 3; i++) lines.add(segment(x1, y1, dx, dy, shaft + i, 1, 3 - i));
+		}
+
+		/** A piece of an arrow: where it starts along the direction, its length and half its thickness */
+		private int[] segment(int x, int y, int dx, int dy, int start, int length, int half) {
+			if(dx != 0) return new int[] {dx > 0 ? x + start : x - start - length, y - half, length, half * 2};
+			return new int[] {x - half, dy > 0 ? y + start : y - start - length, half * 2, length};
 		}
 
 		/** A thin line across the whole recipe */

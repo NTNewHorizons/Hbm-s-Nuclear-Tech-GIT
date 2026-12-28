@@ -1,6 +1,5 @@
 package com.hbm.inventory.gui;
 
-import java.awt.Color;
 
 import org.lwjgl.opengl.GL11;
 
@@ -81,7 +80,7 @@ public class GUISILEX extends GuiInfoContainer {
 
 		if(silex.mode != EnumWavelengths.NULL) {
 			float freq = 0.05F * (float)Math.pow(2, silex.mode.ordinal());
-			int color = (silex.mode != EnumWavelengths.VISIBLE) ? silex.mode.guiColor : Color.HSBtoRGB(silex.getWorldObj().getTotalWorldTime() / 50.0F, 0.5F, 1F) & 16777215;
+			int color = silex.mode.getGuiColor(silex.getWorldObj().getTotalWorldTime());
 			drawWave(81, 46, 16, 84, 0.5F, freq, color, 3F, silex.getWorldObj().getTotalWorldTime());
 		}
 

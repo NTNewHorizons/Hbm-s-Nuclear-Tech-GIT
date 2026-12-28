@@ -23,6 +23,7 @@ import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.i18n.I18nUtil;
 
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
@@ -426,7 +427,7 @@ public abstract class GuiInfoContainer extends GuiContainer implements INEIGuiHa
 		GL11.glDisable(GL11.GL_TEXTURE_2D);
 		GL11.glDisable(GL11.GL_LIGHTING);
 		GL11.glLineWidth(thickness);
-		net.minecraft.client.renderer.Tessellator tessellator = net.minecraft.client.renderer.Tessellator.instance;
+		Tessellator tessellator = Tessellator.instance;
 		tessellator.startDrawing(GL11.GL_LINE_STRIP);
 		tessellator.setColorOpaque_I(color);
 		for(int i = 1; i < samples + 1; i++) {

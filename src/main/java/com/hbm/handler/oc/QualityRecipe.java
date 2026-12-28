@@ -24,7 +24,7 @@ public class QualityRecipe implements IRecipe {
 	}
 
 	/** The recipe itself if it has nothing to do with OC parts */
-	public static synchronized IRecipe wrap(IRecipe recipe, InventoryCrafting inv) {
+	public static synchronized IRecipe wrap(IRecipe recipe) {
 		if(recipe == null || recipe instanceof QualityRecipe) return recipe;
 		if(!OCQuality.isOC(recipe.getRecipeOutput())) return recipe;
 		return WRAPPERS.computeIfAbsent(recipe, QualityRecipe::new);

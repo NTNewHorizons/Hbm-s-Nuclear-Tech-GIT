@@ -70,7 +70,6 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 
 	@Override
 	public void registerDefaults() {
-
 		boolean no528 = !GeneralConfig.enable528;
 
 		// plates and ingots
@@ -2173,7 +2172,19 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 		}
 
 		LithographyRecipes.registerAssembler(this);
-		LithographyRecipes.registerBridge(this);
+
+		// only a connector, its capacity is the drive space of the computer, so there are no tiers
+		if(ElectronicsConfig.meDataBridge && Loader.isModLoaded("appliedenergistics2") && Loader.isModLoaded("OpenComputers")) {
+			Item material = GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial");
+			this.register(new GenericRecipe("ass.meBridge1").setup(400, 2_000)
+					.outputItems(new ItemStack(ModBlocks.machine_me_bridge))
+					.inputItems(new OreDictStack(STEEL.plate(), 8), new ComparableStack(ModItems.circuit, 8, bridgeChip()), new ComparableStack(material, 2, 22), new ComparableStack(material, 2, 23), new ComparableStack(material, 2, 24), new OreDictStack(GOLD.wireFine(), 16)));
+		}
+	}
+
+	/** Chip of the ME Data Bridge: logic chips only exist with photolithography, plain microchips take their place without */
+	public static EnumCircuitType bridgeChip() {
+		return ElectronicsConfig.photolithography ? EnumCircuitType.CHIP_LOGIC : EnumCircuitType.CHIP;
 	}
 
 	public static HashMap getRecipes() {
