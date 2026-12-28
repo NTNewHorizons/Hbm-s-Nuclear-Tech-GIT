@@ -27,9 +27,10 @@ public class RenderLithographMultiblock extends TileEntitySpecialRenderer {
 
 		for(int h = 0; h < MachineLithograph.HEIGHT; h++) for(int a = -MachineLithograph.HALF_LENGTH; a <= MachineLithograph.HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
 			Block part = MachineLithograph.part(s, h, a);
+			int meta = MachineLithograph.partMeta(s, h, a);
 			int dx = a * dir.offsetX + s * side.offsetX;
 			int dz = a * dir.offsetZ + s * side.offsetZ;
-			if(te.getWorldObj().getBlock(te.xCoord + dx, te.yCoord + h, te.zCoord + dz) != part) SmallBlockPronter.drawSmolBlockAt(part, 0, dx, h, dz);
+			if(te.getWorldObj().getBlock(te.xCoord + dx, te.yCoord + h, te.zCoord + dz) != part || te.getWorldObj().getBlockMetadata(te.xCoord + dx, te.yCoord + h, te.zCoord + dz) != meta) SmallBlockPronter.drawSmolBlockAt(part, meta, dx, h, dz);
 		}
 
 		SmallBlockPronter.draw();

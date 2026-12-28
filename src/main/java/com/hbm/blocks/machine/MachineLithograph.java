@@ -13,6 +13,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 import com.hbm.blocks.BlockDummyable;
+import com.hbm.blocks.BlockEnums.EnumCMCircuit;
+import com.hbm.blocks.BlockEnums.EnumCMEngines;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.tileentity.TileEntityProxyCombo;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph;
@@ -73,23 +75,64 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		@Override public TileEntity createNewTileEntity(World world, int meta) { return new TileEntityLithographStruct(); }
 	}
 
-	// One layout for the server check and the construction hologram.
-	public static Block part(int side, int height, int along) {
-		if(height == 0) return side == 0 && along == 0 ? ModBlocks.struct_lithograph_core : ModBlocks.block_steel;
-		if(height == 1 && side == 0) return ModBlocks.glass_polarized;
-		return ModBlocks.deco_steel;
+	// One layout for the server check, the construction hologram and NEI. A string per height, front end (where the beam enters) first.
+	private static final String[] LAYOUT_CENTER = {
+		"CCCCCXCCCCC",
+		"GQQBVDEEDKK",
+		"DBBDVBQDDKK",
+		"CHSSSSSSSHC"
+	};
+	private static final String[] LAYOUT_SIDES = {
+		"CSSSSSSSSSC",
+		"DPPTTGGGGPC",
+		"CGGVVGGGGSC",
+		"CDDDDDDDDDC"
+	};
+
+	private static char symbol(int side, int height, int along) {
+		return (side == 0 ? LAYOUT_CENTER : LAYOUT_SIDES)[height].charAt(HALF_LENGTH - along);
 	}
 
-	/** Building materials (without the core), counted from part() so they always match the layout */
+	public static Block part(int side, int height, int along) {
+		switch(symbol(side, height, along)) {
+		case 'X': return ModBlocks.struct_lithograph_core;
+		case 'C': return ModBlocks.cm_block;
+		case 'S': return ModBlocks.cm_sheet;
+		case 'P': return ModBlocks.cm_port;
+		case 'V': return ModBlocks.cm_tank;
+		case 'E': return ModBlocks.cm_engine;
+		case 'K': return ModBlocks.cm_circuit;
+		case 'H': return ModBlocks.cm_heat;
+		case 'T': return ModBlocks.machine_transformer;
+		case 'G': return ModBlocks.glass_polarized;
+		case 'Q': return ModBlocks.glass_quartz;
+		case 'B': return ModBlocks.deco_beryllium;
+		default: return ModBlocks.deco_steel;
+		}
+	}
+
+	public static int partMeta(int side, int height, int along) {
+		switch(symbol(side, height, along)) {
+		case 'E': return EnumCMEngines.DESH.ordinal();
+		case 'K': return EnumCMCircuit.RED_COPPER.ordinal();
+		default: return 0;
+		}
+	}
+
+	/** Building materials (without the core), counted from the layout so they always match it */
 	public static ItemStack[] parts() {
-		Map<Block, Integer> count = new LinkedHashMap<>();
+		Map<Block, ItemStack> count = new LinkedHashMap<>();
 		for(int h = 0; h < HEIGHT; h++) for(int a = -HALF_LENGTH; a <= HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
 			Block b = part(s, h, a);
-			if(b != ModBlocks.struct_lithograph_core) count.merge(b, 1, Integer::sum);
+			if(b == ModBlocks.struct_lithograph_core) continue;
+			ItemStack stack = count.get(b);
+			if(stack == null) count.put(b, new ItemStack(b, 1, partMeta(s, h, a)));
+			else stack.stackSize++;
 		}
 		List<ItemStack> list = new ArrayList<>();
-		for(Map.Entry<Block, Integer> e : count.entrySet()) {
-			for(int left = e.getValue(); left > 0; left -= 64) list.add(new ItemStack(e.getKey(), Math.min(64, left)));
+		for(ItemStack stack : count.values()) {
+			while(stack.stackSize > 64) list.add(stack.splitStack(64));
+			list.add(stack);
 		}
 		return list.toArray(new ItemStack[0]);
 	}
@@ -102,7 +145,7 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 			int px = x + a * dir.offsetX + s * side.offsetX;
 			int pz = z + a * dir.offsetZ + s * side.offsetZ;
 			if(!world.blockExists(px, y + h, pz) || world.getBlock(px, y + h, pz) != part(s, h, a)) return;
-			if((h != 0 || a != 0 || s != 0) && world.getBlockMetadata(px, y + h, pz) != 0) return;
+			if((h != 0 || a != 0 || s != 0) && world.getBlockMetadata(px, y + h, pz) != partMeta(s, h, a)) return;
 		}
 		// fillSpace takes the clicked position and the offset back to the core, rotatePorts() is shifted the same way
 		int o = getOffset();
