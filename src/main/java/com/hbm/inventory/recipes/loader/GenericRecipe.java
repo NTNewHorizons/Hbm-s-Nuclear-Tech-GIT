@@ -10,6 +10,7 @@ import com.hbm.config.GeneralConfig;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
+import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutput;
 import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutputMulti;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
@@ -134,6 +135,8 @@ public class GenericRecipe {
 		if(customLocalization) name = I18nUtil.resolveKey(this.name);
 		if(name == null) name = this.getIcon().getDisplayName();
 		if(this.nameWrapper != null) name = I18nUtil.resolveKey(this.nameWrapper, name);
+		String label = LithographyRecipes.getLabel(this);
+		if(label != null) name += " (" + label + ")";
 		return name;
 	}
 

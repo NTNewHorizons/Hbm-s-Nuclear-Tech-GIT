@@ -619,6 +619,8 @@ public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 			.inputItems(new ComparableStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 4), new OreDictStack(CO.wireDense(), 1))
 			.outputItems(new ItemStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 9)));
 		}
+
+		LithographyRecipes.registerChemicalPlant(this);
 	}
 
 	public static HashMap getRecipes() {

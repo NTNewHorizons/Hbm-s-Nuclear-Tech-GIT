@@ -295,7 +295,7 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
 			int index = data.getInteger("index");
 			String selection = data.getString("selection");
 			if(index == 0) {
-				this.assemblerModule.setRecipe(selection, false);
+				this.assemblerModule.setRecipe(selection, false, data.getBoolean("locked"));
 				this.markChanged();
 			}
 		}

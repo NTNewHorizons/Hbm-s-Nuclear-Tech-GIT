@@ -177,7 +177,7 @@ public class TileEntityMachineSuperComputer extends TileEntityMachineBase implem
 			int index = data.getInteger("index");
 			String selection = data.getString("selection");
 			if(index == 0) {
-				this.computerModule.setRecipe(selection, false);
+				this.computerModule.setRecipe(selection, false, data.getBoolean("locked"));
 				this.markChanged();
 			}
 		}

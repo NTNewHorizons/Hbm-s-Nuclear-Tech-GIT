@@ -3,6 +3,7 @@ package com.hbm.tileentity.machine;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hbm.handler.oc.OCQuality;
 import com.hbm.inventory.container.ContainerAutocrafter;
 import com.hbm.inventory.gui.GUIAutocrafter;
 import com.hbm.lib.Library;
@@ -48,6 +49,11 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase implemen
 		this.matcher.nextMode(worldObj, slots[i], i);
 	}
 
+	/** Asking the recipe skips the CraftingManager, so the chip quality rule for OC parts is applied here */
+	private static ItemStack getResult(IRecipe recipe, InventoryCrafting grid) {
+		return OCQuality.adjustCraftingResult(recipe.getCraftingResult(grid), grid);
+	}
+
 	public void nextTemplate() {
 		
 		if(worldObj.isRemote) return;
@@ -58,7 +64,7 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase implemen
 			this.recipeIndex = 0;
 		
 		if(!this.recipes.isEmpty()) {
-			slots[9] = this.recipes.get(this.recipeIndex).getCraftingResult(getTemplateGrid());
+			slots[9] = getResult(this.recipes.get(this.recipeIndex), getTemplateGrid());
 		} else {
 			slots[9] = null;
 		}
@@ -88,7 +94,7 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase implemen
 				IRecipe recipe = this.recipes.get(recipeIndex);
 				
 				if(recipe.matches(this.getRecipeGrid(), this.worldObj)) {
-					ItemStack stack = recipe.getCraftingResult(this.getRecipeGrid());
+					ItemStack stack = getResult(recipe, this.getRecipeGrid());
 					
 					if(stack != null) {
 						
@@ -157,7 +163,7 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase implemen
 		this.recipeIndex = 0;
 		
 		if(!this.recipes.isEmpty()) {
-			slots[9] = this.recipes.get(this.recipeIndex).getCraftingResult(getTemplateGrid());
+			slots[9] = getResult(this.recipes.get(this.recipeIndex), getTemplateGrid());
 		} else {
 			slots[9] = null;
 		}
@@ -322,7 +328,7 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase implemen
 		this.recipeIndex = nbt.getInteger("rec");
 		
 		if(!this.recipes.isEmpty()) {
-			slots[9] = this.recipes.get(this.recipeIndex).getCraftingResult(getTemplateGrid());
+			slots[9] = getResult(this.recipes.get(this.recipeIndex), getTemplateGrid());
 		} else {
 			slots[9] = null;
 		}

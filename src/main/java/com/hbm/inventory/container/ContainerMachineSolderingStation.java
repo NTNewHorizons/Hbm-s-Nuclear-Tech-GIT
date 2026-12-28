@@ -1,10 +1,14 @@
 package com.hbm.inventory.container;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.SlotCraftingOutput;
 import com.hbm.inventory.SlotNonRetarded;
 import com.hbm.inventory.SlotUpgrade;
 import com.hbm.inventory.recipes.SolderingRecipes;
+import com.hbm.inventory.recipes.SolderingRecipes.SolderingRecipe;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.IItemFluidIdentifier;
 import com.hbm.items.machine.ItemMachineUpgrade;
@@ -69,10 +73,8 @@ public class ContainerMachineSolderingStation extends ContainerValidated {
 				} else if(rStack.getItem() instanceof ItemMachineUpgrade ) {
 					if(!this.mergeItemStack(stack, 9, 11, false)) return null;
 				} else {
-					for(AStack t : SolderingRecipes.toppings) if(t.matchesRecipe(stack, false)) if(!this.mergeItemStack(stack, 0, 3, false)) return null;
-					for(AStack t : SolderingRecipes.pcb) if(t.matchesRecipe(stack, false)) if(!this.mergeItemStack(stack, 3, 5, false)) return null;
-					for(AStack t : SolderingRecipes.solder) if(t.matchesRecipe(stack, false)) if(!this.mergeItemStack(stack, 5, 6, false)) return null;
-					return null;
+					int[] group = groupFor(stack);
+					if(group == null || !this.mergeItemStack(stack, group[0], group[1], false)) return null;
 				}
 			}
 
@@ -84,6 +86,46 @@ public class ContainerMachineSolderingStation extends ContainerValidated {
 		}
 
 		return rStack;
+	}
+
+	private static final int[][] GROUPS = {{0, 3}, {3, 5}, {5, 6}};
+
+	/**
+	 * The slot group (from, to) an item goes in. Some chips are a topping in one recipe and a PCB in another: then the
+	 * group where the same item already is wins, otherwise the one a recipe fits with what is already in the machine.
+	 */
+	private int[] groupFor(ItemStack stack) {
+		List<Integer> candidates = new ArrayList<>();
+		AStack[][] lists = {SolderingRecipes.toppings.toArray(new AStack[0]), SolderingRecipes.pcb.toArray(new AStack[0]), SolderingRecipes.solder.toArray(new AStack[0])};
+		for(int g = 0; g < 3; g++) for(AStack t : lists[g]) if(t.matchesRecipe(stack, true)) { candidates.add(g); break; }
+		if(candidates.isEmpty()) return null;
+		if(candidates.size() == 1) return GROUPS[candidates.get(0)];
+		for(int g : candidates) for(int i = GROUPS[g][0]; i < GROUPS[g][1]; i++) {
+			ItemStack in = solderer.getStackInSlot(i);
+			if(in != null && in.getItem() == stack.getItem() && in.getItemDamage() == stack.getItemDamage()) return GROUPS[g];
+		}
+		for(int g : candidates) if(fitsARecipe(stack, g)) return GROUPS[g];
+		return GROUPS[candidates.get(0)];
+	}
+
+	/** Is there a recipe that takes this item in group g together with everything already in the machine? */
+	private boolean fitsARecipe(ItemStack stack, int g) {
+		for(SolderingRecipe recipe : SolderingRecipes.recipes) {
+			AStack[][] groups = {recipe.toppings, recipe.pcb, recipe.solder};
+			if(!contains(groups[g], stack)) continue;
+			boolean fits = true;
+			for(int other = 0; other < 3 && fits; other++) for(int i = GROUPS[other][0]; i < GROUPS[other][1]; i++) {
+				ItemStack in = solderer.getStackInSlot(i);
+				if(in != null && !contains(groups[other], in)) { fits = false; break; }
+			}
+			if(fits) return true;
+		}
+		return false;
+	}
+
+	private static boolean contains(AStack[] list, ItemStack stack) {
+		for(AStack a : list) if(a.matchesRecipe(stack, true)) return true;
+		return false;
 	}
 
 	@Override

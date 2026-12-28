@@ -10,5 +10,7 @@ public interface ICompatNHNEI {
 	 **/
 	public ItemStack[] getMachinesForRecipe();
 	public String getRecipeID();
+	/** Height of one recipe, taller ones than the default get a page each */
+	public default int getRecipeHeight() { return 65; }
 
 }

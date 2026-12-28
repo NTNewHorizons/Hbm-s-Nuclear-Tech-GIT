@@ -48,6 +48,8 @@ public class CentrifugeRecipes extends SerializableRecipe {
 	@Override
 	public void registerDefaults() {
 
+		LithographyRecipes.registerCentrifuge();
+
 		boolean lbs = GeneralConfig.enableLBSM && GeneralConfig.enableLBSMSimpleCentrifuge;
 
 		recipes.put(new ComparableStack(DictFrame.fromOne(ModItems.chunk_ore, EnumChunkType.RARE)), new ItemStack[] {
