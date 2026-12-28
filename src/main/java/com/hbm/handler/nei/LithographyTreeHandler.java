@@ -22,6 +22,7 @@ import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutput;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemFluidIcon;
+import com.hbm.items.machine.ItemLithoCrystal;
 import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.lib.RefStrings;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
@@ -105,7 +106,7 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			}
 
 			machine(ModBlocks.machine_chemical_plant, "autoswitch.lithoCoat", X_COAT, Y_MAIN);
-			inputs(X_COAT, Y_INPUT, fluids("chem.lithoCoat." + id() + ".0"));
+			inputs(X_COAT, Y_INPUT, fluids("chem.lithoCoat." + LithographyRecipes.id(kind) + ".0"));
 			arrow(X_COAT, Y_INPUT + 9, X_COAT, Y_MAIN - 9);
 			arrow(X_BARE + 9, Y_MAIN, X_COAT - 9, Y_MAIN);
 			item(coated, X_COATED, Y_MAIN);
@@ -113,9 +114,8 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 
 			List<Object> beam = new ArrayList<>();
 			beam.add(LithographyRecipes.getLaserCrystal(kind));
-			List<ItemStack> coolants = new ArrayList<>();
-			for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) if(LithographExposureRecipes.coolantOf(recipe) != null) coolants.add(ItemFluidIcon.make(recipe.inputFluid[0]));
-			if(!coolants.isEmpty()) beam.add(coolants.toArray(new ItemStack[0]));
+			ItemStack[] coolants = LithographExposureRecipes.getCoolants();
+			if(coolants.length > 0) beam.add(coolants);
 			machine(ModBlocks.machine_lithograph, null, X_EXPOSE, Y_MAIN);
 			inputs(X_EXPOSE, Y_INPUT, beam);
 			arrow(X_EXPOSE, Y_INPUT + 9, X_EXPOSE, Y_MAIN - 9);
@@ -124,7 +124,7 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			arrow(X_EXPOSE + 9, Y_MAIN, X_EXPOSED - 9, Y_MAIN);
 
 			machine(ModBlocks.machine_chemical_plant, "autoswitch.lithoEtch." + kind.getEtchant().getName().toLowerCase(Locale.US), X_EXPOSE, Y_ETCH);
-			inputs(X_EXPOSE, Y_ETCHANT, fluids("chem.lithoEtch." + id() + "." + qualities[0].name().toLowerCase(Locale.US)));
+			inputs(X_EXPOSE, Y_ETCHANT, fluids("chem.lithoEtch." + LithographyRecipes.id(kind) + "." + LithographyRecipes.id(qualities[0])));
 			arrow(X_EXPOSE, Y_ETCHANT - 9, X_EXPOSE, Y_ETCH + 9);
 			line(X_EXPOSED, Y_MAIN + 9, X_EXPOSED, Y_ETCH);
 			arrow(X_EXPOSED, Y_ETCH, X_EXPOSE + 9, Y_ETCH);
@@ -139,10 +139,8 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 
 		private void label(ChipQuality quality) {
 			String label = I18nUtil.resolveKey(quality.getUnlocalized());
-			for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) if(LithographExposureRecipes.coolantOf(recipe) != null) {
-				label += ": " + LithographExposureRecipes.chance(new Exposure(recipe, kind, 0, 0), quality);
-				break;
-			}
+			List<GenericRecipe> exposures = LithographExposureRecipes.getExposures();
+			if(!exposures.isEmpty()) label += ": " + LithographExposureRecipes.chance(new Exposure(exposures.get(0), kind, 0, 0), quality);
 			labels.add(label);
 		}
 
@@ -155,7 +153,7 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			line(X_WAFER + 9, y, X_DICE - 9, y);
 			machine(ModBlocks.machine_assembly_machine, "autoswitch.lithoDice", X_DICE, y);
 			arrow(X_DICE + 9, y, X_CRYSTAL - 9, y);
-			item(new ItemStack(ModItems.litho_crystal, quality == ChipQuality.PERFECT ? kind.dies * 2 : kind.dies, LithographyRecipes.encodeCrystal(kind, quality)), X_CRYSTAL, y);
+			item(LithographyRecipes.dicedCrystals(kind, quality), X_CRYSTAL, y);
 			line(X_CRYSTAL + 9, y, X_PACK - 9, y);
 			machine(ModBlocks.machine_assembly_machine, "autoswitch.lithoPackage", X_PACK, y);
 			arrow(X_PACK + 9, y, X_CHIP - 9, y);
@@ -175,7 +173,7 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 		/** What can be done with a damaged wafer, one branch below the other */
 		private void addDamaged(int y) {
 			int row = y;
-			GenericRecipe strip = ChemicalPlantRecipes.INSTANCE.recipeNameMap.get("chem.lithoStrip." + id());
+			GenericRecipe strip = ChemicalPlantRecipes.INSTANCE.recipeNameMap.get("chem.lithoStrip." + LithographyRecipes.id(kind));
 			if(strip != null) {
 				branch(ModBlocks.machine_chemical_plant, "autoswitch.lithoStrip", ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE), y, row);
 				if(strip.outputItem[0] instanceof ChanceOutput) stripChance = Math.round(((ChanceOutput) strip.outputItem[0]).chance * 100) + "%";
@@ -196,10 +194,6 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			machine(block, step, X_DICE, y);
 			arrow(X_DICE + 9, y, X_CRYSTAL - 9, y);
 			item(result, X_CRYSTAL, y);
-		}
-
-		private String id() {
-			return kind.name().toLowerCase(Locale.US);
 		}
 
 		private int rowY(int row) {
@@ -237,11 +231,15 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 		private void arrow(int x1, int y1, int x2, int y2) {
 			int dx = Integer.signum(x2 - x1), dy = Integer.signum(y2 - y1);
 			int length = Math.abs(x2 - x1) + Math.abs(y2 - y1);
-			for(int i = 0; i < length; i++) {
-				int half = Math.min(length - i, i < length - 3 ? 1 : 3);
-				int x = x1 + dx * i - (dx < 0 ? 1 : 0), y = y1 + dy * i - (dy < 0 ? 1 : 0);
-				lines.add(dx != 0 ? new int[] {x, y - half, 1, half * 2} : new int[] {x - half, y, half * 2, 1});
-			}
+			int shaft = length - 3;
+			lines.add(segment(x1, y1, dx, dy, 0, shaft, 1));
+			for(int i = 0; i < 3; i++) lines.add(segment(x1, y1, dx, dy, shaft + i, 1, 3 - i));
+		}
+
+		/** A piece of an arrow: where it starts along the direction, its length and half its thickness */
+		private int[] segment(int x, int y, int dx, int dy, int start, int length, int half) {
+			if(dx != 0) return new int[] {dx > 0 ? x + start : x - start - length, y - half, length, half * 2};
+			return new int[] {x - half, dy > 0 ? y + start : y - start - length, half * 2, length};
 		}
 
 		private int layer() {
@@ -265,7 +263,7 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 	/** The kind a wafer, crystal or finished chip belongs to, null for everything else */
 	private static CrystalKind kindOf(ItemStack stack) {
 		if(stack.getItem() == ModItems.litho_wafer) return ItemLithoWafer.getKind(stack);
-		if(stack.getItem() == ModItems.litho_crystal) return LithographyRecipes.crystalKind(stack.getItemDamage());
+		if(stack.getItem() == ModItems.litho_crystal) return ItemLithoCrystal.getKind(stack.getItemDamage());
 		if(stack.getItem() == ModItems.circuit) {
 			for(CrystalKind kind : CrystalKind.values()) for(EnumCircuitType type : LithographyRecipes.getChips(kind)) if(type.ordinal() == stack.getItemDamage()) return kind;
 		}
@@ -273,7 +271,7 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 	}
 
 	private void addTree(CrystalKind kind) {
-		if(kind == null || LithographyRecipes.isHiddenFromNEI(ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE))) return;
+		if(kind == null || LithographyRecipes.isHiddenFromNEI(kind)) return;
 		this.arecipes.add(new Tree(kind));
 	}
 

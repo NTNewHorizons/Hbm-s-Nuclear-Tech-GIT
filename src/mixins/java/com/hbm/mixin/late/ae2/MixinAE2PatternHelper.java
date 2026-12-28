@@ -24,8 +24,8 @@ import net.minecraft.world.World;
 /**
  * Electronics rework: AE2 crafting patterns (molecular assembler) follow the same chip quality rule as the crafting
  * table. AE2 asks the recipe itself for the result, which skips the CraftingManager mixin, so the pattern's output gets
- * the quality of its worst ingredient here, a pattern with a damaged chip in a tier 3 part is invalid, and an assembler
- * refuses a substitution that would change the quality of what the pattern promised.
+ * the quality of its worst ingredient here, and an assembler refuses a substitution that would change the quality of
+ * what the pattern promised.
  */
 @Pseudo
 @Mixin(targets = "appeng.helpers.PatternHelper", remap = false)
@@ -43,7 +43,6 @@ public abstract class MixinAE2PatternHelper {
 		if(!isCrafting || correctOutput == null) return;
 		ItemStack adjusted = OCQuality.adjustCraftingResult(correctOutput, crafting);
 		if(adjusted == correctOutput) return;
-		if(adjusted == null) throw new IllegalStateException("No pattern here!"); // AE2 treats this as an invalid pattern
 		this.correctOutput = adjusted;
 		ntnh$replace(outputs, adjusted);
 		ntnh$replace(condensedOutputs, adjusted);
@@ -77,8 +76,8 @@ public abstract class MixinAE2PatternHelper {
 	private void ntnh$checkSubstitution(InventoryCrafting inv, World w, CallbackInfoReturnable<ItemStack> cir) {
 		ItemStack promised = cir.getReturnValue();
 		if(promised == null) return;
-		// what the items really in the assembler make: no quality change through substitution, no damaged parts where they do not fit
+		// what the items really in the assembler make: no quality change through substitution
 		ItemStack real = OCQuality.adjustCraftingResult(promised, inv);
-		if(real == null || !ItemStack.areItemStackTagsEqual(real, promised)) cir.setReturnValue(null);
+		if(!ItemStack.areItemStackTagsEqual(real, promised)) cir.setReturnValue(null);
 	}
 }

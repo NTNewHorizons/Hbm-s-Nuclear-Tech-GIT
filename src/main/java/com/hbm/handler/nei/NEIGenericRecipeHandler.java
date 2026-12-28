@@ -13,6 +13,7 @@ import com.hbm.handler.imc.ICompatNHNEI;
 import com.hbm.interfaces.NotableComments;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.RecipesCommon.AStack;
+import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
@@ -201,25 +202,25 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 		return new int[count][2];
 	}
 
+	/** Secret blueprint pools, items that stay out of NEI and the digamma branch of lithography */
+	private static boolean isSecret(GenericRecipe recipe) {
+		if(LithographyRecipes.isHiddenFromNEI(recipe)) return true;
+		if(!ClientConfig.NEI_HIDE_SECRETS.get()) return false;
+		if(recipe.isPooled()) for(String pool : recipe.getPools()) if(pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) return true;
+		if(recipe.inputItem != null) for(AStack astack : recipe.inputItem) for(ItemStack stack : astack.extractForNEI()) if(ModItems.excludeNEI.contains(stack.getItem())) return true;
+		if(recipe.outputItem != null) for(IOutput output : recipe.outputItem) for(ItemStack stack : output.getAllPossibilities()) if(ModItems.excludeNEI.contains(stack.getItem())) return true;
+		return false;
+	}
+
 	@Override
 	public void loadCraftingRecipes(ItemStack result) {
 
-		outer: for(Object o : this.recipeSet.recipeOrderedList) {
+		for(Object o : this.recipeSet.recipeOrderedList) {
 			GenericRecipe recipe = (GenericRecipe) o;
 			boolean hasMatch = false;
-			boolean hide = ClientConfig.NEI_HIDE_SECRETS.get();
+			if(isSecret(recipe)) continue;
 
-			if(hide && recipe.isPooled()) {
-				String[] pools = recipe.getPools();
-				for(String pool : pools) if(pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) continue outer;
-			}
-			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(recipe)) continue; // the digamma branch is a secret
-
-			if(hide && recipe.inputItem != null) for(AStack astack : recipe.inputItem) for(ItemStack stack : astack.extractForNEI()) {
-				if(ModItems.excludeNEI.contains(stack.getItem())) continue outer;
-			}
 			if(recipe.outputItem != null) for(IOutput output : recipe.outputItem) for(ItemStack stack : output.getAllPossibilities()) {
-				if(hide && ModItems.excludeNEI.contains(stack.getItem())) continue outer;
 				if(NEIServerUtils.areStacksSameTypeCrafting(stack, result)) hasMatch = true;
 			}
 			if(recipe.outputFluid != null) for(FluidStack fluid : recipe.outputFluid) {
@@ -236,22 +237,9 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 
 		if(outputId.equals(getRecipeID())) {
 
-			outer: for(Object o : this.recipeSet.recipeOrderedList) {
+			for(Object o : this.recipeSet.recipeOrderedList) {
 				GenericRecipe recipe = (GenericRecipe) o;
-				boolean hide = ClientConfig.NEI_HIDE_SECRETS.get();
-
-				if(hide && recipe.isPooled()) {
-					String[] pools = recipe.getPools();
-					for(String pool : pools) if(pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) continue outer;
-				}
-				if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(recipe)) continue; // the digamma branch is a secret
-
-				if(hide && recipe.inputItem != null) for(AStack astack : recipe.inputItem) for(ItemStack stack : astack.extractForNEI())
-					if(ModItems.excludeNEI.contains(stack.getItem())) continue outer;
-				if(hide && recipe.outputItem != null) for(IOutput output : recipe.outputItem) for(ItemStack stack : output.getAllPossibilities())
-					if(ModItems.excludeNEI.contains(stack.getItem())) continue outer;
-
-				this.arecipes.add(new RecipeSet(recipe));
+				if(!isSecret(recipe)) this.arecipes.add(new RecipeSet(recipe));
 			}
 
 		} else {
@@ -271,26 +259,16 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 	@Override
 	public void loadUsageRecipes(ItemStack ingredient) {
 
-		outer: for(Object o : this.recipeSet.recipeOrderedList) {
+		for(Object o : this.recipeSet.recipeOrderedList) {
 			GenericRecipe recipe = (GenericRecipe) o;
 			boolean hasMatch = false;
-			boolean hide = ClientConfig.NEI_HIDE_SECRETS.get();
-
-			if(hide && recipe.isPooled()) {
-				String[] pools = recipe.getPools();
-				for(String pool : pools) if(pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) continue outer;
-			}
-			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(recipe)) continue; // the digamma branch is a secret
+			if(isSecret(recipe)) continue;
 
 			if(recipe.inputItem != null) for(AStack astack : recipe.inputItem) for(ItemStack stack : astack.extractForNEI()) {
-				if(hide && ModItems.excludeNEI.contains(stack.getItem())) continue outer;
 				if(NEIServerUtils.areStacksSameTypeCrafting(stack, ingredient)) hasMatch = true;
 			}
 			if(recipe.inputFluid != null) for(FluidStack fluid : recipe.inputFluid) {
 				if(areItemsAndMetaEqual(ItemFluidIcon.make(fluid), ingredient)) hasMatch = true;
-			}
-			if(hide && recipe.outputItem != null) for(IOutput output : recipe.outputItem) for(ItemStack stack : output.getAllPossibilities()) {
-				if(ModItems.excludeNEI.contains(stack.getItem())) continue outer;
 			}
 
 			if(hasMatch) this.arecipes.add(new RecipeSet(recipe));

@@ -1,5 +1,8 @@
 package com.hbm.util;
 
+import java.util.Locale;
+
+import com.hbm.inventory.RecipesCommon.NBTStack;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 
@@ -18,10 +21,10 @@ import net.minecraft.util.EnumChatFormatting;
  */
 public enum ChipQuality {
 
-	NONE(0F, EnumChatFormatting.GRAY),
+	NONE(1F, EnumChatFormatting.GRAY),
 	PERFECT(1.25F, EnumChatFormatting.AQUA),
-	IMPRECISE(1.0F, EnumChatFormatting.YELLOW),
-	DAMAGED(0F, EnumChatFormatting.RED),
+	IMPRECISE(1F, EnumChatFormatting.YELLOW),
+	DAMAGED(1F, EnumChatFormatting.RED),
 	CURSED(0.9F, EnumChatFormatting.DARK_RED);
 
 	public static final String NBT_KEY = "ntnhQuality";
@@ -47,7 +50,7 @@ public enum ChipQuality {
 	}
 
 	public String getUnlocalized() {
-		return "lithography.quality." + this.name().toLowerCase(java.util.Locale.US);
+		return "lithography.quality." + this.name().toLowerCase(Locale.US);
 	}
 
 	/** Lower rank = worse. Used by the "worst chip decides" rule. */
@@ -123,16 +126,11 @@ public enum ChipQuality {
 	}
 
 	/** Recipe input that only accepts perfect chips of the given type */
-	public static com.hbm.inventory.RecipesCommon.NBTStack perfectInput(EnumCircuitType type, int amount) {
-		return new com.hbm.inventory.RecipesCommon.NBTStack(ModItems.circuit, amount, type.ordinal()).setInt(NBT_KEY, PERFECT.ordinal());
+	public static NBTStack perfectInput(EnumCircuitType type, int amount) {
+		return new NBTStack(ModItems.circuit, amount, type.ordinal()).setInt(NBT_KEY, PERFECT.ordinal());
 	}
 
 	public static boolean isOverclocked(ItemStack stack) {
 		return stack != null && stack.hasTagCompound() && stack.stackTagCompound.getBoolean(NBT_OVERCLOCK);
-	}
-
-	/** A perfect version of the given circuit type. */
-	public static ItemStack perfectCircuit(EnumCircuitType type, int amount) {
-		return apply(new ItemStack(ModItems.circuit, amount, type.ordinal()), PERFECT);
 	}
 }

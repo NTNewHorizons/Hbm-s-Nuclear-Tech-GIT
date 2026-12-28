@@ -22,6 +22,7 @@ import com.hbm.inventory.recipes.loader.SerializableRecipe;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
+import com.hbm.util.ChipQuality;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -380,7 +381,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 3, 6)},
-			ae2Chips(com.hbm.util.ChipQuality.perfectInput(EnumCircuitType.CHIP_DENSE, 4)), // perfect chips only
+			ae2Chips(ChipQuality.perfectInput(EnumCircuitType.CHIP_DENSE, 4)), // perfect chips only
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 		}
@@ -1101,7 +1102,7 @@ public class SolderingRecipes extends SerializableRecipe {
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 8, 10),
 				new ComparableStack(ModItems.plate_polymer, 16),
 				new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 3, 59)},
-			ae2Chips(com.hbm.util.ChipQuality.perfectInput(EnumCircuitType.CHIP_DENSE, 4)), // perfect chips only
+			ae2Chips(ChipQuality.perfectInput(EnumCircuitType.CHIP_DENSE, 4)), // perfect chips only
 			new AStack[] {new OreDictStack("wireFineLead", 32)}
 		));
 

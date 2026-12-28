@@ -19,6 +19,7 @@ import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
+import com.hbm.util.ChipQuality;
 import com.hbm.util.i18n.I18nUtil;
 
 public class GUIMachineSolderingStation extends GuiInfoContainer {
@@ -47,9 +48,9 @@ public class GUIMachineSolderingStation extends GuiInfoContainer {
 		if(solderer.display != null) {
 			List<String> result = new ArrayList<String>();
 			result.add(I18nUtil.resolveKey("soldering.preview", solderer.display.getDisplayName()));
-			com.hbm.util.ChipQuality q = com.hbm.util.ChipQuality.of(solderer.display);
-			if(q != com.hbm.util.ChipQuality.NONE) result.add(q.color + I18nUtil.resolveKey(q.getUnlocalized()));
-			if(solderer.blockReason != TileEntityMachineSolderingStation.BLOCK_NONE) result.add(EnumChatFormatting.RED + I18nUtil.resolveKey("soldering.block." + solderer.blockReason));
+			ChipQuality q = ChipQuality.of(solderer.display);
+			if(q != ChipQuality.NONE) result.add(q.color + I18nUtil.resolveKey(q.getUnlocalized()));
+			if(solderer.qualityBlocked) result.add(EnumChatFormatting.RED + I18nUtil.resolveKey("soldering.qualityBlocked"));
 			this.drawCustomInfoStat(x, y, guiLeft + 72, guiTop + 28, 33, 14, x, y, result);
 		}
 

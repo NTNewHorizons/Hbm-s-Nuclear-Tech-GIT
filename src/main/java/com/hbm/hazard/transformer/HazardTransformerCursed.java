@@ -4,8 +4,8 @@ import java.util.List;
 
 import com.hbm.hazard.HazardEntry;
 import com.hbm.hazard.HazardRegistry;
-import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.items.ModItems;
+import com.hbm.items.machine.ItemLithoCrystal;
 import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.util.ChipQuality;
 
@@ -23,7 +23,7 @@ public class HazardTransformerCursed extends HazardTransformerBase {
 	public void transformPost(ItemStack stack, List<HazardEntry> entries) {
 		if(stack == null) return;
 		boolean cursed = ChipQuality.of(stack) == ChipQuality.CURSED;
-		if(!cursed && stack.getItem() == ModItems.litho_crystal) cursed = LithographyRecipes.crystalQuality(stack.getItemDamage()) == ChipQuality.CURSED;
+		if(!cursed && stack.getItem() == ModItems.litho_crystal) cursed = ItemLithoCrystal.getQuality(stack.getItemDamage()) == ChipQuality.CURSED;
 		if(!cursed && stack.getItem() == ModItems.litho_wafer) cursed = ItemLithoWafer.getQuality(stack) == ChipQuality.CURSED;
 		if(cursed) entries.add(new HazardEntry(HazardRegistry.DIGAMMA, DIGAMMA_PER_ITEM));
 	}

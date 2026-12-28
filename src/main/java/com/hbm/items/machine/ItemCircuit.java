@@ -11,6 +11,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import com.hbm.util.ChipQuality;
 import com.hbm.util.i18n.I18nUtil;
 
 public class ItemCircuit extends ItemEnumMulti {
@@ -100,8 +101,8 @@ public class ItemCircuit extends ItemEnumMulti {
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
-		com.hbm.util.ChipQuality quality = ElectronicsConfig.photolithography ? com.hbm.util.ChipQuality.of(stack) : com.hbm.util.ChipQuality.NONE;
-		if(quality != com.hbm.util.ChipQuality.NONE && (quality != com.hbm.util.ChipQuality.IMPRECISE || stack.getItemDamage() != EnumCircuitType.CHIP.ordinal())) {
+		ChipQuality quality = ElectronicsConfig.photolithography ? ChipQuality.of(stack) : ChipQuality.NONE;
+		if(quality != ChipQuality.NONE && (quality != ChipQuality.IMPRECISE || stack.getItemDamage() != EnumCircuitType.CHIP.ordinal())) {
 			list.add(quality.color + I18nUtil.resolveKey(quality.getUnlocalized()));
 		}
 		/*List<String> lines = new ArrayList();

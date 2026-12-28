@@ -5,6 +5,8 @@ import java.awt.Color;
 import java.util.List;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ICustomBlockHighlight;
+import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.machine.MachineLithograph;
 import com.hbm.config.ClientConfig;
 import com.hbm.config.RadiationConfig;
 import com.hbm.dim.WorldProviderCelestial;
@@ -544,7 +546,7 @@ public class ModEventHandlerRenderer {
 
 		if(player.getHeldItem() != null && player.getHeldItem().getItem() instanceof ItemBlock) {
 			Block b = Block.getBlockFromItem(player.getHeldItem().getItem());
-			if(b == com.hbm.blocks.ModBlocks.struct_lithograph_core) b = com.hbm.blocks.machine.MachineLithograph.coreHologram();
+			if(b == ModBlocks.struct_lithograph_core) b = MachineLithograph.coreHologram();
 			if(b instanceof BlockDummyable) {
 				((BlockDummyable) b).drawPlacementHighlight(player, event.partialTicks);
 				event.setCanceled(true);

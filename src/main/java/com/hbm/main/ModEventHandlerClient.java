@@ -28,6 +28,8 @@ import com.hbm.handler.HTTPHandler;
 import com.hbm.handler.HazmatRegistry;
 import com.hbm.handler.HbmKeybinds;
 import com.hbm.handler.ImpactWorldHandler;
+import com.hbm.handler.oc.OCQuality;
+import com.hbm.util.ChipQuality;
 import com.hbm.hazard.HazardRegistry;
 import com.hbm.hazard.HazardSystem;
 import com.hbm.hazard.type.HazardTypeNeutron;
@@ -772,12 +774,12 @@ public class ModEventHandlerClient {
 		}
 
 		// electronics rework: quality and overclock of OpenComputers parts
-		if(ElectronicsConfig.ocChipQuality && stack.hasTagCompound() && stack.getTagCompound().hasKey(com.hbm.util.ChipQuality.NBT_KEY) && com.hbm.handler.oc.OCQuality.isOC(stack)) {
-			com.hbm.util.ChipQuality q = com.hbm.util.ChipQuality.of(stack);
-			list.add(q.color + I18nUtil.resolveKey(q.getUnlocalized()) + EnumChatFormatting.GRAY + " (" + Math.round(com.hbm.handler.oc.OCQuality.factor(stack) * 100) + "%)");
-			if(com.hbm.handler.oc.OCQuality.isOverclocked(stack)) list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("lithography.overclocked"));
-			if(com.hbm.handler.oc.OCQuality.isCursed(stack)) list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("lithography.cursedHint"));
-			else if(com.hbm.handler.oc.OCQuality.canOverclock(stack)) list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("lithography.overclockHint"));
+		if(ElectronicsConfig.ocChipQuality && stack.hasTagCompound() && stack.getTagCompound().hasKey(ChipQuality.NBT_KEY) && OCQuality.isOC(stack)) {
+			ChipQuality q = ChipQuality.of(stack);
+			list.add(q.color + I18nUtil.resolveKey(q.getUnlocalized()) + EnumChatFormatting.GRAY + " (" + Math.round(OCQuality.factor(stack) * 100) + "%)");
+			if(OCQuality.isOverclocked(stack)) list.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("lithography.overclocked"));
+			if(OCQuality.isCursed(stack)) list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("lithography.cursedHint"));
+			else if(OCQuality.canOverclock(stack)) list.add(EnumChatFormatting.DARK_GRAY + I18nUtil.resolveKey("lithography.overclockHint"));
 		}
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_LORE_KEY)) {
 			String[] lore = I18nUtil.resolveKeyArray(I18nUtil.getStoredKey(stack, I18nUtil.ITEM_LORE_KEY));

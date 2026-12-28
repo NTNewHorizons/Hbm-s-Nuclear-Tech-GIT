@@ -6,7 +6,6 @@ import org.lwjgl.opengl.GL11;
 
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
-import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.item.ItemRenderBase;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph;
@@ -40,9 +39,9 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 	}
 
 	private void renderMachine(TileEntityMachineLithograph machine, long ticks, float interp) {
-		// The inventory model has no tile. STATUS_RUNNING mirrors the unsynced didProcess flag.
+		// The inventory model has no tile.
 		boolean running = machine != null && machine.status == TileEntityMachineLithograph.STATUS_RUNNING;
-		boolean beam = machine != null && machine.hasBeamClient();
+		boolean beam = machine != null && machine.hasBeam();
 		float time = ticks % 120 + interp;
 		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_LIGHTING_BIT);
 		GL11.glEnable(GL11.GL_LIGHTING);
@@ -121,14 +120,14 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 		bindTexture(ResourceManager.lithograph_screen_tex);
 		ResourceManager.lithograph.renderPart("Screen");
 
-		if(machine != null && (machine.hasBeamClient() || machine.module.progress > 0)) {
+		if(machine != null && (machine.hasBeam() || machine.module.progress > 0)) {
 			// 80 x 48 pixels. From the rear, screen right is -X and down is -Y.
 			GL11.glPushMatrix();
 			GL11.glTranslated(18D / 16, 38D / 16, -86.5D / 16);
 			GL11.glScaled(-1D / 64, -1D / 64, 1);
 			Tessellator.instance.startDrawingQuads();
-			if(machine.hasBeamClient()) {
-				int color = machine.beam == EnumWavelengths.VISIBLE ? Color.HSBtoRGB(ticks / 50F, 0.5F, 1F) : machine.beam.guiColor;
+			if(machine.hasBeam()) {
+				int color = machine.beam.getGuiColor(ticks);
 				sprite(0, 0, 80, 0, 48, 32, color);
 				if(running) sprite(40, 0, 80, 32, 40, 32, 0xA1FFBB);
 			}

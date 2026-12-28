@@ -16,8 +16,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 
 /**
- * The auto crafting bench asks the recipe itself for the result and cannot handle a recipe without one: plans with a
- * damaged part where it does not fit do not run, and neither do plans of recipes that ignore the quality.
+ * The auto crafting bench asks the recipe itself for the result and cannot handle a recipe without one: plans of
+ * recipes that ignore the quality do not run.
  */
 @Pseudo
 @Mixin(targets = "mrtjp.projectred.expansion.TileAutoCrafter", remap = false)
