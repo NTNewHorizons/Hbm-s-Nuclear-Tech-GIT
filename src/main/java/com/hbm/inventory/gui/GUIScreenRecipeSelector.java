@@ -1,6 +1,7 @@
 package com.hbm.inventory.gui;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.lwjgl.input.Keyboard;
@@ -12,7 +13,9 @@ import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.gui.element.GUIElements;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
+import com.hbm.items.ModItems;
 import com.hbm.lib.RefStrings;
+import com.hbm.module.machine.ModuleMachineBase;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toserver.NBTControlPacket;
 
@@ -54,9 +57,20 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 	protected IControlReceiver tile;
 	protected GuiScreen previousScreen;
 	protected String installedPool;
+	// auto switch lock
+	protected boolean canLock;
+	protected boolean locked;
 
 	public static void openSelector(GenericRecipes recipeSet, IControlReceiver tile, String selection, int index, String installedPool, GuiScreen previousScreen) {
 		FMLCommonHandler.instance().showGuiScreen(new GUIScreenRecipeSelector(recipeSet, tile, selection, index, installedPool, previousScreen));
+	}
+
+	/** With a button that turns off auto switching */
+	public static void openSelector(ModuleMachineBase module, IControlReceiver tile, int index, String installedPool, GuiScreen previousScreen) {
+		GUIScreenRecipeSelector selector = new GUIScreenRecipeSelector(module.getRecipeSet(), tile, module.getRecipeName(), index, installedPool, previousScreen);
+		selector.canLock = true;
+		selector.locked = module.locked;
+		FMLCommonHandler.instance().showGuiScreen(selector);
 	}
 
 	public GUIScreenRecipeSelector(GenericRecipes recipeSet, IControlReceiver tile, String selection, int index, String installedPool, GuiScreen previousScreen) {
@@ -84,6 +98,13 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 		this.search.setEnableBackgroundDrawing(false);
 		this.search.setMaxStringLength(32);
 		this.search.setFocused(true);
+	}
+
+	/** Only recipes of an auto switch group have something to lock */
+	private boolean showLock() {
+		if(!canLock || selection == null) return false;
+		GenericRecipe recipe = (GenericRecipe) this.recipeSet.recipeNameMap.get(selection);
+		return recipe != null && recipe.autoSwitchGroup != null;
 	}
 
 	private void regenerateRecipes() {
@@ -153,6 +174,10 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 
 		if(guiLeft + 152 <= mouseX && guiLeft + 152 + 16 > mouseX && guiTop + 90 < mouseY && guiTop + 90 + 16 >= mouseY) {
 			this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe_selector.close"), mouseX, mouseY);
+		}
+
+		if(showLock() && guiLeft + 152 <= mouseX && guiLeft + 152 + 16 > mouseX && guiTop + 54 < mouseY && guiTop + 54 + 16 >= mouseY) {
+			this.func_146283_a(Arrays.asList(I18nUtil.resolveKeyArray(locked ? "gui.recipe_selector.locked" : "gui.recipe_selector.unlocked")), mouseX, mouseY);
 		}
 
 		if(guiLeft + 134 <= mouseX && guiLeft + 134 + 16 > mouseX && guiTop + 108 < mouseY && guiTop + 108 + 16 >= mouseY) {
@@ -227,6 +252,8 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 			GenericRecipe recipe = (GenericRecipe) this.recipeSet.recipeNameMap.get(selection);
 			this.renderItem(recipe.getIcon(), 152, 72);
 		}
+
+		if(showLock()) this.renderItem(new ItemStack(locked ? ModItems.padlock : ModItems.key), 152, 54);
 	}
 
 	public void renderItem(ItemStack stack, int x, int y) {
@@ -262,6 +289,12 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 		if(guiLeft + 152 <= x && guiLeft + 152 + 16 > x && guiTop + 36 < y && guiTop + 36 + 16 >= y) {
 			click();
 			if(this.pageIndex < this.size) this.pageIndex++;
+			return;
+		}
+
+		if(showLock() && guiLeft + 152 <= x && guiLeft + 152 + 16 > x && guiTop + 54 < y && guiTop + 54 + 16 >= y) {
+			this.locked = !this.locked;
+			click();
 			return;
 		}
 
@@ -313,6 +346,7 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 		NBTTagCompound data = new NBTTagCompound();
 		data.setInteger("index", this.index);
 		data.setString("selection", this.selection);
+		data.setBoolean("locked", this.locked && this.showLock());
 		TileEntity te = (TileEntity) tile;
 		PacketDispatcher.wrapper.sendToServer(new NBTControlPacket(data, te.xCoord, te.yCoord, te.zCoord));
 		

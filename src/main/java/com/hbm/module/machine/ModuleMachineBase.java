@@ -2,17 +2,21 @@ package com.hbm.module.machine;
 
 import java.util.List;
 
+import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
 import com.hbm.items.machine.ItemBlueprints;
+import com.hbm.util.InventoryUtil;
+import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.energymk2.IEnergyHandlerMK2;
 import cpw.mods.fml.common.network.ByteBufUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
 
 public abstract class ModuleMachineBase {
 
@@ -31,6 +35,8 @@ public abstract class ModuleMachineBase {
 	public boolean didProcess = false;
 	public boolean markDirty = false;
 	public boolean restrictedMode = false;
+	/** Stays on the selected recipe instead of switching within its auto switch group */
+	public boolean locked = false;
 
 	public ModuleMachineBase(int index, IEnergyHandlerMK2 battery, ItemStack[] slots) {
 		this.index = index;
@@ -50,7 +56,7 @@ public abstract class ModuleMachineBase {
 		if(recipe == null) return false;
 
 		// auto switch functionality
-		if(recipe.autoSwitchGroup != null && inputSlots.length > 0 && slots[inputSlots[0]] != null) {
+		if(!locked && recipe.autoSwitchGroup != null && inputSlots.length > 0 && slots[inputSlots[0]] != null) {
 			ItemStack itemToSwitchBy = slots[inputSlots[0]];
 			List<GenericRecipe> recipes = (List<GenericRecipe>) this.getRecipeSet().autoSwitchGroups.get(recipe.autoSwitchGroup);
 			if(recipes != null) for(GenericRecipe nextRec : recipes) {
@@ -99,8 +105,7 @@ public abstract class ModuleMachineBase {
 				if(output.possibleMultiOutput()) return false; // output slot needs to be empty to decide on multi outputs
 				ItemStack single = output.getSingle();
 				if(single == null) return false; // shouldn't be possible but better safe than sorry
-				if(stack.getItem() != single.getItem()) return false;
-				if(stack.getItemDamage() != single.getItemDamage()) return false;
+				if(!InventoryUtil.doesStackDataMatch(stack, single)) return false; // item, meta and tags: quality tags of lithography chips must not mix
 				if(stack.stackSize + single.stackSize > stack.getMaxStackSize()) return false;
 			}
 		}
@@ -179,8 +184,20 @@ public abstract class ModuleMachineBase {
 	}
 
 	public void setRecipe(String name, boolean ror) {
+		this.setRecipe(name, ror, false);
+	}
+
+	public void setRecipe(String name, boolean ror, boolean locked) {
 		this.recipe = name;
 		this.restrictedMode = ror;
+		this.locked = locked;
+	}
+
+	/** Tooltip of the selected recipe */
+	public List<String> printRecipe() {
+		List<String> list = getRecipe().print();
+		if(locked) list.add(1, EnumChatFormatting.RED + I18nUtil.resolveKey("autoswitch.locked"));
+		return list;
 	}
 
 	public abstract GenericRecipes getRecipeSet();
@@ -218,7 +235,7 @@ public abstract class ModuleMachineBase {
 			if(inputSlots[i] == slot && recipe.inputItem[i].matchesRecipe(stack, true)) return true;
 		}
 
-		if(recipe.autoSwitchGroup != null) {
+		if(!locked && recipe.autoSwitchGroup != null) {
 			List<GenericRecipe> recipes = (List<GenericRecipe>) this.getRecipeSet().autoSwitchGroups.get(recipe.autoSwitchGroup); // why the FUCK does this need a cast
 			if(recipes != null) for(GenericRecipe newRec : recipes) {
 				if(newRec.inputItem == null) continue;
@@ -244,12 +261,14 @@ public abstract class ModuleMachineBase {
 	public void serialize(ByteBuf buf) {
 		buf.writeDouble(progress);
 		buf.writeBoolean(restrictedMode);
+		buf.writeBoolean(locked);
 		ByteBufUtils.writeUTF8String(buf, recipe);
 	}
 
 	public void deserialize(ByteBuf buf) {
 		this.progress = buf.readDouble();
 		this.restrictedMode = buf.readBoolean();
+		this.locked = buf.readBoolean();
 		this.recipe = ByteBufUtils.readUTF8String(buf);
 	}
 
@@ -257,11 +276,13 @@ public abstract class ModuleMachineBase {
 		this.progress = nbt.getDouble("progress" + index);
 		this.recipe = nbt.getString("recipe" + index);
 		this.restrictedMode = nbt.getBoolean("restrictedMode");
+		this.locked = nbt.getBoolean("locked" + index);
 	}
 
 	public void writeToNBT(NBTTagCompound nbt) {
 		nbt.setDouble("progress" + index, progress);
 		nbt.setString("recipe" + index, recipe);
 		nbt.setBoolean("restrictedMode", restrictedMode);
+		nbt.setBoolean("locked" + index, locked);
 	}
 }

@@ -213,6 +213,7 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 				String[] pools = recipe.getPools();
 				for(String pool : pools) if(pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) continue outer;
 			}
+			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(recipe)) continue; // the digamma branch is a secret
 
 			if(hide && recipe.inputItem != null) for(AStack astack : recipe.inputItem) for(ItemStack stack : astack.extractForNEI()) {
 				if(ModItems.excludeNEI.contains(stack.getItem())) continue outer;
@@ -243,6 +244,7 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 					String[] pools = recipe.getPools();
 					for(String pool : pools) if(pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) continue outer;
 				}
+				if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(recipe)) continue; // the digamma branch is a secret
 
 				if(hide && recipe.inputItem != null) for(AStack astack : recipe.inputItem) for(ItemStack stack : astack.extractForNEI())
 					if(ModItems.excludeNEI.contains(stack.getItem())) continue outer;
@@ -278,6 +280,7 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 				String[] pools = recipe.getPools();
 				for(String pool : pools) if(pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) continue outer;
 			}
+			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(recipe)) continue; // the digamma branch is a secret
 
 			if(recipe.inputItem != null) for(AStack astack : recipe.inputItem) for(ItemStack stack : astack.extractForNEI()) {
 				if(hide && ModItems.excludeNEI.contains(stack.getItem())) continue outer;

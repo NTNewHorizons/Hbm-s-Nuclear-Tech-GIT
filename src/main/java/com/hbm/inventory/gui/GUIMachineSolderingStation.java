@@ -43,6 +43,16 @@ public class GUIMachineSolderingStation extends GuiInfoContainer {
 
 		this.drawCustomInfoStat(x, y, guiLeft + 78, guiTop + 67, 8, 8, guiLeft + 78, guiTop + 67, this.getUpgradeInfo(solderer));
 
+		// what the recipe makes (with its chip quality) and why it does not run
+		if(solderer.display != null) {
+			List<String> result = new ArrayList<String>();
+			result.add(I18nUtil.resolveKey("soldering.preview", solderer.display.getDisplayName()));
+			com.hbm.util.ChipQuality q = com.hbm.util.ChipQuality.of(solderer.display);
+			if(q != com.hbm.util.ChipQuality.NONE) result.add(q.color + I18nUtil.resolveKey(q.getUnlocalized()));
+			if(solderer.blockReason != TileEntityMachineSolderingStation.BLOCK_NONE) result.add(EnumChatFormatting.RED + I18nUtil.resolveKey("soldering.block." + solderer.blockReason));
+			this.drawCustomInfoStat(x, y, guiLeft + 72, guiTop + 28, 33, 14, x, y, result);
+		}
+
 
 		List<String> priorityText = new ArrayList<String>();
 		priorityText.add(I18nUtil.resolveKey("gui.soldering_station.collisionPrevention", solderer.collisionPrevention ? EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.common.on") : EnumChatFormatting.RED + I18nUtil.resolveKey("gui.common.off")));

@@ -1,6 +1,7 @@
 package com.hbm.main;
 
 import codechicken.nei.recipe.TemplateRecipeHandler;
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.config.VersatileConfig;
 import com.hbm.handler.nei.*;
 
@@ -50,6 +51,8 @@ public class NEIRegistry {
 		handlers.add(new FusionRecipeHandler());
 		handlers.add(new PlasmaForgeRecipeHandler());
 		handlers.add(new SILEXRecipeHandler());
+		if(ElectronicsConfig.photolithography) handlers.add(new LithographyHandler());
+		if(ElectronicsConfig.photolithography) handlers.add(new LithographyTreeHandler());
 		handlers.add(new FuelPoolHandler());
 		handlers.add(new RBMKRodDisassemblyHandler());
 		handlers.add(new RBMKWasteDecayHandler());

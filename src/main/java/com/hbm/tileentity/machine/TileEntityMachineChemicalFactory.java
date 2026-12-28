@@ -456,7 +456,7 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase impl
 			int index = data.getInteger("index");
 			String selection = data.getString("selection");
 			if(index >= 0 && index < 4) {
-				this.chemplantModule[index].setRecipe(selection, false);
+				this.chemplantModule[index].setRecipe(selection, false, data.getBoolean("locked"));
 				this.markChanged();
 			}
 		}
