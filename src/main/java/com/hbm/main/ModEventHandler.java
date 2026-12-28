@@ -43,6 +43,7 @@ import com.hbm.dim.trait.CelestialBodyTrait;
 import com.hbm.entity.missile.EntityRideableRocket;
 import com.hbm.entity.mob.EntityCreeperTainted;
 import com.hbm.entity.mob.EntityCyberCrab;
+import com.hbm.entity.mob.EntityDuck;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.projectile.EntityBurningFOEQ;
 import com.hbm.entity.train.EntityRailCarBase;
@@ -89,6 +90,7 @@ import com.hbm.packet.toclient.PlayerInformPacket;
 import com.hbm.packet.toclient.SerializableRecipePacket;
 import com.hbm.particle.helper.BlackPowderCreator;
 import com.hbm.potion.HbmPotion;
+import com.hbm.saveddata.DuckFeatherSavedData;
 import com.hbm.saveddata.SatelliteSavedData;
 import com.hbm.saveddata.satellites.SatelliteBase;
 import com.hbm.saveddata.satellites.SatelliteDetector;
@@ -1615,6 +1617,8 @@ public class ModEventHandler {
 			UniNodespace.updateNodespace();
 			// Dyson Swarms
 			CelestialBody.updateSwarms();
+			// Duck feathers on their way home
+			DuckFeatherSavedData.get().update();
 		}
 
 
@@ -1634,6 +1638,21 @@ public class ModEventHandler {
 
 			NetworkHandler.flush(); // Flush ALL network packets.
 		}
+	}
+
+	/** Picking something up in creative without having any space left deletes it. Not this one. */
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
+	public void keepDuckFeather(EntityItemPickupEvent event) {
+		ItemStack stack = event.item.getEntityItem();
+		if(stack != null && stack.getItem() == ModItems.duck_feather && event.entityPlayer.inventory.getFirstEmptyStack() < 0) {
+			event.setCanceled(true);
+			event.item.delayBeforeCanPickup = 20;
+		}
+	}
+
+	@SubscribeEvent
+	public void setDuckDown(PlayerInteractEvent event) {
+		if(event.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK && EntityDuck.setDown(event.entityPlayer, event.x, event.y, event.z, event.face)) event.setCanceled(true);
 	}
 
 	@SubscribeEvent

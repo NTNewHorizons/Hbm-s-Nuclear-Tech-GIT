@@ -13,6 +13,7 @@ import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.IBossDisplayData;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
@@ -128,8 +129,75 @@ public class EntityQuackos extends EntityDuck implements IBossDisplayData, IRadi
 			}
 
 			dropItem(ModItems.spawn_duck, 3);
+
+			// if this used to be someone's duck then they get it back
+			if(!this.ownerName.isEmpty() || this.hasCustomNameTag()) {
+				EntityDuck duck = this.createSmallForm();
+				duck.setLocationAndAngles(posX, posY, posZ, rotationYaw, 0.0F);
+				duck.copyIdentity(this);
+				worldObj.spawnEntityInWorld(duck);
+			}
 		}
 		this.isDead = true;
+	}
+
+	/** What's left once the peas have been fed */
+	protected EntityDuck createSmallForm() {
+		return new EntityDuck(worldObj);
+	}
+
+	/** The elder one does not follow, does not wear suits and does not fit on anyone's head */
+	@Override
+	protected boolean interactPet(EntityPlayer player, ItemStack held) {
+		return false;
+	}
+
+	@Override
+	public boolean canBeTamed() {
+		return false;
+	}
+
+	@Override
+	public boolean canBeCarried() {
+		return false;
+	}
+
+	@Override
+	public boolean isFollowing() {
+		return false;
+	}
+
+	/** No wandering off with someone on top */
+	@Override
+	public boolean isStaying() {
+		return this.riddenByEntity != null;
+	}
+
+	/** Goes where the rider is looking */
+	@Override
+	public void moveEntityWithHeading(float strafe, float forward) {
+
+		if(!(this.riddenByEntity instanceof EntityLivingBase)) {
+			this.stepHeight = 0.5F;
+			super.moveEntityWithHeading(strafe, forward);
+			return;
+		}
+
+		if(worldObj.isRemote) return;
+
+		EntityLivingBase rider = (EntityLivingBase) this.riddenByEntity;
+		strafe = rider.moveStrafing * 0.5F;
+		forward = rider.moveForward;
+
+		if(strafe != 0 || forward != 0) {
+			float turn = MathHelper.wrapAngleTo180_float(rider.rotationYaw - this.rotationYaw);
+			this.rotationYaw += MathHelper.clamp_float(turn, -5F, 5F);
+			this.renderYawOffset = this.rotationYawHead = this.rotationYaw;
+		}
+
+		this.stepHeight = 3F;
+		this.setAIMoveSpeed(0.2F);
+		super.moveEntityWithHeading(strafe, forward);
 	}
 
 	/**

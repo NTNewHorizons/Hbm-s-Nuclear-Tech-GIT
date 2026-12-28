@@ -2,8 +2,10 @@ package com.hbm.packet.toserver;
 
 import com.hbm.config.MobConfig;
 import com.hbm.entity.mob.EntityDuck;
+import com.hbm.entity.mob.EntityGoose;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.interfaces.NotableComments;
+import com.hbm.items.special.ItemDuckFeather;
 import com.hbm.items.weapon.ItemCustomMissilePart.PartSize;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.tileentity.bomb.TileEntityLaunchTable;
@@ -159,6 +161,7 @@ public class AuxButtonPacket implements IMessage {
 					
 					if(MobConfig.enableDucks && !perDat.getBoolean("hasDucked")) {
 						EntityDuck ducc = new EntityDuck(p.worldObj);
+						if(p.getRNG().nextInt(ItemDuckFeather.GOOSE_DUCK_CHANCE) == 0) ducc = new EntityGoose(p.worldObj);
 						ducc.setPosition(p.posX, p.posY + p.eyeHeight, p.posZ);
 						
 						Vec3 vec = p.getLookVec();
@@ -166,7 +169,12 @@ public class AuxButtonPacket implements IMessage {
 						ducc.motionY = vec.yCoord;
 						ducc.motionZ = vec.zCoord;
 						
+						ducc.ownerName = p.getCommandSenderName();
+						ducc.setPetState(EntityDuck.PET_FOLLOW);
 						p.worldObj.spawnEntityInWorld(ducc);
+						if(ducc.isGoose())
+							p.worldObj.playSoundAtEntity(p, "hbm:entity.honk", 1.0F, 1.0F);
+						else
 						p.worldObj.playSoundAtEntity(p, "hbm:entity.ducc", 1.0F, 1.0F);
 						
 						perDat.setBoolean("hasDucked", true);

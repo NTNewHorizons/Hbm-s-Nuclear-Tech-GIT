@@ -107,6 +107,13 @@ public class CraftingManager {
 		addRecipeAuto(new ItemStack(ModItems.big_sword, 1), new Object[] { "QIQ", "QIQ", "GSG", 'G', Items.gold_ingot, 'S', KEY_STICK, 'I', Items.iron_ingot, 'Q', Items.quartz});
 
 		addRecipeAuto(Mats.MAT_IRON.make(ModItems.plate_cast), new Object[] { "BPB", "BPB", "BPB", 'B', STEEL.bolt(), 'P', IRON.plate() });
+		addRecipeAuto(new ItemStack(ModItems.duck_hazmat, 1), new Object[] { "CG", "CC", 'C', ModItems.hazmat_cloth, 'G', KEY_ANYPANE });
+		addRecipeAuto(new ItemStack(ModItems.duck_armor_steel, 1), new Object[] { "  P", "PPP", "P P", 'P', STEEL.plate() });
+		addRecipeAuto(new ItemStack(ModItems.duck_armor_desh, 1), new Object[] { " I ", "IAI", " I ", 'I', DESH.ingot(), 'A', ModItems.duck_armor_steel });
+		addRecipeAuto(new ItemStack(ModItems.duck_armor_schrabidium, 1), new Object[] { " I ", "IAI", " I ", 'I', SA326.ingot(), 'A', ModItems.duck_armor_desh });
+		addRecipeAuto(new ItemStack(ModItems.duck_crown, 1), new Object[] { "G G", "GRG", 'G', GOLD.ingot(), 'R', REDSTONE.dust() });
+		addRecipeAuto(new ItemStack(ModItems.duck_cape, 1), new Object[] { "GRG", "RRR", "RRR", 'G', GOLD.nugget(), 'R', new ItemStack(Blocks.wool, 1, 14) });
+		addRecipeAuto(new ItemStack(ModItems.duck_top_hat, 1), new Object[] { " B ", " R ", "BBB", 'B', new ItemStack(Blocks.wool, 1, 15), 'R', new ItemStack(Blocks.wool, 1, 14) });
 		addRecipeAuto(new ItemStack(ModItems.hazmat_cloth_red, 1), new Object[] { "C", "R", "C", 'C', ModItems.hazmat_cloth, 'R', REDSTONE.dust() });
 		addRecipeAuto(new ItemStack(ModItems.hazmat_cloth_grey, 1), new Object[] { " P ", "ICI", " L ", 'C', ModItems.hazmat_cloth_red, 'P', IRON.plate(), 'L', PB.plate(), 'I', ANY_RUBBER.ingot() });
 		addRecipeAuto(new ItemStack(ModItems.asbestos_cloth, 8), new Object[] { "SCS", "CPC", "SCS", 'S', Items.string, 'P', BR.dust(), 'C', Blocks.wool });

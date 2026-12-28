@@ -399,6 +399,8 @@
 	"entity.ducc": {"category": "neutral", "sounds": ["entity/ducc1", "entity/ducc2"]},
 	"entity.slicer": {"category": "neutral", "sounds": ["entity/slicer1", "entity/slicer2", "entity/slicer3", "entity/slicer4"]},
 	"entity.megaquacc": {"category": "hostile", "sounds": [{"name": "entity/megaquacc", "stream": false}]},
+	"entity.honk": {"category": "neutral", "sounds": ["entity/honk1", "entity/honk2"]},
+	"entity.megahonk": {"category": "hostile", "sounds": [{"name": "entity/megahonk", "stream": false}]},
 	"entity.ufoBeam": {"category": "hostile", "sounds": [{"name": "entity/ufoBeamShort", "stream": false}]},
 	"entity.ufoBlast": {"category": "hostile", "sounds": [{"name": "entity/ufoBlast", "stream": false}]},
 	"entity.siegeIdle": {"category": "hostile", "sounds": ["entity/siegeIdle1"]},

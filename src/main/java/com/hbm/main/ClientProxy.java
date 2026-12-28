@@ -76,6 +76,7 @@ import com.hbm.render.item.weapon.*;
 import com.hbm.render.loader.HFRModelReloader;
 import com.hbm.render.loader.HmfModelLoader;
 import com.hbm.render.model.ModelDepthSquid;
+import com.hbm.render.model.ModelGoose;
 import com.hbm.render.model.ModelMoonCow;
 import com.hbm.render.model.ModelPigeon;
 import com.hbm.render.model.ModelScrapFish;
@@ -828,6 +829,8 @@ public class ClientProxy extends ServerProxy {
 		RenderingRegistry.registerEntityRenderingHandler(EntityBOTPrimeBody.class, new RenderWormBody());
 		RenderingRegistry.registerEntityRenderingHandler(EntityDuck.class, new RenderDuck(new ModelChicken(), 0.3F));
 		RenderingRegistry.registerEntityRenderingHandler(EntityQuackos.class, new RenderQuacc(new ModelChicken(), 7.5F));
+		RenderingRegistry.registerEntityRenderingHandler(EntityGoose.class, new RenderGoose(new ModelGoose(), 0.4F));
+		RenderingRegistry.registerEntityRenderingHandler(EntityHonkos.class, new RenderHonkos(new ModelGoose(), 7.5F));
 		RenderingRegistry.registerEntityRenderingHandler(EntityFBI.class, new RenderFBI());
 		RenderingRegistry.registerEntityRenderingHandler(EntityRADBeast.class, new RenderRADBeast());
 		RenderingRegistry.registerEntityRenderingHandler(EntityBlockSpider.class, new RenderBlockSpider());
