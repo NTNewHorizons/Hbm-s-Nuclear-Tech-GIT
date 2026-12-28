@@ -34,9 +34,7 @@ public abstract class NEIDiagramHandler extends TemplateRecipeHandler implements
 
 	public abstract class Diagram extends CachedRecipe {
 
-		/** Every slot has one entry per step, null leaves it empty for that step */
-		private final List<PositionedStack[]> slots = new ArrayList<>();
-		private final List<int[]> slotPositions = new ArrayList<>();
+		private final List<PositionedStack> slots = new ArrayList<>();
 		private final List<PositionedStack> machines = new ArrayList<>();
 		/** x, y, width, height */
 		private final List<int[]> lines = new ArrayList<>();
@@ -45,11 +43,7 @@ public abstract class NEIDiagramHandler extends TemplateRecipeHandler implements
 
 		/** An array is shown one entry per step, in sync with all other arrays of the same length */
 		protected void item(Object stack, int x, int y) {
-			Object[] steps = stack instanceof ItemStack[] ? (ItemStack[]) stack : new Object[] {stack};
-			PositionedStack[] slot = new PositionedStack[steps.length];
-			for(int i = 0; i < steps.length; i++) if(steps[i] != null) slot[i] = new PositionedStack(steps[i], x - 8, y - 8);
-			slots.add(slot);
-			slotPositions.add(new int[] {x - 9, y - 9});
+			slots.add(new PositionedStack(stack, x - 8, y - 8));
 		}
 
 		/** A row of slots without gaps, centered on x */
@@ -68,8 +62,7 @@ public abstract class NEIDiagramHandler extends TemplateRecipeHandler implements
 			machine(stack, x, y);
 		}
 
-		/** Machines that do the same job can be passed as an array */
-		protected void machine(Object stack, int x, int y) {
+		protected void machine(ItemStack stack, int x, int y) {
 			machines.add(new PositionedStack(stack, x - 8, y - 8));
 		}
 
@@ -117,11 +110,7 @@ public abstract class NEIDiagramHandler extends TemplateRecipeHandler implements
 
 		@Override
 		public List<PositionedStack> getOtherStacks() {
-			List<PositionedStack> all = new ArrayList<>();
-			for(PositionedStack[] slot : slots) {
-				PositionedStack stack = slot[step(slot.length)];
-				if(stack != null) all.add(stack);
-			}
+			List<PositionedStack> all = new ArrayList<>(slots);
 			all.addAll(machines);
 			for(PositionedStack stack : all) stack.setPermutationToRender(step(stack.items.length));
 			return all;
@@ -168,7 +157,7 @@ public abstract class NEIDiagramHandler extends TemplateRecipeHandler implements
 		for(int[] line : diagram.lines) GuiDraw.drawRect(line[0], line[1], line[2], line[3], LINE);
 		GL11.glColor4f(1F, 1F, 1F, 1F);
 		GuiDraw.changeTexture(getGuiTexture());
-		for(int[] slot : diagram.slotPositions) GuiDraw.drawTexturedModalRect(slot[0], slot[1], 5, 87, 18, 18);
+		for(PositionedStack slot : diagram.slots) GuiDraw.drawTexturedModalRect(slot.relx - 1, slot.rely - 1, 5, 87, 18, 18);
 	}
 
 	@Override

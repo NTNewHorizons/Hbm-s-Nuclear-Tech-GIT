@@ -11,6 +11,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
+import com.hbm.inventory.material.Mats.MaterialStack;
 import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.inventory.material.NTMMaterial.SmeltingBehavior;
 import com.hbm.inventory.recipes.ArcFurnaceRecipes;
@@ -42,7 +43,7 @@ import net.minecraft.item.ItemStack;
 /**
  * One page per ore type, read from top to bottom. Every row is one step: inputs, machines, outputs. The first output is
  * carried over into the next row. Only the best way is drawn, the text below tells what skipping a step costs.
- * Results come from the recipes since the config can change them.
+ * The steps are fixed, amounts and results come from the recipes since the config can change them.
  */
 public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 
@@ -58,10 +59,8 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 	private static final int CARRY = 34, BRANCH = 24;
 
 	private static final FluidType[] LEACHING = {Fluids.SULFURIC_ACID, Fluids.SOLVENT, Fluids.RADIOSOLVENT};
-	private static final BedrockOreGrade[] LEACHED = {BedrockOreGrade.PRIMARY_SULFURIC, BedrockOreGrade.PRIMARY_SOLVENT, BedrockOreGrade.PRIMARY_RAD};
 	private static final BedrockOreGrade[] UNLEACHED = {BedrockOreGrade.PRIMARY, BedrockOreGrade.PRIMARY_NOSULFURIC, BedrockOreGrade.PRIMARY_NOSOLVENT};
 	private static final BedrockOreGrade[] BYPRODUCT = {BedrockOreGrade.SULFURIC_BYPRODUCT, BedrockOreGrade.SOLVENT_BYPRODUCT, BedrockOreGrade.RAD_BYPRODUCT};
-	private static final BedrockOreGrade[] ROASTED = {BedrockOreGrade.SULFURIC_ROASTED, BedrockOreGrade.SOLVENT_ROASTED, BedrockOreGrade.RAD_ROASTED};
 	private static final BedrockOreGrade[] ARC = {BedrockOreGrade.SULFURIC_ARC, BedrockOreGrade.SOLVENT_ARC, BedrockOreGrade.RAD_ARC};
 	private static final BedrockOreGrade[] WASHED = {BedrockOreGrade.SULFURIC_WASHED, BedrockOreGrade.SOLVENT_WASHED, BedrockOreGrade.RAD_WASHED};
 
@@ -95,12 +94,12 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 		}
 
 		private void addWashing() {
-			ItemStack base = ore(BedrockOreGrade.BASE), washed = ore(BedrockOreGrade.BASE_WASHED);
+			ItemStack base = ore(BedrockOreGrade.BASE), washed = acidized(base, Fluids.WATER);
 			section(I18nUtil.resolveKey(LANG + "washing"));
 			inputs(new ItemStack(ModItems.bedrock_ore_base, 1, type.body.ordinal()), ItemFluidIcon.make(Fluids.WATER, TileEntityMachineOreSlopper.waterUsedBase));
 			process(new ItemStack(ModBlocks.machine_ore_slopper), Arrays.asList(base, ItemFluidIcon.make(Fluids.SLOP, TileEntityMachineOreSlopper.waterUsedBase)));
 			carry(SECOND);
-			inputs(base, acid(base, Fluids.WATER));
+			acidInputs(base, Fluids.WATER);
 			process(machine(ModBlocks.machine_crystallizer, washed), new ItemStack(ModBlocks.machine_centrifuge), centrifuged(washed));
 			note("noWashing", count(centrifuged(base)));
 		}
@@ -109,8 +108,8 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 			section(I18nUtil.resolveKey(LANG + "leaching"));
 			for(int i = 0; i < LEACHING.length; i++) {
 				if(i > 0) carry(OUTPUT);
-				ItemStack chunk = ore(UNLEACHED[i]), leached = ore(LEACHED[i]);
-				inputs(chunk, acid(chunk, LEACHING[i]));
+				ItemStack chunk = ore(UNLEACHED[i]), leached = acidized(chunk, LEACHING[i]);
+				acidInputs(chunk, LEACHING[i]);
 				process(machine(ModBlocks.machine_crystallizer, leached), new ItemStack(ModBlocks.machine_centrifuge), centrifuged(leached));
 			}
 		}
@@ -118,8 +117,8 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 		private void addPrimary() {
 			ItemStack chunk = ore(BedrockOreGrade.PRIMARY_NORAD), first = ore(BedrockOreGrade.PRIMARY_FIRST);
 			section(I18nUtil.resolveKey(LANG + "primary", name(type.primary)));
-			inputs(chunk, acid(chunk, Fluids.HYDROGEN));
-			process(new ItemStack(ModBlocks.machine_crystallizer), Arrays.asList(first));
+			acidInputs(chunk, Fluids.HYDROGEN);
+			process(new ItemStack(ModBlocks.machine_crystallizer), Arrays.asList(acidized(chunk, Fluids.HYDROGEN)));
 			carry(SECOND);
 			inputs(first, nitricAcid());
 			process(new ItemStack(ModBlocks.machine_electrolyser), electrolysed(first));
@@ -128,24 +127,26 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 			branch();
 			process(new ItemStack(ModBlocks.machine_centrifuge), centrifuged(first));
 			showYield(centrifuged(first));
-			note("noHydrogen", amount(centrifuged(chunk)));
+			List<ItemStack> untreated = centrifuged(chunk);
+			String yield = amount(untreated);
+			note("noHydrogen", yield.isEmpty() ? count(untreated) : yield);
 		}
 
 		private void addByproduct(BedrockOreOutput material, int i) {
-			ItemStack chunk = ore(BYPRODUCT[i]), roasted = ore(ROASTED[i]), arc = ore(ARC[i]), washed = ore(WASHED[i]);
+			ItemStack chunk = ore(BYPRODUCT[i]), roasted = roasted(chunk), arc = ore(ARC[i]), washed = ore(WASHED[i]);
 			section(I18nUtil.resolveKey(LANG + "byproduct", name(material)));
 			inputs(chunk, null);
 			process(oven(roasted), new ItemStack(ModBlocks.machine_arc_furnace), Arrays.asList(arcSolid(roasted), roastingFluid(chunk)));
 			carry(OUTPUT);
-			inputs(required(arc, Fluids.WATER), acid(arc, Fluids.WATER));
-			process(new ItemStack(ModBlocks.machine_crystallizer), Arrays.asList(washed));
+			acidInputs(arc, Fluids.WATER);
+			process(new ItemStack(ModBlocks.machine_crystallizer), Arrays.asList(acidized(arc, Fluids.WATER)));
 			carry(SECOND);
 
 			inputs(washed, null);
-			ItemStack molten = arcMolten(washed);
-			if(molten != null) {
-				process(new ItemStack(ModBlocks.machine_arc_furnace), Arrays.asList(molten));
-				showYield(Arrays.asList(molten));
+			List<ItemStack> molten = arcMolten(washed);
+			if(!molten.isEmpty()) {
+				process(new ItemStack(ModBlocks.machine_arc_furnace), molten);
+				showYield(molten);
 				branch();
 			}
 			process(new ItemStack(ModBlocks.machine_centrifuge), centrifuged(washed));
@@ -163,7 +164,7 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 			showYield(electrolysed(crumbs));
 			addSmelting(crumbs);
 			y += BRANCH;
-			inputs(required(ore(BedrockOreGrade.CRUMBS), Fluids.SLOP), acid(crumbs, Fluids.SLOP));
+			acidInputs(crumbs, Fluids.SLOP);
 			process(new ItemStack(ModBlocks.machine_crystallizer), Arrays.asList(acidized(crumbs, Fluids.SLOP)));
 		}
 
@@ -179,11 +180,11 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 		}
 
 		private void addSmelting(ItemStack input) {
-			ItemStack molten = arcMolten(input);
-			if(molten == null) return;
+			List<ItemStack> molten = arcMolten(input);
+			if(molten.isEmpty()) return;
 			branch();
-			process(new ItemStack(ModBlocks.machine_arc_furnace), Arrays.asList(molten));
-			showYield(Arrays.asList(molten));
+			process(new ItemStack(ModBlocks.machine_arc_furnace), molten);
+			showYield(molten);
 		}
 
 		private void section(String title) {
@@ -199,12 +200,24 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 			arrow((fluid != null ? FLUID : INPUT) + 9, y, MACHINE - 8, y);
 		}
 
-		private void process(Object machine, List<?> outputs) {
+		/** Item and fluid in the amounts that the acidizer needs */
+		private void acidInputs(ItemStack input, FluidType fluid) {
+			CrystallizerRecipe recipe = CrystallizerRecipes.getOutput(input, fluid);
+			if(recipe == null) {
+				inputs(input, null);
+				return;
+			}
+			ItemStack required = input.copy();
+			required.stackSize = recipe.itemAmount;
+			inputs(required, ItemFluidIcon.make(fluid, recipe.acidAmount));
+		}
+
+		private void process(ItemStack machine, List<?> outputs) {
 			machine(machine, MACHINE, y);
 			outputs(SECOND, outputs);
 		}
 
-		private void process(Object first, Object second, List<?> outputs) {
+		private void process(ItemStack first, ItemStack second, List<?> outputs) {
 			machine(first, MACHINE, y);
 			arrow(MACHINE + 8, y, SECOND - 8, y);
 			machine(second, SECOND, y);
@@ -244,7 +257,8 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 
 		/** The machine with what it makes in its tooltip, for results that go straight into the next machine */
 		private ItemStack machine(Block block, ItemStack result) {
-			return ItemStackUtil.addTooltipToStack(new ItemStack(block), "-> " + result.getDisplayName());
+			ItemStack stack = new ItemStack(block);
+			return result != null ? ItemStackUtil.addTooltipToStack(stack, "-> " + result.getDisplayName()) : stack;
 		}
 
 		/** The pyrolysis oven does the same as the combination oven */
@@ -285,25 +299,14 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 			return recipe != null ? recipe.output : null;
 		}
 
-		private ItemStack acid(ItemStack input, FluidType fluid) {
-			CrystallizerRecipe recipe = CrystallizerRecipes.getOutput(input, fluid);
-			return recipe != null ? ItemFluidIcon.make(fluid, recipe.acidAmount) : null;
-		}
-
-		/** The input in the amount that the acidizer needs */
-		private ItemStack required(ItemStack input, FluidType fluid) {
-			CrystallizerRecipe recipe = CrystallizerRecipes.getOutput(input, fluid);
-			if(recipe != null) input.stackSize = recipe.itemAmount;
-			return input;
-		}
-
-		/** Outputs of the centrifuge, equal ones are merged */
+		/** Outputs of the centrifuge for the whole input stack, equal ones are merged */
 		private List<ItemStack> centrifuged(ItemStack input) {
 			List<ItemStack> merged = new ArrayList<>();
 			ItemStack[] outputs = CentrifugeRecipes.getOutput(input);
 			if(outputs == null) return merged;
 			outer: for(ItemStack output : outputs) {
 				if(output == null) continue;
+				output.stackSize *= input.stackSize;
 				for(ItemStack other : merged) if(other.isItemEqual(output)) {
 					other.stackSize += output.stackSize;
 					continue outer;
@@ -315,13 +318,18 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 
 		private ItemStack arcSolid(ItemStack input) {
 			ArcFurnaceRecipe recipe = ArcFurnaceRecipes.getOutput(input, false);
-			return recipe != null ? recipe.solidOutput : null;
+			if(recipe == null) return null;
+			ItemStack output = recipe.solidOutput.copy();
+			output.stackSize *= input.stackSize;
+			return output;
 		}
 
-		/** null if the material can't be molten */
-		private ItemStack arcMolten(ItemStack input) {
+		/** Empty if the material can't be molten */
+		private List<ItemStack> arcMolten(ItemStack input) {
+			List<ItemStack> outputs = new ArrayList<>();
 			ArcFurnaceRecipe recipe = ArcFurnaceRecipes.getOutput(input, true);
-			return recipe != null && recipe.fluidOutput.length > 0 ? ItemScraps.create(recipe.fluidOutput[0], true) : null;
+			if(recipe != null) for(MaterialStack stack : recipe.fluidOutput) outputs.add(ItemScraps.create(stack, true));
+			return outputs;
 		}
 
 		private List<ItemStack> electrolysed(ItemStack input) {
@@ -374,7 +382,7 @@ public class BedrockOreProcessingHandler extends NEIDiagramHandler {
 	}
 
 	private static boolean isMaterial(BedrockOreOutput output, int material) {
-		return output != null && output.mat.id == material;
+		return output.mat.id == material;
 	}
 
 	@Override
