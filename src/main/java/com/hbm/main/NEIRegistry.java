@@ -52,6 +52,7 @@ public class NEIRegistry {
 		handlers.add(new PlasmaForgeRecipeHandler());
 		handlers.add(new SILEXRecipeHandler());
 		if(ElectronicsConfig.photolithography) handlers.add(new LithographyHandler());
+		if(ElectronicsConfig.photolithography) handlers.add(new LithographyTreeHandler());
 		handlers.add(new FuelPoolHandler());
 		handlers.add(new RBMKRodDisassemblyHandler());
 		handlers.add(new RBMKWasteDecayHandler());

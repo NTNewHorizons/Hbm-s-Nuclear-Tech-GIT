@@ -442,7 +442,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 		public final FluidStack coolantOut;
 
 		// breakdown for the GUI
-		public final double coolantPerfect, coolantDamaged, overdriveDamaged, effectFactor, speedFactor, maturityFactor, modeFactor;
+		public final double coolantPerfect, coolantDamaged, overdriveDamaged, effectPerfect, effectFactor, speedFactor, maturityFactor, modeFactor;
 
 		/**
 		 * recipe: the selected coolant recipe, its duration and power are the values for a logic crystal
@@ -459,12 +459,13 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 			this.coolantPerfect = coolant != null ? coolant.perfectBonus : 0;
 			this.coolantDamaged = coolant != null ? coolant.damagedBonus : 0;
 			this.overdriveDamaged = 5 * overdriveLvl; // overdriven optics run hot
+			this.effectPerfect = 1D + 0.25D * effectLvl;
 			this.effectFactor = 1D - 0.15D * effectLvl;
 			this.speedFactor = 1D - 0.15D * speedLvl;
 			this.maturityFactor = 1D - 0.5D * maturity / MATURITY_CAP;
 			this.modeFactor = GeneralConfig.enable528 ? 0.6D : 1D;
 
-			double p = kind.isCursed() ? 0 : Math.max(0, Math.min(100, (kind.basePerfect + coolantPerfect) * speedFactor * modeFactor));
+			double p = kind.isCursed() ? 0 : Math.max(0, Math.min(100, (kind.basePerfect + coolantPerfect) * speedFactor * effectPerfect * modeFactor));
 			double d = Math.max(0, (kind.baseDamaged + coolantDamaged + overdriveDamaged) * effectFactor * maturityFactor);
 			this.perfect = p;
 			this.damaged = Math.min(100D - p, d);
@@ -685,6 +686,7 @@ public class TileEntityMachineLithograph extends TileEntityMachineBase implement
 			info.add(EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.upgrade.perfect", "-" + (level * 15) + "%"));
 		}
 		if(type == UpgradeType.EFFECT) {
+			info.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("lithography.upgrade.perfect", "+" + (level * 25) + "%"));
 			info.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("lithography.upgrade.damaged", "-" + (level * 15) + "%"));
 			info.add(EnumChatFormatting.RED + I18nUtil.resolveKey(KEY_DELAY, "+" + (level * 25) + "%"));
 		}

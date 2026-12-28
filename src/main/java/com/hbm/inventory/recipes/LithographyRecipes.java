@@ -301,6 +301,12 @@ public class LithographyRecipes {
 		return new ItemStack(gaas ? ModItems.nugget_gaas : ModItems.nugget_silicon, amount);
 	}
 
+	/** Every chip a kind is packaged into */
+	public static EnumCircuitType[] getChips(CrystalKind kind) {
+		if(kind == CrystalKind.GAAS) return new EnumCircuitType[] {EnumCircuitType.GASCHIP, EnumCircuitType.HFCHIP, EnumCircuitType.MOLYCHIP};
+		return new EnumCircuitType[] {kind.getChip()};
+	}
+
 	private static boolean isGaAs(EnumCircuitType chip) {
 		return chip == EnumCircuitType.GASCHIP || chip == EnumCircuitType.HFCHIP || chip == EnumCircuitType.MOLYCHIP;
 	}
@@ -347,6 +353,14 @@ public class LithographyRecipes {
 		// the same crystal makes three chips, so these are groups of their own
 		registerPackaging(set, "ass.lithoPackage.hf", "autoswitch.lithoPackage.hf", CrystalKind.GAAS, EnumCircuitType.HFCHIP, new ComparableStack(ModItems.nugget_hafnium));
 		registerPackaging(set, "ass.lithoPackage.mo", "autoswitch.lithoPackage.mo", CrystalKind.GAAS, EnumCircuitType.MOLYCHIP, new ComparableStack(ModItems.powder_molysite));
+
+		// leftover perfect crystals can be mixed with the imprecise ones
+		for(CrystalKind kind : CrystalKind.values()) {
+			if(kind.isCursed()) continue;
+			set.register(new GenericRecipe("ass.lithoDowngradeCrystal." + id(kind)).setup(20, 250).setNameWrapper("lithography.recipe.downgrade")
+					.inputItems(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.PERFECT)))
+					.outputItems(new ItemStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.IMPRECISE))));
+		}
 
 		// a damaged finished wafer becomes an imprecise finished wafer of the kind below
 		for(CrystalKind kind : CrystalKind.values()) {

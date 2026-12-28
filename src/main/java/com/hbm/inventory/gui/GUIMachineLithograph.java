@@ -115,7 +115,7 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 				if(exposure.overdriveDamaged > 0) gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.b.overdrive", signed(exposure.overdriveDamaged)));
 				if(exposure.speedFactor != 1D) gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.b.speed", factor(exposure.speedFactor)));
 				if(exposure.modeFactor != 1D) gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.b.mode", factor(exposure.modeFactor)));
-				if(exposure.effectFactor != 1D) gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.b.effect", factor(exposure.effectFactor)));
+				if(exposure.effectFactor != 1D) gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.b.effect", factor(exposure.effectPerfect), factor(exposure.effectFactor)));
 				if(exposure.maturityFactor != 1D) gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.b.maturity", factor(exposure.maturityFactor)));
 				double ticks = exposure.getTicks();
 				gauges.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("lithography.gui.b.time", String.format(Locale.US, "%.1f", ticks / 20D), BobMathUtil.getShortNumber(exposure.consumption), BobMathUtil.getShortNumber((long) (exposure.consumption * Math.ceil(ticks)))));
@@ -126,6 +126,9 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 			}
 		}
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 98, guiTop + 18, 34, 34, mouseX, mouseY, gauges.toArray(new String[0]));
+
+		int[][] upgradeSlots = {{TileEntityMachineLithograph.SLOT_UPGRADE_1, 108}, {TileEntityMachineLithograph.SLOT_UPGRADE_2, 126}};
+		for(int[] slot : upgradeSlots) if(litho.getStackInSlot(slot[0]) == null) this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 152, guiTop + slot[1], 16, 16, mouseX, mouseY, this.getUpgradeInfo(litho));
 	}
 
 	@Override

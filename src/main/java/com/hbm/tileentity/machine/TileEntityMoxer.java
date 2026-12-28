@@ -346,7 +346,7 @@ public class TileEntityMoxer extends TileEntityMachineBase implements IGUIProvid
 			int index = data.getInteger("index");
 			String selection = data.getString("selection");
 			if(index == 0) {
-				this.moxerModule.setRecipe(selection, false);
+				this.moxerModule.setRecipe(selection, false, data.getBoolean("locked"));
 				for(int i = 0; i < perCycle.amounts.length; i++) perCycle.amounts[i] = 0;
 				this.markChanged();
 			}

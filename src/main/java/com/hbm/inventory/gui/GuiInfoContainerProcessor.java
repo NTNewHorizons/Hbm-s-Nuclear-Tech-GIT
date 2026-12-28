@@ -61,7 +61,7 @@ public abstract class GuiInfoContainerProcessor extends GuiInfoContainer {
 				GenericRecipe recipe = module.getRecipe();
 				
 				if(recipe != null) {
-					GUIElements.drawHoveringTextRecipe(recipe.print(), mouseX, mouseY, this.fontRendererObj, itemRender, this.width, this.height);
+					GUIElements.drawHoveringTextRecipe(module.printRecipe(), mouseX, mouseY, this.fontRendererObj, itemRender, this.width, this.height);
 				} else {
 					this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe.setRecipe"), mouseX, mouseY);
 				}
@@ -85,8 +85,7 @@ public abstract class GuiInfoContainerProcessor extends GuiInfoContainer {
 				this.click();
 				
 				ModuleMachineBase module = this.processorModule[i];
-				GUIScreenRecipeSelector.openSelector(module.getRecipeSet(), this.getControlReceiver(),
-						module.getRecipeName(), 0, ItemBlueprints.grabPool(this.inventorySlots.getSlot(slot).getStack()), this);
+				GUIScreenRecipeSelector.openSelector(module, this.getControlReceiver(), 0, ItemBlueprints.grabPool(this.inventorySlots.getSlot(slot).getStack()), this);
 			}
 		}
 	}
