@@ -110,24 +110,33 @@ public class RenderDecoItem extends RenderItem {
 
 	@Override
 	public void renderEffect(TextureManager manager, int x, int y) {
-		GL11.glDepthFunc(GL11.GL_EQUAL);
-		GL11.glDisable(GL11.GL_LIGHTING);
-		GL11.glDepthMask(false);
-		manager.bindTexture(RES_ITEM_GLINT);
-		GL11.glEnable(GL11.GL_ALPHA_TEST);
-		GL11.glEnable(GL11.GL_BLEND);
-		GL11.glColor4f(0.5F, 0.25F, 0.8F, 1.0F);
-		renderGlint(x, y, 16, 16);
-		GL11.glDepthMask(true);
-		GL11.glDisable(GL11.GL_BLEND);
-		GL11.glDisable(GL11.GL_ALPHA_TEST);
-		GL11.glEnable(GL11.GL_LIGHTING);
-		GL11.glDepthFunc(GL11.GL_LEQUAL);
+		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT);
+		try {
+			GL11.glDepthFunc(GL11.GL_EQUAL);
+			GL11.glDisable(GL11.GL_LIGHTING);
+			GL11.glDepthMask(false);
+			GL11.glColorMask(true, true, true, false);
+			manager.bindTexture(RES_ITEM_GLINT);
+			GL11.glEnable(GL11.GL_ALPHA_TEST);
+			GL11.glEnable(GL11.GL_BLEND);
+			GL11.glColor4f(0.5F, 0.25F, 0.8F, 1.0F);
+			renderGlint(x, y, 16, 16);
+		} finally {
+			GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+			GL11.glColorMask(true, true, true, true);
+			OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+			GL11.glDepthMask(true);
+			GL11.glDisable(GL11.GL_BLEND);
+			GL11.glDisable(GL11.GL_ALPHA_TEST);
+			GL11.glEnable(GL11.GL_LIGHTING);
+			GL11.glDepthFunc(GL11.GL_LEQUAL);
+			GL11.glPopAttrib();
+		}
 	}
 
 	private void renderGlint(int x, int y, int w, int h) {
+		OpenGlHelper.glBlendFunc(GL11.GL_DST_COLOR, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
 		for(int i = 0; i < 2; ++i) {
-			OpenGlHelper.glBlendFunc(772, 1, 0, 0);
 			float uScale = 0.00390625F;
 			float vScale = 0.00390625F;
 			float u = (Minecraft.getSystemTime() % (3000 + i * 1873)) / (3000.0F + i * 1873) * 256.0F;

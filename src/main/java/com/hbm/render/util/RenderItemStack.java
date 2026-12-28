@@ -29,8 +29,6 @@ public class RenderItemStack {
 			
 			if (f1 > 0.0F)
 				GL11.glPopMatrix();
-			
-			renderItem.renderItemAndEffectIntoGUI(mc.fontRenderer, mc.renderEngine, stack, x, y);
 		}
 	}
 	
@@ -53,8 +51,6 @@ public class RenderItemStack {
 			
 			if (f1 > 0.0F)
 				GL11.glPopMatrix();
-			
-			renderItem.renderItemIntoGUI(mc.fontRenderer, mc.renderEngine, stack, x, y);
 		}
 	}
 }
