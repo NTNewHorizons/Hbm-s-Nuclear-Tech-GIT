@@ -1,5 +1,6 @@
 package com.hbm.inventory.recipes;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -10,11 +11,11 @@ import com.hbm.inventory.recipes.LithographyRecipes.Coolant;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
-import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
 import com.hbm.util.ChipQuality;
 import com.hbm.util.i18n.I18nUtil;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 
 /**
@@ -45,6 +46,18 @@ public class LithographExposureRecipes extends GenericRecipes<GenericRecipe> {
 		if(!ElectronicsConfig.photolithography) return null;
 		if(recipe == null || recipe.inputFluid == null || recipe.inputFluid.length == 0) return null;
 		return Coolant.fromFluid(recipe.inputFluid[0].type);
+	}
+
+	/** All recipes with a coolant the lithograph knows */
+	public static List<GenericRecipe> getExposures() {
+		List<GenericRecipe> list = new ArrayList<>();
+		for(GenericRecipe recipe : INSTANCE.recipeOrderedList) if(coolantOf(recipe) != null) list.add(recipe);
+		return list;
+	}
+
+	/** Their coolants as fluid icons, for NEI */
+	public static ItemStack[] getCoolants() {
+		return getExposures().stream().map(recipe -> ItemFluidIcon.make(recipe.inputFluid[0])).toArray(ItemStack[]::new);
 	}
 
 	@Override
@@ -81,7 +94,7 @@ public class LithographExposureRecipes extends GenericRecipes<GenericRecipe> {
 			list.add(EnumChatFormatting.BOLD + I18nUtil.resolveKey("lithography.gui.baseChances") + ":");
 			list.add("  " + join(ChipQuality.PERFECT, ChipQuality.IMPRECISE, ChipQuality.DAMAGED));
 			for(CrystalKind kind : CrystalKind.values()) {
-				if(LithographyRecipes.isHiddenFromNEI(ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE))) continue;
+				if(LithographyRecipes.isHiddenFromNEI(kind)) continue;
 				Exposure exposure = new Exposure(this, kind, 0, 0);
 				ChipQuality[] qualities = LithographyRecipes.finalQualities(kind);
 				String[] chances = new String[qualities.length];

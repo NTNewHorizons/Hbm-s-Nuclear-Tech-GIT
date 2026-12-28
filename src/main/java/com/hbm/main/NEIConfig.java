@@ -15,9 +15,14 @@ import com.hbm.handler.tinkers.TinkersCompat;
 import com.hbm.handler.nei.CustomMachineHandler;
 import com.hbm.items.ItemEnums.EnumIngotMetal;
 import com.hbm.inventory.gui.GUIAnvil;
+import com.hbm.inventory.recipes.LithographyRecipes;
+import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
 import com.hbm.items.ItemEnums.EnumSecretType;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemBattery;
+import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
+import com.hbm.items.machine.ItemLithoCrystal;
+import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.items.special.ItemBedrockOreNew;
 import com.hbm.items.special.ItemBedrockOreNew.BedrockOreGrade;
 import com.hbm.items.special.ItemBedrockOreNew.CelestialBedrockOre;
@@ -25,6 +30,7 @@ import com.hbm.items.special.ItemBedrockOreNew.CelestialBedrockOreType;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmoSecret;
 import com.hbm.lib.RefStrings;
+import com.hbm.util.ChipQuality;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -58,15 +64,10 @@ public class NEIConfig implements IConfigureNEI {
 		for(int i = 0; i < EnumIngotMetal.values().length; i++) API.hideItem(new ItemStack(ModItems.ingot_metal, 1, i));
 
 		// electronics rework: the digamma (cursed) branch of lithography is a secret
-		ItemStack cursedChip = new ItemStack(ModItems.circuit, 1, com.hbm.items.machine.ItemCircuit.EnumCircuitType.CHIP_DIGAMMA.ordinal());
-		if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(cursedChip)) API.hideItem(cursedChip);
-		for(int meta = 0; meta <= com.hbm.inventory.recipes.LithographyRecipes.crystalMaxMeta(); meta++) {
-			ItemStack stack = new ItemStack(ModItems.litho_crystal, 1, meta);
-			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
-		}
-		for(int meta = 0; meta <= com.hbm.inventory.recipes.LithographyRecipes.waferMaxMeta(); meta++) {
-			ItemStack stack = new ItemStack(ModItems.litho_wafer, 1, meta);
-			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
+		if(LithographyRecipes.isHiddenFromNEI(CrystalKind.DIGAMMA)) {
+			API.hideItem(new ItemStack(ModItems.circuit, 1, EnumCircuitType.CHIP_DIGAMMA.ordinal()));
+			API.hideItem(ItemLithoWafer.make(CrystalKind.DIGAMMA, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE));
+			for(ChipQuality quality : LithographyRecipes.finalQualities(CrystalKind.DIGAMMA)) API.hideItem(ItemLithoCrystal.make(CrystalKind.DIGAMMA, quality, 1));
 		}
 		if(!ElectronicsConfig.photolithography) {
 			for(Item item : new Item[] {ModItems.litho_wafer, ModItems.litho_crystal}) API.hideItem(new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));

@@ -3,10 +3,12 @@ package com.hbm.inventory.recipes;
 import static com.hbm.inventory.OreDictManager.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 
-import com.hbm.blocks.ModBlocks;
 import com.hbm.config.ClientConfig;
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.config.GeneralConfig;
@@ -22,15 +24,17 @@ import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutput;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
+import com.hbm.items.machine.ItemLithoCrystal;
 import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
 import com.hbm.util.ChipQuality;
+import com.hbm.util.InventoryUtil;
 import com.hbm.util.ItemStackUtil;
 import com.hbm.util.i18n.I18nUtil;
 import com.hbm.util.Tuple.Pair;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
-import com.hbm.items.machine.ItemFluidIcon;
 
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 
@@ -45,7 +49,7 @@ import net.minecraft.util.EnumChatFormatting;
 public class LithographyRecipes {
 
 	public static enum CrystalKind {
-		//		wavelength				layers	528	ticks	HE/t		perf	dmg		dies	color		etchant
+		//		wavelength				layers	528	ticks	HE/t		perf	dmg		dies	color
 		LOGIC(	EnumWavelengths.IR,			2,	3,	133,	2_000L,		8,		15,		4,	0x5FA8E0),
 		BISMUTH(EnumWavelengths.VISIBLE,	3,	4,	200,	10_000L,	5,		20,		4,	0xB070C8),
 		QUANTUM(EnumWavelengths.UV,			4,	6,	267,	50_000L,	3,		25,		2,	0x40E0D8),
@@ -91,6 +95,11 @@ public class LithographyRecipes {
 
 		public boolean isCursed() {
 			return this == DIGAMMA;
+		}
+
+		/** Whether the kind has recipes at all */
+		public boolean isEnabled() {
+			return ElectronicsConfig.cursedChips || !isCursed();
 		}
 
 		public FluidType getEtchant() {
@@ -185,11 +194,8 @@ public class LithographyRecipes {
 	public static final int SOLVENT_PER_ETCH = 250;
 	public static final int ETCHANT_PER_ETCH = 500;
 
-	private static String id(CrystalKind kind) { return kind.name().toLowerCase(Locale.US); }
-	private static String id(ChipQuality quality) { return quality.name().toLowerCase(Locale.US); }
-
-	/** Whether the kind has recipes at all */
-	private static boolean isEnabled(CrystalKind kind) { return ElectronicsConfig.cursedChips || !kind.isCursed(); }
+	public static String id(CrystalKind kind) { return kind.name().toLowerCase(Locale.US); }
+	public static String id(ChipQuality quality) { return quality.name().toLowerCase(Locale.US); }
 
 	private static ComparableStack wafer(CrystalKind kind, int layers, int phase, ChipQuality quality) {
 		return new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, layers, phase, quality));
@@ -208,7 +214,7 @@ public class LithographyRecipes {
 				.outputFluids(new FluidStack(Fluids.PHOTORESIST, 1_000)));
 
 		for(CrystalKind kind : CrystalKind.values()) {
-			if(!isEnabled(kind)) continue;
+			if(!kind.isEnabled()) continue;
 			for(int layer = 0; layer < kind.getLayers(); layer++) {
 				int phase = layer == 0 && kind.needsImplantation() ? ItemLithoWafer.PHASE_IMPLANTED : ItemLithoWafer.PHASE_CLEAN;
 				set.register(new GenericRecipe("chem.lithoCoat." + id(kind) + "." + layer).setup(60, 500).setNameWrapper("lithography.recipe.coat")
@@ -221,14 +227,14 @@ public class LithographyRecipes {
 		}
 
 		for(CrystalKind kind : CrystalKind.values()) {
-			if(!isEnabled(kind)) continue;
+			if(!kind.isEnabled()) continue;
 			for(int layer = 1; layer < kind.getLayers(); layer++) registerEtching(set, kind, layer, ChipQuality.NONE);
 			for(ChipQuality quality : finalQualities(kind)) registerEtching(set, kind, kind.getLayers(), quality);
 		}
 
 		// a wafer that did not turn out well goes back to a bare wafer, part of the substrate is lost
 		for(CrystalKind kind : CrystalKind.values()) {
-			if(!isEnabled(kind)) continue;
+			if(!kind.isEnabled()) continue;
 			registerStripping(set, "chem.lithoStrip." + id(kind), kind, wafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.DAMAGED));
 			if(!kind.isCursed()) registerStripping(set, "chem.lithoStrip." + id(kind) + ".imprecise", kind, wafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.IMPRECISE));
 			registerStripping(set, "chem.lithoStrip." + id(kind) + ".scrap", kind, wafer(kind, 0, ItemLithoWafer.PHASE_EXPOSED, ChipQuality.DAMAGED));
@@ -253,12 +259,8 @@ public class LithographyRecipes {
 				.setIconToFirstIngredient().setGroup("autoswitch.lithoStrip", set));
 	}
 
-	public static int waferMaxMeta() { return ItemLithoWafer.encode(CrystalKind.values()[CrystalKind.values().length - 1], 15, 3, ChipQuality.values()[ChipQuality.values().length - 1]); }
-	public static int crystalMaxMeta() { return encodeCrystal(CrystalKind.values()[CrystalKind.values().length - 1], ChipQuality.values()[ChipQuality.values().length - 1]); }
-
 	private static boolean isFinal(CrystalKind kind, ChipQuality q) {
-		for(ChipQuality f : finalQualities(kind)) if(f == q) return true;
-		return false;
+		return Arrays.asList(finalQualities(kind)).contains(q);
 	}
 
 	/** Clean wafer with layers still to go (528: the first coat needs an implanted wafer) */
@@ -271,9 +273,10 @@ public class LithographyRecipes {
 		return implant ? phase == ItemLithoWafer.PHASE_IMPLANTED : phase == ItemLithoWafer.PHASE_CLEAN;
 	}
 
-	/** Exposed wafer of this kind: an intermediate layer, or the last one with its rolled quality */
-	public static boolean isEtchable(CrystalKind kind, int meta) {
-		if(ItemLithoWafer.getKind(meta) != kind || ItemLithoWafer.getPhase(meta) != ItemLithoWafer.PHASE_EXPOSED) return false;
+	/** Exposed wafer: an intermediate layer, or the last one with its rolled quality */
+	public static boolean isEtchable(int meta) {
+		if(ItemLithoWafer.getPhase(meta) != ItemLithoWafer.PHASE_EXPOSED) return false;
+		CrystalKind kind = ItemLithoWafer.getKind(meta);
 		int layers = ItemLithoWafer.getLayers(meta);
 		ChipQuality q = ItemLithoWafer.getQuality(meta);
 		if(layers >= 1 && layers < kind.getLayers()) return q == ChipQuality.NONE;
@@ -327,21 +330,21 @@ public class LithographyRecipes {
 				new ComparableStack(ModItems.circuit, 1, EnumCircuitType.GAAS));
 		bareWafer(set, CrystalKind.DENSE, 300, 20_000, new FluidStack(Fluids.PEROXIDE, 500),
 				new ComparableStack(ModItems.circuit, 2, EnumCircuitType.SILICON), new OreDictStack(OSMIRIDIUM.nugget(), 1));
-		if(isEnabled(CrystalKind.DIGAMMA)) bareWafer(set, CrystalKind.DIGAMMA, 300, 50_000, new FluidStack(Fluids.PEROXIDE, 500),
+		if(CrystalKind.DIGAMMA.isEnabled()) bareWafer(set, CrystalKind.DIGAMMA, 300, 50_000, new FluidStack(Fluids.PEROXIDE, 500),
 				new ComparableStack(ModItems.circuit, 2, EnumCircuitType.SILICON), new OreDictStack(DNT.nugget(), 1));
 
 		for(CrystalKind kind : CrystalKind.values()) {
-			if(!isEnabled(kind)) continue;
+			if(!kind.isEnabled()) continue;
 			for(ChipQuality quality : finalQualities(kind)) {
 				set.register(new GenericRecipe("ass.lithoDice." + id(kind) + "." + id(quality)).setup(100, 500).setNameWrapper("lithography.recipe.dice")
 						.inputItems(wafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, quality))
 						.inputFluids(new FluidStack(Fluids.WATER, 1_000))
-						.outputItems(new ItemStack(ModItems.litho_crystal, quality == ChipQuality.PERFECT ? kind.dies * 2 : kind.dies, encodeCrystal(kind, quality)))
+						.outputItems(dicedCrystals(kind, quality))
 						.setGroup("autoswitch.lithoDice", set));
 			}
 		}
 
-		for(CrystalKind kind : CrystalKind.values()) if(isEnabled(kind)) registerPackaging(set, "ass.lithoPackage." + id(kind), "autoswitch.lithoPackage", kind, kind.getChip());
+		for(CrystalKind kind : CrystalKind.values()) if(kind.isEnabled()) registerPackaging(set, "ass.lithoPackage." + id(kind), "autoswitch.lithoPackage", kind, kind.getChip());
 		// the same crystal makes three chips, so these are groups of their own
 		registerPackaging(set, "ass.lithoPackage.hf", "autoswitch.lithoPackage.hf", CrystalKind.GAAS, EnumCircuitType.HFCHIP, new ComparableStack(ModItems.nugget_hafnium));
 		registerPackaging(set, "ass.lithoPackage.mo", "autoswitch.lithoPackage.mo", CrystalKind.GAAS, EnumCircuitType.MOLYCHIP, new ComparableStack(ModItems.powder_molysite));
@@ -350,8 +353,8 @@ public class LithographyRecipes {
 		for(CrystalKind kind : CrystalKind.values()) {
 			if(kind.isCursed()) continue;
 			set.register(new GenericRecipe("ass.lithoDowngradeCrystal." + id(kind)).setup(20, 250).setNameWrapper("lithography.recipe.downgrade")
-					.inputItems(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.PERFECT)))
-					.outputItems(new ItemStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.IMPRECISE))));
+					.inputItems(new ComparableStack(ModItems.litho_crystal, 1, ItemLithoCrystal.encode(kind, ChipQuality.PERFECT)))
+					.outputItems(ItemLithoCrystal.make(kind, ChipQuality.IMPRECISE, 1)));
 		}
 
 		// a damaged finished wafer becomes an imprecise finished wafer of the kind below
@@ -365,11 +368,16 @@ public class LithographyRecipes {
 		}
 	}
 
+	/** Crystals cut from one finished wafer */
+	public static ItemStack dicedCrystals(CrystalKind kind, ChipQuality quality) {
+		return ItemLithoCrystal.make(kind, quality, quality == ChipQuality.PERFECT ? kind.dies * 2 : kind.dies);
+	}
+
 	private static void registerPackaging(AssemblyMachineRecipes set, String name, String group, CrystalKind kind, EnumCircuitType chip, AStack... extra) {
 		for(ChipQuality quality : finalQualities(kind)) {
 			if(quality == ChipQuality.DAMAGED) continue; // can only be recycled
 			List<AStack> in = new ArrayList<>();
-			in.add(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, quality)));
+			in.add(new ComparableStack(ModItems.litho_crystal, 1, ItemLithoCrystal.encode(kind, quality)));
 			in.add(new ComparableStack(ModItems.plate_polymer, 1));
 			in.add(new OreDictStack(GOLD.wireFine(), 2));
 			for(AStack stack : extra) in.add(stack);
@@ -385,25 +393,6 @@ public class LithographyRecipes {
 		return ChipQuality.apply(new ItemStack(ModItems.circuit, 1, chip.ordinal()), q == ChipQuality.CURSED ? ChipQuality.NONE : q);
 	}
 
-	/**
-	 * ME Data Bridge. Needs AE2 (processors) and OpenComputers (the computer that keeps the items), so there is no recipe
-	 * without both. Only a connector: its capacity is the drive space of the computer, so there are no tiers.
-	 */
-	public static void registerBridge(AssemblyMachineRecipes set) {
-		if(!ElectronicsConfig.meDataBridge) return;
-		if(!cpw.mods.fml.common.Loader.isModLoaded("appliedenergistics2") || !cpw.mods.fml.common.Loader.isModLoaded("OpenComputers")) return;
-		net.minecraft.item.Item ae = cpw.mods.fml.common.registry.GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial");
-		if(ae == null) return;
-		set.register(new GenericRecipe("ass.meBridge1").setup(400, 2_000)
-				.inputItems(new OreDictStack(STEEL.plate(), 8), new ComparableStack(ModItems.circuit, 8, bridgeChip()), new ComparableStack(ae, 2, 22), new ComparableStack(ae, 2, 23), new ComparableStack(ae, 2, 24), new OreDictStack(GOLD.wireFine(), 16))
-				.outputItems(new ItemStack(ModBlocks.machine_me_bridge, 1, 0)));
-	}
-
-	/** Logic chips only exist with photolithography, plain microchips take their place without */
-	public static EnumCircuitType bridgeChip() {
-		return ElectronicsConfig.photolithography ? EnumCircuitType.CHIP_LOGIC : EnumCircuitType.CHIP;
-	}
-
 	private static GenericRecipe bareWafer(AssemblyMachineRecipes set, CrystalKind kind, int duration, long power, FluidStack fluid, AStack... inputs) {
 		GenericRecipe recipe = new GenericRecipe("ass.lithoWafer." + id(kind)).setup(duration, power)
 				.inputItems(inputs)
@@ -416,12 +405,12 @@ public class LithographyRecipes {
 	/*
 	 * Cyclotron (528): ion implantation of bare wafers. Bombarding the substrate with ions is what doping is.
 	 */
-	public static void registerCyclotron(CyclotronRecipes set) {
+	public static void registerCyclotron() {
 		if(!ElectronicsConfig.photolithography || !GeneralConfig.enable528) return;
 		for(CrystalKind kind : CrystalKind.values()) {
 			if(!kind.needsImplantation()) continue;
-			ComparableStack box = new ComparableStack(kind.ordinal() >= CrystalKind.QUANTUM.ordinal() && kind != CrystalKind.GAAS ? ModItems.part_carbon : ModItems.part_beryllium);
-			set.addImplantation(box, new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE)),
+			ComparableStack box = new ComparableStack(kind == CrystalKind.QUANTUM || kind == CrystalKind.DENSE ? ModItems.part_carbon : ModItems.part_beryllium);
+			CyclotronRecipes.makeRecipe(box, wafer(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE),
 					ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_IMPLANTED, ChipQuality.NONE), 5);
 		}
 	}
@@ -432,7 +421,7 @@ public class LithographyRecipes {
 	public static void registerShredder() {
 		if(!ElectronicsConfig.photolithography) return;
 		for(CrystalKind kind : CrystalKind.values()) {
-			if(!isEnabled(kind)) continue;
+			if(!kind.isEnabled()) continue;
 			for(int[] state : damagedStates(kind)) shredWafer(kind, state[0], state[1], ChipQuality.DAMAGED);
 			shredCrystal(kind, ChipQuality.DAMAGED);
 			if(kind.isCursed()) continue;
@@ -443,11 +432,11 @@ public class LithographyRecipes {
 	}
 
 	private static void shredWafer(CrystalKind kind, int layers, int phase, ChipQuality quality) {
-		ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, layers, phase, quality)), substrate(kind == CrystalKind.GAAS, 4));
+		ShredderRecipes.setRecipe(wafer(kind, layers, phase, quality), substrate(kind == CrystalKind.GAAS, 4));
 	}
 
 	private static void shredCrystal(CrystalKind kind, ChipQuality quality) {
-		ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, quality)), substrate(kind == CrystalKind.GAAS, 1));
+		ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_crystal, 1, ItemLithoCrystal.encode(kind, quality)), substrate(kind == CrystalKind.GAAS, 1));
 	}
 
 	/*
@@ -458,7 +447,7 @@ public class LithographyRecipes {
 		for(CrystalKind kind : CrystalKind.values()) {
 			if(kind.isCursed()) continue;
 			for(EnumCircuitType type : getChips(kind)) CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.circuit, 1, type.ordinal()), new ItemStack[] {
-					substrate(kind == CrystalKind.GAAS, 1), new ItemStack(net.minecraft.init.Items.gold_nugget, 1), new ItemStack(ModItems.plate_polymer, 1)});
+					substrate(kind == CrystalKind.GAAS, 1), new ItemStack(Items.gold_nugget, 1), new ItemStack(ModItems.plate_polymer, 1)});
 		}
 	}
 
@@ -480,17 +469,11 @@ public class LithographyRecipes {
 	 */
 	public static List<Pair<Object, Object>> getExposureRecipes() {
 		List<Pair<Object, Object>> list = new ArrayList<>();
-		List<ItemStack> coolantList = new ArrayList<>();
-		List<GenericRecipe> exposures = new ArrayList<>();
-		for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) {
-			if(LithographExposureRecipes.coolantOf(recipe) == null) continue;
-			coolantList.add(ItemFluidIcon.make(recipe.inputFluid[0]));
-			exposures.add(recipe);
-		}
-		if(coolantList.isEmpty()) return list;
-		ItemStack[] coolants = coolantList.toArray(new ItemStack[0]);
+		List<GenericRecipe> exposures = LithographExposureRecipes.getExposures();
+		if(exposures.isEmpty()) return list;
+		ItemStack[] coolants = LithographExposureRecipes.getCoolants();
 		for(CrystalKind kind : CrystalKind.values()) {
-			if(isHiddenFromNEI(ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE))) continue;
+			if(isHiddenFromNEI(kind)) continue;
 			int layers = kind.getLayers();
 			for(int layer = 0; layer < layers; layer++) {
 				Object[] in = new Object[] {
@@ -526,6 +509,10 @@ public class LithographyRecipes {
 		return hidesSecrets() && isSecret(stack);
 	}
 
+	public static boolean isHiddenFromNEI(CrystalKind kind) {
+		return hidesSecrets() && kind.isCursed();
+	}
+
 	private static boolean hidesSecrets() {
 		return ClientConfig.NEI_HIDE_SECRETS.get() || !ElectronicsConfig.cursedChips;
 	}
@@ -533,8 +520,8 @@ public class LithographyRecipes {
 	private static boolean isSecret(ItemStack stack) {
 		if(stack == null || stack.getItem() == null) return false;
 		int meta = stack.getItemDamage();
-		if(stack.getItem() == ModItems.litho_wafer) return ItemLithoWafer.getKind(meta) == CrystalKind.DIGAMMA;
-		if(stack.getItem() == ModItems.litho_crystal) return crystalKind(meta) == CrystalKind.DIGAMMA;
+		if(stack.getItem() == ModItems.litho_wafer) return ItemLithoWafer.getKind(meta).isCursed();
+		if(stack.getItem() == ModItems.litho_crystal) return ItemLithoCrystal.getKind(meta).isCursed();
 		if(stack.getItem() == ModItems.circuit) return meta == EnumCircuitType.CHIP_DIGAMMA.ordinal();
 		return false;
 	}
@@ -546,26 +533,19 @@ public class LithographyRecipes {
 
 	private static boolean containsSecret(Object o) {
 		if(o == null) return false;
-		if(o instanceof ItemStack) return isSecret((ItemStack) o);
-		if(o instanceof AStack) {
-			for(ItemStack s : ((AStack) o).extractForNEI()) if(isSecret(s)) return true;
-			return false;
-		}
-		if(o instanceof Object[]) { for(Object e : (Object[]) o) if(containsSecret(e)) return true; return false; }
-		if(o instanceof Iterable) { for(Object e : (Iterable) o) if(containsSecret(e)) return true; return false; }
+		for(ItemStack[] stacks : InventoryUtil.extractObject(o)) for(ItemStack stack : stacks) if(isSecret(stack)) return true;
 		return false;
 	}
 
 	/** Answers per recipe, worked out once: NEI asks for every recipe of every machine on each lookup */
-	private static final java.util.Map<GenericRecipe, Boolean> secretRecipes = new java.util.WeakHashMap<>();
+	private static final Map<GenericRecipe, Boolean> secretRecipes = new WeakHashMap<>();
 
 	/** A generic recipe that NEI should not list */
 	public static boolean isHiddenFromNEI(GenericRecipe recipe) {
 		if(!hidesSecrets()) return false;
 		Boolean secret = secretRecipes.get(recipe);
 		if(secret == null) {
-			secret = false;
-			if(recipe.inputItem != null) for(AStack a : recipe.inputItem) if(containsSecret(a)) secret = true;
+			secret = containsSecret(recipe.inputItem);
 			if(recipe.outputItem != null) for(IOutput out : recipe.outputItem) if(containsSecret(out.getAllPossibilities())) secret = true;
 			secretRecipes.put(recipe, secret);
 		}
@@ -576,10 +556,7 @@ public class LithographyRecipes {
 	public static String getLabel(GenericRecipe recipe) {
 		if(recipe.inputItem == null || recipe.inputItem.length == 0 || !(recipe.inputItem[0] instanceof ComparableStack)) return null;
 		ComparableStack in = (ComparableStack) recipe.inputItem[0];
-		if(in.item == ModItems.litho_crystal) {
-			ChipQuality quality = crystalQuality(in.meta);
-			return I18nUtil.resolveKey(quality.getUnlocalized());
-		}
+		if(in.item == ModItems.litho_crystal) return I18nUtil.resolveKey(ItemLithoCrystal.getQuality(in.meta).getUnlocalized());
 		if(in.item != ModItems.litho_wafer) return null;
 
 		CrystalKind kind = ItemLithoWafer.getKind(in.meta);
@@ -593,17 +570,5 @@ public class LithographyRecipes {
 		if(quality == ChipQuality.DAMAGED && layers == 0) return I18nUtil.resolveKey("lithography.label.scrapped");
 		if(quality != ChipQuality.NONE) return I18nUtil.resolveKey(quality.getUnlocalized());
 		return I18nUtil.resolveKey("lithography.gui.layer", phase == ItemLithoWafer.PHASE_EXPOSED ? layers : layers + 1, kind.getLayers());
-	}
-
-	public static int encodeCrystal(CrystalKind kind, ChipQuality q) {
-		return kind.ordinal() * ChipQuality.META_RANGE + q.ordinal();
-	}
-
-	public static CrystalKind crystalKind(int meta) {
-		return CrystalKind.byOrdinal(meta / ChipQuality.META_RANGE);
-	}
-
-	public static ChipQuality crystalQuality(int meta) {
-		return ChipQuality.byOrdinal(meta % ChipQuality.META_RANGE);
 	}
 }

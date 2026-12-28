@@ -7,7 +7,6 @@ import com.hbm.util.ChipQuality;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 /**
@@ -41,7 +40,6 @@ public class RecipeOverclock implements IRecipe {
 		if(part == null || capacitors != CAPACITORS) return null;
 		ItemStack out = part.copy();
 		out.stackSize = 1;
-		if(out.stackTagCompound == null) out.stackTagCompound = new NBTTagCompound();
 		out.stackTagCompound.setBoolean(ChipQuality.NBT_OVERCLOCK, true);
 		return out;
 	}

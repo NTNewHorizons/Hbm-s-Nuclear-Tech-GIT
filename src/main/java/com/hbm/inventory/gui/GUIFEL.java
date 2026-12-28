@@ -1,6 +1,5 @@
 package com.hbm.inventory.gui;
 
-import java.awt.Color;
 
 import org.lwjgl.opengl.GL11;
 
@@ -76,7 +75,7 @@ public class GUIFEL extends GuiInfoContainer {
 		int k = (int)fel.getPowerScaled(114);
 		drawTexturedModalRect(guiLeft + 182, guiTop + 27 + 113 - k, 203, 17 + 113 - k, 16, k);
 
-		int color = !(fel.mode == EnumWavelengths.VISIBLE) ? fel.mode.guiColor : Color.HSBtoRGB(fel.getWorldObj().getTotalWorldTime() / 50.0F, 0.5F, 1F) & 16777215;
+		int color = fel.mode.getGuiColor(fel.getWorldObj().getTotalWorldTime());
 
 		if(fel.power > fel.powerReq * Math.pow(2, fel.mode.ordinal()) && fel.isOn && !(fel.mode == EnumWavelengths.NULL) && fel.distance > 0) {
 

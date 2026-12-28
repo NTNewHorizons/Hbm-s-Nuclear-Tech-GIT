@@ -32,7 +32,7 @@ public class CyclotronRecipes extends SerializableRecipe {
 	@Override
 	public void registerDefaults() {
 
-		LithographyRecipes.registerCyclotron(this);
+		LithographyRecipes.registerCyclotron();
 
 		/// LITHIUM START ///
 		int liA = 50;
@@ -111,12 +111,7 @@ public class CyclotronRecipes extends SerializableRecipe {
 		}
 	}
 
-	/** Ion implantation of lithography wafers (528), see LithographyRecipes */
-	public void addImplantation(ComparableStack part, AStack in, ItemStack out, int amat) {
-		makeRecipe(part, in, out, amat);
-	}
-
-	private static void makeRecipe(ComparableStack part, AStack in, ItemStack out, int amat) {
+	static void makeRecipe(ComparableStack part, AStack in, ItemStack out, int amat) {
 		recipes.put(new Pair(part, in), new Pair(out, amat));
 	}
 

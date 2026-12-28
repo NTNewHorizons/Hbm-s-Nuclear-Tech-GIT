@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map.Entry;
 
 import com.hbm.handler.imc.ICompatNHNEI;
+import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.items.ModItems;
 import com.hbm.lib.RefStrings;
 import com.hbm.util.InventoryUtil;
@@ -55,7 +56,7 @@ public abstract class NEIUniversalHandler extends TemplateRecipeHandler implemen
 
 	/** The digamma branch of lithography is a secret: recipes that touch it are not listed */
 	private void hideSecrets() {
-		this.recipes.removeIf(pair -> com.hbm.inventory.recipes.LithographyRecipes.containsHidden(pair.getKey()) || com.hbm.inventory.recipes.LithographyRecipes.containsHidden(pair.getValue()));
+		this.recipes.removeIf(pair -> LithographyRecipes.containsHidden(pair.getKey()) || LithographyRecipes.containsHidden(pair.getValue()));
 	}
 
 	@Deprecated public NEIUniversalHandler(String display, HashMap recipes, HashMap machines) {

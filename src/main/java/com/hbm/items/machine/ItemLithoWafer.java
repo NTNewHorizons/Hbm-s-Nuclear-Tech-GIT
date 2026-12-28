@@ -2,9 +2,9 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
-import com.hbm.config.ElectronicsConfig;
 import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
+import com.hbm.items.ModItems;
 import com.hbm.lib.RefStrings;
 import com.hbm.util.ChipQuality;
 import com.hbm.util.i18n.I18nUtil;
@@ -50,7 +50,7 @@ public class ItemLithoWafer extends Item {
 	}
 
 	public static ItemStack make(CrystalKind kind, int layers, int phase, ChipQuality quality) {
-		return new ItemStack(com.hbm.items.ModItems.litho_wafer, 1, encode(kind, layers, phase, quality));
+		return new ItemStack(ModItems.litho_wafer, 1, encode(kind, layers, phase, quality));
 	}
 
 	public static CrystalKind getKind(int meta) { return CrystalKind.byOrdinal(meta / (Q * PHASES * LAYERS)); }
@@ -89,7 +89,7 @@ public class ItemLithoWafer extends Item {
 		int layers = getLayers(meta);
 		int phase = getPhase(meta);
 		ChipQuality quality = getQuality(meta);
-		if(quality == ChipQuality.DAMAGED && !LithographyRecipes.isEtchable(kind, meta)) return "lithography.next.scrap";
+		if(quality == ChipQuality.DAMAGED && !LithographyRecipes.isEtchable(meta)) return "lithography.next.scrap";
 		if(LithographyRecipes.isDiceable(meta)) return "lithography.next.dice";
 		if(phase == PHASE_CLEAN && layers == 0 && kind.needsImplantation()) return "lithography.next.implant";
 		if(LithographyRecipes.isCoatable(meta)) return "lithography.next.coat";
@@ -101,7 +101,7 @@ public class ItemLithoWafer extends Item {
 	@Override
 	@SideOnly(Side.CLIENT)
 	public void getSubItems(Item item, CreativeTabs tab, List list) {
-		for(CrystalKind kind : CrystalKind.values()) if(ElectronicsConfig.cursedChips || !kind.isCursed()) list.add(make(kind, 0, PHASE_CLEAN, ChipQuality.NONE));
+		for(CrystalKind kind : CrystalKind.values()) if(kind.isEnabled()) list.add(make(kind, 0, PHASE_CLEAN, ChipQuality.NONE));
 	}
 
 	@Override

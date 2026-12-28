@@ -2,10 +2,14 @@ package com.hbm.handler.oc;
 
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.util.ChipQuality;
+import com.hbm.util.Compat;
 
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.UniqueIdentifier;
+import li.cil.oc.api.Items;
+import li.cil.oc.api.detail.ItemInfo;
+import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 
 import java.util.HashMap;
@@ -21,7 +25,7 @@ public class OCQuality {
 	public static boolean isOC(ItemStack stack) {
 		if(stack == null || stack.getItem() == null) return false;
 		UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(stack.getItem());
-		return id != null && "OpenComputers".equals(id.modId);
+		return id != null && Compat.MOD_OC.equals(id.modId);
 	}
 
 	/** Worst quality of the given ingredient stacks, NONE if no ingredient carries a quality. */
@@ -83,11 +87,10 @@ public class OCQuality {
 	 * quality of its worst ingredient, whatever tag the recipe itself put on it. The overclock recipe is the one exception, its result keeps its tags.
 	 * Returns the result itself when nothing changes.
 	 */
-	public static ItemStack adjustCraftingResult(ItemStack result, net.minecraft.inventory.InventoryCrafting inv) {
-		if(!ElectronicsConfig.ocChipQuality || result == null || inv == null || !Loader.isModLoaded("OpenComputers")) return result;
+	public static ItemStack adjustCraftingResult(ItemStack result, InventoryCrafting inv) {
+		if(!ElectronicsConfig.ocChipQuality || inv == null || tier(result) < 0 || OVERCLOCK.getCraftingResult(inv) != null) return result;
 		ItemStack[] ingredients = new ItemStack[inv.getSizeInventory()];
 		for(int i = 0; i < ingredients.length; i++) ingredients[i] = inv.getStackInSlot(i);
-		if(tier(result) < 0 || OVERCLOCK.getCraftingResult(inv) != null) return result;
 		ItemStack adjusted = ChipQuality.apply(result.copy(), forOutput(result, ingredients));
 		return ItemStack.areItemStackTagsEqual(adjusted, result) ? result : adjusted;
 	}
@@ -108,9 +111,9 @@ public class OCQuality {
 	}
 
 	public static String name(ItemStack stack) {
-		if(!Loader.isModLoaded("OpenComputers")) return null;
+		if(!Loader.isModLoaded(Compat.MOD_OC)) return null;
 		try {
-			li.cil.oc.api.detail.ItemInfo info = li.cil.oc.api.Items.get(stack);
+			ItemInfo info = Items.get(stack);
 			return info == null ? null : info.name();
 		} catch(Throwable t) {
 			return null;
@@ -123,13 +126,9 @@ public class OCQuality {
 	 */
 	public static double factor(ItemStack stack) {
 		if(!ElectronicsConfig.ocChipQuality) return 1D;
-		if(stack == null || !stack.hasTagCompound() || !stack.stackTagCompound.hasKey(ChipQuality.NBT_KEY)) return 1D;
-		ChipQuality q = ChipQuality.byOrdinal(stack.stackTagCompound.getInteger(ChipQuality.NBT_KEY));
-		switch(q) {
-		case PERFECT: return ChipQuality.PERFECT.performance + (isOverclocked(stack) ? OVERCLOCK_BONUS : 0D);
-		case CURSED: return ElectronicsConfig.cursedChips ? ChipQuality.CURSED.performance : 1D;
-		default: return 1D;
-		}
+		ChipQuality q = ChipQuality.of(stack);
+		if(q == ChipQuality.CURSED && !ElectronicsConfig.cursedChips) return 1D;
+		return q.performance + (q == ChipQuality.PERFECT && isOverclocked(stack) ? OVERCLOCK_BONUS : 0D);
 	}
 
 	/** Extra performance of an overclocked part */
@@ -151,6 +150,6 @@ public class OCQuality {
 	}
 
 	public static boolean isCursed(ItemStack stack) {
-		return ElectronicsConfig.ocChipQuality && ElectronicsConfig.cursedChips && stack != null && stack.hasTagCompound() && stack.stackTagCompound.getInteger(ChipQuality.NBT_KEY) == ChipQuality.CURSED.ordinal() && stack.stackTagCompound.hasKey(ChipQuality.NBT_KEY);
+		return ElectronicsConfig.ocChipQuality && ElectronicsConfig.cursedChips && ChipQuality.of(stack) == ChipQuality.CURSED;
 	}
 }

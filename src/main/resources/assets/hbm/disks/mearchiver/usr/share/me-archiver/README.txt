@@ -18,7 +18,7 @@ BLOCK LAYOUT (1024 bytes)
    448    320   type part   - the same in every block of the type, in every bridge
    768    256   noise       - unique to this bridge, type and block: no code gets below this
 
-  A block id is "<type id>/<n>.<allocation>" (old blocks have no ".<allocation>"), the type id is
+  A block id is "<type id>/<n>.<allocation>", the type id is
   "<mod>:<item>@<meta>[#<nbt hash>]". Ids are never used twice: when block n is needed again it gets a new id.
   The random parts are made from this world's secret key: you cannot make them up, but you only have to keep each of them once.
 

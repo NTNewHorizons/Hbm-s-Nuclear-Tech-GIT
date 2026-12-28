@@ -5,8 +5,14 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
+import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.codec.digest.DigestUtils;
+
+import com.google.common.primitives.Ints;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.UniqueIdentifier;
@@ -41,12 +47,7 @@ public class MatterBlocks {
 		UniqueIdentifier uid = GameRegistry.findUniqueIdentifierFor(stack.getItem());
 		String name = uid != null ? uid.modId + ":" + uid.name : String.valueOf(Item.getIdFromItem(stack.getItem()));
 		String id = name + "@" + stack.getItemDamage();
-		if(stack.hasTagCompound()) {
-			byte[] hash = sha256(canonical(stack.stackTagCompound).getBytes(StandardCharsets.UTF_8));
-			StringBuilder hex = new StringBuilder("#");
-			for(int i = 0; i < 8; i++) hex.append(String.format("%02x", hash[i]));
-			id += hex;
-		}
+		if(stack.hasTagCompound()) id += "#" + DigestUtils.sha256Hex(canonical(stack.stackTagCompound)).substring(0, 16);
 		return id;
 	}
 
@@ -71,9 +72,7 @@ public class MatterBlocks {
 		}
 		if(tag instanceof NBTTagByteArray) {
 			byte[] a = ((NBTTagByteArray) tag).func_150292_c();
-			StringBuilder sb = new StringBuilder("B").append(a.length).append('[');
-			for(byte b : a) sb.append(String.format("%02x", b));
-			return sb.append(']').toString();
+			return "B" + a.length + "[" + Hex.encodeHexString(a) + "]";
 		}
 		if(tag instanceof NBTTagIntArray) {
 			int[] a = ((NBTTagIntArray) tag).func_150302_c();
@@ -131,7 +130,7 @@ public class MatterBlocks {
 		long first = (long) n * BridgeStorage.itemsPerBlock();
 		String text = "type=" + typeId + ";block=" + n + ";items=" + first + "-" + (first + BridgeStorage.itemsPerBlock() - 1) + ";";
 		byte[] out = new byte[MANIFEST];
-		java.util.Arrays.fill(out, (byte) '.');
+		Arrays.fill(out, (byte) '.');
 		byte[] b = text.getBytes(StandardCharsets.UTF_8);
 		System.arraycopy(b, 0, out, 0, Math.min(b.length, MANIFEST));
 		return out;
@@ -142,41 +141,20 @@ public class MatterBlocks {
 		return pos + part.length;
 	}
 
-	public static boolean isKeyLoaded() {
-		return cachedKey != null;
-	}
-
 	/** Deterministic pseudo random bytes: sha256(key | id | counter) blocks */
 	private static byte[] stream(byte[] key, String id, int length) {
 		byte[] out = new byte[length];
 		byte[] idBytes = id.getBytes(StandardCharsets.UTF_8);
-		int pos = 0;
-		int counter = 0;
-		try {
-			MessageDigest md = MessageDigest.getInstance("SHA-256");
-			while(pos < length) {
-				md.reset();
-				md.update(key);
-				md.update(idBytes);
-				md.update(new byte[] {(byte) (counter >> 24), (byte) (counter >> 16), (byte) (counter >> 8), (byte) counter});
-				byte[] block = md.digest();
-				int n = Math.min(block.length, length - pos);
-				System.arraycopy(block, 0, out, pos, n);
-				pos += n;
-				counter++;
-			}
-		} catch(Exception ex) {
-			throw new RuntimeException(ex);
+		MessageDigest md = DigestUtils.getSha256Digest();
+		for(int pos = 0, counter = 0; pos < length; counter++) {
+			md.update(key);
+			md.update(idBytes);
+			byte[] block = md.digest(Ints.toByteArray(counter));
+			int n = Math.min(block.length, length - pos);
+			System.arraycopy(block, 0, out, pos, n);
+			pos += n;
 		}
 		return out;
-	}
-
-	public static byte[] sha256(byte[] data) {
-		try {
-			return MessageDigest.getInstance("SHA-256").digest(data);
-		} catch(Exception ex) {
-			throw new RuntimeException(ex);
-		}
 	}
 
 	/** The secret world key, created on first use and kept in the overworld's saved data. Server thread only. */
@@ -206,7 +184,6 @@ public class MatterBlocks {
 
 	public static class WorldKey extends WorldSavedData {
 
-		/** Same name as before the bridge rework: worlds keep their key */
 		public static final String NAME = "ntmMatterPatternKey";
 		public byte[] key;
 

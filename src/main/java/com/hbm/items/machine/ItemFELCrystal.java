@@ -1,5 +1,6 @@
 package com.hbm.items.machine;
 
+import java.awt.Color;
 import java.util.List;
 
 import com.hbm.items.ModItems;
@@ -53,6 +54,11 @@ public class ItemFELCrystal extends Item {
 			this.renderedBeamColor = color;
 			this.guiColor = guiColor;
 			this.textColor = textColor;
+		}
+
+		/** Visible light cycles through the hues */
+		public int getGuiColor(long time) {
+			return this == VISIBLE ? Color.HSBtoRGB(time / 50.0F, 0.5F, 1F) & 0xFFFFFF : guiColor;
 		}
 	}
 }

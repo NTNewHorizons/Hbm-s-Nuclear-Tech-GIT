@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 
 /**
  * Electronics rework: OpenComputers parts crafted on a crafting table take the quality of their worst chip/part
- * (visible in the result slot already), and damaged parts are refused for tier 3 / APU / server recipes.
+ * (visible in the result slot already).
  */
 @Mixin(CraftingManager.class)
 public abstract class MixinCraftingManager {

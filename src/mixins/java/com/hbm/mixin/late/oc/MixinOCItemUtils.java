@@ -10,7 +10,7 @@ import com.hbm.handler.oc.OCQuality;
 
 import net.minecraft.item.ItemStack;
 
-/** The disassembler gives back parts of the same quality, so it cannot turn damaged chips into good ones. */
+/** The disassembler gives back parts of the same quality, so it cannot turn cursed chips into good ones. */
 @Pseudo
 @Mixin(targets = "li.cil.oc.util.ItemUtils$", remap = false)
 public abstract class MixinOCItemUtils {

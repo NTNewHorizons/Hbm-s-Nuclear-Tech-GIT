@@ -1,6 +1,5 @@
 package com.hbm.inventory.gui;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -11,16 +10,18 @@ import org.lwjgl.opengl.GL11;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.container.ContainerMachineLithograph;
 import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
-import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
+import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.lib.RefStrings;
 import com.hbm.module.machine.ModuleMachineBase;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
 import com.hbm.util.BobMathUtil;
+import com.hbm.util.ChipQuality;
 import com.hbm.util.i18n.I18nUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.Slot;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 
@@ -46,10 +47,6 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 	@Override public IControlReceiver getControlReceiver() { return this.litho; }
 	@Override public ResourceLocation getTexture() { return texture; }
 
-	private boolean cursed() {
-		return litho.activeKind == CrystalKind.DIGAMMA.ordinal();
-	}
-
 	private static String pct(double d) {
 		return String.format(Locale.US, Math.abs(d) < 10 ? "%.1f" : "%.0f", d);
 	}
@@ -62,19 +59,11 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		return String.format(Locale.US, "%.2f", d);
 	}
 
-	/** Output slots and where they are, for the "no room" marker */
-	private static final int[][] OUTPUTS = {
-			{TileEntityMachineLithograph.SLOT_OUT_PERFECT, 62, 99},
-			{TileEntityMachineLithograph.SLOT_OUT, 80, 99},
-			{TileEntityMachineLithograph.SLOT_OUT_DAMAGED, 98, 99},
-			{TileEntityMachineLithograph.SLOT_OUT_SCRAP, 116, 99}
-	};
-
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float f) {
 		super.drawScreen(mouseX, mouseY, f);
 
-		Exposure exposure = litho.getShownExposure();
+		Exposure exposure = litho.getExposure();
 
 		litho.coolantIn.renderTankInfo(this, mouseX, mouseY, guiLeft + 8, guiTop + 18, 16, 34);
 		litho.coolantOut.renderTankInfo(this, mouseX, mouseY, guiLeft + 80, guiTop + 18, 16, 34);
@@ -87,12 +76,12 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 			screen.add(EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.gui.blocked"));
 			screen.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.reserve"));
 		}
-		screen.add(litho.hasBeamClient() ? litho.beam.textColor + I18nUtil.resolveKey(litho.beam.name) : EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.status.2"));
-		screen.add(litho.waferLayer >= 0 ? I18nUtil.resolveKey("lithography.gui.layer", litho.waferLayer + 1, litho.waferLayers) : "-");
+		screen.add(litho.hasBeam() ? litho.beam.textColor + I18nUtil.resolveKey(litho.beam.name) : EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.status.2"));
+		screen.add(exposure != null ? I18nUtil.resolveKey("lithography.gui.layer", ItemLithoWafer.getLayers(litho.getStackInSlot(TileEntityMachineLithograph.SLOT_IN)) + 1, exposure.kind.getLayers()) : "-");
 		if(litho.maturityKind >= 0 && litho.maturity > 0) {
 			String kind = I18nUtil.resolveKey(CrystalKind.byOrdinal(litho.maturityKind).getUnlocalized());
-			if(litho.activeKind < 0 || litho.activeKind == litho.maturityKind) {
-				screen.add(I18nUtil.resolveKey("lithography.gui.maturity", litho.maturity, TileEntityMachineLithograph.MATURITY_CAP, kind, litho.maturity * 50 / TileEntityMachineLithograph.MATURITY_CAP));
+			if(exposure == null || exposure.kind.ordinal() == litho.maturityKind) {
+				screen.add(I18nUtil.resolveKey("lithography.gui.maturity", litho.maturity, TileEntityMachineLithograph.MATURITY_CAP, kind, (int) (TileEntityMachineLithograph.maturityBonus(litho.maturity) * 100)));
 			} else {
 				screen.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("lithography.gui.maturityOther", litho.maturity, kind));
 			}
@@ -105,9 +94,9 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		if(exposure == null) {
 			gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.levers"));
 		} else {
-			gauges.add(cursed()
-					? I18nUtil.resolveKey("lithography.gui.chancesCursed", pct(100 - exposure.damaged), pct(exposure.damaged))
-					: I18nUtil.resolveKey("lithography.gui.chances", pct(exposure.perfect), pct(100 - exposure.perfect - exposure.damaged), pct(exposure.damaged)));
+			gauges.add(exposure.kind.isCursed()
+					? I18nUtil.resolveKey("lithography.gui.chancesCursed", pct(exposure.getChance(ChipQuality.CURSED)), pct(exposure.damaged))
+					: I18nUtil.resolveKey("lithography.gui.chances", pct(exposure.perfect), pct(exposure.getChance(ChipQuality.IMPRECISE)), pct(exposure.damaged)));
 			if(Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) {
 				CrystalKind kind = exposure.kind;
 				gauges.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.b.base", I18nUtil.resolveKey(kind.getUnlocalized()), kind.basePerfect, kind.baseDamaged));
@@ -127,8 +116,10 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		}
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 98, guiTop + 18, 34, 34, mouseX, mouseY, gauges.toArray(new String[0]));
 
-		int[][] upgradeSlots = {{TileEntityMachineLithograph.SLOT_UPGRADE_1, 108}, {TileEntityMachineLithograph.SLOT_UPGRADE_2, 126}};
-		for(int[] slot : upgradeSlots) if(litho.getStackInSlot(slot[0]) == null) this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 152, guiTop + slot[1], 16, 16, mouseX, mouseY, this.getUpgradeInfo(litho));
+		for(int i = TileEntityMachineLithograph.SLOT_UPGRADE_1; i <= TileEntityMachineLithograph.SLOT_UPGRADE_2; i++) {
+			Slot slot = this.inventorySlots.getSlotFromInventory(litho, i);
+			if(!slot.getHasStack()) this.drawCustomInfoStat(mouseX, mouseY, guiLeft + slot.xDisplayPosition, guiTop + slot.yDisplayPosition, 16, 16, mouseX, mouseY, this.getUpgradeInfo(litho));
+		}
 	}
 
 	@Override
@@ -152,7 +143,7 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 			drawTexturedModalRect(guiLeft + 62, guiTop + 126, 176, 61, j, 16);
 		}
 
-		Exposure exposure = litho.getShownExposure();
+		Exposure exposure = litho.getExposure();
 		// the real consumption depends on the wafer and the upgrades, not on the recipe's logic crystal value
 		this.renderStandardLEDs(litho.status == TileEntityMachineLithograph.STATUS_RUNNING, litho.module.getRecipe() != null, exposure != null && litho.power >= exposure.consumption, 51, 121, 195, 0);
 		this.renderRecipeIcons();
@@ -161,23 +152,25 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		litho.coolantOut.renderTank(guiLeft + 80, guiTop + 52, this.zLevel, 16, 34);
 
 		// the output slot that keeps the machine from starting
-		for(int[] out : OUTPUTS) if(out[0] == litho.blockedSlot) drawRect(guiLeft + out[1], guiTop + out[2], guiLeft + out[1] + 16, guiTop + out[2] + 16, 0x80FF0000);
+		Slot blocked = this.inventorySlots.getSlotFromInventory(litho, litho.blockedSlot);
+		if(blocked != null) drawRect(guiLeft + blocked.xDisplayPosition, guiTop + blocked.yDisplayPosition, guiLeft + blocked.xDisplayPosition + 16, guiTop + blocked.yDisplayPosition + 16, 0x80FF0000);
 
 		// quality gauges: perfect (or cursed) left, damaged right
 		if(exposure != null) {
-			double good = cursed() ? 100 - exposure.damaged : exposure.perfect;
+			boolean cursed = exposure.kind.isCursed();
+			double good = exposure.getChance(cursed ? ChipQuality.CURSED : ChipQuality.PERFECT);
 			int goodH = Math.min(34, (int) Math.ceil(good * 34 / 100D));
 			int badH = Math.min(34, (int) Math.ceil(exposure.damaged * 34 / 100D));
-			if(goodH > 0) drawRect(guiLeft + 98, guiTop + 52 - goodH, guiLeft + 114, guiTop + 52, cursed() ? 0xFF8B0000 : 0xFF40E0E0);
+			if(goodH > 0) drawRect(guiLeft + 98, guiTop + 52 - goodH, guiLeft + 114, guiTop + 52, cursed ? 0xFF8B0000 : 0xFF40E0E0);
 			if(badH > 0) drawRect(guiLeft + 116, guiTop + 52 - badH, guiLeft + 132, guiTop + 52, 0xFFC02020);
 		}
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F); // drawRect leaves its color behind
 
 		// beam screen
-		if(litho.hasBeamClient() && litho.beam != EnumWavelengths.NULL) {
-			int color = litho.beam != EnumWavelengths.VISIBLE ? litho.beam.guiColor : Color.HSBtoRGB(litho.getWorldObj().getTotalWorldTime() / 50.0F, 0.5F, 1F) & 0xFFFFFF;
+		if(litho.hasBeam()) {
+			long time = litho.getWorldObj().getTotalWorldTime();
 			float freq = 0.15F * (float) Math.pow(1.4, litho.beam.ordinal());
-			drawWave(27, 35, 12, 32, 1F, freq, color, 2F, litho.getWorldObj().getTotalWorldTime());
+			drawWave(27, 35, 12, 32, 1F, freq, litho.beam.getGuiColor(time), 2F, time);
 		}
 	}
 }

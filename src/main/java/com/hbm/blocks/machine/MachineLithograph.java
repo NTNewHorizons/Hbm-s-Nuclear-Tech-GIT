@@ -2,9 +2,11 @@ package com.hbm.blocks.machine;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import com.hbm.blocks.ModBlocks;
-import com.hbm.tileentity.machine.TileEntityMultiblock;
+import com.hbm.tileentity.machine.TileEntityLithographStruct;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import cpw.mods.fml.relauncher.Side;
@@ -68,7 +70,7 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 
 	public static class Core extends BlockICFStruct {
 		public Core() { super(Material.iron); }
-		@Override public TileEntity createNewTileEntity(World world, int meta) { return new TileEntityMultiblock(); }
+		@Override public TileEntity createNewTileEntity(World world, int meta) { return new TileEntityLithographStruct(); }
 	}
 
 	// One layout for the server check and the construction hologram.
@@ -80,13 +82,13 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 
 	/** Building materials (without the core), counted from part() so they always match the layout */
 	public static ItemStack[] parts() {
-		java.util.Map<Block, Integer> count = new java.util.LinkedHashMap<>();
+		Map<Block, Integer> count = new LinkedHashMap<>();
 		for(int h = 0; h < HEIGHT; h++) for(int a = -HALF_LENGTH; a <= HALF_LENGTH; a++) for(int s = -1; s <= 1; s++) {
 			Block b = part(s, h, a);
 			if(b != ModBlocks.struct_lithograph_core) count.merge(b, 1, Integer::sum);
 		}
-		java.util.List<ItemStack> list = new java.util.ArrayList<>();
-		for(java.util.Map.Entry<Block, Integer> e : count.entrySet()) {
+		List<ItemStack> list = new ArrayList<>();
+		for(Map.Entry<Block, Integer> e : count.entrySet()) {
 			for(int left = e.getValue(); left > 0; left -= 64) list.add(new ItemStack(e.getKey(), Math.min(64, left)));
 		}
 		return list.toArray(new ItemStack[0]);
@@ -150,8 +152,6 @@ public class MachineLithograph extends BlockDummyable implements IFELReceiverBlo
 		ForgeDirection facing = ForgeDirection.getOrientation(world.getBlockMetadata(pos[0], pos[1], pos[2]) - offset);
 		if(beamDir != facing.getOpposite()) return null;
 		if(y != pos[1] + 1 || x != pos[0] - beamDir.offsetX * HALF_LENGTH || z != pos[2] - beamDir.offsetZ * HALF_LENGTH) return null;
-		if(facing.offsetX == 0 && x != pos[0]) return null;
-		if(facing.offsetZ == 0 && z != pos[2]) return null;
 		return world.getTileEntity(pos[0], pos[1], pos[2]);
 	}
 
