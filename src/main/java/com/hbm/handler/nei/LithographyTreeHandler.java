@@ -6,10 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-import org.lwjgl.opengl.GL11;
-
 import com.hbm.blocks.ModBlocks;
-import com.hbm.handler.imc.ICompatNHNEI;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.recipes.CentrifugeRecipes;
 import com.hbm.inventory.recipes.ChemicalPlantRecipes;
@@ -23,24 +20,18 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.items.machine.ItemLithoWafer;
-import com.hbm.lib.RefStrings;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph.Exposure;
 import com.hbm.util.ChipQuality;
-import com.hbm.util.ItemStackUtil;
 import com.hbm.util.i18n.I18nUtil;
 
-import codechicken.lib.gui.GuiDraw;
-import codechicken.nei.PositionedStack;
-import codechicken.nei.recipe.TemplateRecipeHandler;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
 /**
  * The whole chain of a crystal kind as a flow diagram. Top: the coating, exposure and etching loop, cycling through
  * the layers. Below: every quality, up to the chip or the recycling.
- * All coordinates are the centers of the slots.
  */
-public class LithographyTreeHandler extends TemplateRecipeHandler implements ICompatNHNEI {
+public class LithographyTreeHandler extends NEIDiagramHandler {
 
 	private static final String KEY = "ntmLithographyTree";
 
@@ -53,32 +44,23 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 	private static final int Y_QUALITY = 109, ROW = 32;
 	private static final int Y_STEP = 26;
 
-	private static final int LINE = 0xFF000000;
-	private static final int TEXT = 0x404040;
-
-	public class Tree extends CachedRecipe {
+	public class Tree extends Diagram {
 
 		private final CrystalKind kind;
 		private final ChipQuality[] qualities;
-		/** Stacks with one entry per layer cycle together */
-		private final List<PositionedStack> items = new ArrayList<>();
-		private final List<PositionedStack> machines = new ArrayList<>();
-		/** x, y, width, height */
-		private final List<int[]> lines = new ArrayList<>();
-		private final List<String> labels = new ArrayList<>();
-		private String stripChance;
 
 		public Tree(CrystalKind kind) {
 			this.kind = kind;
 			this.qualities = LithographyRecipes.finalQualities(kind);
 			addLoop();
+			text(() -> I18nUtil.resolveKey("lithography.gui.layer", step(kind.getLayers()) + 1, kind.getLayers()), 4, Y_ETCH + 7);
 			line(X_COATED, Y_ETCH + 9, X_COATED, Y_TRUNK);
 			line(X_COATED, Y_TRUNK, X_TRUNK, Y_TRUNK);
 			line(X_TRUNK, Y_TRUNK, X_TRUNK, rowY(qualities.length - 1));
 			for(int i = 0; i < qualities.length; i++) {
 				arrow(X_TRUNK, rowY(i), X_WAFER - 9, rowY(i));
 				item(ItemLithoWafer.make(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, qualities[i]), X_WAFER, rowY(i));
-				label(qualities[i]);
+				label(qualities[i], rowY(i));
 				if(qualities[i] == ChipQuality.DAMAGED) addDamaged(rowY(i));
 				else addChip(qualities[i], rowY(i));
 				if(qualities[i] == ChipQuality.IMPRECISE) addCentrifuge(rowY(i));
@@ -98,14 +80,14 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			ItemStack bare = ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE);
 			if(kind.needsImplantation()) {
 				item(bare, X_BARE, Y_INPUT);
-				machine(ModBlocks.machine_cyclotron, null, X_BARE, Y_MAIN);
+				machine(ModBlocks.machine_cyclotron, X_BARE, Y_MAIN);
 				arrow(X_BARE, Y_INPUT + 9, X_BARE, Y_MAIN - 9);
 			} else {
 				item(bare, X_BARE, Y_MAIN);
 			}
 
 			machine(ModBlocks.machine_chemical_plant, "autoswitch.lithoCoat", X_COAT, Y_MAIN);
-			inputs(X_COAT, Y_INPUT, fluids("chem.lithoCoat." + id() + ".0"));
+			row(X_COAT, Y_INPUT, fluids("chem.lithoCoat." + id() + ".0"));
 			arrow(X_COAT, Y_INPUT + 9, X_COAT, Y_MAIN - 9);
 			arrow(X_BARE + 9, Y_MAIN, X_COAT - 9, Y_MAIN);
 			item(coated, X_COATED, Y_MAIN);
@@ -116,15 +98,15 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			List<ItemStack> coolants = new ArrayList<>();
 			for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) if(LithographExposureRecipes.coolantOf(recipe) != null) coolants.add(ItemFluidIcon.make(recipe.inputFluid[0]));
 			if(!coolants.isEmpty()) beam.add(coolants.toArray(new ItemStack[0]));
-			machine(ModBlocks.machine_lithograph, null, X_EXPOSE, Y_MAIN);
-			inputs(X_EXPOSE, Y_INPUT, beam);
+			machine(ModBlocks.machine_lithograph, X_EXPOSE, Y_MAIN);
+			row(X_EXPOSE, Y_INPUT, beam);
 			arrow(X_EXPOSE, Y_INPUT + 9, X_EXPOSE, Y_MAIN - 9);
 			arrow(X_COATED + 9, Y_MAIN, X_EXPOSE - 9, Y_MAIN);
 			item(exposed, X_EXPOSED, Y_MAIN);
 			arrow(X_EXPOSE + 9, Y_MAIN, X_EXPOSED - 9, Y_MAIN);
 
 			machine(ModBlocks.machine_chemical_plant, "autoswitch.lithoEtch." + kind.getEtchant().getName().toLowerCase(Locale.US), X_EXPOSE, Y_ETCH);
-			inputs(X_EXPOSE, Y_ETCHANT, fluids("chem.lithoEtch." + id() + "." + qualities[0].name().toLowerCase(Locale.US)));
+			row(X_EXPOSE, Y_ETCHANT, fluids("chem.lithoEtch." + id() + "." + qualities[0].name().toLowerCase(Locale.US)));
 			arrow(X_EXPOSE, Y_ETCHANT - 9, X_EXPOSE, Y_ETCH + 9);
 			line(X_EXPOSED, Y_MAIN + 9, X_EXPOSED, Y_ETCH);
 			arrow(X_EXPOSED, Y_ETCH, X_EXPOSE + 9, Y_ETCH);
@@ -137,13 +119,13 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			}
 		}
 
-		private void label(ChipQuality quality) {
+		private void label(ChipQuality quality, int y) {
 			String label = I18nUtil.resolveKey(quality.getUnlocalized());
 			for(GenericRecipe recipe : LithographExposureRecipes.INSTANCE.recipeOrderedList) if(LithographExposureRecipes.coolantOf(recipe) != null) {
 				label += ": " + LithographExposureRecipes.chance(new Exposure(recipe, kind, 0, 0), quality);
 				break;
 			}
-			labels.add(label);
+			text(label, X_WAFER - 9, y - 19);
 		}
 
 		/** Dicing and packaging */
@@ -167,9 +149,9 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			ItemStack[] recycled = CentrifugeRecipes.getOutput(LithographyRecipes.packagedChip(kind.getChip(), ChipQuality.IMPRECISE));
 			if(recycled == null) return;
 			line(X_CHIP, y + 9, X_CHIP, y + Y_STEP - 9);
-			machine(ModBlocks.machine_centrifuge, null, X_CHIP, y + Y_STEP);
+			machine(ModBlocks.machine_centrifuge, X_CHIP, y + Y_STEP);
 			arrow(X_CHIP, y + Y_STEP + 9, X_CHIP, y + Y_STEP * 2 - 9);
-			inputs(X_CHIP, y + Y_STEP * 2, Arrays.asList(recycled));
+			row(X_CHIP, y + Y_STEP * 2, Arrays.asList(recycled));
 		}
 
 		/** What can be done with a damaged wafer, one branch below the other */
@@ -178,7 +160,7 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			GenericRecipe strip = ChemicalPlantRecipes.INSTANCE.recipeNameMap.get("chem.lithoStrip." + id());
 			if(strip != null) {
 				branch(ModBlocks.machine_chemical_plant, "autoswitch.lithoStrip", ItemLithoWafer.make(kind, 0, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE), y, row);
-				if(strip.outputItem[0] instanceof ChanceOutput) stripChance = Math.round(((ChanceOutput) strip.outputItem[0]).chance * 100) + "%";
+				if(strip.outputItem[0] instanceof ChanceOutput) text(Math.round(((ChanceOutput) strip.outputItem[0]).chance * 100) + "%", X_CRYSTAL + 11, y - 4);
 				row += Y_STEP;
 			}
 			ItemStack shredded = ShredderRecipes.getShredderResult(ItemLithoWafer.make(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.DAMAGED));
@@ -213,53 +195,6 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 			if(recipe != null && recipe.inputFluid != null) for(FluidStack fluid : recipe.inputFluid) list.add(ItemFluidIcon.make(fluid));
 			return list;
 		}
-
-		private void item(Object stack, int x, int y) {
-			items.add(new PositionedStack(stack, x - 8, y - 8));
-		}
-
-		/** A row of slots without gaps, centered on x */
-		private void inputs(int x, int y, List<?> stacks) {
-			for(int i = 0; i < stacks.size(); i++) if(stacks.get(i) != null) item(stacks.get(i), x + i * 18 - (stacks.size() - 1) * 9, y);
-		}
-
-		private void machine(Block block, String step, int x, int y) {
-			ItemStack stack = new ItemStack(block);
-			if(step != null) ItemStackUtil.addTooltipToStack(stack, I18nUtil.resolveKey(step));
-			machines.add(new PositionedStack(stack, x - 8, y - 8));
-		}
-
-		private void line(int x1, int y1, int x2, int y2) {
-			lines.add(new int[] {Math.min(x1, x2) - 1, Math.min(y1, y2) - 1, Math.abs(x1 - x2) + 2, Math.abs(y1 - y2) + 2});
-		}
-
-		/** A straight line with its head ending right before x2, y2 */
-		private void arrow(int x1, int y1, int x2, int y2) {
-			int dx = Integer.signum(x2 - x1), dy = Integer.signum(y2 - y1);
-			int length = Math.abs(x2 - x1) + Math.abs(y2 - y1);
-			for(int i = 0; i < length; i++) {
-				int half = Math.min(length - i, i < length - 3 ? 1 : 3);
-				int x = x1 + dx * i - (dx < 0 ? 1 : 0), y = y1 + dy * i - (dy < 0 ? 1 : 0);
-				lines.add(dx != 0 ? new int[] {x, y - half, 1, half * 2} : new int[] {x - half, y, half * 2, 1});
-			}
-		}
-
-		private int layer() {
-			return cycleticks / 40 % kind.getLayers();
-		}
-
-		@Override
-		public PositionedStack getResult() {
-			return null;
-		}
-
-		@Override
-		public List<PositionedStack> getOtherStacks() {
-			List<PositionedStack> all = new ArrayList<>(items);
-			all.addAll(machines);
-			for(PositionedStack stack : all) stack.setPermutationToRender(cycleticks / 40 % stack.items.length);
-			return all;
-		}
 	}
 
 	/** The kind a wafer, crystal or finished chip belongs to, null for everything else */
@@ -278,28 +213,13 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 	}
 
 	@Override
-	public void loadCraftingRecipes(String outputId, Object... results) {
-		if(outputId.equals(KEY)) {
-			for(CrystalKind kind : CrystalKind.values()) addTree(kind);
-		} else {
-			super.loadCraftingRecipes(outputId, results);
-		}
+	protected void addAll() {
+		for(CrystalKind kind : CrystalKind.values()) addTree(kind);
 	}
 
 	@Override
-	public void loadCraftingRecipes(ItemStack result) {
-		addTree(kindOf(result));
-	}
-
-	@Override
-	public void loadUsageRecipes(String inputId, Object... ingredients) {
-		if(inputId.equals(KEY)) loadCraftingRecipes(KEY);
-		else super.loadUsageRecipes(inputId, ingredients);
-	}
-
-	@Override
-	public void loadUsageRecipes(ItemStack ingredient) {
-		if(ingredient.getItem() == ModItems.litho_wafer || ingredient.getItem() == ModItems.litho_crystal) addTree(kindOf(ingredient));
+	protected void addFor(ItemStack stack, boolean usage) {
+		if(!usage || stack.getItem() == ModItems.litho_wafer || stack.getItem() == ModItems.litho_crystal) addTree(kindOf(stack));
 	}
 
 	@Override
@@ -307,27 +227,8 @@ public class LithographyTreeHandler extends TemplateRecipeHandler implements ICo
 		transferRects.add(new RecipeTransferRect(new Rectangle(2, Y_ETCH + 5, 64, 12), KEY));
 	}
 
-	@Override
-	public void drawBackground(int recipe) {
-		Tree tree = (Tree) this.arecipes.get(recipe);
-		for(int[] line : tree.lines) GuiDraw.drawRect(line[0], line[1], line[2], line[3], LINE);
-		GL11.glColor4f(1F, 1F, 1F, 1F);
-		GuiDraw.changeTexture(getGuiTexture());
-		for(PositionedStack stack : tree.items) GuiDraw.drawTexturedModalRect(stack.relx - 1, stack.rely - 1, 5, 87, 18, 18);
-	}
-
-	@Override
-	public void drawExtras(int recipe) {
-		Tree tree = (Tree) this.arecipes.get(recipe);
-		GuiDraw.drawString(I18nUtil.resolveKey("lithography.gui.layer", tree.layer() + 1, tree.kind.getLayers()), 4, Y_ETCH + 7, TEXT, false);
-		for(int i = 0; i < tree.labels.size(); i++) GuiDraw.drawString(tree.labels.get(i), X_WAFER - 9, tree.rowY(i) - 19, TEXT, false);
-		if(tree.stripChance != null) GuiDraw.drawString(tree.stripChance, X_CRYSTAL + 11, tree.rowY(tree.labels.size() - 1) - 4, TEXT, false);
-	}
-
 	@Override public String getRecipeName() { return I18nUtil.resolveKey("lithography.nei.tree"); }
 	@Override public ItemStack[] getMachinesForRecipe() { return new ItemStack[] {new ItemStack(ModBlocks.machine_lithograph)}; }
 	@Override public String getRecipeID() { return KEY; }
 	@Override public int getRecipeHeight() { return 240; }
-	@Override public int recipiesPerPage() { return 1; }
-	@Override public String getGuiTexture() { return RefStrings.MODID + ":textures/gui/nei/gui_nei.png"; }
 }

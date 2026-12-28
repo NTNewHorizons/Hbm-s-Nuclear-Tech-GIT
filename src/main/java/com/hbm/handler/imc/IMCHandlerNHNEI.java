@@ -19,8 +19,8 @@ public class IMCHandlerNHNEI {
 			if(handler instanceof ICompatNHNEI && ((ICompatNHNEI) handler).getMachinesForRecipe() != null) {
 				String blockName = "hbm:" + ((ICompatNHNEI) handler).getMachinesForRecipe()[0].getUnlocalizedName();
 				String hClass = handlerClass.getName();
-				ICompatNHNEI compat = (ICompatNHNEI) handler;
-				sendHandler(hClass, compat.getRecipeID(), blockName, compat.getMaxRecipesPerPage(), compat.getHandlerWidth(), compat.getHandlerHeight(), compat.allowOverflowY());
+				int height = ((ICompatNHNEI) handler).getRecipeHeight();
+				sendHandler(hClass, ((ICompatNHNEI) handler).getRecipeID(), blockName, height, height > 65 ? 1 : 3);
 				for(ItemStack stack : ((ICompatNHNEI) handler).getMachinesForRecipe()) {
 					sendCatalyst(hClass, "hbm:" + stack.getUnlocalizedName());
 				}
@@ -28,11 +28,7 @@ public class IMCHandlerNHNEI {
 		}
 	}
 
-	private static void sendHandler(String aName, String handlerID, String aBlock) {
-		sendHandler(aName, handlerID, aBlock, 3, 166, 65, false);
-	}
-
-	private static void sendHandler(String aName, String handlerID, String aBlock, int maxRecipesPerPage, int handlerWidth, int handlerHeight, boolean allowOverflowY) {
+	private static void sendHandler(String aName, String handlerID, String aBlock, int height, int maxRecipesPerPage) {
 		NBTTagCompound aNBT = new NBTTagCompound();
 		aNBT.setString("handler", aName);
 		aNBT.setString("handlerID", handlerID);
@@ -40,14 +36,10 @@ public class IMCHandlerNHNEI {
 		aNBT.setString("modId", RefStrings.MODID);
 		aNBT.setBoolean("modRequired", true);
 		aNBT.setString("itemName", aBlock);
-		aNBT.setInteger("handlerHeight", handlerHeight);
-		aNBT.setInteger("handlerWidth", handlerWidth);
+		aNBT.setInteger("handlerHeight", height);
+		aNBT.setInteger("handlerWidth", 166);
 		aNBT.setInteger("maxRecipesPerPage", maxRecipesPerPage);
 		aNBT.setInteger("yShift", 6);
-		if(allowOverflowY) {
-			aNBT.setBoolean("allowOverflowY", true);
-			aNBT.setBoolean("multipleWidgetsAllowed", false);
-		}
 		FMLInterModComms.sendMessage("NotEnoughItems", "registerHandlerInfo", aNBT);
 	}
 

@@ -207,8 +207,6 @@ public class ClientProxy extends ServerProxy {
 	@Override
 	public void handleNHNEICompat(){
 		IMCHandlerNHNEI.IMCSender();
-		com.hbm.handler.nei.BedrockOreProcessingHandler.injectHandlerInfo();
-		net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.hbm.handler.nei.BedrockOreProcessingHandler.BedrockOreNEIListener());
 	}
 
 	@Override

@@ -13,8 +13,4 @@ public interface ICompatNHNEI {
 	/** Height of one recipe, taller ones than the default get a page each */
 	public default int getRecipeHeight() { return 65; }
 
-	default int getHandlerHeight() { return getRecipeHeight(); }
-	default int getHandlerWidth() { return 166; }
-	default int getMaxRecipesPerPage() { return getHandlerHeight() > 65 ? 1 : 3; }
-	default boolean allowOverflowY() { return false; }
 }
