@@ -17,6 +17,8 @@ import com.hbm.entity.mob.EntityCyberCrab;
 import com.hbm.entity.mob.glyphid.EntityGlyphid;
 import com.hbm.entity.mob.EntityCreeperNuclear;
 import com.hbm.entity.mob.EntityDuck;
+import com.hbm.entity.mob.EntityGoose;
+import com.hbm.entity.mob.EntityHonkos;
 import com.hbm.entity.mob.EntityQuackos;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.extprop.HbmPlayerProps;
@@ -256,8 +258,16 @@ public class EntityEffectHandler {
 			return;
 		} else if(entity.getClass().equals(EntityDuck.class) && eRad >= 200) {
 			EntityQuackos quacc = new EntityQuackos(world);
+			quacc.copyIdentity((EntityDuck) entity);
 			quacc.setLocationAndAngles(entity.posX, entity.posY, entity.posZ, entity.rotationYaw, entity.rotationPitch);
 			world.spawnEntityInWorld(quacc);
+			entity.setDead();
+			return;
+		} else if(entity.getClass().equals(EntityGoose.class) && eRad >= 200) {
+			EntityHonkos honk = new EntityHonkos(world);
+			honk.copyIdentity((EntityDuck) entity);
+			honk.setLocationAndAngles(entity.posX, entity.posY, entity.posZ, entity.rotationYaw, entity.rotationPitch);
+			world.spawnEntityInWorld(honk);
 			entity.setDead();
 			return;
 		} else if (Loader.isModLoaded("SpecialMobs")) {

@@ -19,6 +19,7 @@ import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.Facing;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
@@ -49,6 +50,8 @@ public class ItemChopper extends Item {
 				if(entity instanceof EntityLivingBase && stack.hasDisplayName()) {
 					((EntityLiving) entity).setCustomNameTag(stack.getDisplayName());
 				}
+
+				if(entity instanceof EntityDuck) ItemDuckFeather.hatch(stack, (EntityDuck) entity, player);
 
 				if(!player.capabilities.isCreativeMode) {
 					--stack.stackSize;
@@ -91,6 +94,8 @@ public class ItemChopper extends Item {
 							if(entity instanceof EntityLivingBase && stack.hasDisplayName()) {
 								((EntityLiving) entity).setCustomNameTag(stack.getDisplayName());
 							}
+
+							if(entity instanceof EntityDuck) ItemDuckFeather.hatch(stack, (EntityDuck) entity, player);
 
 							if(!player.capabilities.isCreativeMode) {
 								--stack.stackSize;
@@ -140,6 +145,14 @@ public class ItemChopper extends Item {
 
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
+		// remember which duck is in there
+		if(this == ModItems.spawn_duck) {
+			String name = ItemDuckFeather.getString(itemstack, ItemDuckFeather.KEY_NAME);
+			String owner = ItemDuckFeather.getString(itemstack, ItemDuckFeather.KEY_OWNER);
+			if(!name.isEmpty()) list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.spawn_duck.named", name));
+			if(ItemDuckFeather.isGoose(itemstack)) list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.spawn_duck.goose"));
+			if(!owner.isEmpty()) list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("item.duck_feather.owner", owner));
+		}
 
 		if(this == ModItems.spawn_worm) {
 			for(String line : I18nUtil.resolveKeyArray("item.chopper.desc")) {

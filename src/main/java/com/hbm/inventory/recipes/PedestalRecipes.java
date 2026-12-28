@@ -94,6 +94,16 @@ public class PedestalRecipes extends SerializableRecipe {
 				new ComparableStack(ModItems.item_secret, 2, EnumSecretType.SELENIUM_STEEL),	new ComparableStack(ModItems.gun_laser_pistol),	new ComparableStack(ModItems.item_secret, 2, EnumSecretType.SELENIUM_STEEL),
 				null,																			new OreDictStack(EMERALD.gem(), 16),			null));
 
+		// a duck for those who lost theirs, or that very same duck if there's a feather left of it
+		register(new PedestalRecipe(new ItemStack(ModItems.spawn_duck),
+				new ComparableStack(Items.bread),	new ComparableStack(Items.feather),	new ComparableStack(Items.bread),
+				new OreDictStack(GOLD.nugget()),	new ComparableStack(Items.egg),		new OreDictStack(GOLD.nugget()),
+				new ComparableStack(Items.bread),	new ComparableStack(ModItems.peas),	new ComparableStack(Items.bread)));
+		register(new PedestalRecipe(new ItemStack(ModItems.spawn_duck),
+				new ComparableStack(Items.bread),	new ComparableStack(Items.feather),			new ComparableStack(Items.bread),
+				new OreDictStack(GOLD.nugget()),	new ComparableStack(ModItems.duck_feather),	new OreDictStack(GOLD.nugget()),
+				new ComparableStack(Items.bread),	new ComparableStack(ModItems.peas),			new ComparableStack(Items.bread)));
+
 		register(new PedestalRecipe(new ItemStack(ModItems.gun_folly),
 				new ComparableStack(ModItems.item_secret, 4, EnumSecretType.FOLLY),	new ComparableStack(ModItems.item_secret, 2, EnumSecretType.CONTROLLER),	new ComparableStack(ModItems.item_secret, 4, EnumSecretType.FOLLY),
 				new OreDictStack(BSCCO.ingot(), 16),								new OreDictStack(STAR.block(), 64),											new OreDictStack(BSCCO.ingot(), 16),

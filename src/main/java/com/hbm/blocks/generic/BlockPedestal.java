@@ -10,6 +10,7 @@ import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.inventory.recipes.PedestalRecipes;
 import com.hbm.inventory.recipes.PedestalRecipes.PedestalRecipe;
 import com.hbm.items.ModItems;
+import com.hbm.items.special.ItemDuckFeather;
 import com.hbm.items.armor.ItemModDefuser;
 import com.hbm.lib.RefStrings;
 import com.hbm.main.MainRegistry;
@@ -192,7 +193,9 @@ public class BlockPedestal extends BlockContainer {
 					}
 
 					/// PRODUCE RESULT ///
+					ItemStack previous = center.item;
 					center.item = recipe.output.copy();
+					ItemDuckFeather.copyDuck(previous, center.item);
 					center.markDirty();
 					world.markBlockForUpdate(x, y, z);
 					ExplosionSmallCreator.composeEffect(world, x + 0.5, y + 1.5, z + 0.5, 10, 2.5F, 1F);

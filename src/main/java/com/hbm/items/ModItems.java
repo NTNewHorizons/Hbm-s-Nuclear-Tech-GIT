@@ -41,6 +41,7 @@ import com.hbm.items.machine.ItemRTGPelletDepleted.DepletedRTGMaterial;
 import com.hbm.items.machine.ItemSatellite;
 import com.hbm.items.machine.ItemStamp.StampType;
 import com.hbm.items.special.*;
+import com.hbm.items.special.ItemDuckOutfit.DuckOutfit;
 import com.hbm.items.special.ItemPlasticScrap.ScrapType;
 import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 import com.hbm.items.tool.*;
@@ -2263,6 +2264,14 @@ public class ModItems {
 	public static Item spawn_worm;
 	public static Item spawn_ufo;
 	public static Item spawn_duck;
+	public static Item duck_feather;
+	public static Item duck_hazmat;
+	public static Item duck_armor_steel;
+	public static Item duck_armor_desh;
+	public static Item duck_armor_schrabidium;
+	public static Item duck_crown;
+	public static Item duck_cape;
+	public static Item duck_top_hat;
 	public static Item spawn_angel;
 
 	public static Item key;
@@ -4365,6 +4374,14 @@ public class ModItems {
 		spawn_ufo = new ItemChopper().setUnlocalizedName("spawn_ufo").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":spawn_ufo");
 		spawn_angel = new ItemChopper().setUnlocalizedName("spawn_angel").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":spawn_angel");
 		spawn_duck = new ItemChopper().setUnlocalizedName("spawn_duck").setMaxStackSize(16).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":spawn_duck");
+		duck_feather = new ItemDuckFeather().setUnlocalizedName("duck_feather").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_feather");
+		duck_hazmat = new ItemDuckOutfit(DuckOutfit.HAZMAT).setUnlocalizedName("duck_hazmat").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_hazmat");
+		duck_armor_steel = new ItemDuckOutfit(DuckOutfit.STEEL).setUnlocalizedName("duck_armor_steel").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_armor_steel");
+		duck_armor_desh = new ItemDuckOutfit(DuckOutfit.DESH).setUnlocalizedName("duck_armor_desh").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_armor_desh");
+		duck_armor_schrabidium = new ItemDuckOutfit(DuckOutfit.SCHRABIDIUM).setUnlocalizedName("duck_armor_schrabidium").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_armor_schrabidium");
+		duck_crown = new ItemDuckOutfit(DuckOutfit.CROWN).setUnlocalizedName("duck_crown").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_crown");
+		duck_cape = new ItemDuckOutfit(DuckOutfit.CAPE).setUnlocalizedName("duck_cape").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_cape");
+		duck_top_hat = new ItemDuckOutfit(DuckOutfit.TOP_HAT).setUnlocalizedName("duck_top_hat").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_top_hat");
 		linker = new ItemTeleLink().setUnlocalizedName("linker").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":linker");
 		reactor_sensor = new ItemReactorSensor().setUnlocalizedName("reactor_sensor").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":reactor_sensor");
 		oil_detector = new ItemOilDetector().setUnlocalizedName("oil_detector").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":oil_detector");
@@ -6196,6 +6213,14 @@ public class ModItems {
 		GameRegistry.registerItem(spawn_worm, spawn_worm.getUnlocalizedName());
 		GameRegistry.registerItem(spawn_ufo, spawn_ufo.getUnlocalizedName());
 		GameRegistry.registerItem(spawn_duck, spawn_duck.getUnlocalizedName());
+		GameRegistry.registerItem(duck_feather, duck_feather.getUnlocalizedName());
+		GameRegistry.registerItem(duck_hazmat, duck_hazmat.getUnlocalizedName());
+		GameRegistry.registerItem(duck_armor_steel, duck_armor_steel.getUnlocalizedName());
+		GameRegistry.registerItem(duck_armor_desh, duck_armor_desh.getUnlocalizedName());
+		GameRegistry.registerItem(duck_armor_schrabidium, duck_armor_schrabidium.getUnlocalizedName());
+		GameRegistry.registerItem(duck_crown, duck_crown.getUnlocalizedName());
+		GameRegistry.registerItem(duck_cape, duck_cape.getUnlocalizedName());
+		GameRegistry.registerItem(duck_top_hat, duck_top_hat.getUnlocalizedName());
 		GameRegistry.registerItem(spawn_angel, spawn_angel.getUnlocalizedName());
 
 		//Computer Tools

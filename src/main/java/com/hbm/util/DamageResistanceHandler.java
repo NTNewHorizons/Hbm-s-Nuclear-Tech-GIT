@@ -17,6 +17,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
 import com.hbm.entity.mob.EntityCreeperNuclear;
+import com.hbm.entity.mob.EntityDuck;
 import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModItems;
 import com.hbm.items.armor.ArmorFSB;
@@ -567,6 +568,13 @@ public class DamageResistanceHandler {
 			if(res == null) continue;
 			dt += res.threshold;
 			dr += res.resistance;
+		}
+
+		/// DUCK HANDLING ///
+		if(entity instanceof EntityDuck) {
+			float[] res = ((EntityDuck) entity).getOutfitDTDR(damage);
+			dt += res[0];
+			dr += res[1];
 		}
 
 		/// ENTITY CLASS HANDLING ///
