@@ -6,6 +6,7 @@ import java.util.List;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.blocks.IPersistentInfoProvider;
+import com.hbm.blocks.ITooltipProvider;
 import com.hbm.entity.projectile.EntityBombletZeta;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
@@ -39,7 +40,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent.Pre;
 import net.minecraftforge.common.util.ForgeDirection;
 import com.hbm.util.i18n.I18nUtil;
 
-public class MachineFluidTank extends BlockDummyable implements IPersistentInfoProvider, IToolable, ILookOverlay {
+public class MachineFluidTank extends BlockDummyable implements ITooltipProvider, IPersistentInfoProvider, IToolable, ILookOverlay {
 
 	public MachineFluidTank(Material mat) {
 		super(mat);
@@ -97,7 +98,7 @@ public class MachineFluidTank extends BlockDummyable implements IPersistentInfoP
 
 				tank.tank.setTankType(type);
 				tank.markDirty();
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)).appendSibling(new ChatComponentTranslation(type.getConditionalName())).appendSibling(new ChatComponentText("!")));
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 				}
 			}
 			return true;
@@ -106,15 +107,22 @@ public class MachineFluidTank extends BlockDummyable implements IPersistentInfoP
 		}
 
 	}
-
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{1, 0, -1, ForgeDirection.NORTH.ordinal()},
+			{1, 0, 1, ForgeDirection.SOUTH.ordinal()},
+			{-1, 0, -1, ForgeDirection.NORTH.ordinal()},
+			{-1, 0, 1, ForgeDirection.SOUTH.ordinal()}
+		}, dir);
+	}
 	@Override
 	protected void fillSpace(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		super.fillSpace(world, x, y, z, dir, o);
 
-		this.makeExtra(world, x - dir.offsetX + 1, y, z - dir.offsetZ + 1);
-		this.makeExtra(world, x - dir.offsetX + 1, y, z - dir.offsetZ - 1);
-		this.makeExtra(world, x - dir.offsetX - 1, y, z - dir.offsetZ + 1);
-		this.makeExtra(world, x - dir.offsetX - 1, y, z - dir.offsetZ - 1);
+		for(int[] offset : getAllPorts(dir)) {
+			this.makeExtra(world, x + offset[0], y + offset[1], z + offset[2]);
+		}
 	}
 
 	@Override
@@ -126,7 +134,7 @@ public class MachineFluidTank extends BlockDummyable implements IPersistentInfoP
 	public void addInformation(ItemStack stack, NBTTagCompound persistentTag, EntityPlayer player, List list, boolean ext) {
 		FluidTank tank = new FluidTank(Fluids.NONE, 0);
 		tank.readFromNBT(persistentTag, "tank");
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.fluid_tank.mb", tank.getFill(), tank.getMaxFill(), tank.getTankType().getLocalizedName()));
+		list.add((EnumChatFormatting.YELLOW) + ("" + (tank.getFill()) + "/" + (tank.getMaxFill()) + "mB " + (tank.getTankType().getLocalizedName())));
 	}
 
 	@Override
@@ -198,5 +206,14 @@ public class MachineFluidTank extends BlockDummyable implements IPersistentInfoP
 	@SideOnly(Side.CLIENT)
 	public void printHook(Pre event, World world, int x, int y, int z) {
 		IRepairable.addGenericOverlay(event, world, x, y, z, this);
+	}
+
+	@Override
+	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
+		list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "256,000mB"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.corrosives"));
+		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("tile.tooltip.no_strong_corrosives"));
+		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("desc.misc.tank.noAntimatter"));
 	}
 }

@@ -25,6 +25,7 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemArcElectrode.EnumElectrodeType;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemFluidIcon;
+import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 
 import net.minecraft.item.ItemStack;
 
@@ -163,8 +164,8 @@ public class ArcWelderRecipes extends SerializableRecipe {
 		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("ae2fc", "multi_fluid_storage16384")), 550, 2_500L, new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_storage_housing"), 1, 3), new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_part"), 1, 7)));
 
 		// Creative storage cells
-		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("ae2fc", "fluid_storage.singularity")), 600, 3_000L, new FluidStack(Fluids.STELLAR_FLUX, 1000), new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_storage.quantum")), new ComparableStack(ModItems.singularity_spark)));
-		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("ae2fc", "fluid_storage.Universe")), 600, 4_000L, new FluidStack(Fluids.STELLAR_FLUX, 1000), new ComparableStack(GameRegistry.findItem("ae2fc", "multi_fluid_storage16384")), new ComparableStack(ModItems.singularity_spark)));
+		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("ae2fc", "fluid_storage.singularity")), 600, 3_000L, new FluidStack(Fluids.STELLAR_FLUX, 1000), new ComparableStack(GameRegistry.findItem("ae2fc", "fluid_storage.quantum")), new ComparableStack(ModItems.singularity, 1, EnumSingularityType.SPARK)));
+		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("ae2fc", "fluid_storage.Universe")), 600, 4_000L, new FluidStack(Fluids.STELLAR_FLUX, 1000), new ComparableStack(GameRegistry.findItem("ae2fc", "multi_fluid_storage16384")), new ComparableStack(ModItems.singularity, 1, EnumSingularityType.SPARK)));
 		}
 
 		if(Loader.isModLoaded("appliedenergistics2")) {
@@ -185,8 +186,8 @@ public class ArcWelderRecipes extends SerializableRecipe {
 
 		// Creative storage cells
 		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemExtremeStorageCell.Container")), 350, 2_000L, new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 38), new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 61)));
-		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemExtremeStorageCell.Universe")), 600, 3_000L, new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemAdvancedStorageCell.16384k")), new ComparableStack(ModItems.singularity_spark)));
-		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemExtremeStorageCell.Singularity")), 600, 4_000L, new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemExtremeStorageCell.Quantum")), new ComparableStack(ModItems.singularity_spark)));
+		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemExtremeStorageCell.Universe")), 600, 3_000L, new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemAdvancedStorageCell.16384k")), new ComparableStack(ModItems.singularity, 1, EnumSingularityType.SPARK)));
+		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemExtremeStorageCell.Singularity")), 600, 4_000L, new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemExtremeStorageCell.Quantum")), new ComparableStack(ModItems.singularity, 1, EnumSingularityType.SPARK)));
 		}
 
 		if(Loader.isModLoaded("matter-manipulator")) {

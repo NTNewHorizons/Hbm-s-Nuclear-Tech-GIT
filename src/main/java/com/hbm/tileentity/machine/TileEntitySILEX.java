@@ -1,7 +1,11 @@
 package com.hbm.tileentity.machine;
 
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
+
 import java.util.HashMap;
 
+import com.hbm.util.RORFluidUtil;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.container.ContainerSILEX;
 import com.hbm.inventory.fluid.FluidType;
@@ -14,12 +18,13 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.CompatEnergyControl;
 import com.hbm.util.InventoryUtil;
 import com.hbm.util.WeightedRandomObject;
 
-import api.hbm.fluid.IFluidStandardReceiver;
+import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import api.hbm.tile.IInfoProviderEC;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -33,14 +38,14 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntitySILEX extends TileEntityMachineBase implements IFluidStandardReceiver, IGUIProvider, IInfoProviderEC {
+public class TileEntitySILEX extends TileEntityMachineBase implements IFluidStandardReceiverMK2, IGUIProvider, IInfoProviderEC, IRORValueProvider, IRORInteractive {
 
 	public EnumWavelengths mode = EnumWavelengths.NULL;
 	public boolean hasLaser;
 	public FluidTank tank;
 	public ComparableStack current;
 	public int currentFill;
-	public static final int maxFill = 16000;
+	public static final int maxFill = 24000;
 	public int progress;
 	public final int processTime = 100;
 
@@ -55,6 +60,19 @@ public class TileEntitySILEX extends TileEntityMachineBase implements IFluidStan
 		tank = new FluidTank(Fluids.PEROXIDE, 16000);
 	}
 
+	protected PortDef[] cachedPorts;
+	
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10).getRotation(ForgeDirection.UP);
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord + dir.offsetX, yCoord + 1, zCoord + dir.offsetZ, dir),
+					PortDef.make(xCoord - dir.offsetX, yCoord + 1, zCoord - dir.offsetZ, dir.getOpposite()),
+			};
+		}
+		return cachedPorts;
+	}
+
 	@Override
 	public String getName() {
 		return "container.machineSILEX";
@@ -64,20 +82,16 @@ public class TileEntitySILEX extends TileEntityMachineBase implements IFluidStan
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
+			
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
 
 			tank.setType(1, 1, slots);
 			tank.loadTank(2, 3, slots);
-			
-			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10).getRotation(ForgeDirection.UP);
-			this.trySubscribe(tank.getTankType(), worldObj, xCoord + dir.offsetX * 2, yCoord + 1, zCoord + dir.offsetZ * 2, dir);
-			this.trySubscribe(tank.getTankType(), worldObj, xCoord - dir.offsetX * 2, yCoord + 1, zCoord - dir.offsetZ * 2, dir.getOpposite());
 
 			loadFluid();
 
-			if(!process()) {
-				this.progress = 0;
-			}
-
+			if(!process()) this.progress = 0;
 			dequeue();
 
 			if(currentFill <= 0) {
@@ -371,5 +385,37 @@ public class TileEntitySILEX extends TileEntityMachineBase implements IFluidStan
 			data.setString("tank2", "N/A");
 		else
 			data.setString("tank2", String.format("%s: %s mB", current.toStack().getDisplayName(), currentFill));
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		String[] info = new String[] {
+				RORFluidUtil.SET_FLUID_INFO,
+		};
+		info = RORFluidUtil.addSingleTankInfo(info);
+		info = RORFluidUtil.addBufferInfo(info, "buffer");
+		return info;
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		String fluidValue = RORFluidUtil.getSingleTankValue(name, tank);
+		if(fluidValue != null) return fluidValue;
+		fluidValue = RORFluidUtil.getBufferValue(name, "buffer", currentFill, maxFill);
+		if(fluidValue != null) return fluidValue;
+
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			if(RORFluidUtil.setFluid(tank, params)) {
+				this.markDirty();
+				if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			}
+			return null;
+		}
+		return null;
 	}
 }

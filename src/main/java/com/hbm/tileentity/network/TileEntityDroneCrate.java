@@ -12,11 +12,15 @@ import com.hbm.inventory.gui.GUIDroneCrate;
 import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePortShapes;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.ParticleUtil;
 import com.hbm.util.fauxpointtwelve.BlockPos;
 
-import api.hbm.fluid.IFluidStandardTransceiver;
+import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
+import api.hbm.fluidmk2.IFluidStandardSenderMK2;
+import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
@@ -28,7 +32,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
-public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIProvider, IControlReceiver, IDroneLinkable, IFluidStandardTransceiver, IFluidCopiable {
+public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIProvider, IControlReceiver, IDroneLinkable, IFluidStandardTransceiverMK2, IFluidCopiable {
 	
 	public FluidTank tank;
 	
@@ -43,6 +47,9 @@ public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIP
 		super(19);
 		this.tank = new FluidTank(Fluids.NONE, 64_000);
 	}
+	
+	protected PortDef[] cachedPorts;
+	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.around(xCoord, yCoord, zCoord); return cachedPorts; }
 
 	@Override
 	public String getName() {
@@ -53,16 +60,19 @@ public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIP
 	public void updateEntity() {
 		
 		if(!worldObj.isRemote) {
+
+			this.setupFluidPorts(getPorts());
+			this.updateAllPorts();
+			
+			// a sending crate fills up from pipes for drones to pick up, a receiving crate empties into pipes
+			if(this.sendingMode) {
+				this.receiveFluid(((IFluidStandardReceiverMK2) this).getReceivingTanks());
+			} else {
+				this.provideFluid(((IFluidStandardSenderMK2) this).getSendingTanks());
+			}
+			
 			BlockPos pos = getCoord();
 			this.tank.setType(18, slots);
-			
-			if(sendingMode && !itemType && worldObj.getTotalWorldTime() % 20 == 0) {
-				this.subscribeToAllAround(tank.getTankType(), this);
-			}
-			
-			if(!sendingMode && !itemType && worldObj.getTotalWorldTime() % 20 == 0) {
-				this.sendFluidToAll(tank, this);
-			}
 			
 			if(nextY != -1) {
 				
@@ -263,31 +273,22 @@ public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIP
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		
 		if(data.hasKey("mode")) {
 			this.sendingMode = !this.sendingMode;
+			this.destroyAllPorts();
 			this.markChanged();
 		}
 		
 		if(data.hasKey("type")) {
 			this.itemType = !this.itemType;
+			this.destroyAllPorts();
 			this.markChanged();
 		}
 	}
 
-	@Override
-	public FluidTank[] getAllTanks() {
-		return new FluidTank[] { tank };
-	}
-
-	@Override
-	public FluidTank[] getSendingTanks() {
-		return !sendingMode && !itemType ? new FluidTank[] { tank } : new FluidTank[0];
-	}
-
-	@Override
-	public FluidTank[] getReceivingTanks() {
-		return sendingMode && !itemType ? new FluidTank[] { tank } : new FluidTank[0];
-	}
+	@Override public FluidTank[] getAllTanks() { return new FluidTank[] { tank }; }
+	@Override public FluidTank[] getSendingTanks() { return !sendingMode && !itemType ? new FluidTank[] { tank } : FluidTank.EMPTY_ARRAY; }
+	@Override public FluidTank[] getReceivingTanks() { return sendingMode && !itemType ? new FluidTank[] { tank } : FluidTank.EMPTY_ARRAY; }
 }

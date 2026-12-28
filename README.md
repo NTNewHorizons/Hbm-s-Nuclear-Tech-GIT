@@ -1,34 +1,15 @@
 # NTM: Space for NT:NH Modpack
 ### WARNING - this version of NTM IS NOT GUARANTEED to work properly OUTSIDE of NTNH
 
-**Changes compared to the upstream**
-- Removed Strawberries
-- Added custom recipes for some modpack mods
-- Added custom soundtrack (space)
-- Added some bobbleheads
-- Added Bufka's head (so that you can put it under press)
-- Dead grass recovery is 10 times slower
-- Returned selenium engine (Radial Performance Engine)
-- Combustible lemon
-- Glyphid dance and maracas
-- Added can crate into default bobmazon pool
-- Burning in the Nether is always on
-- Added special mobs compat to creeper transformation
-- More realistic radiation function with reachers
-- Added music in Bobmazon
-- Added lodestone recipe
-- Added coal recipe in Combination Oven
-- Added 2 new music discs
-- Added AgriCraft compat to Threshener and Buzz Saw
-- Added ForgeFluids <-> NTM Fluids compat
-- Glyphid taming
-- Baubles compat
+### [Changes compared to the upstream](CHANGES.md)
 
 Hi, i am memeing things into existence, dont mind me! im just the bent fork at the end of the table -JamesH_2
 
 And I turn the memes into reality, see you in orbit! -Mellow
 
 And I am some random guy IDK -Bufka2011
+
+And I am some other random guy IDK -THOMASS47
 
 [NTM: Space on Modrinth](https://modrinth.com/mod/ntmspace)
 
@@ -40,18 +21,6 @@ And I am some random guy IDK -Bufka2011
 
 [Bobcat's Blog (the blag)](https://hbmmods.github.io/), you can find lengthy yapping, upcoming features and some secrets here.
 
-**This is for 1.7.10!** For 1.12, check out these projects:
-
-* NTM Community Edition (WarFactory): https://github.com/MisterNorwood/Hbm-s-Nuclear-Tech-CE/releases
-* NTM Extended Edition (Alcater): https://github.com/Alcatergit/Hbm-s-Nuclear-Tech-GIT/releases
-* NTM Reloaded: https://github.com/TheOriginalGolem/Hbm-s-Nuclear-Tech-GIT/releases
-
-For further ports, try:
-
-* NTM Remake on 1.18.2: https://codeberg.org/MartinTheDragon/Nuclear-Tech-Mod-Remake/releases
-* HBM Modernized on 1.20.1: https://github.com/Raptor324/HBM-Modernized/releases
-* NTM Neo on 1.21.1: https://github.com/ohiomannnn/HBMsNTM-NEO-EDITION/releases
-
 ## Downloading pre-compiled versions from GitHub
 
 Simply navigate to "Releases" on the right side of the page, download links for the compiled JAR as well as the corresponding source code are under the "Assets" category below the changelog. Make sure to review all changelogs when updating!
@@ -62,17 +31,14 @@ To include the mod as a dependency in a project of your own, you can adjust your
 
 ```groovy
 repositories {
-		maven {
-				name "NTM Releases"
-				url "https://maven.ntmr.dev/releases"
-		}
+	maven {
+		name "NTM Releases"
+		url "https://maven.ntnewhorizons.com/releases/"
+	}
 }
 
 dependencies {
-		def ntmBuildNumber = "5687" // Change this value according to the release you wish to use
-
-		implementation "com.hbm:HBM-NTM:1.0.27_X${ntmBuildNumber}:dev"
-		compileOnly "com.hbm:HBM-NTM:1.0.27_X${ntmBuildNumber}:src"
+	implementation "com.hbm:HBM-NTM:1.0.27_X5873_NTNH:dev"
 }
 ```
 
@@ -81,7 +47,7 @@ dependencies {
 Tired of waiting until the next version comes out? Here is a tutorial on how to compile the very newest version yourself:
 Please note that these installation instructions are assuming you're running Microsoft Windows operating system. Linux users should know what to do by looking at the same guide.
 
- 1. Make sure you have JDK8 installed. If not, download it from [adoptium.net](https://adoptium.net/temurin/releases?version=8)
+ 1. Install [JDK 25](https://adoptium.net/temurin/releases?version=25) (recommended), or use any JDK 8+ to launch Gradle; it automatically locates or downloads JDK 25 for the build. The resulting mod remains Java 8-compatible.
  2. If you don't have git installed, download&install it from [here](https://git-scm.com/downloads).
  3. Open up "Git Bash":
     * Press Windows Button, type "Git Bash" and press ENTER
@@ -91,20 +57,20 @@ Please note that these installation instructions are assuming you're running Mic
  ```
  5. Download the source code:
  ```bash
-     git clone https://github.com/JameH2/Hbm-s-Nuclear-Tech-GIT.git
+     git clone https://github.com/NTNewHorizons/Hbm-s-Nuclear-Tech-GIT.git
  ```
- 4. Enter the source code directory
+ 6. Enter the source code directory
  ```bash
      cd Hbm-s-Nuclear-Tech-GIT
  ```
- 5. Build the mod
+ 7. Build the mod
  ```bash
      ./gradlew build
  ```
- 6. Locate the mod file.
+ 8. Locate the mod file.
     1. Open up your file explorer.
     2. Navigate to the location where you downloaded the sources.
-       * If you exactly followed step 1, it should be `C:/Users/%USER%/Downloads`.
+       * If you exactly followed step 4, it should be `C:/Users/%USER%/Downloads`.
     3. Enter the downloaded source tree.
     4. Navigate to `build/libs`.
     5. Grab the "HBM-NTM-<version>.jar" one.
@@ -114,43 +80,49 @@ Please note that these installation instructions are assuming you're running Mic
 If you want to make some changes to the mod, follow this guide:
 1. Follow steps 1-2 from *Building from source* section
 2. Create a directory where the repository will reside, using a name that is not "Hbm-s-Nuclear-Tech-GIT"
-3. Download the forge src from [here](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.7.10.html) and extract it into the directory.
-4. Download the source code:
+3. Download the source code:
   * Using Git Bash, enter wherever your directory is located:
 ```bash
     cd $HOME/Downloads
 ```
    * Download the source code:
 ```bash
-    git clone https://github.com/JameH2/Hbm-s-Nuclear-Tech-GIT.git
+    git clone https://github.com/NTNewHorizons/Hbm-s-Nuclear-Tech-GIT.git
  ```
    * Move or copy every file within the new folder into your directory, making sure to overwrite any files.
    * Feel free to delete the remaining folder and rename your directory (such as "Hbm-s-Nuclear-Tech-GIT")
-5. Enter the source directory
+4. Enter the source directory
 ```bash
     cd Hbm-s-Nuclear-Tech-GIT
 ```
-6. Setup forge decompilation workspace
-```bash
-    ./gradlew setupDecompWorkspace
-```
 ### Necessary for Eclipse users
-7. Generate eclipse files
+5. Generate eclipse files (the Forge workspace is prepared automatically)
 ```bash
     ./gradlew eclipse
 ```
-8. Switch to the **eclipse** folder inside your directory as a workspace.
-9. If necessary, make sure that Eclipse is using the JDK8.
+6. Switch to the **eclipse** folder inside your directory as a workspace.
+7. If necessary, make sure that Eclipse is using your chosen JDK (JDK 25 is recommended; JDK 8 also works) and the Java 8 execution environment for Minecraft.
    * On Linux, enter Windows>Preferences>Java>Installed JREs.
-      * Click search to navigate to /usr/lib/jvm and open it. Select the Java 8 JDK (e.g., java-8-openjdk).
-      * Afterwards, enter Execution Environment, select JavaSE-1.8, and select the jre listed as a **[perfect match]**
+      * Click search to navigate to /usr/lib/jvm and add your chosen JDK installation.
+      * Afterwards, enter Execution Environment and keep JavaSE-1.8 configured for the mod runtime.
    * On Windows, you may need to set your JAVA_HOME.
       * Search for Environment Variables and click Edit the System Environment Variables.
       * Click Environment Variables. Click new under System Variables.
-      * Enter **JAVA_HOME** under Variable Name and enter the path to your JDK 8 under Variable Value (e.g., C:\Program-Files\Java\jdk1.8.0_102).
+      * Enter **JAVA_HOME** under Variable Name and enter the path to your chosen JDK under Variable Value.
       * In Eclipse, now enter Windows>Preferences>Java>Installed JREs.
       * Click **Add Standard VM**; in the JRE home, navigate to the directory where the JDK is installed, then click finish and select it.
-10. Code!
+8. Code!
+
+### Running the game
+Launch a development client or server with NTM and its dev mods loaded:
+```bash
+    ./gradlew runClient     # Java 8 client
+    ./gradlew runClient25   # Java 25 client (lwjgl3ify)
+    ./gradlew runServer     # Java 8 dedicated server
+    ./gradlew runServer25   # Java 25 dedicated server (lwjgl3ify)
+```
+* Pass `--hotswap` to `runClient25` or `runServer25` while debugging (from your IDE, or with `--debug-jvm` to listen on port `5005`) to reload changed classes at runtime, including added fields and methods. Gradle automatically downloads [JetBrains Runtime](https://github.com/JetBrains/JetBrainsRuntime/releases) 25 and HotSwapAgent for the Java 25 tasks.
+* Both the client and server run in `eclipse/`.
 
 ## Contributing animations
 Weapon animations in NTM are stored in JSON files, which are used alongside OBJ models to produce high quality animations with reasonable filesizes. Import/Export Blender addons are available for versions 2.79, 3.2, and 4.0 in `tools`, and they should function reasonably well in newer versions as well. See the comments in the header of the export scripts for usage instructions.

@@ -53,7 +53,7 @@ public class TileEntityCraneUnboxer extends TileEntityCraneBase implements IGUIP
 				}
 			}*/
 			
-			if(worldObj.getTotalWorldTime() % delay == 0 && !worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) {
+			if(worldObj.getTotalWorldTime() % delay == 0 && !isRedstonePowered()) {
 				int amount = 1;
 				
 				if(slots[21] != null && slots[21].getItem() == ModItems.upgrade_stack) {
@@ -104,6 +104,8 @@ public class TileEntityCraneUnboxer extends TileEntityCraneBase implements IGUIP
 
 	@Override
 	public boolean isItemValidForSlot(int i, ItemStack itemStack) {
+		if(i == 21) return itemStack != null && itemStack.getItem() == ModItems.upgrade_stack;
+		if(i == 22) return itemStack != null && itemStack.getItem() == ModItems.upgrade_ejector;
 		return true;
 	}
 

@@ -2,10 +2,12 @@ package com.hbm.items.machine;
 
 import java.util.List;
 
+import com.hbm.inventory.MachineExport;
 import com.hbm.items.ModItems;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.util.i18n.I18nUtil;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -15,6 +17,7 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
 
 public class ItemMachineUpgrade extends Item {
@@ -50,63 +53,79 @@ public class ItemMachineUpgrade extends Item {
 				IInventory inv = (IInventory) first.inventory;
 				if(inv instanceof IUpgradeInfoProvider) {
 					IUpgradeInfoProvider provider = (IUpgradeInfoProvider) inv;
-					if(provider.canProvideInfo(this.type, this.tier, bool)) {
-						provider.provideInfo(this.type, this.tier, list, bool);
+					boolean extendedInfo = this.type == UpgradeType.OVERDRIVE ? GuiScreen.isShiftKeyDown() : bool;
+					if(provider.canProvideInfo(this.type, this.tier, extendedInfo)) {
+						provider.provideInfo(this.type, this.tier, list, extendedInfo);
 						return;
 					}
 				}
 			}
 		}
 
+		if(this == ModItems.upgrade_export) {
+			if(open instanceof GuiContainer) {
+				Container container = ((GuiContainer) open).inventorySlots;
+				if(container.inventorySlots.size() > 0) {
+					IInventory inv = container.getSlot(0).inventory;
+					if(inv instanceof TileEntity && inv instanceof IUpgradeInfoProvider && ((IUpgradeInfoProvider) inv).isUpgradeValid(itemstack)) {
+						Block block = ((TileEntity) inv).getBlockType();
+						if(block != null) list.add(IUpgradeInfoProvider.getStandardLabel(block));
+					}
+				}
+			}
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.upgrade_export.desc", MachineExport.MAX_ITEMS_PER_EXPORT, MachineExport.EXPORT_INTERVAL));
+		}
+
 		if(this == ModItems.upgrade_radius) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc1"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc2"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc3"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.upgrade_radius.category"));
+			list.add(I18nUtil.resolveKey("item.upgrade_radius.stats", 16, 500));
+			list.add(I18nUtil.resolveKey("item.machine_upgrade.stackLimit", 16));
 		}
 
 		if(this == ModItems.upgrade_health) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc4"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc5"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc3"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.upgrade_health.category"));
+			list.add(I18nUtil.resolveKey("item.upgrade_health.stats", 50, 250));
+			list.add(I18nUtil.resolveKey("item.machine_upgrade.stackLimit", 16));
 		}
 
 		if(this == ModItems.upgrade_smelter) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc6"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc7"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.miningLaser"));
+			list.add(I18nUtil.resolveKey("item.upgrade_smelter.effect"));
 		}
 
 		if(this == ModItems.upgrade_shredder) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc6"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc8"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.miningLaser"));
+			list.add(I18nUtil.resolveKey("item.upgrade_shredder.effect"));
 		}
 
 		if(this == ModItems.upgrade_centrifuge) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc6"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc9"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.miningLaser"));
+			list.add(I18nUtil.resolveKey("item.upgrade_centrifuge.lore"));
 		}
 
 		if(this == ModItems.upgrade_crystallizer) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc6"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc10"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.miningLaser"));
+			list.add(I18nUtil.resolveKey("item.upgrade_crystallizer.lore"));
 		}
 
 		if(this == ModItems.upgrade_screm) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc6"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc11"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc12"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc13"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.miningLaser"));
+			for(String line : I18nUtil.resolveKeyArray("item.upgrade_screm.desc")) {
+				list.add(line);
+			}
 		}
 
 		if(this == ModItems.upgrade_nullifier) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc6"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc14"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc15"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.miningLaser"));
+			for(String line : I18nUtil.resolveKeyArray("item.upgrade_nullifier.desc")) {
+				list.add(line);
+			}
 		}
 
 		if(this == ModItems.upgrade_gc_speed) {
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.machine_upgrade.desc16"));
-			list.add(I18nUtil.resolveKey("item.machine_upgrade.desc17"));
-			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.machine_upgrade.desc18"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.upgrade_gc_speed.category"));
+			list.add(I18nUtil.resolveKey("item.upgrade_gc_speed.effect"));
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.upgrade_gc_speed.lore"));
 		}
 	}
 
@@ -125,7 +144,8 @@ public class ItemMachineUpgrade extends Item {
 		LM_CENTRIFUGE(true),
 		LM_CRYSTALLIZER(true),
 		GS_SPEED,
-		CLAUDE;
+		CLAUDE,
+		EXPORT;
 
 		public boolean mutex = false;
 

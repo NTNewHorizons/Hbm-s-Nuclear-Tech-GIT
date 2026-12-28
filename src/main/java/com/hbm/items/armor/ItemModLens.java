@@ -35,7 +35,7 @@ public class ItemModLens extends ItemArmorMod implements ISatChip {
 
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
-		list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("desc.item.mod_lens.satellite_frequency", this.getFreq(itemstack)));
+		list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("satchip.frequency") + ": " + this.getFreq(itemstack));
 		list.add("");
 
 		super.addInformation(itemstack, player, list, bool);
@@ -43,7 +43,7 @@ public class ItemModLens extends ItemArmorMod implements ISatChip {
 
 	@Override
 	public void addDesc(List list, ItemStack stack, ItemStack armor) {
-		list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("item.mod_lens.desc2", stack.getDisplayName(), getFreq(stack)));
+		list.add(EnumChatFormatting.AQUA + "  " + stack.getDisplayName() + " (" + I18nUtil.resolveKey("item.neutrino_lens.description.frequency") + ": "  + getFreq(stack) + ")");
 	}
 
 	@Override
@@ -104,7 +104,8 @@ public class ItemModLens extends ItemArmorMod implements ISatChip {
 
 						if(b instanceof BlockRichOre && player.getRNG().nextInt(200) == 0) {
 							NTMMaterial mat = Mats.matById.get(((BlockRichOre) b).type.matId());
-							mark(aX, seg, aZ, "item.tooltip.item_mod_lens.rich", mat != null ? mat.getUnlocalizedName() : null, 0x00ff00, player);
+							if(mat != null) mark(aX, seg, aZ, "item.tooltip.item_mod_lens.rich", mat.getUnlocalizedName(), 0x00ff00, player);
+							else mark(aX, seg, aZ, "item.tooltip.item_mod_lens.rich_ore", null, 0x00ff00, player);
 							hits++;
 						}
 

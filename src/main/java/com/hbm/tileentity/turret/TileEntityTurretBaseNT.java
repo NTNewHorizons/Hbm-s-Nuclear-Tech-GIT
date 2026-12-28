@@ -8,7 +8,8 @@ import java.util.function.BiFunction;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.entity.logic.EntityBomber;
 import com.hbm.entity.missile.EntityMissileBaseNT;
-import com.hbm.entity.missile.EntityMissileCustom;
+import com.hbm.entity.projectile.EntityArtilleryRocket;
+import com.hbm.entity.projectile.EntityArtilleryShell;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.train.EntityRailCarBase;
 import com.hbm.handler.CasingEjector;
@@ -25,6 +26,8 @@ import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.particle.SpentCasing;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePortShapes;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.CompatExternal;
 
@@ -53,6 +56,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.potion.Potion;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
@@ -68,14 +74,14 @@ import net.minecraftforge.common.util.ForgeDirection;
  */
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
 public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase implements IEnergyReceiverMK2, IControlReceiver, IGUIProvider, SimpleComponent, IRORInteractive, CompatHandler.OCComponent {
-
+	
 	@Override
 	public boolean hasPermission(EntityPlayer player) {
 		return this.isUseableByPlayer(player);
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 
 		if(data.hasKey("del")) {
 			this.removeName(data.getInteger("del"));
@@ -102,6 +108,8 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	public boolean aligned = false;
 	//how many ticks until the next check
 	public int searchTimer;
+
+	public boolean upsideDown = false;
 
 	public long power;
 
@@ -133,6 +141,26 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	public TileEntityTurretBaseNT() {
 		super(11);
 	}
+	
+	protected PortDef[] cachedPorts;
+	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.solderer(xCoord, yCoord, zCoord, this.getBlockMetadata()); return cachedPorts; }
+	
+	@Override
+	public Packet getDescriptionPacket() {
+		NBTTagCompound nbt = new NBTTagCompound();
+		nbt.setBoolean("upsideDown", this.upsideDown);
+		return new S35PacketUpdateTileEntity(this.xCoord, this.yCoord, this.zCoord, 0, nbt);
+	}
+
+	@Override
+	public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+		this.upsideDown = pkt.func_148857_g().getBoolean("upsideDown");
+	}
+
+	@Override
+	public boolean canConnect(ForgeDirection dir) {
+		return dir != ForgeDirection.UP && dir != ForgeDirection.DOWN && dir != ForgeDirection.UNKNOWN;
+	}
 
 	@Override
 	public void readFromNBT(NBTTagCompound nbt) {
@@ -145,6 +173,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		this.targetMobs = nbt.getBoolean("targetMobs");
 		this.targetMachines = nbt.getBoolean("targetMachines");
 		this.stattrak = nbt.getInteger("stattrak");
+		this.upsideDown = nbt.getBoolean("upsideDown");
 	}
 
 	@Override
@@ -158,6 +187,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		nbt.setBoolean("targetMobs", this.targetMobs);
 		nbt.setBoolean("targetMachines", this.targetMachines);
 		nbt.setInteger("stattrak", this.stattrak);
+		nbt.setBoolean("upsideDown", this.upsideDown);
 	}
 
 	public void manualSetup() { }
@@ -174,8 +204,10 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 
 		if(!worldObj.isRemote) {
 
+			this.setupAllPorts(getPorts());
+			this.updatePortPIFIFO();
+
 			this.aligned = false;
-			this.updateConnections();
 
 			if(this.target != null && !target.isEntityAlive()) {
 				this.target = null;
@@ -266,6 +298,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		buf.writeBoolean(this.targetMobs);
 		buf.writeBoolean(this.targetMachines);
 		buf.writeInt(this.stattrak);
+		buf.writeBoolean(this.upsideDown);
 	}
 
 	@Override
@@ -281,24 +314,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		this.targetMobs = buf.readBoolean();
 		this.targetMachines = buf.readBoolean();
 		this.stattrak = buf.readInt();
-	}
-
-	protected void updateConnections() {
-		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset).getOpposite();
-		ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
-
-		//how did i even make this? what???
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * -1 + rot.offsetX * 0, yCoord, zCoord + dir.offsetZ * -1 + rot.offsetZ * 0, dir.getOpposite());
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * -1 + rot.offsetX * -1, yCoord, zCoord + dir.offsetZ * -1 + rot.offsetZ * -1, dir.getOpposite());
-
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * 0 + rot.offsetX * -2, yCoord, zCoord + dir.offsetZ * 0 + rot.offsetZ * -2, rot.getOpposite());
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * 1 + rot.offsetX * -2, yCoord, zCoord + dir.offsetZ * 1 + rot.offsetZ * -2, rot.getOpposite());
-
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * 0 + rot.offsetX * 1, yCoord, zCoord + dir.offsetZ * 0 + rot.offsetZ * 1, rot);
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * 1 + rot.offsetX * 1, yCoord, zCoord + dir.offsetZ * 1 + rot.offsetZ * 1, rot);
-
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * 2 + rot.offsetX * 0, yCoord, zCoord + dir.offsetZ * 2 + rot.offsetZ * 0, dir);
-		this.trySubscribe(worldObj, xCoord + dir.offsetX * 2 + rot.offsetX * -1, yCoord, zCoord + dir.offsetZ * 2 + rot.offsetZ * -1, dir);
+		this.upsideDown = buf.readBoolean();
 	}
 
 	@Override
@@ -341,15 +357,17 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 
 		return null;
 	}
+	
+	public abstract float getBaseDamage();
 
-	public void spawnBullet(BulletConfig bullet, float baseDamage) {
+	public void spawnBullet(BulletConfig bullet) {
 
 		Vec3 pos = this.getTurretPos();
 		Vec3 vec = Vec3.createVectorHelper(this.getBarrelLength(), 0, 0);
 		vec.rotateAroundZ((float) -this.rotationPitch);
 		vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
 
-		EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(worldObj, bullet, baseDamage, bullet.spread, (float) rotationYaw, (float) rotationPitch);
+		EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(worldObj, bullet, getBaseDamage(), bullet.spread, (float) rotationYaw, (float) rotationPitch);
 		proj.setPositionAndRotation(pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord, proj.rotationYaw, proj.rotationPitch);
 		worldObj.spawnEntityInWorld(proj);
 
@@ -387,7 +405,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 			String[] array = ItemTurretBiometry.getNames(slots[0]);
 
 			if(array == null)
-				return null;
+				return new ArrayList<>();
 
 			return Arrays.asList(ItemTurretBiometry.getNames(slots[0]));
 		}
@@ -563,7 +581,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		Vec3 ent = this.getEntityPos(e);
 		Vec3 delta = Vec3.createVectorHelper(ent.xCoord - pos.xCoord, ent.yCoord - pos.yCoord, ent.zCoord - pos.zCoord);
 		double length = delta.lengthVector();
-
+		
 		if(length < this.getDecetorGrace() || length > this.getDecetorRange() * 1.1) //the latter statement is only relevant for entities that have already been detected
 			return false;
 
@@ -572,10 +590,18 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		double pitchDeg = Math.toDegrees(pitch);
 
 		//check if the entity is within swivel range
-		if(pitchDeg < -this.getTurretDepression() || pitchDeg > this.getTurretElevation())
+		if(!this.isWithinSwivelRange(pitchDeg))
 			return false;
 
 		return !Library.isObstructedOpaque(worldObj, ent.xCoord, ent.yCoord, ent.zCoord, pos.xCoord, pos.yCoord, pos.zCoord);
+	}
+
+	/**
+	 * Depression and elevation are relative to the base, so pitch is inverted when upside down
+	 */
+	protected boolean isWithinSwivelRange(double pitchDeg) {
+		if(this.isUpsideDown()) pitchDeg = -pitchDeg;
+		return pitchDeg >= -this.getTurretDepression() && pitchDeg <= this.getTurretElevation();
 	}
 
 	/**
@@ -635,10 +661,12 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 
 			if(e instanceof IRadarDetectableNT && !((IRadarDetectableNT)e).canBeSeenBy(this)) return false;
 			if(e instanceof EntityMissileBaseNT) return e.motionY < 0;
-			if(e instanceof EntityMissileCustom) return e.motionY < 0;
+//			if(e instanceof EntityMissileCustom) return e.motionY < 0; Is not needed as EntityMissileBaseNT already covers EntityMissileCustom
 			if(e instanceof EntityMinecart) return true;
 			if(e instanceof EntityRailCarBase) return true;
 			if(e instanceof EntityBomber) return true;
+			if(e instanceof EntityArtilleryRocket) return true;
+			if(e instanceof EntityArtilleryShell) return true;
 			for(Class c : CompatExternal.turretTargetMachine) if(c.isAssignableFrom(e.getClass())) return true;
 		}
 
@@ -717,6 +745,13 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	}
 
 	/**
+	 * Ceiling-mounted state; rotationYaw and rotationPitch always remain in world space
+	 */
+	public boolean isUpsideDown() {
+		return this.upsideDown;
+	}
+
+	/**
 	 * The pivot point of the turret, larger models have a default of 1.5
 	 * @return
 	 */
@@ -746,7 +781,18 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	 */
 	public Vec3 getTurretPos() {
 		Vec3 offset = getHorizontalOffset();
-		return Vec3.createVectorHelper(xCoord + offset.xCoord, yCoord + getHeightOffset(), zCoord + offset.zCoord);
+		double height = this.isUpsideDown() ? 1D - getHeightOffset() : getHeightOffset();
+		return Vec3.createVectorHelper(xCoord + offset.xCoord, yCoord + height, zCoord + offset.zCoord);
+	}
+
+	/**
+	 * Transforms a gun-local offset (X along the barrel) into world space
+	 */
+	protected Vec3 createGunOffset(double x, double y, double z) {
+		Vec3 vec = this.isUpsideDown() ? Vec3.createVectorHelper(x, -y, -z) : Vec3.createVectorHelper(x, y, z);
+		vec.rotateAroundZ((float) -this.rotationPitch);
+		vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
+		return vec;
 	}
 
 	/**
@@ -875,8 +921,10 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		Vec3 spawn = this.getCasingSpawnPos();
 		NBTTagCompound data = new NBTTagCompound();
 		data.setString("type", "casing");
-		data.setFloat("pitch", (float) -rotationPitch);
-		data.setFloat("yaw", (float) rotationYaw);
+		//flipping both angles over points the ejector in the same direction, but rolled by 180°
+		boolean upsideDown = this.isUpsideDown();
+		data.setFloat("pitch", (float) (upsideDown ? Math.PI + rotationPitch : -rotationPitch));
+		data.setFloat("yaw", (float) (upsideDown ? Math.PI + rotationYaw : rotationYaw));
 		data.setBoolean("crouched", false);
 		data.setString("name", cachedCasingConfig.getName());
 		if(ej != null) data.setInteger("ej", ej.getId());
@@ -1005,7 +1053,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	@Override
 	@Optional.Method(modid = "OpenComputers")
 	public boolean canConnectNode(ForgeDirection side) {
-		return side == ForgeDirection.DOWN;
+		return side == (this.isUpsideDown() ? ForgeDirection.UP : ForgeDirection.DOWN);
 	}
 
 	@Override
@@ -1092,14 +1140,18 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 		if((PREFIX_FUNCTION + "addwhitelist").equals(name) && params.length > 0) {
 			String playerName = params[0];
 			List<String> whitelist = this.getWhitelist();
-			if(!whitelist.contains(playerName)) this.addName(playerName);
-			this.markChanged();
+			if(whitelist != null) {
+				if(!whitelist.contains(playerName)) this.addName(playerName);
+				this.markChanged();
+			}
 		}
 		if((PREFIX_FUNCTION + "removewhitelist").equals(name) && params.length > 0) {
 			String playerName = params[0];
 			List<String> whitelist = this.getWhitelist();
-			if(whitelist.contains(playerName)) this.removeName(whitelist.indexOf(playerName));
-			this.markChanged();
+			if(whitelist != null) {
+				if(whitelist.contains(playerName)) this.removeName(whitelist.indexOf(playerName));
+				this.markChanged();
+			}
 		}
 		
 		return null;

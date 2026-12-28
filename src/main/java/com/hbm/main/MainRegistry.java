@@ -1,8 +1,8 @@
 package com.hbm.main;
 
-import baubles.api.expanded.BaubleExpandedSlots;
 import com.google.common.collect.ImmutableList;
 import com.hbm.blocks.BlockEnums.EnumStoneType;
+import com.hbm.blocks.BlockTags;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockToolConversion;
 import com.hbm.commands.*;
@@ -12,6 +12,7 @@ import com.hbm.creativetabs.*;
 import com.hbm.entity.EntityMappings;
 import com.hbm.entity.logic.IChunkLoader;
 import com.hbm.entity.mob.siege.SiegeTier;
+import com.hbm.handler.tinkers.TinkersCompat;
 import com.hbm.handler.*;
 import com.hbm.handler.atmosphere.ChunkAtmosphereManager;
 import com.hbm.handler.ae2.AE2CompatHandler;
@@ -25,6 +26,7 @@ import com.hbm.inventory.FluidContainerRegistry;
 import com.hbm.inventory.OreDictManager;
 import com.hbm.inventory.OreDictManager.DictFrame;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.recipes.*;
 import com.hbm.inventory.recipes.anvil.AnvilRecipes;
@@ -93,6 +95,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.Random;
 
+import com.hbm.dim.CelestialTime;
 import com.hbm.dim.SolarSystem;
 import com.hbm.dim.WorldProviderCelestial;
 import com.hbm.dim.WorldTypeTeleport;
@@ -107,12 +110,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 
-@Mod(
-	modid = RefStrings.MODID,
-	name = RefStrings.NAME,
-	version = RefStrings.VERSION,
-	dependencies = "required-after:backhand;required-after:appliedenergistics2;required-after:Baubles;required-after:Baubles|Expanded"
-)
+@Mod(modid = RefStrings.MODID, name = RefStrings.NAME, version = RefStrings.VERSION, dependencies = "after:TConstruct")
 public class MainRegistry {
 
 	@Instance(RefStrings.MODID)
@@ -229,7 +227,6 @@ public class MainRegistry {
 	public static Achievement achManhattan;
 	public static Achievement achGasCent;
 	public static Achievement achCentrifuge;
-	public static Achievement achFOEQ;
 	public static Achievement achSoyuz;
 	public static Achievement achSpace;
 	public static Achievement achSchrab;
@@ -280,12 +277,15 @@ public class MainRegistry {
 		}
 
 		loadConfig(PreEvent);
+		TinkersCompat.preInitMaterials();
 		HbmPotion.init();
 
 		/* For whichever fucking reason, replacing the bolt items with a bolt autogen broke all autogen items, most likely due to the load order.
 		 * This "fix" just makes sure that the material system is loaded first no matter what. */
 		Mats.MAT_STONE.getUnlocalizedName();
+		Mats.customMatsInit();
 		Fluids.init();
+		MaterialShapes.customShapesInit();
 		// Initialize the fluid mapping registry and texture/color systems
 		api.ntm1of90.compat.fluid.registry.FluidMappingRegistry.initialize();
 		api.ntm1of90.compat.fluid.render.NTMFluidTextureMapper.initialize();
@@ -302,8 +302,10 @@ public class MainRegistry {
 		try { api.ntm1of90.compat.ae2.AE2FluidCompat.initialize(); } catch(Exception e) { System.err.println("[NTM] AE2FluidCompat init failed: " + e.getMessage()); }
 		proxy.registerPreRenderInfo();
 		ModBlocks.mainRegistry();
+		BlockTags.init();
 		ModItems.mainRegistry();
-		BaubleExpandedSlots.tryAssignSlotsUpToMinimum(BaubleExpandedSlots.charmType, 1);
+		TinkersCompat.preInit();
+		BaublesCompat.init();
 		ModBiomes.init();
 		proxy.registerRenderInfo();
 		HbmWorld.mainRegistry();
@@ -397,11 +399,12 @@ public class MainRegistry {
 				for(Ticket ticket : tickets) {
 					if(ticket.getType() == ForgeChunkManager.Type.NORMAL) {
 						ChunkLoaderManager.loadTicket(world, ticket);
-						return;
-					}
-
-					if(ticket.getEntity() instanceof IChunkLoader) {
+					} else if(ticket.getType() == ForgeChunkManager.Type.ENTITY
+					       && ticket.getEntity() instanceof IChunkLoader) {
 						((IChunkLoader) ticket.getEntity()).init(ticket);
+					} else {
+						// Release orphaned tickets (only triggers for ENTITY tickets since theres no way to check NORMAL tickets)
+						ForgeChunkManager.releaseTicket(ticket);
 					}
 				}
 			}
@@ -415,6 +418,7 @@ public class MainRegistry {
 	public static void load(FMLInitializationEvent event) {
 
 		RodRecipes.registerInit();
+		TinkersCompat.init();
 
 		statLegendary = new StatBasic("stat.ntmLegendary", new ChatComponentTranslation("stat.ntmLegendary")).registerStat();
 		statMines = new StatBasic("stat.ntmMines", new ChatComponentTranslation("stat.ntmMines")).registerStat();
@@ -475,7 +479,6 @@ public class MainRegistry {
 		achGasCent = new Achievement("achievement.gasCent", "gasCent", 13, 2, ModItems.ingot_uranium_fuel, achDesh).initIndependentStat().registerStat();
 		achCentrifuge = new Achievement("achievement.centrifuge", "centrifuge", 12, -2, new ItemStack(ModBlocks.machine_centrifuge), achPolymer).initIndependentStat().registerStat();
 		achDriveFail = new Achievement("achievement.driveFail", "driveFail", 8, -3, new ItemStack(ModItems.full_drive), achPolymer).initIndependentStat().setSpecial().registerStat();
-		achFOEQ = new Achievement("achievement.FOEQ", "FOEQ", 5, 5, ModItems.sat_foeq, achDesh).initIndependentStat().setSpecial().registerStat();
 		achSoyuz = new Achievement("achievement.soyuz", "soyuz", 7, 6, Items.baked_potato, achDesh).initIndependentStat().setSpecial().registerStat();
 		achSpace = new Achievement("achievement.space", "space", 9, 7, ModItems.missile_soyuz, achDesh).initIndependentStat().setSpecial().registerStat();
 		achSchrab = new Achievement("achievement.schrab", "schrab", 11, 3, ModItems.ingot_schrabidium, achDesh).initIndependentStat().registerStat();
@@ -542,7 +545,6 @@ public class MainRegistry {
 			achGasCent,
 			achCentrifuge,
 			achDriveFail,
-			achFOEQ,
 			achSoyuz,
 			achSpace,
 			achSchrab,
@@ -575,8 +577,13 @@ public class MainRegistry {
 		if (Loader.isModLoaded("NotEnoughItems")){
 			if (Loader.instance().getIndexedModList().get("NotEnoughItems").getVersion().contains("GTNH")) {
 				proxy.handleNHNEICompat();
+				// both sides: AE2 reads filter fluids through NEI's StackInfo on the server too
+				api.ntm1of90.compat.fluid.nei.IdentifierFluidStringifyHandler.register();
 			}
 		}
+
+		// Load compatibility for OC.
+		CompatHandler.init();
 	}
 
 	@EventHandler
@@ -635,6 +642,7 @@ public class MainRegistry {
 		DamageResistanceHandler.init();
 		BlockToolConversion.registerRecipes();
 		AchievementHandler.register();
+		TinkersCompat.postInit();
 
 		MobUtil.intializeMobPools();
 
@@ -645,7 +653,7 @@ public class MainRegistry {
 		proxy.registerMissileItems();
 
 		// Load compatibility for OC.
-		CompatHandler.init();
+		CompatHandler.postInit();
 
 		// Load compatibility for AE2.
 		AE2CompatHandler.init();
@@ -704,6 +712,7 @@ public class MainRegistry {
 		Compat.handleRailcraftNonsense();
 		SuicideThreadDump.register();
 		CommandReloadClient.register();
+		CommandClientDbg.register();
 		CommandWikiRender.register();
 
 		WorldTypeTeleport.init();
@@ -768,10 +777,13 @@ public class MainRegistry {
 	public void serverStart(FMLServerStartingEvent event) {
 		World world = event.getServer().getEntityWorld();
 		RBMKDials.createDials(world);
+		SpaceConfig.applyDayLength(); // undo values synced from a previously joined remote server
+		CelestialTime.update(world);
 		event.registerServerCommand(new CommandReloadRecipes());
 		event.registerServerCommand(new CommandDebugChunkLoad());
 		event.registerServerCommand(new CommandSatellites());
 		event.registerServerCommand(new CommandRadiation());
+		event.registerServerCommand(new CommandTimeNTM());
 		event.registerServerCommand(new CommandStations());
 		event.registerServerCommand(new CommandPacketInfo());
 		event.registerServerCommand(new CommandReloadServer());
@@ -809,6 +821,7 @@ public class MainRegistry {
 		MobConfig.loadFromConfig(config);
 		StructureConfig.loadFromConfig(config);
 		SpaceConfig.loadFromConfig(config);
+		TinkersConfig.loadFromConfig(config);
 
 		config.save();
 
@@ -1760,6 +1773,32 @@ public class MainRegistry {
 		ignoreMappings.add("hbm:item.sat_head_laser");
 		ignoreMappings.add("hbm:item.sat_head_resonator");
 		ignoreMappings.add("hbm:item.sat_interface");
+		ignoreMappings.add("hbm:item.cape_radiation");
+		ignoreMappings.add("hbm:item.cape_gasmask");
+		ignoreMappings.add("hbm:item.cape_schrabidium");
+		ignoreMappings.add("hbm:item.cape_hidden");
+		ignoreMappings.add("hbm:tile.dummy_plate_cargo");
+		ignoreMappings.add("hbm:tile.machine_turbine");
+		ignoreMappings.add("hbm:tile.machine_fensu");
+		ignoreMappings.add("hbm:tile.machine_htrf4");
+		ignoreMappings.add("hbm:item.plate_fuel_u233");
+		ignoreMappings.add("hbm:item.plate_fuel_u235");
+		ignoreMappings.add("hbm:item.plate_fuel_mox");
+		ignoreMappings.add("hbm:item.plate_fuel_pu239");
+		ignoreMappings.add("hbm:item.plate_fuel_sa326");
+		ignoreMappings.add("hbm:item.plate_fuel_ra226be");
+		ignoreMappings.add("hbm:item.plate_fuel_pu238be");
+		ignoreMappings.add("hbm:item.waste_plate_u233");
+		ignoreMappings.add("hbm:item.waste_plate_u235");
+		ignoreMappings.add("hbm:item.waste_plate_mox");
+		ignoreMappings.add("hbm:item.waste_plate_pu239");
+		ignoreMappings.add("hbm:item.waste_plate_sa326");
+		ignoreMappings.add("hbm:item.waste_plate_ra226be");
+		ignoreMappings.add("hbm:item.waste_plate_pu238be");
+		ignoreMappings.add("hbm:item.singularity_counter_resonant");
+		ignoreMappings.add("hbm:item.singularity_super_heated");
+		ignoreMappings.add("hbm:item.black_hole");
+		ignoreMappings.add("hbm:item.singularity_spark");
 		
 		/// REMAP ///
 		remapItems.put("hbm:item.gadget_explosive8", ModItems.early_explosive_lenses);

@@ -42,7 +42,7 @@ public class GUIBlastFurnace extends GuiInfoContainer {
 			}
 		}
 
-		String label = I18nUtil.resolveKey("gui.blast_furnace.speed", (int) (furnace.speed * 100));
+		String label = I18nUtil.resolveKey("gui.blast_furnace.speed", (int) (furnace.speed * 100) + "%");
 		drawCustomInfoStat(x, y, guiLeft + 79, guiTop + 62, 18, 18, x, y, label);
 
 		furnace.tanks[0].renderTankInfo(this, x, y, guiLeft + 25, guiTop + 71, 18, 18);

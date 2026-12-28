@@ -31,9 +31,9 @@ public class GUIRBMKRod extends GuiInfoContainer {
 		super.drawScreen(mouseX, mouseY, f);
 
 		if(!rod.coldEnoughForAutoloader())
-			this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 20, 16, 16, guiLeft - 8, guiTop + 20 + 16, I18nUtil.resolveKey("gui.rbmk_rod.fuel_skin_temperature_exceeded_1"), I18nUtil.resolveKey("gui.rbmk_rod.autoloaders_no_longer_cycle_fuel"));
+			this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 20, 16, 16, guiLeft - 8, guiTop + 20 + 16, I18nUtil.resolveKeyArray("gui.rbmk_rod.autoload", "1,000°C"));
 		if(!rod.coldEnoughForManual())
-			this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36, 16, 16, guiLeft - 8, guiTop + 36 + 16, I18nUtil.resolveKey("gui.rbmk_rod.fuel_skin_temperature_exceeded_2"), I18nUtil.resolveKey("gui.rbmk_rod.fuel_no_longer_removed_hand"));
+			this.drawCustomInfoStat(mouseX, mouseY, guiLeft - 16, guiTop + 36, 16, 16, guiLeft - 8, guiTop + 36 + 16, I18nUtil.resolveKeyArray("gui.rbmk_rod.removal", "200°C"));
 	}
 
 	@Override

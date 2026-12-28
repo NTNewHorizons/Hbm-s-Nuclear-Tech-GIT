@@ -24,17 +24,18 @@ public class RenderTurretFritz extends RenderTurretBase {
 		
 		this.renderConnectors(turret, true, true, turret.tank.getTankType());
 
+		int orientation = this.setupOrientation(turret);
 		bindTexture(ResourceManager.turret_base_tex);
 		ResourceManager.turret_chekhov.renderPart("Base");
 		double yaw = -Math.toDegrees(turret.lastRotationYaw + (turret.rotationYaw - turret.lastRotationYaw) * interp) - 90D;
 		double pitch = Math.toDegrees(turret.lastRotationPitch + (turret.rotationPitch - turret.lastRotationPitch) * interp);
 		
-		GL11.glRotated(yaw, 0, 1, 0);
+		GL11.glRotated(yaw * orientation, 0, 1, 0);
 		bindTexture(ResourceManager.turret_carriage_tex);
 		ResourceManager.turret_chekhov.renderPart("Carriage");
 		
 		GL11.glTranslated(0, 1.5, 0);
-		GL11.glRotated(pitch, 0, 0, 1);
+		GL11.glRotated(pitch * orientation, 0, 0, 1);
 		GL11.glTranslated(0, -1.5, 0);
 		bindTexture(ResourceManager.turret_fritz_tex);
 		ResourceManager.turret_fritz.renderPart("Gun");

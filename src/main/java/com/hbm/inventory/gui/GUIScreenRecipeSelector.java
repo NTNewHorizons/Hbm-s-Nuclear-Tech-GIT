@@ -83,6 +83,7 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 		this.search.setDisabledTextColour(-1);
 		this.search.setEnableBackgroundDrawing(false);
 		this.search.setMaxStringLength(32);
+		this.search.setFocused(true);
 	}
 
 	private void regenerateRecipes() {
@@ -155,11 +156,11 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 		}
 
 		if(guiLeft + 134 <= mouseX && guiLeft + 134 + 16 > mouseX && guiTop + 108 < mouseY && guiTop + 108 + 16 >= mouseY) {
-			this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe_selector.clear_search"), mouseX, mouseY);
+			this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe_selector.clearSearch"), mouseX, mouseY);
 		}
 
 		if(guiLeft + 8 <= mouseX && guiLeft + 8 + 16 > mouseX && guiTop + 108 < mouseY && guiTop + 108 + 16 >= mouseY) {
-			this.drawCreativeTabHoveringText(EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.recipe_selector.press_enter_to_toggle_focus"), mouseX, mouseY);
+			this.drawCreativeTabHoveringText(EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.recipe_selector.focusHint"), mouseX, mouseY);
 		}
 	}
 
@@ -314,6 +315,8 @@ public class GUIScreenRecipeSelector extends GuiScreen {
 		data.setString("selection", this.selection);
 		TileEntity te = (TileEntity) tile;
 		PacketDispatcher.wrapper.sendToServer(new NBTControlPacket(data, te.xCoord, te.yCoord, te.zCoord));
+		
+		this.click();
 	}
 
 	@Override

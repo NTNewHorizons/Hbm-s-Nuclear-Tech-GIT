@@ -72,11 +72,9 @@ public class ItemStarterKit extends Item {
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_press, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_blast_furnace, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_gascent, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_reactor_breeding, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_assembly_machine, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_chemical_plant, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.reactor_research, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_turbine, 2));
+			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_industrial_turbine, 2));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.radaway, 8));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.radx, 2));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.stamp_titanium_flat, 1));
@@ -105,9 +103,9 @@ public class ItemStarterKit extends Item {
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_centrifuge, 2));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_uf6_tank, 2));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_puf6_tank, 2));
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_reactor_breeding, 2));
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.reactor_research, 4));
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_turbine, 4));
+			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.pile_brick, 64));
+			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.pile_brick, 61));
+			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_industrial_turbine, 4));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_radgen, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_rtg, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_assembly_machine, 3));
@@ -135,8 +133,8 @@ public class ItemStarterKit extends Item {
 		if(this == ModItems.nuke_commercially_kit)
 		{
 
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.reactor_research, 8));
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_reactor_breeding, 8));
+			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.pile_brick, 64));
+			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.pile_brick, 61));
 			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.machine_fluidtank, 8));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.billet_pu238be, 40));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.ingot_u233, 40));
@@ -419,7 +417,7 @@ public class ItemStarterKit extends Item {
 				this == ModItems.solinium_kit ||
 				this == ModItems.missile_kit ||
 				this == ModItems.multi_kit) {
-			list.add(I18nUtil.resolveKey("desc.item.starter_kit.please_empty_inventory_before"));
+			list.add(I18nUtil.resolveKey("item.starter_kit.emptyInventory"));
 		}
 		if(this == ModItems.nuke_starter_kit ||
 				this == ModItems.nuke_advanced_kit ||
@@ -433,7 +431,7 @@ public class ItemStarterKit extends Item {
 				this == ModItems.fleija_kit ||
 				this == ModItems.solinium_kit ||
 				this == ModItems.hazmat_kit) {
-			list.add(I18nUtil.resolveKey("desc.item.starter_kit.armor_displaced_hazmat_suit"));
+			list.add(I18nUtil.resolveKey("item.starter_kit.replaceArmor"));
 		}
 	}
 

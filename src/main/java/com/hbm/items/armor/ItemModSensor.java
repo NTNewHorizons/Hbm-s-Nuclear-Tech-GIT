@@ -9,6 +9,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.util.i18n.I18nUtil;
 
+import cpw.mods.fml.common.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -17,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 
+@Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles")
 public class ItemModSensor extends ItemArmorMod implements IBauble {
 
 	public ItemModSensor() {
@@ -26,15 +28,16 @@ public class ItemModSensor extends ItemArmorMod implements IBauble {
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
 
-		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("desc.item.mod_sensor.beeps_near_hazardous_gasses"));
-		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("desc.item.mod_sensor.works_inventory_applied_armor"));
+		for(String line : I18nUtil.resolveKeyArray("item.mod_sensor.desc")) {
+			list.add(EnumChatFormatting.YELLOW + line);
+		}
 		list.add("");
 		super.addInformation(itemstack, player, list, bool);
 	}
 
 	@Override
 	public void addDesc(List list, ItemStack stack, ItemStack armor) {
-		list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("desc.item.mod_sensor.detects_gasses", stack.getDisplayName()));
+		list.add(EnumChatFormatting.YELLOW + "  " + I18nUtil.resolveKey("item.mod_sensor.summary", stack.getDisplayName()));
 	}
 
 	@Override
@@ -78,27 +81,33 @@ public class ItemModSensor extends ItemArmorMod implements IBauble {
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public BaubleType getBaubleType(ItemStack stack) {
 		return BaubleType.BELT;
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public void onWornTick(ItemStack stack, EntityLivingBase entity) {
 		modUpdate(entity, null);
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public void onEquipped(ItemStack stack, EntityLivingBase entity) { }
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public void onUnequipped(ItemStack stack, EntityLivingBase entity) { }
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public boolean canEquip(ItemStack stack, EntityLivingBase entity) {
 		return true;
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public boolean canUnequip(ItemStack stack, EntityLivingBase entity) {
 		return true;
 	}

@@ -336,7 +336,7 @@ public class GUIMachineStardar extends GuiInfoContainer {
 		if(root == null) return;
 
 		double dayTicks = mc != null && mc.theWorld != null ? (double) mc.theWorld.getTotalWorldTime() + (double) partialTicks : 0D;
-		double worldTicks = dayTicks * (double) AstronomyUtil.TIME_MULTIPLIER;
+		double worldTicks = (dayTicks + AstronomyUtil.TIME_OFFSET) * AstronomyUtil.getTimeMultiplier();
 		float centerU = MAP_TEX_W * 0.5F;
 		float centerV = MAP_TEX_H * 0.5F;
 		float systemOrbitScale = getOrbitScalePxPerKm(root);
@@ -1038,7 +1038,7 @@ public class GUIMachineStardar extends GuiInfoContainer {
 		if(!rotateBody && body != null) {
 			double period = body.getRotationalPeriod();
 			if(period > 0D && !Double.isNaN(period) && !Double.isInfinite(period)) {
-				atmospherePatternOffset = (float) (dayTicks / period);
+				atmospherePatternOffset = (float) ((dayTicks + AstronomyUtil.TIME_OFFSET) / period);
 			}
 		}
 
@@ -2004,7 +2004,7 @@ public class GUIMachineStardar extends GuiInfoContainer {
 		String owner = satellite.owner != null && !satellite.owner.isEmpty() ? satellite.owner : SatelliteBase.DEFAULT_OWNER;
 		List<String> tooltip = new ArrayList<String>(5);
 		tooltip.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.sat.desc.owner") + ": " + EnumChatFormatting.GOLD + owner);
-		tooltip.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.sat.desc.speed") + ": " + EnumChatFormatting.GOLD + formatOrbitSpeed(satellite.altitude) + I18nUtil.resolveKey("gui.sat.settings.unit.km_per_second"));
+		tooltip.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.sat.desc.speed") + ": " + EnumChatFormatting.GOLD + formatOrbitSpeed(satellite.altitude) + "km/s");
 		tooltip.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.sat.desc.altitude") + ": " + EnumChatFormatting.GOLD + formatValue(satellite.altitude) + I18nUtil.resolveKey("gui.sat.settings.unit.km"));
 		tooltip.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.sat.desc.inclination") + ": " + EnumChatFormatting.GOLD + formatValue(satellite.inclination) + "\u00B0");
 		tooltip.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("item.sat.desc.phase") + ": " + EnumChatFormatting.GOLD + formatPhaseOffset(satellite.phaseOffset) + "\u00B0");
@@ -2347,7 +2347,7 @@ public class GUIMachineStardar extends GuiInfoContainer {
 			return 0F;
 		}
 
-		return (float) ((dayTicks % period) / period);
+		return (float) (((dayTicks + AstronomyUtil.TIME_OFFSET) % period) / period);
 	}
 
 	private float getBodySizePxAtZoom(CelestialBody body) {

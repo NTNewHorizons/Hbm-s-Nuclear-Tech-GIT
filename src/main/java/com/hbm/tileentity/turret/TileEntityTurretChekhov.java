@@ -8,6 +8,7 @@ import com.hbm.handler.threading.PacketThreading;
 import com.hbm.inventory.gui.GUITurretChekhov;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactory50;
+import com.hbm.items.weapon.sedna.factory.XFactoryTurret;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
@@ -76,7 +77,7 @@ public class TileEntityTurretChekhov extends TileEntityTurretBaseNT {
 
 			if(conf != null) {
 				this.cachedCasingConfig = conf.casing;
-				this.spawnBullet(conf, 10F);
+				this.spawnBullet(conf);
 				this.conusmeAmmo(conf.ammo);
 				this.worldObj.playSoundEffect(xCoord, yCoord, zCoord, "hbm:turret.chekhov_fire", 2.0F, 1.0F);
 
@@ -94,14 +95,15 @@ public class TileEntityTurretChekhov extends TileEntityTurretBaseNT {
 			}
 		}
 	}
+	
+	@Override
+	public float getBaseDamage() { return XFactoryTurret.TURRET_CHEKHOV_DAMAGE.get(); }
 
 	@Override
 	protected Vec3 getCasingSpawnPos() {
 
 		Vec3 pos = this.getTurretPos();
-		Vec3 vec = Vec3.createVectorHelper(-1.125, 0.125, 0.25);
-		vec.rotateAroundZ((float) -this.rotationPitch);
-		vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
+		Vec3 vec = this.createGunOffset(-1.125, 0.125, 0.25);
 
 		return Vec3.createVectorHelper(pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord);
 	}

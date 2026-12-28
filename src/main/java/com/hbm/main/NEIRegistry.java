@@ -42,6 +42,8 @@ public class NEIRegistry {
 		handlers.add(new ReformingHandler());
 		handlers.add(new HydrotreatingHandler());
 		handlers.add(new PUREXRecipeHandler());
+		handlers.add(new MoxerRecipeHandler());
+		handlers.add(new CustomFuelRecipeHandler());
 		handlers.add(new OreSlopperHandler()); //before acidizing
 		handlers.add(new CrystallizerRecipeHandler());
 		handlers.add(new BookRecipeHandler());
@@ -90,6 +92,9 @@ public class NEIRegistry {
 		handlers.add(new CompressorHandler());
 		handlers.add(new ParticleAcceleratorHandler());
 		handlers.add(new DeuteriumHandler());
+		handlers.add(new RockMillRecipeHandler());
+		handlers.add(new SuperComputerRecipeHandler());
+		handlers.add(new SpaceAssemblerHandler());
 
 		//this shit comes last
 		handlers.add(new FluidRecipeHandler());

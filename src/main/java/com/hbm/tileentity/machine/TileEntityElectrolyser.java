@@ -1,9 +1,14 @@
 package com.hbm.tileentity.machine;
 
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
+import api.hbm.redstoneoverradio.RORFunctionException;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import com.hbm.util.RORFluidUtil;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.threading.PacketThreading;
@@ -25,15 +30,17 @@ import com.hbm.inventory.recipes.ElectrolyserMetalRecipes.ElectrolysisMetalRecip
 import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
 import com.hbm.lib.Library;
 import com.hbm.main.MainRegistry;
+import com.hbm.module.portmanager.ModulePortManFluidAdaptive;
+import com.hbm.module.portmanager.ModulePortManPower;
 import com.hbm.tileentity.*;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.CrucibleUtil;
-import com.hbm.util.fauxpointtwelve.DirPos;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.energymk2.IEnergyReceiverMK2;
-import api.hbm.fluid.IFluidStandardTransceiver;
+import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.common.network.internal.FMLNetworkHandler;
 import cpw.mods.fml.relauncher.Side;
@@ -49,7 +56,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityElectrolyser extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardTransceiver, IControlReceiver, IGUIProvider, IUpgradeInfoProvider, IFluidCopiable, IMetalCopiable {
+public class TileEntityElectrolyser extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, IGUIProvider, IUpgradeInfoProvider, IFluidCopiable, IMetalCopiable, IRORValueProvider, IRORInteractive {
 
 	public long power;
 	public static final long maxPower = 20000000;
@@ -73,6 +80,9 @@ public class TileEntityElectrolyser extends TileEntityMachineBase implements IEn
 
 	public UpgradeManagerNT upgradeManager = new UpgradeManagerNT();
 
+	protected ModulePortManFluidAdaptive moduleFluidPorts;
+	protected ModulePortManPower modulePowerPorts;
+
 	public TileEntityElectrolyser() {
 		//0: Battery
 		//1-2: Upgrades
@@ -89,6 +99,9 @@ public class TileEntityElectrolyser extends TileEntityMachineBase implements IEn
 		tanks[1] = new FluidTank(Fluids.HYDROGEN, 16000);
 		tanks[2] = new FluidTank(Fluids.OXYGEN, 16000);
 		tanks[3] = new FluidTank(Fluids.NITRIC_ACID, 16000);
+
+		moduleFluidPorts = new ModulePortManFluidAdaptive(this).setInputTanks(getReceivingTanks()).setOutputTanks(getSendingTanks());
+		modulePowerPorts = new ModulePortManPower(this).onlyInput();
 	}
 
 	@Override
@@ -112,27 +125,52 @@ public class TileEntityElectrolyser extends TileEntityMachineBase implements IEn
 		return "container.machineElectrolyser";
 	}
 
+	protected PortDef[] cachedPorts;
+
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10);
+			ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
+			
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord - dir.offsetX * 5 - rot.offsetX * 1, yCoord, zCoord - dir.offsetZ * 5 - rot.offsetZ * 1, dir.getOpposite()),
+					PortDef.make(xCoord - dir.offsetX * 5 + rot.offsetX * 0, yCoord, zCoord - dir.offsetZ * 5 + rot.offsetZ * 0, dir.getOpposite()),
+					PortDef.make(xCoord - dir.offsetX * 5 + rot.offsetX * 1, yCoord, zCoord - dir.offsetZ * 5 + rot.offsetZ * 1, dir.getOpposite()),
+					
+					PortDef.make(xCoord - dir.offsetX * 4 + rot.offsetX * 1, yCoord, zCoord - dir.offsetZ * 4 + rot.offsetZ * 1, rot),
+					PortDef.make(xCoord - dir.offsetX * 2 + rot.offsetX * 1, yCoord, zCoord - dir.offsetZ * 2 + rot.offsetZ * 1, rot),
+					PortDef.make(xCoord + dir.offsetX * 0 + rot.offsetX * 1, yCoord, zCoord + dir.offsetZ * 0 + rot.offsetZ * 1, rot),
+					PortDef.make(xCoord + dir.offsetX * 2 + rot.offsetX * 1, yCoord, zCoord + dir.offsetZ * 2 + rot.offsetZ * 1, rot),
+					PortDef.make(xCoord + dir.offsetX * 4 + rot.offsetX * 1, yCoord, zCoord + dir.offsetZ * 4 + rot.offsetZ * 1, rot),
+					
+					PortDef.make(xCoord - dir.offsetX * 4 - rot.offsetX * 3, yCoord, zCoord - dir.offsetZ * 4 - rot.offsetZ * 3, rot.getOpposite()),
+					PortDef.make(xCoord - dir.offsetX * 2 - rot.offsetX * 3, yCoord, zCoord - dir.offsetZ * 2 - rot.offsetZ * 3, rot.getOpposite()),
+					PortDef.make(xCoord + dir.offsetX * 0 - rot.offsetX * 3, yCoord, zCoord + dir.offsetZ * 0 - rot.offsetZ * 3, rot.getOpposite()),
+					PortDef.make(xCoord + dir.offsetX * 2 - rot.offsetX * 3, yCoord, zCoord + dir.offsetZ * 2 - rot.offsetZ * 3, rot.getOpposite()),
+					PortDef.make(xCoord + dir.offsetX * 4 - rot.offsetX * 3, yCoord, zCoord + dir.offsetZ * 4 - rot.offsetZ * 3, rot.getOpposite()),
+					
+					PortDef.make(xCoord + dir.offsetX * 5 - rot.offsetX * 1, yCoord, zCoord + dir.offsetZ * 5 - rot.offsetZ * 1, dir),
+					PortDef.make(xCoord + dir.offsetX * 5 + rot.offsetX * 0, yCoord, zCoord + dir.offsetZ * 5 + rot.offsetZ * 0, dir),
+					PortDef.make(xCoord + dir.offsetX * 5 + rot.offsetX * 1, yCoord, zCoord + dir.offsetZ * 5 + rot.offsetZ * 1, dir),
+			};
+		}
+		return cachedPorts;
+	}
+
 	@Override
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
+
+			moduleFluidPorts.update(getPorts());
+			modulePowerPorts.update(getPorts());
 
 			this.power = Library.chargeTEFromItems(slots, 0, power, maxPower);
 			this.tanks[0].setType(3, 4, slots);
 			this.tanks[0].loadTank(5, 6, slots);
 			this.tanks[1].unloadTank(7, 8, slots);
 			this.tanks[2].unloadTank(9, 10, slots);
-
-			if(worldObj.getTotalWorldTime() % 20 == 0) {
-				for(DirPos pos : this.getConPos()) {
-					this.trySubscribe(worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-					this.trySubscribe(tanks[0].getTankType(), worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-					this.trySubscribe(tanks[3].getTankType(), worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-
-					if(tanks[1].getFill() > 0) this.sendFluid(tanks[1], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-					if(tanks[2].getFill() > 0) this.sendFluid(tanks[2], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-				}
-			}
 
 			upgradeManager.checkSlots(this, slots, 1, 2);
 			int speedLevel = upgradeManager.getLevel(UpgradeType.SPEED);
@@ -215,22 +253,18 @@ public class TileEntityElectrolyser extends TileEntityMachineBase implements IEn
 		}
 	}
 
-	public DirPos[] getConPos() {
-		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10);
-		ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
-
-		return new DirPos[] {
-				new DirPos(xCoord - dir.offsetX * 6, yCoord, zCoord - dir.offsetZ * 6, dir.getOpposite()),
-				new DirPos(xCoord - dir.offsetX * 6 + rot.offsetX, yCoord, zCoord - dir.offsetZ * 6 + rot.offsetZ, dir.getOpposite()),
-				new DirPos(xCoord - dir.offsetX * 6 - rot.offsetX, yCoord, zCoord - dir.offsetZ * 6 - rot.offsetZ, dir.getOpposite()),
-				new DirPos(xCoord + dir.offsetX * 6, yCoord, zCoord + dir.offsetZ * 6, dir),
-				new DirPos(xCoord + dir.offsetX * 6 + rot.offsetX, yCoord, zCoord + dir.offsetZ * 6 + rot.offsetZ, dir),
-				new DirPos(xCoord + dir.offsetX * 6 - rot.offsetX, yCoord, zCoord + dir.offsetZ * 6 - rot.offsetZ, dir),
-				new DirPos(xCoord - rot.offsetX * 4, yCoord, zCoord - rot.offsetZ * 4, rot.getOpposite()),
-				new DirPos(xCoord + rot.offsetX * 2, yCoord, zCoord + rot.offsetZ * 2, rot),
-				new DirPos(xCoord - dir.offsetX * 5 + rot.offsetX * 2, yCoord, zCoord - dir.offsetZ * 5 + rot.offsetZ * 2, rot),
-				new DirPos(xCoord + dir.offsetX * 5 + rot.offsetX * 2, yCoord, zCoord + dir.offsetZ * 5 + rot.offsetZ * 2, rot),
-		};
+	@Override
+	public void onChunkUnload() {
+		super.onChunkUnload();
+		this.modulePowerPorts.destroy();
+		this.moduleFluidPorts.destroy();
+	}
+	
+	@Override
+	public void invalidate() {
+		super.invalidate();
+		this.modulePowerPorts.destroy();
+		this.moduleFluidPorts.destroy();
 	}
 
 	@Override
@@ -524,9 +558,6 @@ public class TileEntityElectrolyser extends TileEntityMachineBase implements IEn
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) { }
-
-	@Override
 	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 
 		if(data.hasKey("sgm")) lastSelectedGUI = 1;
@@ -557,13 +588,20 @@ public class TileEntityElectrolyser extends TileEntityMachineBase implements IEn
 			info.add(EnumChatFormatting.RED + I18nUtil.resolveKey(this.KEY_DELAY, "+" + (25) + "%"));
 		}
 		if(type == UpgradeType.OVERDRIVE) {
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, Math.min(1 + level * 2, 7), Math.min(1 + level * 2, 7));
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
+	}
+
+	@Override
+	public PortDef[] getItemOutputPorts() {
+		return getPorts();
 	}
 
 	@Override
 	public HashMap<UpgradeType, Integer> getValidUpgrades() {
 		HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
+		upgrades.put(UpgradeType.EXPORT, 1);
 		upgrades.put(UpgradeType.SPEED, 3);
 		upgrades.put(UpgradeType.POWER, 3);
 		upgrades.put(UpgradeType.OVERDRIVE, 3);
@@ -612,5 +650,52 @@ public class TileEntityElectrolyser extends TileEntityMachineBase implements IEn
 		if(leftStack != null)	types.add(leftStack.material.id);
 		if(rightStack != null)	types.add(rightStack.material.id);
 		return BobMathUtil.intCollectionToArray(types);
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		String[] info = new String[] {
+				RORFluidUtil.SET_FLUID_INFO,
+		};
+		info = RORFluidUtil.addTankInfo(info, "input", 1);
+		info = RORFluidUtil.addTankInfo(info, "output", 2);
+		info = RORFluidUtil.addBufferInfo(info, "leftbuffer");
+		info = RORFluidUtil.addBufferInfo(info, "rightbuffer");
+		info = RORFluidUtil.addFixedTankInfo(info, "nitricacid");
+		return info;
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		String fluidValue = RORFluidUtil.getTankValue(name, "input", tanks[0]);
+		if(fluidValue != null) return fluidValue;
+		fluidValue = RORFluidUtil.getTankValue(name, "output", tanks[1], tanks[2]);
+		if(fluidValue != null) return fluidValue;
+		fluidValue = RORFluidUtil.getBufferValue(name, "leftbuffer", leftStack == null ? 0 : leftStack.amount, maxMaterial);
+		if(fluidValue != null) return fluidValue;
+		fluidValue = RORFluidUtil.getBufferValue(name, "rightbuffer", rightStack == null ? 0 : rightStack.amount, maxMaterial);
+		if(fluidValue != null) return fluidValue;
+
+		fluidValue = RORFluidUtil.getFixedTankValue(name, "nitricacid", tanks[3]);
+		if(fluidValue != null) return fluidValue;
+
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			if(RORFluidUtil.setFluid(tanks[0], params, type -> {
+				ElectrolysisRecipe recipe = ElectrolyserFluidRecipes.getRecipe(type);
+				if(recipe == null) throw new RORFunctionException("Exception: Invalid Electrolysis Input");
+				RORFluidUtil.requireEmptyForTypeChange(tanks[1], recipe.output1.type);
+				RORFluidUtil.requireEmptyForTypeChange(tanks[2], recipe.output2.type);
+			})) {
+				this.markDirty();
+				if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			}
+			return null;
+		}
+		return null;
 	}
 }

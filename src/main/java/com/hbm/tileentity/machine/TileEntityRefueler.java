@@ -1,5 +1,8 @@
 package com.hbm.tileentity.machine;
 
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
+
 import java.util.List;
 import java.util.Random;
 
@@ -8,11 +11,14 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
+import com.hbm.util.BackhandCompat;
+import com.hbm.util.BaublesCompat;
 import com.hbm.util.BobMathUtil;
 
-import api.hbm.fluid.IFluidStandardReceiver;
 import api.hbm.fluidmk2.IFillableItem;
-import baubles.api.BaublesApi;
+import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -21,9 +27,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
-import xonin.backhand.api.core.BackhandUtils;
 
-public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidStandardReceiver {
+public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidStandardReceiverMK2, IRORValueProvider, IRORInteractive {
 
 	public double fillLevel;
 	public double prevFillLevel;
@@ -38,6 +43,18 @@ public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidSt
 		tank = new FluidTank(Fluids.KEROSENE, 100);
 	}
 
+	protected PortDef[] cachedPorts;
+	
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata()).getOpposite();
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ, dir),
+			};
+		}
+		return cachedPorts;
+	}
+
 	@SuppressWarnings("unchecked")
 	@Override
 	public void updateEntity() {
@@ -45,7 +62,9 @@ public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidSt
 		ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
 
 		if(!worldObj.isRemote) {
-			trySubscribe(tank.getTankType(), worldObj, xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ, dir);
+			
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
 
 			isOperating = false;
 
@@ -56,9 +75,9 @@ public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidSt
 					fillEquipment(player.getEquipmentInSlot(i));
 				}
 
-				fillEquipment(BackhandUtils.getOffhandItem(player));
+				fillEquipment(BackhandCompat.getOffhandItem(player));
 
-				IInventory baubles = BaublesApi.getBaubles(player);
+				IInventory baubles = BaublesCompat.getBaubles(player);
 				if(baubles != null) {
 					for(int i = 0; i < baubles.getSizeInventory(); i++) {
 						fillEquipment(baubles.getStackInSlot(i));
@@ -166,5 +185,34 @@ public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidSt
 	@Override
 	public FluidTank[] getReceivingTanks() {
 		return new FluidTank[] { tank };
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		String[] info = new String[] {
+				RORFluidUtil.SET_FLUID_INFO,
+		};
+		info = RORFluidUtil.addSingleTankInfo(info);
+		return info;
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		String fluidValue = RORFluidUtil.getSingleTankValue(name, tank);
+		if(fluidValue != null) return fluidValue;
+
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			if(RORFluidUtil.setFluid(tank, params)) {
+				this.markDirty();
+				if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			}
+			return null;
+		}
+		return null;
 	}
 }

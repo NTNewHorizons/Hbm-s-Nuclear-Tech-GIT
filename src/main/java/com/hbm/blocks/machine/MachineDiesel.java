@@ -1,5 +1,8 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TileEntityLoadedBase;
+import net.minecraft.block.Block;
+
 import java.util.List;
 import java.util.Random;
 
@@ -20,6 +23,12 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.hbm.util.i18n.I18nUtil;
 
 public class MachineDiesel extends BlockMachineBase implements ITooltipProvider, IBlockSealable {
+
+	@Override
+	public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+		super.onNeighborBlockChange(world, x, y, z, neighbor);
+		TileEntityLoadedBase.invalidateRedstone(world, x, y, z);
+	}
 
 	public MachineDiesel() {
 		super(Material.iron, 0);
@@ -42,9 +51,9 @@ public class MachineDiesel extends BlockMachineBase implements ITooltipProvider,
 
 		if(tile instanceof TileEntityMachineDiesel) {
 			TileEntityMachineDiesel diesel = (TileEntityMachineDiesel) tile;
-
-			if(diesel.hasAcceptableFuel() && diesel.tank.getFill() > 0) {
-
+			
+			if(diesel.isOn == true && diesel.hasAcceptableFuel() && diesel.tank.getFill() > 0) {
+				
 				ForgeDirection dir = ForgeDirection.getOrientation(tile.getBlockMetadata());
 				ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
 				world.spawnParticle("smoke", x + 0.5 - dir.offsetX * 0.6 + rot.offsetX * 0.1875, y + 0.3125, z + 0.5 - dir.offsetZ * 0.6 + rot.offsetZ * 0.1875, 0, 0, 0);
@@ -55,7 +64,7 @@ public class MachineDiesel extends BlockMachineBase implements ITooltipProvider,
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.diesel.fuel_efficiency"));
+		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.fuelEfficiency"));
 		for(FuelGrade grade : FuelGrade.values()) {
 			Double efficiency = TileEntityMachineDiesel.fuelEfficiency.get(grade);
 

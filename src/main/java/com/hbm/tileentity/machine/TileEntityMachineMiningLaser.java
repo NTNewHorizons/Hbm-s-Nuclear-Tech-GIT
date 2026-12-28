@@ -32,6 +32,8 @@ import com.hbm.lib.Library;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePortShapes;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.InventoryUtil;
 import com.hbm.util.fauxpointtwelve.BlockPos;
@@ -39,7 +41,7 @@ import com.hbm.util.fauxpointtwelve.DirPos;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.energymk2.IEnergyReceiverMK2;
-import api.hbm.fluid.IFluidStandardSender;
+import api.hbm.fluidmk2.IFluidStandardSenderMK2;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
@@ -62,7 +64,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityMachineMiningLaser extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardSender, IGUIProvider, IUpgradeInfoProvider {
+public class TileEntityMachineMiningLaser extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardSenderMK2, IGUIProvider, IUpgradeInfoProvider {
 
 	public long power;
 	public int age = 0;
@@ -109,7 +111,8 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase implemen
 		};
 	}
 
-	private boolean isMultiblockRedstonePowered() {
+	@Override
+	protected boolean queryRedstonePower() {
 		for (DirPos conPos : getConPos()) {
 			BlockPos pos = conPos.offset(conPos.getDir().getOpposite());
 			if(this.worldObj.isBlockIndirectlyGettingPowered(pos.getX(), pos.getY(), pos.getZ())) {
@@ -119,16 +122,19 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase implemen
 		return false;
 	}
 
+	protected PortDef[] cachedSidePorts;
+	protected PortDef[] cachedTopPorts;
+	public PortDef[] getSidePorts() { if(cachedSidePorts == null) cachedSidePorts = TilePortShapes.flare(xCoord, yCoord, zCoord); return cachedSidePorts; }
+	public PortDef[] getTopPorts() { if(cachedTopPorts == null) cachedTopPorts = new PortDef[] {PortDef.make(xCoord, yCoord + 1, zCoord, Library.POS_Y)}; return cachedTopPorts; }
+
 	@Override
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
 
-			this.updateConnections();
-
-			for (DirPos pos : getConPos()) {
-				this.sendFluid(tank, worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-			}
+			this.setupPowerPorts(getTopPorts());
+			this.setupFluidPorts(getSidePorts());
+			this.updatePortPIFIFO();
 
 			power = Library.chargeTEFromItems(slots, 0, power, maxPower);
 
@@ -144,7 +150,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase implemen
 			lastTargetZ = targetZ;
 
 			boolean prevRedstone = this.redstonePowered;
-			this.redstonePowered = this.isMultiblockRedstonePowered();
+			this.redstonePowered = this.isRedstonePowered();
 
 			if(prevRedstone != this.redstonePowered) {
 				this.markDirty();
@@ -152,9 +158,9 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase implemen
 
 			boolean shouldRun = this.isOn && !this.redstonePowered;
 
-			if(shouldRun) {
+			upgradeManager.checkSlots(this, slots, 1, 8);
 
-				upgradeManager.checkSlots(this, slots, 1, 8);
+			if(shouldRun) {
 				int cycles = 1 + upgradeManager.getLevel(UpgradeType.OVERDRIVE);
 				int speed = 1 + upgradeManager.getLevel(UpgradeType.SPEED);
 				int range = 1 + upgradeManager.getLevel(UpgradeType.EFFECT) * 2;
@@ -210,10 +216,6 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase implemen
 
 			this.networkPackNT(250);
 		}
-	}
-
-	private void updateConnections() {
-		this.trySubscribe(worldObj, xCoord, yCoord + 2, zCoord, ForgeDirection.UP);
 	}
 
 	@Override
@@ -675,6 +677,15 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase implemen
 	}
 
 	@Override
+	public boolean isUpgradeValid(ItemStack stack) {
+		if(stack == null) return false;
+		return stack.getItem() == ModItems.upgrade_nullifier || stack.getItem() == ModItems.upgrade_smelter
+				|| stack.getItem() == ModItems.upgrade_shredder || stack.getItem() == ModItems.upgrade_centrifuge
+				|| stack.getItem() == ModItems.upgrade_crystallizer || stack.getItem() == ModItems.upgrade_screm
+				|| IUpgradeInfoProvider.super.isUpgradeValid(stack);
+	}
+
+	@Override
 	public boolean canProvideInfo(UpgradeType type, int level, boolean extendedInfo) {
 		return type == UpgradeType.SPEED || type == UpgradeType.POWER || type == UpgradeType.OVERDRIVE || type == UpgradeType.EFFECT || type == UpgradeType.FORTUNE;
 	}
@@ -696,13 +707,20 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase implemen
 			info.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey(this.KEY_FORTUNE, "+" + level));
 		}
 		if(type == UpgradeType.OVERDRIVE) {
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, level + 1, level + 1);
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
+	}
+
+	@Override
+	public PortDef[] getItemOutputPorts() {
+		return new PortDef[] { new PortDef().withCon(getConPos()) };
 	}
 
 	@Override
 	public HashMap<UpgradeType, Integer> getValidUpgrades() {
 		HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
+		upgrades.put(UpgradeType.EXPORT, 1);
 		upgrades.put(UpgradeType.SPEED, 12);
 		upgrades.put(UpgradeType.POWER, 12);
 		upgrades.put(UpgradeType.EFFECT, 12);

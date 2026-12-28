@@ -1,5 +1,9 @@
 package com.hbm.tileentity.machine;
 
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
+import api.hbm.redstoneoverradio.RORFunctionException;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -14,9 +18,14 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.main.MainRegistry;
+import com.hbm.module.portmanager.ModulePortManFluidAdaptive;
+import com.hbm.module.portmanager.ModulePortManPower;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.tileentity.TilePortShapes;
+import com.hbm.util.RORFluidUtil;
 
-import api.hbm.fluid.IFluidStandardReceiver;
+import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import cpw.mods.fml.common.Optional;
 import io.netty.buffer.ByteBuf;
 import li.cil.oc.api.machine.Arguments;
@@ -28,7 +37,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityAirPump extends TileEntityMachineBase implements IFluidStandardReceiver, IAtmosphereProvider, SimpleComponent, CompatHandler.OCComponent {
+public class TileEntityAirPump extends TileEntityMachineBase implements IFluidStandardReceiverMK2, IAtmosphereProvider, SimpleComponent, CompatHandler.OCComponent, IRORValueProvider, IRORInteractive {
 
 	private int onTicks = 0;
 	private boolean registered = false;
@@ -53,10 +62,17 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 
 	private TileEntityAirScrubber scrubber;
 
+	protected ModulePortManFluidAdaptive moduleFluidPorts;
+
 	public TileEntityAirPump() {
 		super(1);
 		tank = new FluidTank(Fluids.OXYGEN, 16000);
+
+		moduleFluidPorts = new ModulePortManFluidAdaptive(this).setInputTanks(getReceivingTanks());
 	}
+	
+	protected PortDef[] cachedPorts;
+	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.around(xCoord, yCoord, zCoord); return cachedPorts; }
 
 	@Override
 	public World getWorld() {
@@ -86,6 +102,8 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 	@Override
 	public void updateEntity() {
 		if(!worldObj.isRemote) {
+			moduleFluidPorts.update(getPorts());
+
 			if(onTicks > 0) onTicks--;
 			if(registerWait > 0) registerWait--;
 
@@ -157,8 +175,6 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 				currentAtmosphere = ChunkAtmosphereManager.proxy.getAtmosphere(worldObj, xCoord, yCoord, zCoord);
 			}
 
-			subscribeToAllAround(tank.getTankType(), this);
-
 			this.networkPackNT(100);
 
 		} else {
@@ -179,6 +195,7 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 	@Override
 	public void invalidate() {
 		super.invalidate();
+		this.moduleFluidPorts.destroy();
 
 		if(registered) {
 			ChunkAtmosphereManager.proxy.unregisterAtmosphere(this);
@@ -352,4 +369,44 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 		return true;
 	}
 
+
+	@Override
+	public String[] getFunctionInfo() {
+		String[] info = new String[] {
+				RORFluidUtil.SET_FLUID_INFO,
+		};
+		info = RORFluidUtil.addSingleTankInfo(info);
+		return info;
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		String fluidValue = RORFluidUtil.getSingleTankValue(name, tank);
+		if(fluidValue != null) return fluidValue;
+
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			if(RORFluidUtil.setFluid(tank, params, type -> {
+				RORFluidUtil.requireGas(type);
+				// Atmosphere and recycling amounts share the tank's fluid type.
+				if(airFill > 0 || bonusFill > 0 || wasteFill > 0)
+					throw new RORFunctionException("Exception: Atmosphere And Recycling Must Be Empty");
+			})) {
+				this.markDirty();
+				if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			}
+			return null;
+		}
+		return null;
+	}
+
+	@Override
+	public void onChunkUnload() {
+		super.onChunkUnload();
+		this.moduleFluidPorts.destroy();
+	}
 }

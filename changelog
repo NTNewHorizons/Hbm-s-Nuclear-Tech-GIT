@@ -1,10 +1,87 @@
+Includes all changes and bugfixes from the latest 6 upstream NTMain updates - [X5842 - smallest NTM update](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases/tag/1.0.27_X5842) [X5844 - the mcbroken fucking shit deluxe with extra cheese](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases/tag/1.0.27_X5844) [X5846 - this release was brought to you by: sludgehost - enter code SLIME for 20% off](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases/tag/1.0.27_X5846) [X5894 - *blows up pancakes with mind*](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases/tag/1.0.27_X5894) [X5896 - Friend Inside Me (full version)](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases/tag/1.0.27_X5896) [X5911 - :ough:](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases/tag/1.0.27_X5911)
+
+## Changed
+* HTRF4 for the old fusion reactor has been removed
+* Titanium bedrock ore on all planets changed to ilmenite, except for Tekto, which still provides pure titanium!
+* Updated russian localization
+* The press and anvil recipes for turning ingots into plates now use autogen, meaning that plates from other mod materials can now be made, if they exist
+* RoR panels can now receive non-integer number signals, in which case the number is rounded to the nearest integer
+* All flamer variants grant a small amount of fire resistance when equipped
+* All flamer variants with a shield now grant a moderate resistance to explosion damage when equipped
+* Improved shift-click support for barrels, tanks, the mixer, the solidifer and the liquefactor
+* The search field on the recipe selector is now focused by default
+* Removed a few legacy blocks from the creative tab
+* Radioactive lava now also works for the geothermal heat exchanger
+* Added yet more QMAW pages
+* Removed the research reactor remote control block and the deprecated plate fuel items
+* Changed the red key recipe
+  * It is now made from a cracked key, one alexandrite and three pieces of selenium steel
+* Removed the unused coil strength stats from the legacy coil blocks
+* Flue gas can now be hydrotreated into sour gas and CO2
+* CO2 can now be hydrotreated into LPS and petroleum gas
+* Removed the syngas to solid fuel recipe in the pyrolysis oven, preventing a potential recipe collision when making tungsten carbide
+* Pedestals are now obtainable even without red rooms
+* Reworked singularities, there's now fewer variants, they use metadata, and they all originate from super dense matter which is made in the particle accelerator and processed further in the 0G assembler
+* Disperser clouds of hot fluids now last one second instead of four, and the damage tick interval has been decreased
+* The AUTOCAL's hardware can now be controlled via an RoR controller
+  * `enable` and `disable` can toggle the unit remotely
+  * `suspend` and `resume` can temporarily pause the script evaluation without shutting the unit down
+  * When an AUTOCAL unit is suspended, the log switches from green to orange
+  * A suspended AUTOCAL unit can be resumed manually by clicking the on button
+* All RoR receivers can now be pinged by sending `ping` on a frequency that is being listened to
+  * The receiver will send `pong` in return on the same frequency
+  * This feature can be toggled with the `ROR_ALLOW_PING` server config
+* Updated the ZIRNOX GUI
+* Updated all DFC core recipes, they are now made in the plasma forge and their cost now more closely reflects their tier
+* Supply crates now use configurable loot pools instead of hardcoded lists
+  * Certain pools like machine and hazard crate pools have been updated, with many irrelevant items being cut
+  * Red crates no longer spawn every item in their pool, only three random ones
+  * Jungle dungeons still drop mainly gold ingots and crystals, but also vending machine tokens, cracked keys, alexandrite and certain red room items
+  * Starmetal ammo crate drop chances have been changed
+* Power armor passive power drain can now be toggled via the `ARMOR_PASSIVE_DRAIN` server config
+
 ## Added
 * Depletable rich iron and copper ores: metadata tracks richness, final unit turns the block to stone, no silk harvest
 * Rich ore chunks (smelt/shred/centrifuge exactly like regular ores: x1/x2/x3)
 * Per-variant ore richness config (default 250 units), exact counts kept in world save
 * Rich ores rename as they deplete (Rich / Half-Depleted / Almost Depleted) in inventory and on the crosshair overlay
 * Large Mining Drill mines rich blobs: one chunk per 3s alone, or the whole blob at 3.1s per block with vein miner on, scaled by drillbit speed
+* Redstone-over-radio calculation relay
+  * A simple RoR component that receives signals and uses them as variables in mathematical expressions
+  * Allows basic automated calculation without needing an AUTOCAL
+* Bog dirt
+  * Type of dirt that spawns occasionally in swamps
+  * Can be milled into dirt, peat briquettes (furnace fuel) or rarely inert anthrax
+* Anthrax
+  * Inert anthrax can either be duplicated or irradiated into mutated anthrax with a small chance
+  * Mutated anthrax can be used to make a brand new type of shotgun shell
+* Orbital anti-satellite platform
+  * A satellite that can fire missiles at other satellites
+* Satellite tracking radar
+  * Three tracking radars linked via ROR can detect satellites in orbit and generate targeting data
+  * Targeting data is what's used for anti-satellite platforms to shoot down satellites
+* Modular jetpack
+  * Parts are craftable now and are survival-usable
+  * Parts can be installed by equipping the jetpack and right clicking with the part
+  * The jetpack's general toggle keybind is still C, and now there's a keybind for switching the jetpack's mode, being F
+
 ## Fixed
 * Fixed the pollution detector's localization being broken
 * Fixed an exploit achievable via packet manipulation
 * Fixed assembly factory and chemical factory RoR reader index offset
+* Conk oredict missing on some recipes
+* Fixed panzerschreck reload taking 1.5 seconds longer than intended
+* Fixed an issue where empty ore dictionary names could cause recipes with nonexistant ingredients to be generated
+* Fixed incorrect port offsets for fluids on the chemical factory
+* Fixed drone crates having bad disease and not working with fluids
+* Fixed zirconium pile rod recipe being inconsistent in the anvil and assembly machine
+* Fixed a bunch of exploits
+  * Don't worry about it. Don't worry about it. *Don't worry about it.*
+* Fixed chicago pile QMAW
+* Fixed primary tracking radars being able to run without power
+* Fixed an issue regarding the new weapon class
+* Fixed shift click functionality for the satellite cargo landing pad
+* Fixed overlay rendering on the gauge blocks
+* Fixed gamebreaking issues causing crashes, world corruption, bluescreens and electrical grid failures where the pneumatic storage access terminal had a missplleing
+* Fixed an exploit allowing filter slots
+* Fixed tons of machine ports not invalidating properly

@@ -59,7 +59,7 @@ public class MachineIndustrialTurbine extends BlockDummyable implements ITooltip
 							world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, "hbm:block.chungusLever", 1.5F, 1.0F);
 							entity.onLeverPull();
 						} else {
-							player.addChatComponentMessage(new ChatComponentTranslation("chat.industrial_turbine.line.01").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
+							player.addChatComponentMessage(new ChatComponentTranslation("chat.industrial_turbine.compressorLocked").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.RED)));
 						}
 					}
 					return true;
@@ -72,23 +72,25 @@ public class MachineIndustrialTurbine extends BlockDummyable implements ITooltip
 
 	@Override public int[] getDimensions() { return new int[] { 2, 0, 3, 3, 1, 1 }; }
 	@Override public int getOffset() { return 3; }
-
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{1, 0, 3, ForgeDirection.EAST.ordinal()},
+			{-1, 0, 3, ForgeDirection.WEST.ordinal()},
+			{1, 0, -1, ForgeDirection.EAST.ordinal()},
+			{-1, 0, -1, ForgeDirection.WEST.ordinal()},
+			{0, 2, 3, ForgeDirection.UP.ordinal()},
+			{0, 2, -1, ForgeDirection.UP.ordinal()},
+			{0, 1, -3, ForgeDirection.NORTH.ordinal()}
+		}, dir);
+	}
 	@Override
 	public void fillSpace(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		super.fillSpace(world, x, y, z, dir, o);
 
-		x += dir.offsetX * o;
-		z += dir.offsetZ * o;
-
-		ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
-
-		this.makeExtra(world, x + dir.offsetX * 3 + rot.offsetX, y, z + dir.offsetZ * 3 + rot.offsetZ);
-		this.makeExtra(world, x + dir.offsetX * 3 - rot.offsetX, y, z + dir.offsetZ * 3 - rot.offsetZ);
-		this.makeExtra(world, x - dir.offsetX * 1 + rot.offsetX, y, z - dir.offsetZ * 1 + rot.offsetZ);
-		this.makeExtra(world, x - dir.offsetX * 1 - rot.offsetX, y, z - dir.offsetZ * 1 - rot.offsetZ);
-		this.makeExtra(world, x + dir.offsetX * 3, y + 2, z + dir.offsetZ * 3);
-		this.makeExtra(world, x - dir.offsetX * 1, y + 2, z - dir.offsetZ * 1);
-		this.makeExtra(world, x - dir.offsetX * 3, y + 1, z - dir.offsetZ * 3);
+		for(int[] offset : getAllPorts(dir)) {
+			this.makeExtra(world, x + offset[0], y + offset[1], z + offset[2]);
+		}
 	}
 
 	@Override
@@ -122,9 +124,9 @@ public class MachineIndustrialTurbine extends BlockDummyable implements ITooltip
 		int color = ((int) (0xFF - 0xFF * chungus.spin)) << 16 | ((int)(0xFF * chungus.spin) << 8);
 		int time = (int) ((world.getTotalWorldTime() / 4) % 4);
 
-		text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + I18nUtil.resolveKey("overlay.common.tank_input", inputType.getLocalizedName(), String.format(Locale.US, "%,d", tankInput.getFill()), String.format(Locale.US, "%,d", tankInput.getMaxFill())));
-		text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + I18nUtil.resolveKey("overlay.common.tank_output", outputType.getLocalizedName(), String.format(Locale.US, "%,d", tankOutput.getFill()), String.format(Locale.US, "%,d", tankOutput.getMaxFill())));
-		text.add("&[" + color + "&]" + EnumChatFormatting.RED + "<- " + EnumChatFormatting.WHITE + BobMathUtil.getShortNumber(chungus.powerBuffer) + I18nUtil.resolveKey("gui.industrial_turbine.he") +
+		text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + ("" + (inputType.getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", tankInput.getFill())) + "/" + (String.format(Locale.US, "%,d", tankInput.getMaxFill())) + "mB"));
+		text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (outputType.getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", tankOutput.getFill())) + "/" + (String.format(Locale.US, "%,d", tankOutput.getMaxFill())) + "mB"));
+		text.add("&[" + color + "&]" + EnumChatFormatting.RED + "<- " + EnumChatFormatting.WHITE + BobMathUtil.getShortNumber(chungus.powerBuffer) + "HE (" +
 				EnumChatFormatting.RESET + blocks[chungus.powerBuffer <= 0 ? 0 : time] + (int) Math.round(chungus.spin * 100) + "%" + EnumChatFormatting.WHITE + ")");
 
 

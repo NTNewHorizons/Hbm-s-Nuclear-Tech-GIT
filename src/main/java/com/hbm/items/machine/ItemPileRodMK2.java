@@ -3,6 +3,7 @@ package com.hbm.items.machine;
 import java.util.List;
 
 import com.hbm.items.ItemEnumMulti;
+import com.hbm.items.ModItems;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.EnumUtil;
 import com.hbm.util.i18n.I18nUtil;
@@ -29,6 +30,7 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
 	 */
 
 	public static final String KEY_NBT_DEPLETION = "depletion";
+	public static final double METEORITE_SWORD_LIFE = 1_000D;
 
 	public ItemPileRodMK2() {
 		super(EnumPileRod.class, true, true);
@@ -41,7 +43,9 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
 		/* 3 */ NU(		1D, 25_000D, 0.25D, 4),
 		/* 4 */ PU239(	1D,    500D, 0.5D,  5),
 		/* 5 */ RGP(	1D,  1_000D, 0.5D,  6),
-		/* 6 */ WASTE(	1D,      0D, 1.5D,  6);
+		/* 6 */ WASTE(	1D,      0D, 1.5D,  6),
+		/* 7 */ THORIUM(1D, 35_000D, 0.25D, 8),
+		/* 8 */ THORIUM_FUEL(1D,  2_000D, 0.5D,  6);
 
 		public double reactionMult = 1.0D;
 		public double life = 1_000D;
@@ -69,12 +73,12 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
 		EnumPileRod rod = EnumUtil.grabEnumSafely(EnumPileRod.class, stack.getItemDamage());
 
 		if(rod.life > 0) {
-			list.add(I18nUtil.resolveKey("item.pile_rod_mk2.desc1", (int) Math.round(rod.life)));
+			list.add(I18nUtil.resolveKey("item.pile_rod_mk2.lifetime", (int) Math.round(rod.life)));
 			double depletion = getDepletionPercent(stack);
-			if(depletion > 0) list.add(I18nUtil.resolveKey("item.pile_rod_mk2.desc2", (int) Math.round(depletion)));
+			if(depletion > 0) list.add(I18nUtil.resolveKey("trait.rbmk.depletion", (int) Math.round(depletion) + "%"));
 		}
 
-		for(String loc : I18nUtil.autoBreak(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), 225)) {
+		for(String loc : I18nUtil.autoBreak(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), I18nUtil.STANDARD_AUTOBREAK)) {
 			list.add(EnumChatFormatting.YELLOW + loc);
 		}
 	}
@@ -86,18 +90,27 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
 
 	@Override
 	public double getDurabilityForDisplay(ItemStack stack) {
-		EnumPileRod rod = EnumUtil.grabEnumSafely(EnumPileRod.class, stack.getItemDamage());
-		double life = rod.life;
+		double life = getLife(stack);
 		if(life <= 0) return 0D;
 		return getDepletion(stack) / life;
 	}
 
 	public static double getDepletionPercent(ItemStack stack) {
 		if(stack == null) return 0D;
-		EnumPileRod rod = EnumUtil.grabEnumSafely(EnumPileRod.class, stack.getItemDamage());
-		double life = rod.life;
+		double life = getLife(stack);
 		if(life <= 0) return 0D;
 		return (getDepletion(stack) / life) * 100;
+	}
+
+	public static boolean isLoadable(ItemStack stack) {
+		return stack != null && (stack.getItem() instanceof ItemPileRodMK2 || stack.getItem() == ModItems.meteorite_sword_etched);
+	}
+
+	public static double getLife(ItemStack stack) {
+		if(stack == null) return 0D;
+		if(stack.getItem() == ModItems.meteorite_sword_etched) return METEORITE_SWORD_LIFE;
+		EnumPileRod rod = EnumUtil.grabEnumSafely(EnumPileRod.class, stack.getItemDamage());
+		return rod.life;
 	}
 
 	public static double getDepletion(ItemStack stack) {
@@ -111,6 +124,7 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
 	}
 
 	public static double getReactivity(ItemStack stack, double inFlux) {
+		if(stack.getItem() == ModItems.meteorite_sword_etched) return 0D;
 		EnumPileRod rod = EnumUtil.grabEnumSafely(EnumPileRod.class, stack.getItemDamage());
 		double outFlux = rod.neutronSource;
 		if(rod.reactionMult > 0) {
@@ -120,11 +134,21 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
 	}
 
 	public static double getHeatPerNeutron(ItemStack stack) {
+		if(stack.getItem() == ModItems.meteorite_sword_etched) return 0D;
 		EnumPileRod rod = EnumUtil.grabEnumSafely(EnumPileRod.class, stack.getItemDamage());
 		return rod.heatMult;
 	}
 
 	public static ItemStack react(ItemStack stack, double inFlux) {
+		if(stack.getItem() == ModItems.meteorite_sword_etched) {
+			double dep = getDepletion(stack) + inFlux;
+			if(dep < METEORITE_SWORD_LIFE) {
+				setDepletion(stack, dep);
+				return stack;
+			}
+			return new ItemStack(ModItems.meteorite_sword_bred);
+		}
+
 		EnumPileRod rod = EnumUtil.grabEnumSafely(EnumPileRod.class, stack.getItemDamage());
 		if(rod.life <= 0) return stack;
 		double dep = getDepletion(stack) + inFlux;

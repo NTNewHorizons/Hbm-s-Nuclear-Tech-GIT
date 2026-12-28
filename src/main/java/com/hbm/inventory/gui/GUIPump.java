@@ -4,7 +4,7 @@ import java.util.Locale;
 
 import org.lwjgl.input.Keyboard;
 
-import com.hbm.blocks.network.FluidPump.TileEntityFluidPump;
+import com.hbm.blocks.network.FlowControlPump.TileEntityFlowControlPump;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toserver.NBTControlPacket;
 import com.hbm.util.EnumUtil;
@@ -23,7 +23,7 @@ import com.hbm.util.i18n.I18nUtil;
 @SideOnly(Side.CLIENT)
 public class GUIPump extends GuiScreen {
 
-	protected final TileEntityFluidPump pump;
+	protected final TileEntityFlowControlPump pump;
 
 	private GuiTextField textPlacementPriority;
 	private GuiButton buttonPressure;
@@ -31,7 +31,7 @@ public class GUIPump extends GuiScreen {
 	private int pressure;
 	private int priority;
 
-	public GUIPump(TileEntityFluidPump pump) {
+	public GUIPump(TileEntityFlowControlPump pump) {
 		this.pump = pump;
 		this.pressure = pump.tank[0].getPressure();
 		this.priority = pump.priority.ordinal();
@@ -45,7 +45,7 @@ public class GUIPump extends GuiScreen {
 		textPlacementPriority.setText("" + pump.bufferSize);
 		textPlacementPriority.setMaxStringLength(5);
 
-		buttonPressure = new GuiButton(0, this.width / 2 - 50, 100, 90, 20, pressure + I18nUtil.resolveKey("gui.pump.pu"));
+		buttonPressure = new GuiButton(0, this.width / 2 - 50, 100, 90, 20, pressure + " PU");
 
 		buttonPriority = new GuiButton(1, this.width / 2 + 50, 100, 90, 20, I18nUtil.resolveKey("gui.connection_priority." + pump.priority.name().toLowerCase(Locale.US)));
 	}
@@ -55,7 +55,7 @@ public class GUIPump extends GuiScreen {
 		drawDefaultBackground();
 
 		drawString(fontRendererObj, I18nUtil.resolveKey("gui.pump.throughput"), this.width / 2 - 150, 80, 0xA0A0A0);
-		drawString(fontRendererObj, I18nUtil.resolveKey("gui.pump.max_10_000m_b"), this.width / 2 - 150, 90, 0xA0A0A0);
+		drawString(fontRendererObj, I18nUtil.resolveKey("gui.pump.maxCapacity", "10,000mB"), this.width / 2 - 150, 90, 0xA0A0A0);
 		textPlacementPriority.drawTextBox();
 
 		drawString(fontRendererObj, I18nUtil.resolveKey("gui.pump.pressure"), this.width / 2 - 50, 80, 0xA0A0A0);

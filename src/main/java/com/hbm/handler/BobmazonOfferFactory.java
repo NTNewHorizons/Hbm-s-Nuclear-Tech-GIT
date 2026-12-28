@@ -114,7 +114,7 @@ public class BobmazonOfferFactory {
 		special.add(new Offer(new ItemStack(ModBlocks.ntm_dirt, 1), Requirement.HIDDEN, 16));
 		special.add(new Offer(new ItemStack(ModItems.euphemium_kit, 1), Requirement.HIDDEN, 64));
 
-		special.add(new Offer(ItemKitCustom.create("item.kit_custom.fusion_man.name", "item.kit_custom.fusion_man.lore", 0xff00ff, 0x800080,
+		special.add(new Offer(ItemKitCustom.create("item.kit_custom.fusionMan.name", "item.kit_custom.fusionMan.lore", 0xff00ff, 0x800080,
 				new ItemStack(ModBlocks.fusion_klystron),
 				new ItemStack(ModBlocks.fusion_torus),
 				new ItemStack(ModBlocks.fusion_mhdt),
@@ -153,11 +153,11 @@ public class BobmazonOfferFactory {
 				), Requirement.HIDDEN, 64));
 
 		special.add(new Offer(I18nUtil.setItemName(ItemKitNBT.create(
-				I18nUtil.setItemName(new ItemStack(ModItems.rod_of_discord), "bobmazon.offer.cock_joke"),
-				I18nUtil.setItemName(ModItems.canned_conserve.stackFromEnum(64, EnumFoodType.SLIME), "bobmazon.offer.class_a_horse_semen"),
-				I18nUtil.setItemName(new ItemStack(ModItems.pipe_lead), "bobmazon.offer.get_nutted_dumbass"),
+				I18nUtil.setItemName(new ItemStack(ModItems.rod_of_discord), "bobmazon.offer.discord"),
+				I18nUtil.setItemName(ModItems.canned_conserve.stackFromEnum(64, EnumFoodType.SLIME), "bobmazon.offer.slime"),
+				I18nUtil.setItemName(new ItemStack(ModItems.pipe_lead), "bobmazon.offer.leadPipe"),
 				new ItemStack(ModItems.gem_alexandrite)
-				), "bobmazon.offer.the_nut_bucket"), Requirement.HIDDEN, 64));
+				), "bobmazon.offer.bucket"), Requirement.HIDDEN, 64));
 
 		special.add(new Offer(I18nUtil.setItemName(ItemKitNBT.create(
 				new ItemStack(ModItems.rpa_helmet),
@@ -168,7 +168,7 @@ public class BobmazonOfferFactory {
 				new ItemStack(ModItems.ammo_standard, 64, EnumAmmo.CAPACITOR_OVERCHARGE.ordinal()),
 				new ItemStack(ModItems.ammo_standard, 64, EnumAmmo.CAPACITOR_OVERCHARGE.ordinal()),
 				new ItemStack(ModItems.ammo_standard, 64, EnumAmmo.CAPACITOR_OVERCHARGE.ordinal())
-				), "bobmazon.offer.frenchie_reward"), Requirement.HIDDEN, 32));
+				), "bobmazon.offer.frenchieReward"), Requirement.HIDDEN, 32));
 	}
 
 	public static List<Offer> getOffers(ItemStack stack) {

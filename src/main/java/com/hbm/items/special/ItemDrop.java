@@ -7,10 +7,7 @@ import org.apache.logging.log4j.Level;
 import com.hbm.config.BombConfig;
 import com.hbm.config.GeneralConfig;
 import com.hbm.config.WeaponConfig;
-import com.hbm.entity.effect.EntityBlackHole;
 import com.hbm.entity.effect.EntityCloudFleija;
-import com.hbm.entity.effect.EntityRagingVortex;
-import com.hbm.entity.effect.EntityVortex;
 import com.hbm.entity.logic.EntityNukeExplosionMK3;
 import com.hbm.explosion.ExplosionChaos;
 import com.hbm.explosion.vanillant.ExplosionVNT;
@@ -112,54 +109,6 @@ public class ItemDrop extends Item {
 						}
 					}
 				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-
-						EntityVortex bl = new EntityVortex(entityItem.worldObj, 1.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity_counter_resonant && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-
-						EntityVortex bl = new EntityVortex(entityItem.worldObj, 2.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity_super_heated && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-
-						EntityVortex bl = new EntityVortex(entityItem.worldObj, 2.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.black_hole && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-						EntityBlackHole bl = new EntityBlackHole(entityItem.worldObj, 1.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity_spark && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-						EntityRagingVortex bl = new EntityRagingVortex(entityItem.worldObj, 3.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
 				if (stack.getItem() != null && stack.getItem() == ModItems.crystal_xen && WeaponConfig.dropCrys) {
 					if (!entityItem.worldObj.isRemote) {
 						ExplosionChaos.floater(entityItem.worldObj, (int)entityItem.posX, (int)entityItem.posY, (int)entityItem.posZ, 25, 75);
@@ -178,91 +127,63 @@ public class ItemDrop extends Item {
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool)
 	{
 		if (this == ModItems.cell_antimatter) {
-			list.add(I18nUtil.resolveKey("item.drop.desc1"));
-			list.add(I18nUtil.resolveKey("item.drop.desc2"));
+			for(String line : I18nUtil.resolveKeyArray("item.cell_antimatter.desc")) {
+				list.add(line);
+			}
 		}
 		if (this == ModItems.pellet_antimatter) {
-			list.add(I18nUtil.resolveKey("item.drop.desc3"));
-			list.add(I18nUtil.resolveKey("item.drop.desc4"));
+			for(String line : I18nUtil.resolveKeyArray("item.pellet_antimatter.desc")) {
+				list.add(line);
+			}
 		}
 		if (this == ModItems.cell_anti_schrabidium) {
-			list.add(I18nUtil.resolveKey("item.drop.desc1"));
-			list.add(I18nUtil.resolveKey("item.drop.desc5"));
-		}
-		if (this == ModItems.singularity) {
-			list.add(I18nUtil.resolveKey("item.drop.desc6"));
-			list.add(I18nUtil.resolveKey("item.drop.desc7"));
-			list.add(I18nUtil.resolveKey("item.drop.desc8"));
-			list.add(I18nUtil.resolveKey("item.drop.desc9"));
-			list.add(I18nUtil.resolveKey("item.drop.desc10"));
-		}
-		if (this == ModItems.singularity_counter_resonant) {
-			list.add(I18nUtil.resolveKey("item.drop.desc11"));
-			list.add(I18nUtil.resolveKey("item.drop.desc12"));
-			list.add(I18nUtil.resolveKey("item.drop.desc13"));
-			list.add(I18nUtil.resolveKey("item.drop.desc14"));
-			list.add(I18nUtil.resolveKey("item.drop.desc15"));
-			list.add(I18nUtil.resolveKey("item.drop.desc16"));
-		}
-		if (this == ModItems.singularity_super_heated) {
-			list.add(I18nUtil.resolveKey("item.drop.desc17"));
-			list.add(I18nUtil.resolveKey("item.drop.desc18"));
-			list.add(I18nUtil.resolveKey("item.drop.desc19"));
-			list.add(I18nUtil.resolveKey("item.drop.desc20"));
-		}
-		if (this == ModItems.black_hole) {
-			list.add(I18nUtil.resolveKey("item.drop.desc21"));
-			list.add(I18nUtil.resolveKey("item.drop.desc22"));
-			list.add(I18nUtil.resolveKey("item.drop.desc23"));
-			list.add(I18nUtil.resolveKey("item.drop.desc24"));
-			list.add(I18nUtil.resolveKey("item.drop.desc25"));
+			for(String line : I18nUtil.resolveKeyArray("item.cell_anti_schrabidium.desc")) {
+				list.add(line);
+			}
 		}
 		if (this == ModItems.detonator_deadman) {
-			list.add(I18nUtil.resolveKey("item.drop.desc26"));
-			list.add(I18nUtil.resolveKey("item.drop.desc27"));
+			for(String line : I18nUtil.resolveKeyArray("item.detonator_deadman.desc")) {
+				list.add(line);
+			}
 			if(itemstack.getTagCompound() == null)
 			{
 				list.add(I18nUtil.resolveKey("desc.misc.noPos"));
 			} else {
-				list.add(I18nUtil.resolveKey("item.drop.desc29", itemstack.stackTagCompound.getInteger("x"), itemstack.stackTagCompound.getInteger("y"), itemstack.stackTagCompound.getInteger("z")));
+				list.add(I18nUtil.resolveKey("item.detonator_deadman.position", itemstack.stackTagCompound.getInteger("x"), itemstack.stackTagCompound.getInteger("y"), itemstack.stackTagCompound.getInteger("z")));
 			}
 		}
 		if (this == ModItems.detonator_de) {
-			list.add(I18nUtil.resolveKey("item.drop.desc30"));
+			list.add(I18nUtil.resolveKey("item.detonator_de.warning"));
 		}
 
 		list.add(EnumChatFormatting.RED + "[" + I18nUtil.resolveKey("trait.drop") + "]");
 	}
 
 	@Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int p_77648_7_, float p_77648_8_, float p_77648_9_, float p_77648_10_)
-    {
+	public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int p_77648_7_, float p_77648_8_, float p_77648_9_, float p_77648_10_) {
 		if(this != ModItems.detonator_deadman) {
 			return super.onItemUse(stack, player, world, x, y, z, p_77648_7_, p_77648_8_, p_77648_9_, p_77648_10_);
 		}
 
-		if(stack.stackTagCompound == null)
-		{
+		if(stack.stackTagCompound == null) {
 			stack.stackTagCompound = new NBTTagCompound();
 		}
 
-		if(player.isSneaking())
-		{
+		if(player.isSneaking()) {
 			stack.stackTagCompound.setInteger("x", x);
 			stack.stackTagCompound.setInteger("y", y);
 			stack.stackTagCompound.setInteger("z", z);
 
-			if(world.isRemote)
-			{
+			if(world.isRemote) {
 				player.addChatMessage(new ChatComponentTranslation("desc.misc.posSet"));
 			}
 
-	        world.playSoundAtEntity(player, "hbm:item.techBoop", 2.0F, 1.0F);
+			world.playSoundAtEntity(player, "hbm:item.techBoop", 2.0F, 1.0F);
 
 			return true;
 		}
 
 		return false;
-    }
+	}
 
 }

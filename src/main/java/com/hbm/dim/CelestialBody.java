@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -87,7 +88,7 @@ public class CelestialBody {
 	public List<CelestialBody> satellites = new ArrayList<CelestialBody>(); // moon boyes
 	public CelestialBody parent = null;
 
-	private HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> traits = new HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait>();
+	private HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> traits = new LinkedHashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait>();
 
 	public ResourceLocation stoneTexture;
 	public ResourceLocation surfaceTexture;
@@ -630,7 +631,7 @@ public class CelestialBody {
 
 	// Returns the day length in ticks, adjusted for the 20 minute minecraft day
 	public double getRotationalPeriod() {
-		return (double)rotationalPeriod * (AstronomyUtil.DAY_FACTOR / (double)AstronomyUtil.TIME_MULTIPLIER) * 20;
+		return (double)rotationalPeriod * (AstronomyUtil.DAY_FACTOR / AstronomyUtil.getTimeMultiplier()) * 20;
 	}
 
 	// Returns the year length in days, derived from semi-major axis

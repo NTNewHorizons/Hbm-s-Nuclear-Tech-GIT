@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.blocks.BlockDummyable;
 import com.hbm.dim.CelestialBody;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.container.ContainerDriveProcessor;
@@ -8,9 +9,13 @@ import com.hbm.items.ItemVOTVdrive;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.lib.Library;
+import com.hbm.module.portmanager.ModulePortManPower;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.tileentity.TilePortShapes;
 import com.hbm.util.BufferUtil;
+import com.hbm.util.i18n.I18nUtil;
 import com.hbm.util.EnumUtil;
 
 import api.hbm.energymk2.IEnergyReceiverMK2;
@@ -19,6 +24,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
@@ -39,27 +45,49 @@ public class TileEntityMachineDriveProcessor extends TileEntityMachineBase imple
 
 	private int lastTier;
 
+	protected ModulePortManPower modulePowerPorts;
+
 	public TileEntityMachineDriveProcessor() {
 		super(4);
+		
+		modulePowerPorts = new ModulePortManPower(this);
 	}
+	
+	protected PortDef[] cachedPorts;
 
+
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset);
+			ForgeDirection rot = dir.getRotation(ForgeDirection.DOWN);
+			cachedPorts = new PortDef[] {
+					
+
+				PortDef.make(xCoord + rot.offsetX, yCoord, zCoord + rot.offsetZ, dir.getOpposite(), rot),
+				PortDef.make(xCoord, yCoord, zCoord, dir.getOpposite(), rot.getOpposite()),
+
+
+			};
+		}
+
+		return cachedPorts;
+	}
 	@Override
 	public void updateEntity() {
 		if(!worldObj.isRemote) {
+			modulePowerPorts.update(getPorts());
 
 			power = Library.chargeTEFromItems(slots, 3, power, maxPower);
-			for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS)
-				trySubscribe(worldObj, xCoord + dir.offsetX, yCoord + dir.offsetY, zCoord + dir.offsetZ, dir);
 
 			if(power < maxPower * 0.75) {
 				isProcessing = false;
-				status = EnumChatFormatting.RED + "No power ";
+				status = EnumChatFormatting.RED + "gui.drive_processor.no_power";
 			} else if(slots[0] == null || slots[0].getItem() != ModItems.full_drive) {
 				isProcessing = false;
 				status = "";
 			} else if(getProcessingTier() < ItemVOTVdrive.getProcessingTier(slots[0], CelestialBody.getBody(worldObj))) {
 				isProcessing = false;
-				status = EnumChatFormatting.RED + "Low tier ";
+				status = EnumChatFormatting.RED + "gui.drive_processor.low_tier";
 			}
 
 			if(lastTier != getProcessingTier()) {
@@ -69,14 +97,14 @@ public class TileEntityMachineDriveProcessor extends TileEntityMachineBase imple
 			if(isProcessing) {
 				power -= 200;
 
-				status = EnumChatFormatting.GREEN + "" + EnumChatFormatting.ITALIC + "Processing  ";
+				status = EnumChatFormatting.GREEN + "" + EnumChatFormatting.ITALIC + "gui.drive_processor.processing";
 				progress++;
 
 				if(progress >= maxProgress) {
 					progress = 0;
 					isProcessing = false;
 					ItemVOTVdrive.setProcessed(slots[0], true);
-					status = EnumChatFormatting.GREEN + "Done! ";
+					status = EnumChatFormatting.GREEN + "gui.drive_processor.done";
 				}
 			} else {
 				progress = 0;
@@ -111,6 +139,9 @@ public class TileEntityMachineDriveProcessor extends TileEntityMachineBase imple
 		hasDrive = buf.readBoolean();
 
 		status = BufferUtil.readString(buf);
+		int keyStart = 0;
+		while(keyStart + 1 < status.length() && status.charAt(keyStart) == '\u00a7') keyStart += 2;
+		if(keyStart < status.length()) status = status.substring(0, keyStart) + I18nUtil.resolveKey(status.substring(keyStart)) + " ";
 	}
 
 	@Override
@@ -138,6 +169,13 @@ public class TileEntityMachineDriveProcessor extends TileEntityMachineBase imple
 	@Override
 	public boolean hasPermission(EntityPlayer player) {
 		return isUseableByPlayer(player);
+	}
+
+	@Override
+	public boolean isItemValidForSlot(int slot, ItemStack stack) {
+		if(slot != 2 || stack == null || stack.getItem() != ModItems.circuit) return false;
+		EnumCircuitType type = EnumUtil.grabEnumSafely(EnumCircuitType.class, stack.getItemDamage());
+		return type == EnumCircuitType.PROCESST1 || type == EnumCircuitType.PROCESST2 || type == EnumCircuitType.PROCESST3;
 	}
 
 	private int getProcessingTier() {
@@ -173,18 +211,18 @@ public class TileEntityMachineDriveProcessor extends TileEntityMachineBase imple
 		if(power < maxPower * 0.75) return;
 		if(slots[0] == null || slots[0].getItem() != ModItems.full_drive) return;
 		if(slots[1] == null || slots[1].getItem() != ModItems.hard_drive) {
-			status = EnumChatFormatting.RED + "No target ";
+			status = EnumChatFormatting.RED + "gui.drive_processor.no_target";
 			return;
 		}
 
 		ItemVOTVdrive.markCopied(slots[0]);
 		slots[1] = slots[0].copy();
 
-		status = EnumChatFormatting.GREEN + "Drive cloned ";
+		status = EnumChatFormatting.GREEN + "gui.drive_processor.drive_cloned";
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("process")) {
 			processDrive(data.getBoolean("process"));
 		}
@@ -238,4 +276,15 @@ public class TileEntityMachineDriveProcessor extends TileEntityMachineBase imple
 	@Override public void setPower(long power) { this.power = power; }
 	@Override public long getMaxPower() { return maxPower; }
 
+	@Override
+	public void onChunkUnload() {
+		super.onChunkUnload();
+		this.modulePowerPorts.destroy();
+	}
+
+	@Override
+	public void invalidate() {
+		super.invalidate();
+		this.modulePowerPorts.destroy();
+	}
 }

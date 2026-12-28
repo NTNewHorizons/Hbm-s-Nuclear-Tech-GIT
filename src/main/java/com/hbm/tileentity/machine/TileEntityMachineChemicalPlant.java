@@ -22,8 +22,10 @@ import com.hbm.sound.AudioWrapper;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePortShapes;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 import com.hbm.util.BobMathUtil;
-import com.hbm.util.fauxpointtwelve.DirPos;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.energymk2.IEnergyReceiverMK2;
@@ -74,6 +76,9 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 				.fluidInput(inputTanks[0], inputTanks[1], inputTanks[2])
 				.fluidOutput(outputTanks[0], outputTanks[1], outputTanks[2]);
 	}
+	
+	protected PortDef[] cachedPorts;
+	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.assembler(xCoord, yCoord, zCoord); return cachedPorts; }
 
 	@Override
 	public String getName() {
@@ -87,6 +92,11 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 
 		if(!worldObj.isRemote) {
 
+			this.setupPowerPorts(getPorts());
+			this.setupFluidInPorts(getReceivingTanks(), PortDef.combine(getPorts()));
+			this.setupFluidOutPorts(getSendingTanks(), PortDef.combine(getPorts()));
+			this.updatePortPIFIFO();
+			
 			GenericRecipe recipe = chemplantModule.getRecipe();
 			if(recipe != null) {
 				this.maxPower = recipe.power * 100;
@@ -103,13 +113,7 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 			outputTanks[0].unloadTank(16, 19, slots);
 			outputTanks[1].unloadTank(17, 20, slots);
 			outputTanks[2].unloadTank(18, 21, slots);
-
-			for(DirPos pos : getConPos()) {
-				this.trySubscribe(worldObj, pos);
-				for(FluidTank tank : inputTanks) if(tank.getTankType() != Fluids.NONE) this.trySubscribe(tank.getTankType(), worldObj, pos);
-				for(FluidTank tank : outputTanks) if(tank.getFill() > 0) this.tryProvide(tank, worldObj, pos);
-			}
-
+			
 			double speed = 1D;
 			double pow = 1D;
 
@@ -164,29 +168,13 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 	}
 
 	@Override public void onChunkUnload() {
+		super.onChunkUnload();
 		if(audio != null) { audio.stopSound(); audio = null; }
 	}
 
 	@Override public void invalidate() {
 		super.invalidate();
 		if(audio != null) { audio.stopSound(); audio = null; }
-	}
-
-	public DirPos[] getConPos() {
-		return new DirPos[] {
-				new DirPos(xCoord + 2, yCoord, zCoord - 1, Library.POS_X),
-				new DirPos(xCoord + 2, yCoord, zCoord + 0, Library.POS_X),
-				new DirPos(xCoord + 2, yCoord, zCoord + 1, Library.POS_X),
-				new DirPos(xCoord - 2, yCoord, zCoord - 1, Library.NEG_X),
-				new DirPos(xCoord - 2, yCoord, zCoord + 0, Library.NEG_X),
-				new DirPos(xCoord - 2, yCoord, zCoord + 1, Library.NEG_X),
-				new DirPos(xCoord - 1, yCoord, zCoord + 2, Library.POS_Z),
-				new DirPos(xCoord + 0, yCoord, zCoord + 2, Library.POS_Z),
-				new DirPos(xCoord + 1, yCoord, zCoord + 2, Library.POS_Z),
-				new DirPos(xCoord - 1, yCoord, zCoord - 2, Library.NEG_Z),
-				new DirPos(xCoord + 0, yCoord, zCoord - 2, Library.NEG_Z),
-				new DirPos(xCoord + 1, yCoord, zCoord - 2, Library.NEG_Z),
-		};
 	}
 
 	@Override
@@ -243,7 +231,7 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 	public boolean isItemValidForSlot(int slot, ItemStack stack) {
 		if(slot == 0) return true; // battery
 		if(slot == 1 && stack.getItem() == ModItems.blueprints) return true;
-		if(slot >= 2 && slot <= 3 && stack.getItem() instanceof ItemMachineUpgrade) return true; // upgrades
+		if(slot >= 2 && slot <= 3) return this.isUpgradeValid(stack);
 		if(slot >= 10 && slot <= 12) return true; // input fluid
 		if(slot >= 16 && slot <= 18) return true; // output fluid
 		if(this.chemplantModule.isItemValid(slot, stack)) return true; // recipe input crap
@@ -253,6 +241,11 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 	@Override
 	public boolean canExtractItem(int i, ItemStack itemStack, int j) {
 		return (i >= 7 && i <= 9) || this.chemplantModule.isSlotClogged(i);
+	}
+
+	@Override
+	public boolean canExportItem(int slot, ItemStack stack, int side) {
+		return slot >= 7 && slot <= 9;
 	}
 
 	@Override
@@ -274,7 +267,7 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 	@Override public boolean hasPermission(EntityPlayer player) { return this.isUseableByPlayer(player); }
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("index") && data.hasKey("selection")) {
 			int index = data.getInteger("index");
 			String selection = data.getString("selection");
@@ -315,13 +308,20 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 			info.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey(KEY_CONSUMPTION, "-" + (level * 25) + "%"));
 		}
 		if(type == UpgradeType.OVERDRIVE) {
-			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yes_upper"));
+			IUpgradeInfoProvider.addOverdriveInfo(info, extendedInfo, 1 + Math.min(level, 3), 1 + Math.min(level, 3) * 10D / 3D);
+			info.add((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_GRAY) + I18nUtil.resolveKey("gui.common.yesUpper"));
 		}
+	}
+
+	@Override
+	public PortDef[] getItemOutputPorts() {
+		return getPorts();
 	}
 
 	@Override
 	public HashMap<UpgradeType, Integer> getValidUpgrades() {
 		HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
+		upgrades.put(UpgradeType.EXPORT, 1);
 		upgrades.put(UpgradeType.SPEED, 3);
 		upgrades.put(UpgradeType.POWER, 3);
 		upgrades.put(UpgradeType.OVERDRIVE, 3);
@@ -330,16 +330,24 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase implem
 
 	@Override
 	public String[] getFunctionInfo() {
-		return new String[] {
+		String[] info = new String[] {
 				PREFIX_VALUE + "progress",
 				PREFIX_VALUE + "recipe",
 				PREFIX_VALUE + "active",
 				PREFIX_FUNCTION + "setrecipe" + NAME_SEPARATOR + "name",
 		};
+		info = RORFluidUtil.addTankInfo(info, "input", 3);
+		info = RORFluidUtil.addTankInfo(info, "output", 3);
+		return info;
 	}
 
 	@Override
 	public String provideRORValue(String name) {
+		String fluidValue = RORFluidUtil.getTankValue(name, "input", inputTanks[0], inputTanks[1], inputTanks[2]);
+		if(fluidValue != null) return fluidValue;
+		fluidValue = RORFluidUtil.getTankValue(name, "output", outputTanks[0], outputTanks[1], outputTanks[2]);
+		if(fluidValue != null) return fluidValue;
+
 		if((PREFIX_VALUE + "progress").equals(name))	return "" + (int) Math.round(this.chemplantModule.progress * 100);
 		if((PREFIX_VALUE + "recipe").equals(name))		return this.chemplantModule.getRecipeName();
 		if((PREFIX_VALUE + "active").equals(name))		return "" + (this.didProcess ? 1 : 0);

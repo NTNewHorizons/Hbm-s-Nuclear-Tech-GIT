@@ -20,6 +20,8 @@ import com.hbm.lib.Library;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePortShapes;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.CompatEnergyControl;
 import com.hbm.util.i18n.I18nUtil;
@@ -38,7 +40,6 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.ForgeDirection;
 
 public class TileEntityMachineEPress extends TileEntityMachineBase implements IEnergyReceiverMK2, IGUIProvider, IUpgradeInfoProvider, IInfoProviderEC {
 
@@ -61,6 +62,9 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements IE
 	public TileEntityMachineEPress() {
 		super(5);
 	}
+	
+	protected PortDef[] cachedPorts;
+	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.around(xCoord, yCoord, zCoord); return cachedPorts; }
 
 	@Override
 	public String getName() {
@@ -71,14 +75,18 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements IE
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
+			
+			this.setupPowerPorts(getPorts());
+			this.updateAllPorts();
+			this.receivePower();
 
 			// Triggers the legacy monoblock fix
 			if (worldObj.getBlockMetadata(xCoord, yCoord, zCoord) < 12) {
 				worldObj.scheduleBlockUpdate(xCoord, yCoord, zCoord, worldObj.getBlock(xCoord, yCoord, zCoord), 1);
 			}
 
-			this.updateConnections();
 			power = Library.chargeTEFromItems(slots, 0, power, maxPower);
+			upgradeManager.checkSlots(this, slots, 4, 4);
 
 			boolean canProcess = this.canProcess();
 
@@ -88,7 +96,6 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements IE
 
 				if(delay <= 0) {
 
-					upgradeManager.checkSlots(this, slots, 4, 4);
 					int speed = 1 + upgradeManager.getLevel(UpgradeType.SPEED);
 
 					int stampSpeed = this.isRetracting ? 20 : 45;
@@ -202,12 +209,6 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements IE
 		return false;
 	}
 
-	private void updateConnections() {
-
-		for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS)
-			this.trySubscribe(worldObj, xCoord + dir.offsetX, yCoord + dir.offsetY, zCoord + dir.offsetZ, dir);
-	}
-
 	@Override
 	public boolean isItemValidForSlot(int i, ItemStack stack) {
 
@@ -309,8 +310,14 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements IE
 	}
 
 	@Override
+	public PortDef[] getItemOutputPorts() {
+		return getPorts();
+	}
+
+	@Override
 	public HashMap<UpgradeType, Integer> getValidUpgrades() {
 		HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
+		upgrades.put(UpgradeType.EXPORT, 1);
 		upgrades.put(UpgradeType.SPEED, 3);
 		return upgrades;
 	}

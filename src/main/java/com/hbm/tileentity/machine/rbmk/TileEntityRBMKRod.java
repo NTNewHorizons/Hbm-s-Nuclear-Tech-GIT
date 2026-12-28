@@ -293,7 +293,7 @@ public class TileEntityRBMKRod extends TileEntityRBMKSlottedBase implements IRBM
 			//Heat is too long! Reduce it to 6 numbers is enough.
 			BufferUtil.writeString(buf, String.format("%.6f", ItemRBMKRod.getCoreHeat(slots[0]))
 				+ " / " + String.format("%.6f", ItemRBMKRod.getHullHeat(slots[0]))
-				+ " / " + String.format("%.2f", rod.meltingPoint));		}
+				+ " / " + String.format("%.2f", rod.getMeltingPoint(slots[0])));		}
 	}
 
 	@Override
@@ -393,7 +393,7 @@ public class TileEntityRBMKRod extends TileEntityRBMKSlottedBase implements IRBM
 			data.setDouble("xenon", ItemRBMKRod.getPoison(slots[0]));
 			data.setDouble("c_heat", ItemRBMKRod.getHullHeat(slots[0]));
 			data.setDouble("c_coreHeat", ItemRBMKRod.getCoreHeat(slots[0]));
-			data.setDouble("c_maxHeat", rod.meltingPoint);
+			data.setDouble("c_maxHeat", rod.getMeltingPoint(slots[0]));
 		}
 
 		return data;
@@ -547,7 +547,7 @@ public class TileEntityRBMKRod extends TileEntityRBMKSlottedBase implements IRBM
 			data.setDouble(CompatEnergyControl.D_XENON_PERCENT, ItemRBMKRod.getPoison(slots[0]));
 			data.setDouble(CompatEnergyControl.D_SKIN_C, ItemRBMKRod.getHullHeat(slots[0]));
 			data.setDouble(CompatEnergyControl.D_CORE_C, ItemRBMKRod.getCoreHeat(slots[0]));
-			data.setDouble(CompatEnergyControl.D_MELT_C, ((ItemRBMKRod) slots[0].getItem()).meltingPoint);
+			data.setDouble(CompatEnergyControl.D_MELT_C, ((ItemRBMKRod) slots[0].getItem()).getMeltingPoint(slots[0]));
 		}
 	}
 

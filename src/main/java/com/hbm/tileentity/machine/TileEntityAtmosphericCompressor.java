@@ -1,17 +1,23 @@
 package com.hbm.tileentity.machine;
 
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
+import api.hbm.redstoneoverradio.RORFunctionException;
+
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.dim.CelestialBody;
 import com.hbm.dim.orbit.WorldProviderOrbit;
 import com.hbm.dim.trait.CBT_Atmosphere;
-import com.hbm.dim.trait.CBT_Atmosphere.FluidEntry;
 import com.hbm.handler.atmosphere.ChunkAtmosphereManager;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.fluid.trait.FT_Gaseous;
+import com.hbm.module.portmanager.ModulePortManFluidAdaptive;
+import com.hbm.module.portmanager.ModulePortManPower;
 import com.hbm.tileentity.TileEntityMachineBase;
-import com.hbm.util.fauxpointtwelve.DirPos;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 
 import api.hbm.energymk2.IEnergyReceiverMK2;
 import api.hbm.fluidmk2.IFluidStandardSenderMK2;
@@ -22,7 +28,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityAtmosphericCompressor extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardSenderMK2 {
+public class TileEntityAtmosphericCompressor extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardSenderMK2, IRORValueProvider, IRORInteractive {
 
 	int consumption = 200;
 	public float rot;
@@ -31,9 +37,15 @@ public class TileEntityAtmosphericCompressor extends TileEntityMachineBase imple
 	public long power = 0;
 	public FluidTank tank;
 
+	protected ModulePortManFluidAdaptive moduleFluidPorts;
+	protected ModulePortManPower modulePowerPorts;
+
 	public TileEntityAtmosphericCompressor() {
 		super(0);
 		tank = new FluidTank(Fluids.EARTHAIR, 50000);
+
+		moduleFluidPorts = new ModulePortManFluidAdaptive(this).setOutputTanks(getSendingTanks());
+		modulePowerPorts = new ModulePortManPower(this);
 	}
 
 	@Override
@@ -45,24 +57,15 @@ public class TileEntityAtmosphericCompressor extends TileEntityMachineBase imple
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
-
-			this.updateConnections();
+			moduleFluidPorts.update(getPorts());
+			modulePowerPorts.update(getPorts());
 
 			// Extractors will not work indoors (or in space oops)
-			CBT_Atmosphere atmosphere = !(worldObj.provider instanceof WorldProviderOrbit) && !ChunkAtmosphereManager.proxy.hasAtmosphere(worldObj, xCoord, yCoord, zCoord)
-				? CelestialBody.getTrait(worldObj, CBT_Atmosphere.class)
-				: null;
+			CBT_Atmosphere atmosphere = getAvailableAtmosphere();
 
-			if(atmosphere != null && atmosphere.getPressure() > 0.0D) {
-				// If the atmosphere doesn't contain the fluid we're sucking up, pick a new one
-				if(!atmosphere.hasFluid(tank.getTankType())) {
-					tank.setTankType(atmosphere.getMainFluid());
-				}
-			} else {
-				tank.setTankType(Fluids.NONE);
-			}
+			boolean canCollect = updateTankForAtmosphere(atmosphere);
 
-			if(hasPower() && tank.getTankType() != Fluids.NONE && tank.getFill() + 200 <= tank.getMaxFill()) {
+			if(canCollect && hasPower() && tank.getFill() + 200 <= tank.getMaxFill()) {
 				tank.setFill(tank.getFill() + 200);
 				power -= this.getMaxPower() / 50;
 
@@ -95,11 +98,10 @@ public class TileEntityAtmosphericCompressor extends TileEntityMachineBase imple
 	}
 
 	public void cycleGas() {
-		CBT_Atmosphere atmosphere = !ChunkAtmosphereManager.proxy.hasAtmosphere(worldObj, xCoord, yCoord, zCoord)
-			? CelestialBody.getTrait(worldObj, CBT_Atmosphere.class)
-			: null;
+		if(tank.getFill() != 0) return;
+		CBT_Atmosphere atmosphere = getAvailableAtmosphere();
 
-		if(atmosphere == null) return;
+		if(atmosphere == null || atmosphere.getPressure() <= 0.0D) return;
 
 		atmosphere.sortDescending();
 
@@ -111,7 +113,7 @@ public class TileEntityAtmosphericCompressor extends TileEntityMachineBase imple
 				if(targetIndex >= atmosphere.fluids.size()) targetIndex = 0;
 				if(atmosphere.fluids.get(targetIndex).pressure <= 0.0001) targetIndex = 0;
 
-				tank.setTankType(atmosphere.fluids.get(targetIndex).fluid);
+				switchGas(atmosphere.fluids.get(targetIndex).fluid);
 				break;
 			}
 		}
@@ -119,28 +121,44 @@ public class TileEntityAtmosphericCompressor extends TileEntityMachineBase imple
 
 	public boolean switchGas(FluidType targetFluid) {
 		if(targetFluid == tank.getTankType()) return false;
+		if(tank.getFill() != 0) return false;
 
 		CBT_Atmosphere atmosphere = !ChunkAtmosphereManager.proxy.hasAtmosphere(worldObj, xCoord, yCoord, zCoord)
 			? CelestialBody.getTrait(worldObj, CBT_Atmosphere.class)
 			: null;
-
 		if(atmosphere == null) return false;
-		
-		for(FluidEntry entry : atmosphere.fluids) {
+
+		for(CBT_Atmosphere.FluidEntry entry : atmosphere.fluids) {
 			if(entry.fluid == targetFluid) {
 				tank.setTankType(targetFluid);
 				return true;
 			}
 		}
-
 		return false;
 	}
 
-	protected void updateConnections() {
-		for(DirPos pos : getConPos()) {
-			trySubscribe(worldObj, pos);
-			tryProvide(tank, worldObj, pos);
+	/** Preserves stored gas and returns whether the current atmosphere can supply more of it. */
+	protected boolean updateTankForAtmosphere(CBT_Atmosphere atmosphere) {
+		boolean available = atmosphere != null && atmosphere.getPressure() > 0.0D;
+		if(tank.getFill() == 0) {
+			if(!available) {
+				tank.setTankType(Fluids.NONE);
+			} else if(!atmosphere.hasFluid(tank.getTankType())) {
+				tank.setTankType(atmosphere.getMainFluid());
+			}
 		}
+		return available && tank.getTankType() != Fluids.NONE && atmosphere.hasFluid(tank.getTankType());
+	}
+
+	protected CBT_Atmosphere getAvailableAtmosphere() {
+		return worldObj != null && !(worldObj.provider instanceof WorldProviderOrbit) && !ChunkAtmosphereManager.proxy.hasAtmosphere(worldObj, xCoord, yCoord, zCoord)
+			? CelestialBody.getTrait(worldObj, CBT_Atmosphere.class)
+			: null;
+	}
+
+	private boolean canSelectFluid(FluidType type) {
+		CBT_Atmosphere atmosphere = getAvailableAtmosphere();
+		return atmosphere != null && atmosphere.getPressure() > 0.0D && atmosphere.hasFluid(type);
 	}
 
 	@Override
@@ -202,23 +220,24 @@ public class TileEntityAtmosphericCompressor extends TileEntityMachineBase imple
 		return new FluidTank[] { tank };
 	}
 
-	private DirPos[] getConPos() {
-		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset);
-		ForgeDirection rot = dir.getRotation(ForgeDirection.DOWN);
+	protected PortDef[] cachedPorts;
 
-		return new DirPos[] {
-				new DirPos(this.xCoord - dir.offsetX * 2, this.yCoord, this.zCoord - dir.offsetZ * 2, dir.getOpposite()),
-				new DirPos(this.xCoord - dir.offsetX * 2 + rot.offsetX, this.yCoord, this.zCoord - dir.offsetZ * 2 + rot.offsetZ, dir.getOpposite()),
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset);
+			ForgeDirection rot = dir.getRotation(ForgeDirection.DOWN);
+	
+			cachedPorts = new PortDef[] {
+				PortDef.make(xCoord - dir.offsetX, yCoord, zCoord - dir.offsetZ, dir.getOpposite(), rot.getOpposite()),
+				PortDef.make(xCoord - dir.offsetX + rot.offsetX, yCoord, zCoord - dir.offsetZ + rot.offsetZ, dir.getOpposite(), rot),
 
-				new DirPos(this.xCoord + dir.offsetX, this.yCoord, this.zCoord + dir.offsetZ, dir),
-				new DirPos(this.xCoord + dir.offsetX + rot.offsetX, this.yCoord, this.zCoord + dir.offsetZ  + rot.offsetZ, dir),
+				PortDef.make(xCoord, yCoord, zCoord, dir, rot.getOpposite()),
+				PortDef.make(xCoord + rot.offsetX, yCoord, zCoord + rot.offsetZ, dir, rot),
 
-				new DirPos(this.xCoord - rot.offsetX, this.yCoord, this.zCoord - rot.offsetZ, rot.getOpposite()),
-				new DirPos(this.xCoord - dir.offsetX - rot.offsetX, this.yCoord, this.zCoord - dir.offsetZ - rot.offsetZ, rot.getOpposite()),
+			};
+		}
 
-				new DirPos(this.xCoord + rot.offsetX * 2, this.yCoord, this.zCoord + rot.offsetZ * 2, rot),
-				new DirPos(this.xCoord - dir.offsetX + rot.offsetX * 2, this.yCoord, this.zCoord - dir.offsetZ + rot.offsetZ * 2, rot),
-		};
+		return cachedPorts;
 	}
 
 	AxisAlignedBB bb = null;
@@ -245,4 +264,49 @@ public class TileEntityAtmosphericCompressor extends TileEntityMachineBase imple
 		return 65536.0D;
 	}
 
+
+	@Override
+	public String[] getFunctionInfo() {
+		String[] info = new String[] {
+				RORFluidUtil.SET_FLUID_INFO,
+		};
+		info = RORFluidUtil.addSingleTankInfo(info);
+		return info;
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		String fluidValue = RORFluidUtil.getSingleTankValue(name, tank);
+		if(fluidValue != null) return fluidValue;
+
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			if(RORFluidUtil.setFluid(tank, params, type -> {
+				if(!canSelectFluid(type)) throw new RORFunctionException("Exception: Fluid Not Present In Atmosphere");
+			})) {
+				this.markDirty();
+				if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			}
+			return null;
+		}
+		return null;
+	}
+
+	@Override
+	public void onChunkUnload() {
+		super.onChunkUnload();
+		this.moduleFluidPorts.destroy();
+		this.modulePowerPorts.destroy();
+	}
+
+	@Override
+	public void invalidate() {
+		super.invalidate();
+		this.moduleFluidPorts.destroy();
+		this.modulePowerPorts.destroy();
+	}
 }

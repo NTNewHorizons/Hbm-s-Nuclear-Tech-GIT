@@ -72,6 +72,22 @@ public class FluidDuctGauge extends FluidDuctBase implements IBlockMultiPass, IN
 	}
 
 	@Override
+	@SideOnly(Side.CLIENT)
+	public IIcon getIcon(int side, int meta) {
+
+		if(RenderBlockMultipass.currentPass == 0) {
+			return blockIcon;
+		}
+
+		return side == 3 ? this.overlayGauge : this.overlay;
+	}
+
+	@Override
+	public boolean shouldRenderItemMulti() {
+		return true;
+	}
+
+	@Override
 	public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase player, ItemStack stack) {
 		int l = BlockPistonBase.determineOrientation(world, x, y, z, player);
 		world.setBlockMetadataWithNotify(x, y, z, l, 2);
@@ -99,8 +115,8 @@ public class FluidDuctGauge extends FluidDuctBase implements IBlockMultiPass, IN
 
 		List<String> text = new ArrayList();
 		text.add("&[" + duct.getType().getColor() + "&]" + duct.getType().getLocalizedName());
-		text.add(I18nUtil.resolveKey("overlay.fluid_duct_gauge.m_b_t", String.format(Locale.US, "%,d", duct.deltaTick)));
-		text.add(I18nUtil.resolveKey("overlay.fluid_duct_gauge.m_b", String.format(Locale.US, "%,d", duct.deltaLastSecond)));
+		text.add(("" + (String.format(Locale.US, "%,d", duct.deltaTick)) + " mB/t"));
+		text.add(("" + (String.format(Locale.US, "%,d", duct.deltaLastSecond)) + " mB/s"));
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
 

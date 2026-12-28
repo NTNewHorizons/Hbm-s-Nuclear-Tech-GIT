@@ -10,6 +10,7 @@ import com.hbm.blocks.generic.BlockPlushie.TileEntityPlushie;
 import com.hbm.config.ClientConfig;
 import com.hbm.config.CustomMachineConfigJSON;
 import com.hbm.handler.nei.AnvilOverlayHandler;
+import com.hbm.handler.tinkers.TinkersCompat;
 import com.hbm.handler.nei.CustomMachineHandler;
 import com.hbm.items.ItemEnums.EnumIngotMetal;
 import com.hbm.inventory.gui.GUIAnvil;
@@ -37,6 +38,7 @@ public class NEIConfig implements IConfigureNEI {
 
 	@Override
 	public void loadConfig() {
+		codechicken.nei.guihook.GuiContainerManager.addTooltipHandler(new com.hbm.handler.nei.FuelGraphTooltipHandler());
 		for (TemplateRecipeHandler handler: NEIRegistry.listAllHandlers()) {
 			registerHandler(handler);
 		}
@@ -53,6 +55,7 @@ public class NEIConfig implements IConfigureNEI {
 		}
 
 		for(int i = 0; i < EnumIngotMetal.values().length; i++) API.hideItem(new ItemStack(ModItems.ingot_metal, 1, i));
+		for(ItemStack stack : TinkersCompat.duplicates) API.hideItem(stack);
 
 		//Some things are even beyond my control...or are they?
 		API.hideItem(ItemBattery.getEmptyBattery(ModItems.memory));
@@ -77,7 +80,6 @@ public class NEIConfig implements IConfigureNEI {
 		API.hideItem(new ItemStack(ModBlocks.dummy_port_launch_table));
 		API.hideItem(new ItemStack(ModBlocks.dummy_plate_compact_launcher));
 		API.hideItem(new ItemStack(ModBlocks.dummy_plate_launch_table));
-		API.hideItem(new ItemStack(ModBlocks.dummy_plate_cargo));
 
 		API.hideItem(new ItemStack(ModBlocks.pink_log));
 		API.hideItem(new ItemStack(ModBlocks.pink_planks));

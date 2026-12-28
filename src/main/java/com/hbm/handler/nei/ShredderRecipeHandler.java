@@ -82,7 +82,7 @@ public class ShredderRecipeHandler extends TemplateRecipeHandler implements ICom
 
 	@Override
 	public String getRecipeName() {
-		return I18nUtil.resolveKey("nei.shredder.name");
+		return I18nUtil.resolveKey("container.machineShredder");
 	}
 
 	@Override

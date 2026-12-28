@@ -33,14 +33,14 @@ public class ItemModMilk extends ItemArmorMod {
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
 
-		list.add(EnumChatFormatting.WHITE + I18nUtil.resolveKey("desc.item.mod_milk.removes_bad_potion_effects"));
+		list.add(EnumChatFormatting.WHITE + I18nUtil.resolveKey("item.mod_milk.effect"));
 		list.add("");
 		super.addInformation(itemstack, player, list, bool);
 	}
 
 	@Override
 	public void addDesc(List list, ItemStack stack, ItemStack armor) {
-		list.add(EnumChatFormatting.WHITE + I18nUtil.resolveKey("item.mod_milk.desc2", stack.getDisplayName()));
+		list.add(EnumChatFormatting.WHITE + "  " + I18nUtil.resolveKey("item.mod_milk.summary", stack.getDisplayName()));
 	}
 
 	@Override
@@ -88,7 +88,7 @@ public class ItemModMilk extends ItemArmorMod {
 
 			player.addPotionEffect(new PotionEffect(Potion.confusion.id, 7 * 20, 0));
 			player.addChatMessage(
-					new ChatComponentTranslation("chat.mod_milk.1").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.GRAY).setItalic(true)));
+					new ChatComponentTranslation("chat.mod_milk.regret").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.GRAY).setItalic(true)));
 
 			NBTTagCompound nbt = new NBTTagCompound();
 			nbt.setString("type", "vomit");

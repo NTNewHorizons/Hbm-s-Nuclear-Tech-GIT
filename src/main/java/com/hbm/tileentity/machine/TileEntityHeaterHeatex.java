@@ -12,10 +12,13 @@ import com.hbm.inventory.gui.GUIHeaterHeatex;
 import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
-import com.hbm.util.fauxpointtwelve.DirPos;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 
-import api.hbm.fluid.IFluidStandardTransceiver;
+import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import api.hbm.redstoneoverradio.IRORValueProvider;
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.RORFunctionException;
 import api.hbm.tile.IHeatSource;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -29,7 +32,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHeatSource, IFluidStandardTransceiver, IGUIProvider, IControlReceiver, IFluidCopiable, IRORValueProvider {
+public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHeatSource, IFluidStandardTransceiverMK2, IGUIProvider, IControlReceiver, IFluidCopiable, IRORValueProvider, IRORInteractive {
 
 	public FluidTank[] tanks;
 	public int amountToCool = 24_000;
@@ -54,6 +57,9 @@ public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHe
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
+			
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
 
 			if(this.buf != null)
 				this.buf.release();
@@ -61,7 +67,6 @@ public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHe
 
 			this.tanks[0].setType(0, slots);
 			this.setupTanks();
-			this.updateConnections();
 
 			this.heatEnergy *= 0.999;
 
@@ -72,10 +77,6 @@ public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHe
 			tanks[1].serialize(buf);
 
 			networkPackNT(25);
-
-			for(DirPos pos : getConPos()) {
-				if(this.tanks[1].getFill() > 0) this.sendFluid(tanks[1], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-			}
 		}
 	}
 
@@ -110,13 +111,6 @@ public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHe
 		tanks[1].setTankType(Fluids.NONE);
 	}
 
-	protected void updateConnections() {
-
-		for(DirPos pos : getConPos()) {
-			this.trySubscribe(tanks[0].getTankType(), worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-		}
-	}
-
 	protected void tryConvert() {
 
 		if(!tanks[0].getTankType().hasTrait(FT_Coolable.class)) return;
@@ -136,16 +130,21 @@ public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHe
 		this.markChanged();
 	}
 
-	private DirPos[] getConPos() {
-		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset);
-		ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
+	protected PortDef[] cachedPorts;
 
-		return new DirPos[] {
-				new DirPos(xCoord + dir.offsetX * 2 + rot.offsetX, yCoord, zCoord + dir.offsetZ * 2 + rot.offsetZ, dir),
-				new DirPos(xCoord + dir.offsetX * 2 - rot.offsetX, yCoord, zCoord + dir.offsetZ * 2 - rot.offsetZ, dir),
-				new DirPos(xCoord - dir.offsetX * 2 + rot.offsetX, yCoord, zCoord - dir.offsetZ * 2 + rot.offsetZ, dir.getOpposite()),
-				new DirPos(xCoord - dir.offsetX * 2 - rot.offsetX, yCoord, zCoord - dir.offsetZ * 2 - rot.offsetZ, dir.getOpposite())
-		};
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset);
+			ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
+			
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord + dir.offsetX + rot.offsetX, yCoord, zCoord + dir.offsetZ + rot.offsetZ, dir),
+					PortDef.make(xCoord + dir.offsetX - rot.offsetX, yCoord, zCoord + dir.offsetZ - rot.offsetZ, dir),
+					PortDef.make(xCoord - dir.offsetX + rot.offsetX, yCoord, zCoord - dir.offsetZ + rot.offsetZ, dir.getOpposite()),
+					PortDef.make(xCoord - dir.offsetX - rot.offsetX, yCoord, zCoord - dir.offsetZ - rot.offsetZ, dir.getOpposite()),
+			};
+		}
+		return cachedPorts;
 	}
 
 	@Override
@@ -243,7 +242,7 @@ public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHe
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("toCool")) this.amountToCool = MathHelper.clamp_int(data.getInteger("toCool"), 1, tanks[0].getMaxFill());
 		if(data.hasKey("delay")) this.tickDelay = Math.max(data.getInteger("delay"), 1);
 
@@ -271,18 +270,42 @@ public class TileEntityHeaterHeatex extends TileEntityMachineBase implements IHe
 
 	@Override
 	public String[] getFunctionInfo() {
-		return new String[] {
+		String[] info = new String[] {
 				PREFIX_VALUE + "hotfluid",
 				PREFIX_VALUE + "coldfluid",
-				PREFIX_VALUE + "heat"
+				PREFIX_VALUE + "heat",
+				RORFluidUtil.SET_FLUID_INFO
 		};
+		return RORFluidUtil.addFixedTankInfo(info, "hotfluid", "coldfluid");
 	}
 
 	@Override
 	public String provideRORValue(String name) {
+		String tankValue = RORFluidUtil.getFixedTankValue(name, "hotfluid", tanks[0]);
+		if(tankValue != null) return tankValue;
+		tankValue = RORFluidUtil.getFixedTankValue(name, "coldfluid", tanks[1]);
+		if(tankValue != null) return tankValue;
+
 		if((PREFIX_VALUE + "hotfluid").equals(name))	return "" + tanks[0].getFill();
 		if((PREFIX_VALUE + "coldfluid").equals(name))	return "" + tanks[1].getFill();
 		if((PREFIX_VALUE + "heat").equals(name))		return "" + heatEnergy;
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			if(RORFluidUtil.setFluid(tanks[0], params, type -> {
+				if(!type.hasTrait(FT_Coolable.class)) throw new RORFunctionException("Exception: Invalid Coolant");
+				FT_Coolable trait = type.getTrait(FT_Coolable.class);
+				if(trait.getEfficiency(CoolingType.HEATEXCHANGER) <= 0) throw new RORFunctionException("Exception: Invalid Coolant");
+				RORFluidUtil.requireEmptyForTypeChange(tanks[1], trait.coolsTo);
+			})) {
+				this.markDirty();
+				if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			}
+			return null;
+		}
 		return null;
 	}
 }

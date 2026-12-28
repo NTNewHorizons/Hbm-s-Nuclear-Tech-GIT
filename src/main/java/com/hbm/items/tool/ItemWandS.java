@@ -24,10 +24,11 @@ public class ItemWandS extends Item {
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
-		list.add(I18nUtil.resolveKey("desc.item.wand.creative_item"));
-		list.add(I18nUtil.resolveKey("desc.item.wand_s.replication_breeds_decadence"));
-		list.add(I18nUtil.resolveKey("desc.item.wand_s.saves_area_defined_right_clicks"));
-		list.add(I18nUtil.resolveKey("item.wand_s.desc3"));
+		list.add(I18nUtil.resolveKey("item.wand.creativeOnly"));
+		list.add(I18nUtil.resolveKey("item.wand_s.motto"));
+		for(String line : I18nUtil.resolveKeyArray("item.wand_s.desc")) {
+			list.add(line);
+		}
 
 		if(stack.stackTagCompound != null) {
 			int px = stack.stackTagCompound.getInteger("x");
@@ -35,15 +36,15 @@ public class ItemWandS extends Item {
 			int pz = stack.stackTagCompound.getInteger("z");
 
 			if(px != 0 || py != 0 || pz != 0) {
-				list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("item.wand_s.desc4", px, py, pz));
+				list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("item.wand_s.position", px, py, pz));
 			} else {
-				list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("desc.item.wand_s.no_start_position"));
+				list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("item.wand_s.unset"));
 			}
 
 			Set<Pair<Block, Integer>> blocks = getBlocks(stack);
 
 			if(blocks.size() > 0) {
-				list.add(I18nUtil.resolveKey("item.wand_s.desc6"));
+				list.add(I18nUtil.resolveKey("item.wand_s.blacklist"));
 				for(Pair<Block, Integer> block : blocks) {
 					list.add(EnumChatFormatting.RED + "- " + block.key.getUnlocalizedName());
 				}
@@ -64,10 +65,10 @@ public class ItemWandS extends Item {
 
 			if(blocks.contains(target)) {
 				blocks.remove(target);
-				if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.wand_s.1", target.key.getUnlocalizedName()));
+				if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.wand_s.blacklistRemoved", target.key.getUnlocalizedName()));
 			} else {
 				blocks.add(target);
-				if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.wand_s.2", target.key.getUnlocalizedName()));
+				if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.wand_s.blacklistAdded", target.key.getUnlocalizedName()));
 			}
 
 			setBlocks(stack, blocks);
@@ -80,7 +81,7 @@ public class ItemWandS extends Item {
 			if(px == 0 && py == 0 && pz == 0) {
 				setPosition(stack, x, y, z);
 
-				if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.wand_s.3"));
+				if(world.isRemote) player.addChatMessage(new ChatComponentTranslation("chat.wand_s.firstPos"));
 			} else {
 				setPosition(stack, 0, 0, 0);
 
@@ -105,12 +106,12 @@ public class ItemWandS extends Item {
 					structure.blacklist = getBlocks(stack);
 				} else {
 					if (world.isRemote)
-						player.addChatMessage(new ChatComponentTranslation("chat.wand_s.4"));
+						player.addChatMessage(new ChatComponentTranslation("chat.wand_s.addFailed"));
 					return true;
 				}
 
 				if (world.isRemote)
-					player.addChatMessage(new ChatComponentTranslation("chat.wand_s.5", minX, minY, minZ));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand_s.added", minX, minY, minZ));
 			}
 		}
 
@@ -160,7 +161,7 @@ public class ItemWandS extends Item {
 			stack.stackTagCompound.setIntArray("metas", new int[0]);
 
 			if(world.isRemote) {
-				player.addChatMessage(new ChatComponentTranslation("chat.wand_s.6"));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand_s.blacklistCleared"));
 			}
 		}
 

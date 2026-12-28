@@ -18,6 +18,7 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.generic.BlockRichOre;
 import com.hbm.config.ClientConfig;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.handler.ability.AvailableAbilities;
@@ -46,6 +47,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiIngame;
+import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -180,6 +182,20 @@ public class ItemToolAbility extends ItemTool implements IDepthRockTool, IGUIPro
 		World world = player.worldObj;
 		Block block = world.getBlock(x, y, z);
 
+		if(world.isRemote) {
+			Configuration config = getConfiguration(stack);
+			ToolPreset preset = config.getActivePreset();
+
+			if(preset.delayAbility > 0) {
+				ReflectionHelper.setPrivateValue(
+    				PlayerControllerMP.class, 
+    				Minecraft.getMinecraft().playerController, 
+    				preset.delayAbility, 
+    				"blockHitDelay", "field_78781_i"
+				);
+			}
+		}
+
 		/*
 		 * The original implementation of this always returned FALSE which uses the vanilla block break code.
 		 * This one now returns TRUE when an ability applies and instead relies on breakExtraBlock, which has the minor
@@ -286,7 +302,7 @@ public class ItemToolAbility extends ItemTool implements IDepthRockTool, IGUIPro
 
 		if(this.rockBreaker) {
 			list.add("");
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("desc.item.tool_ability.break_depth_rock"));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.tool_ability.depthRock"));
 		}
 	}
 
@@ -307,6 +323,10 @@ public class ItemToolAbility extends ItemTool implements IDepthRockTool, IGUIPro
 
 		Block block = world.getBlock(x, y, z);
 		int meta = world.getBlockMetadata(x, y, z);
+
+		// Rich deposits are mined only at the selected block, never as vein/AOE extras.
+		if((x != refX || y != refY || z != refZ) &&
+				(block instanceof BlockRichOre || world.getBlock(refX, refY, refZ) instanceof BlockRichOre)) return;
 
 		if(!(canHarvestBlock(block, stack) ||
 				canShearBlock(block, stack, world, x, y, z)) ||

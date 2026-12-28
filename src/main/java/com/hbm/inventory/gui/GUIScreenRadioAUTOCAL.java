@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.net.URI;
 import java.util.Arrays;
 
 import org.lwjgl.Sys;
@@ -41,17 +40,19 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 		this.autocal = autocal;
 	}
 
-	private void browse(URI uri) throws IOException {
+	private void openFile(File file) throws IOException {
 		// workaround for Java not supporting all platforms, mostly for Linux
-		if (Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-			Desktop.getDesktop().browse(uri);
+		if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+			Desktop.getDesktop().open(file);
+		} else if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+			Desktop.getDesktop().browse(file.toURI());
 		} else {
 			if (Sys.getVersion().charAt(0) == '3') {
 				// probably a LWJGL3ify user, open the folder instead since that somehow seems to work
 				File uploadFolder = new File(MainRegistry.configDir.getParentFile(), "hbmComputerUpload");
 				if (uploadFolder.exists()) Sys.openURL(uploadFolder.toString());
 			} else {
-				Sys.openURL(uri.toString());
+				Sys.openURL(file.toURI().toString());
 			}
 		}
 	}
@@ -88,6 +89,8 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 		if(checkClick(x, y, 28, 36, 18, 18)) { data = new NBTTagCompound(); data.setBoolean("ignore", true); }
 		if(checkClick(x, y, 48, 36, 18, 18)) { data = new NBTTagCompound(); data.setBoolean("auto", true); }
 
+		if(checkClick(x, y, 68, 36, 14, 18)) { data = new NBTTagCompound(); data.setBoolean(isShiftKeyDown() ? "resume" : "step", true); }
+
 		// open folder and generate new script file
 		if(checkClick(x, y, 104, 36, 18, 18)) {
 			try {
@@ -96,7 +99,7 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 				if(!uploadFolder.exists()) uploadFolder.mkdir();
 				if(!script.exists()) script.createNewFile();
 				script.setExecutable(false);
-				browse(script.toURI());
+				openFile(script);
 			} catch(Throwable ex) { MainRegistry.logger.error("Couldn't open link", ex); }
 		}
 
@@ -114,7 +117,7 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 						printer.close();
 					} catch(Throwable e) { }
 				}
-				browse(doc.toURI());
+				openFile(doc);
 			} catch(Throwable ex) { MainRegistry.logger.error("Couldn't open link", ex); }
 		}
 
@@ -158,20 +161,24 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 
 	private void drawGuiContainerForegroundLayer(int x, int y) {
 
+		int textColor = autocal.suspended ? 0xff8000 : 0x00ff00;
+
 		for(int i = 0; i < autocal.history.length; i++) {
 			String line = autocal.history[i];
 			if(line == null || line.isEmpty()) continue;
 			String localized = I18nUtil.resolveKey(line);
 			if(!localized.equals(line)) line = localized;
-			this.fontRendererObj.drawString(line, guiLeft + 7, guiTop + 73 + i * 10, 0x00ff00);
+			this.fontRendererObj.drawString(line, guiLeft + 7, guiTop + 73 + i * 10, textColor);
 		}
 
 		if(checkClick(x, y, 8, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.RED + I18nUtil.resolveKey("gui.autocal.power")}), x, y);
-		if(checkClick(x, y, 28, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.RED + I18nUtil.resolveKey("gui.autocal.ignore_errors"), I18nUtil.resolveKey("gui.autocal.doc.line.004"), I18nUtil.resolveKey("gui.autocal.doc.line.002"), I18nUtil.resolveKey("gui.autocal.doc.line.003"), I18nUtil.resolveKey("gui.autocal.doc.line.001")}), x, y);
-		if(checkClick(x, y, 48, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.RED + I18nUtil.resolveKey("gui.autocal.auto_reboot"), I18nUtil.resolveKey("gui.autocal.doc.line.006"), I18nUtil.resolveKey("gui.autocal.doc.line.007"), I18nUtil.resolveKey("gui.autocal.doc.line.005")}), x, y);
+		if(checkClick(x, y, 28, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.RED + I18nUtil.resolveKey("gui.autocal.ignoreErrors"), I18nUtil.resolveKey("gui.autocal.doc.line.004"), I18nUtil.resolveKey("gui.autocal.doc.line.002"), I18nUtil.resolveKey("gui.autocal.doc.line.003"), I18nUtil.resolveKey("gui.autocal.doc.line.001")}), x, y);
+		if(checkClick(x, y, 48, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.RED + I18nUtil.resolveKey("gui.autocal.autoReboot"), I18nUtil.resolveKey("gui.autocal.doc.line.006"), I18nUtil.resolveKey("gui.autocal.doc.line.007"), I18nUtil.resolveKey("gui.autocal.doc.line.005")}), x, y);
+
+		if(checkClick(x, y, 68, 36, 14, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.YELLOW + I18nUtil.resolveKey(isShiftKeyDown() ? "gui.autocal.resume" : "gui.autocal.step"), I18nUtil.resolveKey("gui.autocal.step_info")}), x, y);
 
 		if(checkClick(x, y, 84, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.autocal.upload")}), x, y);
-		if(checkClick(x, y, 104, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.autocal.open_file")}), x, y);
+		if(checkClick(x, y, 104, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.autocal.openFile")}), x, y);
 		if(checkClick(x, y, 124, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.autocal.download"), EnumChatFormatting.RED + I18nUtil.resolveKey("gui.autocal.unsupported")}), x, y);
 		if(checkClick(x, y, 144, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.BLUE + I18nUtil.resolveKey("gui.autocal.documentation")}), x, y);
 	}
@@ -181,7 +188,8 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 
-		if(autocal.isOn) drawTexturedModalRect(guiLeft + 8, guiTop + 36, xSize, 0, 18, 18);
+		if(autocal.isPaused) drawTexturedModalRect(guiLeft + 8, guiTop + 36, xSize + 18, 0, 18, 18);
+		else if(autocal.isOn) drawTexturedModalRect(guiLeft + 8, guiTop + 36, xSize, 0, 18, 18);
 		if(!autocal.ignoreError) drawTexturedModalRect(guiLeft + 28, guiTop + 36, xSize, 18, 18, 18);
 		if(!autocal.autoReboot) drawTexturedModalRect(guiLeft + 48, guiTop + 36, xSize, 36, 18, 18);
 	}
@@ -197,14 +205,14 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 
 
 	public static final String[] DOCS = new String[] {
-			I18nUtil.resolveKey("gui.autocal.doc.autocal_automatic_calculator"),
+			I18nUtil.resolveKey("gui.autocal.doc.title"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_document"),
+			I18nUtil.resolveKey("gui.autocal.doc.aboutDocument"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.001"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.009"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_autocal"),
+			I18nUtil.resolveKey("gui.autocal.doc.aboutAutocal"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.002"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.003"),
@@ -221,263 +229,263 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.009"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_ms_es1"),
+			I18nUtil.resolveKey("gui.autocal.doc.language"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.010"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.019"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_ms_es_v1_1"),
+			I18nUtil.resolveKey("gui.autocal.doc.languageV11"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.011"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.012"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_buffer"),
+			I18nUtil.resolveKey("gui.autocal.doc.aboutBuffer"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.013"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_stack_v1_1"),
+			I18nUtil.resolveKey("gui.autocal.doc.stack"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.014"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_variables"),
+			I18nUtil.resolveKey("gui.autocal.doc.aboutVariables"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.015"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_variable_substitution"),
+			I18nUtil.resolveKey("gui.autocal.doc.variables"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.016"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.026"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.017"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.about_redstone_over_radio"),
+			I18nUtil.resolveKey("gui.autocal.doc.radio"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.018"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.script_commands"),
+			I18nUtil.resolveKey("gui.autocal.doc.scriptCommands"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.comments"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.019"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.020"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.nop"),
+			"### nop",
 			I18nUtil.resolveKey("gui.autocal.doc.line.021"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.clockspeed"),
+			"### clockspeed",
 			I18nUtil.resolveKey("gui.autocal.doc.line.022"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.023"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.dest"),
+			"### dest",
 			I18nUtil.resolveKey("gui.autocal.doc.line.024"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.025"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.jmp"),
+			"### jmp",
 			I18nUtil.resolveKey("gui.autocal.doc.line.026"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.037"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.027"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.jmpif"),
+			"### jmpif",
 			I18nUtil.resolveKey("gui.autocal.doc.line.028"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.041"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.042"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.043"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.042"),
+			"`jmpif skip`",
+			"`nop`",
+			"`dest skip`",
+			"`nop`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.029"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.jmpnot"),
+			"### jmpnot",
 			I18nUtil.resolveKey("gui.autocal.doc.line.030"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.046"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.047"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.048"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.043"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.049"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.050"),
+			"`jmpnot skip` <- if",
+			"`nop`         <- then",
+			"`jmp end`",
+			"`dest skip`",
+			"`nop`         <- else",
+			"`dest end`    <- end",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.031"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.endtick"),
+			"### endtick",
 			I18nUtil.resolveKey("gui.autocal.doc.line.032"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.shutdown"),
+			"### shutdown",
 			I18nUtil.resolveKey("gui.autocal.doc.line.033"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.load"),
+			"### load",
 			I18nUtil.resolveKey("gui.autocal.doc.line.034"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.035"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.save"),
+			"### save",
 			I18nUtil.resolveKey("gui.autocal.doc.line.036"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.037"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.buffer"),
+			"### buffer",
 			I18nUtil.resolveKey("gui.autocal.doc.line.038"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.059"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.060"),
+			"`buffer Horseshoe`",
+			"`save item`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.061"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.push_v1_1"),
+			"### push (v1.1)",
 			I18nUtil.resolveKey("gui.autocal.doc.line.039"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.pop_v1_1"),
+			"### pop (v1.1)",
 			I18nUtil.resolveKey("gui.autocal.doc.line.063"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.peek_v1_1"),
+			"### peek (v1.1)",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.eval"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.041"),
+			"### eval",
+			"`jmpif skip`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.066"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.042"),
+			"`nop`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.068"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.069"),
+			"`load calc`",
+			"`eval`",
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.line.043"),
+			"`dest skip`",
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.evalr"),
+			"### evalr",
 			I18nUtil.resolveKey("gui.autocal.doc.line.044"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.rounddown_floor"),
+			"### rounddown / floor",
 			I18nUtil.resolveKey("gui.autocal.doc.line.045"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.073"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.074"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.roundup_ceil"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.046"),
+			"### roundup / ceil",
+			"`jmpnot skip` <- if",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.076"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.077"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.round_nearest"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.047"),
+			"### round / nearest",
+			"`nop`         <- then",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.079"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.080"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.concat"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.048"),
+			"### concat",
+			"`jmp end`",
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.line.049"),
+			"`nop`         <- else",
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.eq"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.050"),
+			"### eq",
+			"`dest end`    <- end",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.051"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.052"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.gtb"),
+			"### gtb",
 			I18nUtil.resolveKey("gui.autocal.doc.line.053"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.054"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.055"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.ltb"),
+			"### ltb",
 			I18nUtil.resolveKey("gui.autocal.doc.line.056"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.057"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.058"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.geb"),
+			"### geb",
 			I18nUtil.resolveKey("gui.autocal.doc.line.092"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.leb"),
+			"### leb",
 			I18nUtil.resolveKey("gui.autocal.doc.line.093"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.splitter_v1_1"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.059"),
+			"### splitter (v1.1)",
+			"`buffer Horseshoe`",
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.split_v1_1"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.060"),
+			"### split (v1.1)",
+			"`save item`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.096"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.097"),
+			"`buffer cats;and;dogs`",
+			"`split 3`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.098"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.splitcount_v1_1"),
+			"### splitcount (v1.1)",
 			I18nUtil.resolveKey("gui.autocal.doc.line.061"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.100"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.101"),
+			"`buffer cats;and;dogs;and;birds`",
+			"`splitcount`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.102"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.length_v1_1"),
+			"### length (v1.1)",
 			I18nUtil.resolveKey("gui.autocal.doc.line.062"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.104"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.105"),
+			"`buffer cats and dogs`",
+			"`lenght`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.106"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.first_v1_1"),
+			"### first (v1.1)",
 			I18nUtil.resolveKey("gui.autocal.doc.line.063"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.104"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.108"),
+			"`buffer cats and dogs`",
+			"`first 4`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.109"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.last_v1_1"),
+			"### last (v1.1)",
 			I18nUtil.resolveKey("gui.autocal.doc.line.064"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.104"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.111"),
+			"`buffer cats and dogs`",
+			"`last 4`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.112"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.send"),
+			"### send",
 			I18nUtil.resolveKey("gui.autocal.doc.line.065"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.114"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.115"),
+			"`buffer Hello!`",
+			"`send transmission`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.116"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.117"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.118"),
+			"`buffer SOS`",
+			"`send $target$`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.119"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.listen"),
+			"### listen",
 			I18nUtil.resolveKey("gui.autocal.doc.line.066"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.040"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.121"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.122"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.123"),
+			"`listen input`",
+			"`eval $buffer$ * 100`",
+			"`send output`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.067"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.poll_v1_1"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.068"),
+			"### poll (v1.1)",
+			"`load calc`",
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.worldtime_v1_1"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.069"),
+			"### worldtime (v1.1)",
+			"`eval`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.advanced"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.conditional_branches"),
+			I18nUtil.resolveKey("gui.autocal.doc.conditionalBranches"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.070"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.071"),
@@ -498,21 +506,21 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.140"),
 			"",
-			I18nUtil.resolveKey("gui.autocal.doc.line.141"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.142"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.143"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.144"),
+			"`dest lerp`",
+			"`eval $a$ + ($b$ - $a$) * $i$`",
+			"`save result`",
+			"`jmp $return$`",
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.073"),
 			"",
 			I18nUtil.resolveKey("gui.autocal.doc.line.146"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.147"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.148"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.149"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.150"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.151"),
+			"`save a`",
+			"`buffer 7`",
+			"`save b`",
+			"`buffer 0.6`",
+			"`save i`",
 			I18nUtil.resolveKey("gui.autocal.doc.line.152"),
-			I18nUtil.resolveKey("gui.autocal.doc.line.153"),
+			"`save return`",
 			I18nUtil.resolveKey("gui.autocal.doc.line.154"),
 			I18nUtil.resolveKey("gui.autocal.doc.line.155"),
 			"",

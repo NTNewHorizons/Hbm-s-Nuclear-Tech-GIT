@@ -48,6 +48,14 @@ public class TileEntityCraneGrabber extends TileEntityCraneBase implements IGUIP
 	}
 
 	@Override
+	public boolean isItemValidForSlot(int slot, ItemStack stack) {
+		if(stack == null) return false;
+		if(slot == 9) return stack.getItem() == ModItems.upgrade_stack;
+		if(slot == 10) return stack.getItem() == ModItems.upgrade_ejector;
+		return super.isItemValidForSlot(slot, stack);
+	}
+
+	@Override
 	public String getName() {
 		return "container.craneGrabber";
 	}
@@ -67,7 +75,7 @@ public class TileEntityCraneGrabber extends TileEntityCraneBase implements IGUIP
 				}
 			}
 
-			if(worldObj.getTotalWorldTime() >= lastGrabbedTick + delay && !this.worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) {
+			if(worldObj.getTotalWorldTime() >= lastGrabbedTick + delay && !isRedstonePowered()) {
 				int amount = 1;
 
 				if(slots[9] != null && slots[9].getItem() == ModItems.upgrade_stack) {
@@ -101,7 +109,13 @@ public class TileEntityCraneGrabber extends TileEntityCraneBase implements IGUIP
 
 					for(EntityMovingItem item : items) {
 						if(item.isDead) continue;
+						
 						ItemStack stack = item.getItemStack();
+						if(stack.stackSize <= 0) {
+							item.setDead();
+							continue;
+						}
+						
 						boolean match = this.matchesFilter(stack);
 						if(this.isWhitelist && !match || !this.isWhitelist && match) continue;
 
@@ -152,7 +166,14 @@ public class TileEntityCraneGrabber extends TileEntityCraneBase implements IGUIP
 						List<EntityMovingItem> items = worldObj.getEntitiesWithinAABB(EntityMovingItem.class, AxisAlignedBB.getBoundingBox(x + 0.1875D, y + 0.1875D, z + 0.1875D, x + 0.8125D, y + 0.8125D, z + 0.8125D));
 
 						for(EntityMovingItem item : items) {
+							if(item.isDead) continue;
+
 							ItemStack stack = item.getItemStack();
+							if(stack.stackSize <= 0) {
+								item.setDead();
+								continue;
+							}
+							
 							boolean match = this.matchesFilter(stack);
 							if(this.isWhitelist && !match || !this.isWhitelist && match) continue;
 
@@ -247,7 +268,7 @@ public class TileEntityCraneGrabber extends TileEntityCraneBase implements IGUIP
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("whitelist")) {
 			this.isWhitelist = !this.isWhitelist;
 		}

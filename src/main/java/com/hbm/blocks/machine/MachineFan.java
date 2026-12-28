@@ -1,5 +1,6 @@
 package com.hbm.blocks.machine;
 
+
 import java.util.List;
 
 import com.hbm.blocks.ITooltipProvider;
@@ -39,6 +40,12 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 public class MachineFan extends BlockContainer implements IToolable, ITooltipProvider, IBlockSealable {
+
+	@Override
+	public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+		super.onNeighborBlockChange(world, x, y, z, neighbor);
+		TileEntityLoadedBase.invalidateRedstone(world, x, y, z);
+	}
 
 	public MachineFan() {
 		super(Material.iron);
@@ -87,6 +94,7 @@ public class MachineFan extends BlockContainer implements IToolable, ITooltipPro
 		public float prevSpin;
 
 		private boolean hasAtmosphere;
+		private boolean powered;
 		public boolean falloff = true;
 		public boolean suck = false;
 
@@ -95,7 +103,11 @@ public class MachineFan extends BlockContainer implements IToolable, ITooltipPro
 
 			this.prevSpin = this.spin;
 
-			if(worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) {
+			if(!worldObj.isRemote) {
+				powered = isRedstonePowered();
+			}
+
+			if(powered) {
 				if(!worldObj.isRemote) {
 					CBT_Atmosphere atmosphere = ChunkAtmosphereManager.proxy.getAtmosphere(worldObj, xCoord, yCoord, zCoord);
 					hasAtmosphere = atmosphere != null && atmosphere.getPressure() > 0.01D;
@@ -188,6 +200,7 @@ public class MachineFan extends BlockContainer implements IToolable, ITooltipPro
 			buf.writeBoolean(falloff);
 			buf.writeBoolean(hasAtmosphere);
 			buf.writeBoolean(suck);
+			buf.writeBoolean(powered);
 		}
 
 		@Override
@@ -195,6 +208,7 @@ public class MachineFan extends BlockContainer implements IToolable, ITooltipPro
 			falloff = buf.readBoolean();
 			hasAtmosphere = buf.readBoolean();
 			suck = buf.readBoolean();
+			powered = buf.readBoolean();
 		}
 	}
 

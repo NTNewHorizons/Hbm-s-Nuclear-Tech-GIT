@@ -10,6 +10,7 @@ import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.PlayerInformPacket;
 import com.hbm.util.ChatBuilder;
 
+import cpw.mods.fml.common.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -18,6 +19,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 
+@Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles")
 public class ItemPollutionDetector extends Item implements IBauble {
 
 	@Override
@@ -41,34 +43,62 @@ public class ItemPollutionDetector extends Item implements IBauble {
 		heavymetal = ((int) (heavymetal * 100)) / 100F;
 		//fallout = ((int) (fallout * 100)) / 100F;
 
-		PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("pollution.soot").color(EnumChatFormatting.YELLOW).next(": " + soot).flush(), 100, 4000), (EntityPlayerMP) entity);
-		PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("pollution.poison").color(EnumChatFormatting.YELLOW).next(": " + poison).flush(), 101, 4000), (EntityPlayerMP) entity);
-		PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.startTranslation("pollution.heavymetal").color(EnumChatFormatting.YELLOW).next(": " + heavymetal).flush(), 102, 4000), (EntityPlayerMP) entity);
+		PacketDispatcher.wrapper.sendTo(
+			new PlayerInformPacket(
+				ChatBuilder.startTranslation("pollution.soot")
+					.color(EnumChatFormatting.YELLOW)
+					.next(": " + soot)
+					.color(EnumChatFormatting.YELLOW)
+					.flush(), 100, 4000),
+				(EntityPlayerMP) entity);
+		PacketDispatcher.wrapper.sendTo(
+			new PlayerInformPacket(
+				ChatBuilder.startTranslation("pollution.poison")
+					.color(EnumChatFormatting.YELLOW)
+					.next(": " + poison)
+					.color(EnumChatFormatting.YELLOW)
+					.flush(), 101, 4000),
+			(EntityPlayerMP) entity);
+		PacketDispatcher.wrapper.sendTo(
+			new PlayerInformPacket(
+				ChatBuilder.startTranslation("pollution.heavymetal")
+					.color(EnumChatFormatting.YELLOW)
+					.next(": " + heavymetal)
+					.color(EnumChatFormatting.YELLOW)
+					.flush(), 102, 4000),
+			(EntityPlayerMP) entity);
+
 		//PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(ChatBuilder.start("Fallout: " + fallout).color(EnumChatFormatting.YELLOW).flush(), 103, 4000), (EntityPlayerMP) entity);
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public BaubleType getBaubleType(ItemStack stack) {
 		return BaubleType.BELT;
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public void onWornTick(ItemStack stack, EntityLivingBase entity) {
 		tickDetector(entity.worldObj, entity);
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public void onEquipped(ItemStack stack, EntityLivingBase entity) { }
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public void onUnequipped(ItemStack stack, EntityLivingBase entity) { }
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public boolean canEquip(ItemStack stack, EntityLivingBase entity) {
 		return true;
 	}
 
 	@Override
+	@Optional.Method(modid = "Baubles")
 	public boolean canUnequip(ItemStack stack, EntityLivingBase entity) {
 		return true;
 	}

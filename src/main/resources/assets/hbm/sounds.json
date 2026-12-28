@@ -1,4 +1,5 @@
 {
+	"block.nukeCharge": {"category": "block", "sounds": [{"name": "block/nukeCharge", "stream": false}]},
 	"misc.nullChopper": {"category": "player", "sounds": [{"name": "misc/null", "stream": false}]},
 	"misc.nullCrashing": {"category": "player", "sounds": [{"name": "misc/null", "stream": false}]},
 	"misc.nullMine": {"category": "player", "sounds": [{"name": "misc/null", "stream": false}]},
@@ -19,6 +20,7 @@
 	"misc.spincharge": {"category": "block", "sounds": [{"name": "misc/spincharge", "stream": false}]},
 
 	"block.crateBreak": {"category": "block", "sounds": ["block/crateBreak1", "block/crateBreak2", "block/crateBreak3", "block/crateBreak4", "block/crateBreak5"]},
+	"block.fart_reverb": {"category": "block", "sounds": [{"name": "block/fart_reverb", "stream": false}]},
 	"block.shutdown": {"category": "block", "sounds": [{"name": "block/shutdown", "stream": true}]},
 	"block.minerOperate": {"category": "block", "sounds": [{"name": "block/minerOperate", "stream": true}]},
 	"block.assemblerOperate": {"category": "block", "sounds": [{"name": "block/assemblerOperate", "stream": true}]},
@@ -158,6 +160,9 @@
 	"music.recordEthereal": {"category": "record", "sounds": [{"name": "music/recordEthereal", "stream": true}]},
 	"music.recordBallet": {"category": "record", "sounds": [{"name": "music/recordBallet", "stream": true}]},
 	"music.recordBox": {"category": "record", "sounds": [{"name": "music/recordBox", "stream": true}]},
+	"music.recordCity": {"category": "record", "sounds": [{"name": "music/recordCity", "stream": true}]},
+	"music.recordRevenge": {"category": "record", "sounds": [{"name": "music/recordRevenge", "stream": true}]},
+	"music.recordTarnished": {"category": "record", "sounds": [{"name": "music/recordTarnished", "stream": true}]},
 
 	"music.bobmazon": {"category": "player", "sounds": [{"name": "music/ntnhBobmazon", "stream": true}]},
 
@@ -176,13 +181,22 @@
 		{"name": "music/spaceBeat", "stream": true},
 		{"name": "music/spaceTranscend", "stream": true},
 		{"name": "music/spaceCalm", "stream": true},
-		{"name": "music/spaceKoyaanis", "stream": true}
+		{"name": "music/spaceKoyaanis", "stream": true},
+		{"name": "music/bufkaDream", "stream": true},
+		{"name": "music/ntnhCelestia", "stream": true}
 	]},
 
 	"music.game.orbit": {"category": "music", "sounds": [
 		{"name": "music/ntnhLost", "stream": true}
 	]},
 
+	"music.game.laythe": {"category": "music", "sounds": [{"name": "music/ntnhBorealis", "stream": true}]},
+	"music.game.eve": {"category": "music", "sounds": [{"name": "music/ntnhDanger", "stream": true}]},
+	"music.game.duna": {"category": "music", "sounds": [{"name": "music/ntnhDrunk", "stream": true}]},
+	"music.game.kerbin": {"category": "music", "sounds": [{"name": "music/ntnhEarth", "stream": true}]},
+	"music.game.dres": {"category": "music", "sounds": [{"name": "music/ntnhFar", "stream": true}]},
+	"music.game.moho": {"category": "music", "sounds": [{"name": "music/ntnhInterstellar", "stream": true}]},
+	"music.game.minmus": {"category": "music", "sounds": [{"name": "music/ntnhThankyou", "stream": true}]},
 	"la_cucaracha": {
 		"category": "neutral",
 		"sounds": [
@@ -312,6 +326,9 @@
     "weapon.fire.pistolLight": {"category": "player", "sounds": ["weapon/fire/pistolLight"]},
     "weapon.fire.mk108": {"category": "player", "sounds": ["weapon/fire/mk108"]},
 
+    "weapon.fire.jetpackLMG": {"category": "player", "sounds": ["weapon/fire/jetpackLMG"]},
+    "weapon.fire.jetpackHMG": {"category": "player", "sounds": ["weapon/fire/jetpackHMG"]},
+
 	"weapon.reload.boltClose": {"category": "player", "sounds": ["weapon/reload/boltClose"]},
 	"weapon.reload.boltOpen": {"category": "player", "sounds": ["weapon/reload/boltOpen"]},
 	"weapon.reload.closeClick": {"category": "player", "sounds": ["weapon/reload/closeClick"]},
@@ -393,8 +410,11 @@
 	"entity.rocketFlyLight": {"category": "player", "sounds": [{"name": "entity/rocketFlyLight", "stream": false}]},
 	"entity.rocketIgnition": {"category": "player", "sounds": [{"name": "entity/rocketIgnition", "stream": false}]},
 	"entity.rocketStage": {"category": "player", "sounds": [{"name": "entity/rocketStage", "stream": false}]},
+	"entity.pipefail": {"category": "player", "sounds": [{"name": "entity/pipefail", "stream": false}]},
+	"entity.pipefail_rubber": {"category": "player", "sounds": [{"name": "entity/pipefail_rubber", "stream": false}]},
 	"entity.bfatalk": {"category": "player", "sounds": [{"name": "entity/bfa_talk", "stream": false}]},
 	"entity.bfashoot": {"category": "player", "sounds": [{"name": "entity/bfa_shoot", "stream": false}]},
+	"entity.massScream": {"category": "hostile", "sounds": [{"name": "entity/massScream", "stream": false}]},
 
 	"step.metal": {"category": "player", "sounds": [{"name": "footsteps/metal", "stream": false}]},
 	"step.iron_jump": {"category": "player", "sounds": [{"name": "footsteps/iron_jump", "stream": false}]},

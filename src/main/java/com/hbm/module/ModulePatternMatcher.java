@@ -5,6 +5,7 @@ import java.util.List;
 import com.hbm.items.special.ItemBedrockOreNew;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.ItemStackUtil;
+import com.hbm.util.i18n.I18nUtil;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.item.ItemStack;
@@ -185,10 +186,10 @@ public class ModulePatternMatcher {
 
 	public static String getLabel(String mode) {
 		switch(mode) {
-		case MODE_EXACT: return EnumChatFormatting.YELLOW + "Item and meta match";
-		case MODE_WILDCARD: return EnumChatFormatting.YELLOW + "Item matches";
-		case MODE_BEDROCK: return EnumChatFormatting.YELLOW + "Item and bedrock grade match";
-		default: return EnumChatFormatting.YELLOW + "Ore dict key matches: " + mode;
+		case MODE_EXACT: return EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pattern.exact");
+		case MODE_WILDCARD: return EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pattern.wildcard");
+		case MODE_BEDROCK: return EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pattern.bedrock");
+		default: return EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pattern.oreDict", mode);
 		}
 	}
 

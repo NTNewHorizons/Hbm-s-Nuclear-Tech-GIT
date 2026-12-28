@@ -40,8 +40,8 @@ public class ItemCounterfeitKeys extends Item {
 
 				return true;
 			} else if(!locked.cheesable){
-				player.addChatMessage(new ChatComponentTranslation("chat.counterfeit_keys.1").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE)));
-				player.addChatMessage(new ChatComponentTranslation("chat.counterfeit_keys.2").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE)));
+				player.addChatMessage(new ChatComponentTranslation("chat.counterfeit_keys.tooElaborate").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE)));
+				player.addChatMessage(new ChatComponentTranslation("chat.counterfeit_keys.otherWay").setChatStyle(new net.minecraft.util.ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE)));
 			}
 		}
 
@@ -50,7 +50,7 @@ public class ItemCounterfeitKeys extends Item {
 
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
-		list.add(I18nUtil.resolveKey("item.counterfeit_keys.desc1"));
+		list.add(I18nUtil.resolveKey("item.counterfeit_keys.usage"));
 	}
 
 }

@@ -139,22 +139,22 @@ public class ItemWatzPellet extends ItemEnumMulti {
 
 		EnumWatzType num = EnumUtil.grabEnumSafely(EnumWatzType.class, stack.getItemDamage());
 
-		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.pile_rod_mk2.desc2", String.format(Locale.US, "%.1f", getDurabilityForDisplay(stack) * 100D)));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("trait.rbmk.depletion", String.format(Locale.US, "%.1f", getDurabilityForDisplay(stack) * 100D) + "%"));
 
 		String color = EnumChatFormatting.GOLD + "";
 		String reset = EnumChatFormatting.RESET + "";
 
 		if(num.passive > 0){
-			list.add(color + I18nUtil.resolveKey("desc.item.watz_pellet.base_fission_rate", reset, num.passive));
-			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("desc.item.watz_pellet.self_igniting"));
+			list.add(color + I18nUtil.resolveKey("item.watz_pellet.fissionRate", reset, num.passive));
+			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.watz_pellet.selfIgniting"));
 		}
-		if(num.heatEmission > 0) list.add(color + I18nUtil.resolveKey("desc.item.pwr_fuel.heat_per_flux_tu", reset, num.heatEmission));
+		if(num.heatEmission > 0) list.add(color + I18nUtil.resolveKey("item.pwr_fuel.heat", reset, num.heatEmission + " TU"));
 		if(num.burnFunc != null) {
-			list.add(color + I18nUtil.resolveKey("desc.item.pwr_fuel.reaction_function", reset, num.burnFunc.getLabelForFuel()));
-			list.add(color + I18nUtil.resolveKey("desc.item.pwr_fuel.fuel_type", reset, num.burnFunc.getDangerFromFuel()));
+			list.add(color + I18nUtil.resolveKey("item.pwr_fuel.reaction", reset, num.burnFunc.getLabelForFuel()));
+			list.add(color + I18nUtil.resolveKey("item.pwr_fuel.fuelType", reset, num.burnFunc.getDangerFromFuel()));
 		}
-		if(num.heatDiv != null) list.add(color + I18nUtil.resolveKey("desc.item.watz_pellet.thermal_multiplier_tu", reset, num.heatDiv.getLabelForFuel()));
-		if(num.absorbFunc != null) list.add(color + I18nUtil.resolveKey("desc.item.watz_pellet.flux_capture", reset, num.absorbFunc.getLabelForFuel()));
+		if(num.heatDiv != null) list.add(color + I18nUtil.resolveKey("item.watz_pellet.thermalMultiplier", reset, num.heatDiv.getLabelForFuel() + " TU⁻¹"));
+		if(num.absorbFunc != null) list.add(color + I18nUtil.resolveKey("item.watz_pellet.fluxCapture", reset, num.absorbFunc.getLabelForFuel()));
 	}
 
 	@Override

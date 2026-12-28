@@ -35,6 +35,18 @@ public abstract class RenderTurretBase extends TileEntitySpecialRenderer {
 		checkPlug(turret.getWorldObj(), x - 1, y, z - 2, power, fluid, type, 0, 0, 270, Library.NEG_Z);
 	}
 	
+	/**
+	 * Flips the model for ceiling-mounted turrets. Call after renderConnectors() (world space).
+	 * @return yaw/pitch sign multiplier (-1 when flipped)
+	 */
+	protected int setupOrientation(TileEntityTurretBaseNT turret) {
+		if(!turret.isUpsideDown()) return 1;
+
+		GL11.glTranslated(0, 1, 0);
+		GL11.glRotated(180, 1, 0, 0);
+		return -1;
+	}
+
 	private void checkPlug(World world, int x, int y, int z, boolean power, boolean fluid, FluidType type, int ox, int oz, int rot, ForgeDirection dir) {
 		
 		if((power && Library.canConnect(world, x, y, z, dir)) || (fluid && Library.canConnectFluid(world, x, y, z, dir, type))) {

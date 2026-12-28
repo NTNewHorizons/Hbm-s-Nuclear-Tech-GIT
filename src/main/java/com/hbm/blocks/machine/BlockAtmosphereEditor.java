@@ -16,8 +16,11 @@ import com.hbm.packet.toclient.BufPacket;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.tileentity.IBufPacketReceiver;
 import com.hbm.util.AstronomyUtil;
+import com.hbm.util.RORFluidUtil;
 import com.hbm.util.i18n.I18nUtil;
 
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
 import api.hbm.block.IToolable;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import io.netty.buffer.ByteBuf;
@@ -48,10 +51,9 @@ public class BlockAtmosphereEditor extends BlockContainer implements IToolable, 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.atmosphere_editor.screwdriver_turn_off"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.atmosphere_editor.hand_drill_increase"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.atmosphere_editor.defuser_switch_emission"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.atmosphere_editor.fluid_identifier_change"));
+		for(String line : I18nUtil.resolveKeyArray("tile.atmosphere_editor.desc")) {
+			list.add(EnumChatFormatting.GOLD + line);
+		}
 	}
 
 	@Override
@@ -72,10 +74,10 @@ public class BlockAtmosphereEditor extends BlockContainer implements IToolable, 
 
 		List<String> text = new ArrayList<String>();
 
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.state", (editor.isOn ? I18nUtil.resolveKey("gui.atmosphere_editor.running") : I18nUtil.resolveKey("gui.common.off"))));
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.current_gas", editor.fluid.getLocalizedName(), pressure));
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.current_mode", (editor.isEmitting ? I18nUtil.resolveKey("gui.atmosphere_editor.emitting") : I18nUtil.resolveKey("gui.atmosphere_editor.capturing"))));
-		text.add(I18nUtil.resolveKey("overlay.atmosphere_editor.current_throughput", Math.pow(10, editor.throughputFactor) / AstronomyUtil.MB_PER_ATM));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.state", (editor.isOn ? I18nUtil.resolveKey("gui.atmosphere_editor.running") : I18nUtil.resolveKey("gui.common.off"))));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.gas", editor.fluid.getLocalizedName(), pressure));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.mode", (editor.isEmitting ? I18nUtil.resolveKey("gui.atmosphere_editor.emitting") : I18nUtil.resolveKey("gui.atmosphere_editor.capturing"))));
+		text.add(I18nUtil.resolveKey("overlay.atmosphere.throughput", Math.pow(10, editor.throughputFactor) / AstronomyUtil.MB_PER_ATM));
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
@@ -124,7 +126,7 @@ public class BlockAtmosphereEditor extends BlockContainer implements IToolable, 
 			FluidType type = ((IItemFluidIdentifier) player.getHeldItem().getItem()).getType(world, x, y, z, player.getHeldItem());
 			editor.fluid = type;
 			editor.markDirty();
-			player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)).appendSibling(new ChatComponentTranslation(type.getConditionalName())).appendSibling(new ChatComponentText("!")));
+			player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 
 			return true;
 		}
@@ -132,7 +134,7 @@ public class BlockAtmosphereEditor extends BlockContainer implements IToolable, 
 		return false;
 	}
 
-	public static class TileEntityAtmosphereEditor extends TileEntity implements IBufPacketReceiver {
+	public static class TileEntityAtmosphereEditor extends TileEntity implements IBufPacketReceiver, IRORValueProvider, IRORInteractive {
 
 		private boolean isOn = false;
 		private int throughputFactor = 10;
@@ -188,6 +190,34 @@ public class BlockAtmosphereEditor extends BlockContainer implements IToolable, 
 			isEmitting = buf.readBoolean();
 		}
 
-	}
 
+
+		@Override
+		public String[] getFunctionInfo() {
+			return new String[] {
+					PREFIX_VALUE + "type",
+					RORFluidUtil.SET_FLUID_INFO,
+			};
+		}
+
+		@Override
+		public String provideRORValue(String name) {
+			if((PREFIX_VALUE + "type").equals(name)) return fluid.getName();
+			return null;
+		}
+
+		@Override
+		public String runRORFunction(String name, String[] params) {
+			if(RORFluidUtil.SET_FLUID.equals(name)) {
+				FluidType type = RORFluidUtil.parseFluid(params);
+				if(fluid != type) {
+					fluid = type;
+					this.markDirty();
+					if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+				}
+				return null;
+			}
+			return null;
+		}
+	}
 }

@@ -1,5 +1,7 @@
 package com.hbm.items;
 
+import com.hbm.interfaces.IOrderedEnum;
+
 /**
  * I'm not at all sure if bunching together all these enums in one long class is a good idea
  * but I don't want to make a new class for every multi item to hold the enum
@@ -35,7 +37,8 @@ public class ItemEnums {
 	public static enum EnumBriquetteType {
 		COAL,
 		LIGNITE,
-		WOOD
+		WOOD,
+		PEAT
 	}
 
 	public static enum EnumLegendaryType {
@@ -50,13 +53,32 @@ public class ItemEnums {
 		MUSTARDWILLOW,
 	}
 
-	
-	public static enum EnumChunkType {
+	public static enum EnumBacteriaType {
+		AGAR,
+		ANTHRAX_INERT,
+		ANTHRAX_DEAD,
+		ANTHRAX_MUTATED
+	}
+
+	public static enum EnumChunkType implements IOrderedEnum {
 		RARE,
 		MALACHITE,
 		CRYOLITE,
 		PENTLANDITE,
-		MOONSTONE
+		MOONSTONE,
+		ILMENITE;
+
+		@Override
+		public Enum[] getOrder() {
+			return new Enum[] {
+					MALACHITE,
+					CRYOLITE,
+					PENTLANDITE,
+					ILMENITE,
+					RARE,
+					MOONSTONE,
+			};
+		}
 	}
 
 	public static enum EnumAchievementType {
@@ -82,7 +104,7 @@ public class ItemEnums {
 	}
 
 	public static enum EnumSecretType {
-		CANISTER, CONTROLLER, SELENIUM_STEEL, ABERRATOR, FOLLY
+		CANISTER, CONTROLLER, SELENIUM_STEEL, ABERRATOR, FOLLY, GLOB
 	}
 
 	public static enum EnumCasingType {
@@ -94,6 +116,6 @@ public class ItemEnums {
 	}
 
 	public static enum EnumExpensiveType {
-		STEEL_PLATING, HEAVY_FRAME, CIRCUIT, LEAD_PLATING, FERRO_PLATING, COMPUTER, BRONZE_TUBES, PLASTIC, GOLD_DUST, DEGENERATE_MATTER, STAINLESS_BEAM, AVIONICS, ASTRO
+		STEEL_PLATING, HEAVY_FRAME, CIRCUIT, LEAD_PLATING, FERRO_PLATING, COMPUTER, BRONZE_TUBES, PLASTIC, GOLD_DUST, DEGENERATE_MATTER, STAINLESS_BEAM, AVIONICS, ASTRO, CMB_TUBES
 	}
 }

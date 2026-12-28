@@ -1,5 +1,8 @@
 package com.hbm.blocks.network.pneumatic;
 
+import com.hbm.tileentity.TileEntityLoadedBase;
+import net.minecraft.block.Block;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,6 +46,12 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.ForgeDirection;
 
 public class PneumoTube extends BlockContainer implements IToolable, ITooltipProvider {
+
+	@Override
+	public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+		super.onNeighborBlockChange(world, x, y, z, neighbor);
+		TileEntityLoadedBase.invalidateRedstone(world, x, y, z);
+	}
 
 	@SideOnly(Side.CLIENT) public IIcon baseIcon;
 	@SideOnly(Side.CLIENT) public IIcon iconIn;
@@ -113,9 +122,9 @@ public class PneumoTube extends BlockContainer implements IToolable, ITooltipPro
 							if(canUse) {
 								tube.compair.setTankType(type);
 								tube.markDirty();
-								player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)).appendSibling(new ChatComponentTranslation(type.getConditionalName())).appendSibling(new ChatComponentText("!")));
+								player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 							} else {
-								player.addChatComponentMessage(new ChatComponentTranslation("chat.pneumo_tube.invalid_gas").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
+								player.addChatComponentMessage(new ChatComponentTranslation("chat.pneumo_tube.invalidGas").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
 							}
 						}
 					} else {

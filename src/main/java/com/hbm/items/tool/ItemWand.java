@@ -19,18 +19,19 @@ public class ItemWand extends Item {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
-		list.add(I18nUtil.resolveKey("desc.item.wand.creative_item"));
-		list.add(I18nUtil.resolveKey("desc.item.wand.destruction_brings_creation"));
-		list.add(I18nUtil.resolveKey("desc.item.wand.positions_right_click"));
-		list.add(I18nUtil.resolveKey("desc.item.wand.block_shift_right_click"));
+		list.add(I18nUtil.resolveKey("item.wand.creativeOnly"));
+		list.add(I18nUtil.resolveKey("item.wand.motto"));
+		for(String line : I18nUtil.resolveKeyArray("item.wand.desc")) {
+			list.add(line);
+		}
 
 		if(stack.stackTagCompound != null && !(stack.stackTagCompound.getInteger("x") == 0 && stack.stackTagCompound.getInteger("y") == 0 && stack.stackTagCompound.getInteger("z") == 0)) {
-			list.add(I18nUtil.resolveKey("item.wand.desc5", stack.stackTagCompound.getInteger("x"), stack.stackTagCompound.getInteger("y"), stack.stackTagCompound.getInteger("z")));
+			list.add(I18nUtil.resolveKey("item.wand.position", stack.stackTagCompound.getInteger("x"), stack.stackTagCompound.getInteger("y"), stack.stackTagCompound.getInteger("z")));
 		} else {
-			list.add(I18nUtil.resolveKey("desc.item.wand.positions_not"));
+			list.add(I18nUtil.resolveKey("item.wand.unset"));
 		}
 		if(stack.stackTagCompound != null)
-			list.add(I18nUtil.resolveKey("desc.item.wand.block_saved", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
+			list.add(I18nUtil.resolveKey("item.wand.block", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
 	}
 
 	@Override
@@ -43,7 +44,7 @@ public class ItemWand extends Item {
 			stack.stackTagCompound.setInteger("block", Block.getIdFromBlock(world.getBlock(x, y, z)));
 			stack.stackTagCompound.setInteger("meta", world.getBlockMetadata(x, y, z));
 			if(world.isRemote)
-				player.addChatMessage(new ChatComponentTranslation("chat.wand.1", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand.blockSet", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
 		} else {
 			if(stack.stackTagCompound.getInteger("x") == 0 && stack.stackTagCompound.getInteger("y") == 0 && stack.stackTagCompound.getInteger("z") == 0) {
 				stack.stackTagCompound.setInteger("x", x);
@@ -76,7 +77,7 @@ public class ItemWand extends Item {
 					}
 				}
 				if(world.isRemote)
-					player.addChatMessage(new ChatComponentTranslation("chat.wand.selection_filled"));
+					player.addChatMessage(new ChatComponentTranslation("chat.wand.filled"));
 			}
 		}
 
@@ -92,7 +93,7 @@ public class ItemWand extends Item {
 			stack.stackTagCompound.setInteger("block", 0);
 			stack.stackTagCompound.setInteger("meta", 0);
 			if(world.isRemote)
-				player.addChatMessage(new ChatComponentTranslation("chat.wand.1", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
+				player.addChatMessage(new ChatComponentTranslation("chat.wand.blockSet", Block.getBlockById(stack.stackTagCompound.getInteger("block")).getUnlocalizedName()));
 		}
 
 		return stack;

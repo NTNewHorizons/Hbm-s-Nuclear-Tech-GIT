@@ -156,7 +156,6 @@ public abstract class TileEntityBatteryBase extends TileEntityMachineBase implem
 		nbt.setByte("priority", (byte) this.priority.ordinal());
 	}
 
-	@Override public boolean allowDirectProvision() { return false; }
 	@Override public ConnectionPriority getPriority() { return this.priority; }
 
 	public abstract BlockPos[] getPortPos();
@@ -166,16 +165,22 @@ public abstract class TileEntityBatteryBase extends TileEntityMachineBase implem
 
 	public short getRelevantMode(boolean useCache) {
 		if(useCache) return this.modeCache;
-		boolean powered = false;
-		for(BlockPos pos : getPortPos()) if(worldObj.isBlockIndirectlyGettingPowered(pos.getX(), pos.getY(), pos.getZ())) { powered = true; break; }
-		this.modeCache = powered ? this.redHigh : this.redLow;
+		this.modeCache = isRedstonePowered() ? this.redHigh : this.redLow;
 		return this.modeCache;
+	}
+
+	@Override
+	protected boolean queryRedstonePower() {
+		for(BlockPos pos : getPortPos()) {
+			if(worldObj.isBlockIndirectlyGettingPowered(pos.getX(), pos.getY(), pos.getZ())) return true;
+		}
+		return false;
 	}
 
 	@Override public boolean hasPermission(EntityPlayer player) { return this.isUseableByPlayer(player); }
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("low")) {
 			this.redLow++;
 			if(this.redLow > 3) this.redLow = 0;

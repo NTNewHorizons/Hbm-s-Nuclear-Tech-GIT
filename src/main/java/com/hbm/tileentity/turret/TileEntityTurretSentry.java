@@ -9,8 +9,11 @@ import com.hbm.inventory.container.ContainerTurretBase;
 import com.hbm.inventory.gui.GUITurretSentry;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactory9mm;
+import com.hbm.items.weapon.sedna.factory.XFactoryTurret;
+import com.hbm.lib.Library;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.tileentity.IGUIProvider;
+import com.hbm.tileentity.TilePort.PortDef;
 
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.relauncher.Side;
@@ -42,6 +45,25 @@ public class TileEntityTurretSentry extends TileEntityTurretBaseNT implements IG
 		configs.add(XFactory9mm.p9_fmj.id);
 		configs.add(XFactory9mm.p9_jhp.id);
 		configs.add(XFactory9mm.p9_ap.id);
+	}
+
+	@Override
+	public PortDef[] getPorts() {
+		if(cachedPorts == null)
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord, yCoord, zCoord, this.isUpsideDown() ? Library.POS_Y : Library.NEG_Y)
+			};
+		return cachedPorts;
+	}
+
+	@Override
+	public boolean isUpsideDown() {
+		return this.getBlockMetadata() == 1;
+	}
+
+	@Override
+	public boolean canConnect(ForgeDirection dir) {
+		return dir == (this.isUpsideDown() ? ForgeDirection.UP : ForgeDirection.DOWN);
 	}
 
 	@Override
@@ -165,24 +187,19 @@ public class TileEntityTurretSentry extends TileEntityTurretBaseNT implements IG
 
 			if(conf != null) {
 				this.cachedCasingConfig = conf.casing;
-				this.spawnBullet(conf, 5F);
+				this.spawnBullet(conf);
 				this.conusmeAmmo(conf.ammo);
 				this.worldObj.playSoundEffect(xCoord, yCoord, zCoord, "hbm:turret.sentry_fire", 2.0F, 1.0F);
 
 				Vec3 pos = this.getTurretPos();
-				Vec3 vec = Vec3.createVectorHelper(this.getBarrelLength(), 0, 0);
-				vec.rotateAroundZ((float) -this.rotationPitch);
-				vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
-
-				Vec3 side = Vec3.createVectorHelper(0.125 * (shotSide ? 1 : -1), 0, 0);
-				side.rotateAroundY((float) -(this.rotationYaw));
+				Vec3 vec = this.createGunOffset(this.getBarrelLength(), 0, shotSide ? -0.125 : 0.125);
 
 				NBTTagCompound data = new NBTTagCompound();
 				data.setString("type", "vanillaExt");
 				data.setString("mode", "largeexplode");
 				data.setFloat("size", 1F);
 				data.setByte("count", (byte)1);
-				PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, pos.xCoord + vec.xCoord + side.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord + side.zCoord), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 50));
+				PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 50));
 
 				if(shotSide) {
 					this.didJustShootLeft = true;
@@ -193,14 +210,15 @@ public class TileEntityTurretSentry extends TileEntityTurretBaseNT implements IG
 			}
 		}
 	}
+	
+	@Override
+	public float getBaseDamage() { return XFactoryTurret.TURRET_BROWN_DAMAGE.get(); }
 
 	@Override
 	protected Vec3 getCasingSpawnPos() {
 
 		Vec3 pos = this.getTurretPos();
-		Vec3 vec = Vec3.createVectorHelper(0, 0.25,-0.125);
-		vec.rotateAroundZ((float) -this.rotationPitch);
-		vec.rotateAroundY((float) -(this.rotationYaw + Math.PI * 0.5));
+		Vec3 vec = this.createGunOffset(0, 0.25, -0.125);
 
 		return Vec3.createVectorHelper(pos.xCoord + vec.xCoord, pos.yCoord + vec.yCoord, pos.zCoord + vec.zCoord);
 	}
@@ -241,10 +259,6 @@ public class TileEntityTurretSentry extends TileEntityTurretBaseNT implements IG
 		super.deserialize(buf);
 		this.retractingLeft = buf.readBoolean();
 		this.retractingRight = buf.readBoolean();
-	}
-
-	protected void updateConnections() {
-		this.trySubscribe(worldObj, xCoord, yCoord - 1, zCoord, ForgeDirection.DOWN);
 	}
 
 	@Override

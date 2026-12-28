@@ -1,7 +1,6 @@
 package com.hbm.tileentity;
 
 import java.util.List;
-import java.util.Locale;
 
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
@@ -139,12 +138,12 @@ public interface IRadioisotopeFuel
 			tooltip.add(BobMathUtil.toPercentage(instance.getLifespan(stack), instance.getMaxLifespan()));
 			if (showAdv)
 			{
-				tooltip.add(I18nUtil.resolveKey("gui.rtg_fuel.extended_info"));
-				tooltip.add(String.format(Locale.US, I18nUtil.resolveKey("gui.rtg_fuel.ticks"), instance.getLifespan(stack), instance.getMaxLifespan()));
+				tooltip.add(I18nUtil.resolveKey("item.rtg_pellet.extendedInfo"));
+				tooltip.add(I18nUtil.resolveKey("desc.item.rtgTicks", instance.getLifespan(stack), instance.getMaxLifespan()));
 				final String[] timeLeft = BobMathUtil.ticksToDate(instance.getLifespan(stack));
 				final String[] maxLife = BobMathUtil.ticksToDate(instance.getMaxLifespan());
-				tooltip.add(String.format(Locale.US, I18nUtil.resolveKey("gui.rtg_fuel.time_remaining_y_d_h"), (Object[]) timeLeft));
-				tooltip.add(String.format(Locale.US, I18nUtil.resolveKey("gui.rtg_fuel.maximum_life_y_d_h"), (Object[]) maxLife));
+				tooltip.add(I18nUtil.resolveKey("desc.item.rtgRemaining", (Object[]) timeLeft));
+				tooltip.add(I18nUtil.resolveKey("desc.item.rtgLifetime", (Object[]) maxLife));
 			}
 		}
 	}

@@ -52,18 +52,28 @@ public class MachineStirling extends BlockDummyable implements ILookOverlay, ITo
 	public int getOffset() {
 		return 1;
 	}
-
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{1, 0, 0, ForgeDirection.EAST.ordinal()},
+			{-1, 0, 0, ForgeDirection.WEST.ordinal()},
+			{0, 0, 1, ForgeDirection.SOUTH.ordinal()},
+			{0, 0, -1, ForgeDirection.NORTH.ordinal()}
+		}, dir);
+	}
+	@Override
+	public double[][] getAABBExtras() {
+		return new double[][] {
+			{0, 0, 0.5, -0.3, 0.4, -0.4, 1}
+		};
+	}
 	@Override
 	public void fillSpace(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		super.fillSpace(world, x, y, z, dir, o);
-
-		x = x + dir.offsetX * o;
-		z = z + dir.offsetZ * o;
-
-		this.makeExtra(world, x + 1, y, z);
-		this.makeExtra(world, x - 1, y, z);
-		this.makeExtra(world, x, y, z + 1);
-		this.makeExtra(world, x, y, z - 1);
+		
+		for(int[] offset : getAllPorts(dir)) {
+			this.makeExtra(world, x + offset[0], y + offset[1], z + offset[2]);
+		}
 	}
 
 	@Override
@@ -159,8 +169,8 @@ public class MachineStirling extends BlockDummyable implements ILookOverlay, ITo
 		TileEntityStirling stirling = (TileEntityStirling) te;
 
 		List<String> text = new ArrayList();
-		text.add(I18nUtil.resolveKey("overlay.stirling.tu_t", stirling.heat));
-		text.add(I18nUtil.resolveKey("overlay.stirling.he_t", (stirling.hasCog ? stirling.powerBuffer : 0)));
+		text.add(("" + (stirling.heat) + "TU/t"));
+		text.add(("" + ((stirling.hasCog ? stirling.powerBuffer : 0)) + "HE/t"));
 
 		if(this != ModBlocks.machine_stirling_creative) {
 			int maxHeat = stirling.maxHeat();
@@ -173,11 +183,11 @@ public class MachineStirling extends BlockDummyable implements ILookOverlay, ITo
 			text.add("&[" + color + "&]" + ((stirling.heat * 1000 / maxHeat) / 10D) + "%");
 
 			if(stirling.heat > maxHeat) {
-				text.add(I18nUtil.resolveKey("overlay.stirling.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
+				text.add(I18nUtil.resolveKey("overlay.common.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
 			}
 
 			if(!stirling.hasCog) {
-				text.add(I18nUtil.resolveKey("overlay.stirling.gear_missing", 0xff0000));
+				text.add(I18nUtil.resolveKey("overlay.stirling.noGear", 0xff0000));
 			}
 		}
 

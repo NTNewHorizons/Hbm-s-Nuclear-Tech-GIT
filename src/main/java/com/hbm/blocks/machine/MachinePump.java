@@ -52,15 +52,21 @@ public class MachinePump extends BlockDummyable implements ITooltipProvider, ILo
 	public int getOffset() {
 		return 1;
 	}
-
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{1, 0, 0, ForgeDirection.EAST.ordinal()},
+			{-1, 0, 0, ForgeDirection.WEST.ordinal()},
+			{0, 0, 1, ForgeDirection.SOUTH.ordinal()},
+			{0, 0, -1, ForgeDirection.NORTH.ordinal()}
+		}, dir);
+	}
 	@Override
 	public void fillSpace(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		super.fillSpace(world, x, y, z, dir, o);
-
-		this.makeExtra(world, x - dir.offsetX + 1, y, z - dir.offsetZ);
-		this.makeExtra(world, x - dir.offsetX - 1, y, z - dir.offsetZ);
-		this.makeExtra(world, x - dir.offsetX, y, z - dir.offsetZ + 1);
-		this.makeExtra(world, x - dir.offsetX, y, z - dir.offsetZ - 1);
+		for(int[] offset : getAllPorts(dir)) {
+			this.makeExtra(world, x + offset[0], y + offset[1], z + offset[2]);
+		}
 	}
 
 	@Override
@@ -84,15 +90,15 @@ public class MachinePump extends BlockDummyable implements ITooltipProvider, ILo
 
 		if(te instanceof TileEntityMachinePumpSteam) {
 			TileEntityMachinePumpSteam pump = (TileEntityMachinePumpSteam) te;
-			text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + I18nUtil.resolveKey("overlay.pump.mb", pump.steam.getTankType().getLocalizedName(), String.format(Locale.US, "%,d", pump.steam.getFill()), String.format(Locale.US, "%,d", pump.steam.getMaxFill())));
-			text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + I18nUtil.resolveKey("overlay.pump.mb.2", pump.lps.getTankType().getLocalizedName(), String.format(Locale.US, "%,d", pump.lps.getFill()), String.format(Locale.US, "%,d", pump.lps.getMaxFill())));
-			text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + I18nUtil.resolveKey("overlay.pump.mb.2", pump.water.getTankType().getLocalizedName(), String.format(Locale.US, "%,d", pump.water.getFill()), String.format(Locale.US, "%,d", pump.water.getMaxFill())));
+			text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + ("" + (pump.steam.getTankType().getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", pump.steam.getFill())) + " / " + (String.format(Locale.US, "%,d", pump.steam.getMaxFill())) + "mB"));
+			text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (pump.lps.getTankType().getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", pump.lps.getFill())) + " / " + (String.format(Locale.US, "%,d", pump.lps.getMaxFill())) + "mB"));
+			text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (pump.water.getTankType().getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", pump.water.getFill())) + " / " + (String.format(Locale.US, "%,d", pump.water.getMaxFill())) + "mB"));
 		}
 
 		if(te instanceof TileEntityMachinePumpElectric) {
 			TileEntityMachinePumpElectric pump = (TileEntityMachinePumpElectric) te;
-			text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + I18nUtil.resolveKey("overlay.pump.he", String.format(Locale.US, "%,d", pump.power), String.format(Locale.US, "%,d", pump.maxPower)));
-			text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + I18nUtil.resolveKey("overlay.pump.mb.2", pump.water.getTankType().getLocalizedName(), String.format(Locale.US, "%,d", pump.water.getFill()), String.format(Locale.US, "%,d", pump.water.getMaxFill())));
+			text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + ("" + (String.format(Locale.US, "%,d", pump.power)) + " / " + (String.format(Locale.US, "%,d", pump.maxPower)) + "HE"));
+			text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (pump.water.getTankType().getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", pump.water.getFill())) + " / " + (String.format(Locale.US, "%,d", pump.water.getMaxFill())) + "mB"));
 		}
 
 		if(pos[1] > 70) {
@@ -100,7 +106,7 @@ public class MachinePump extends BlockDummyable implements ITooltipProvider, ILo
 		}
 
 		if(!((TileEntityMachinePumpBase) te).onGround) {
-			text.add(I18nUtil.resolveKey("overlay.pump.no_valid_ground", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
+			text.add(I18nUtil.resolveKey("overlay.pump.noGround", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

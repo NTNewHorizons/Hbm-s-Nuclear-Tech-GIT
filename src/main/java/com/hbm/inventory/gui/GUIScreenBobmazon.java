@@ -250,7 +250,7 @@ public class GUIScreenBobmazon extends GuiScreen {
 		}
 
 		public Offer(ItemStack offer, Requirement requirement, int cost, int rating) {
-			this(offer, requirement, cost, rating, I18nUtil.resolveKey("gui.bobmazon.no_ratings"), "");
+			this(offer, requirement, cost, rating, I18nUtil.resolveKey("gui.bobmazon.noRatings"), "");
 		}
 
 		public void drawRequirement(GUIScreenBobmazon gui, int x, int y) {
@@ -274,7 +274,7 @@ public class GUIScreenBobmazon extends GuiScreen {
 				gui.fontRendererObj.drawString(I18n.format(offer.getDisplayName()) + count, (int) ((x + 20) / scale), (int) ((y - 12) / scale), 4210752);
 				GL11.glPopMatrix();
 
-				String price = I18nUtil.resolveKey(cost != 1 ? "gui.bobmazon.price_plural" : "gui.bobmazon.price", cost);
+				String price = I18nUtil.resolveKey(cost != 1 ? "gui.bobmazon.pricePlural" : "gui.bobmazon.price", cost);
 
 				gui.fontRendererObj.drawString(price, x + 62, y - 3, 4210752);
 

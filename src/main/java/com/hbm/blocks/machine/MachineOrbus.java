@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.IPersistentInfoProvider;
+import com.hbm.blocks.ITooltipProvider;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
@@ -28,7 +29,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import com.hbm.util.i18n.I18nUtil;
 
-public class MachineOrbus extends BlockDummyable implements IPersistentInfoProvider {
+public class MachineOrbus extends BlockDummyable implements ITooltipProvider, IPersistentInfoProvider {
 
 	public MachineOrbus(Material mat) {
 		super(mat);
@@ -80,7 +81,7 @@ public class MachineOrbus extends BlockDummyable implements IPersistentInfoProvi
 
 				kyleEntity.tank.setTankType(type);
 				kyleEntity.markDirty();
-				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changed_type").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)).appendSibling(new ChatComponentTranslation(type.getConditionalName())).appendSibling(new ChatComponentText("!")));
+				player.addChatComponentMessage(new ChatComponentTranslation("chat.common.changedType", new ChatComponentTranslation(type.getConditionalName())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 				}
 			}
 
@@ -89,22 +90,25 @@ public class MachineOrbus extends BlockDummyable implements IPersistentInfoProvi
 			return true;
 		}
 	}
-
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{0, 0, -1, ForgeDirection.DOWN.ordinal()},
+			{0, 0, 0, ForgeDirection.DOWN.ordinal()},
+			{1, 0, -1, ForgeDirection.DOWN.ordinal()},
+			{1, 0, 0, ForgeDirection.DOWN.ordinal()},
+			{0, 4, -1, ForgeDirection.UP.ordinal()},
+			{0, 4, 0, ForgeDirection.UP.ordinal()},
+			{1, 4, -1, ForgeDirection.UP.ordinal()},
+			{1, 4, 0, ForgeDirection.UP.ordinal()}
+		}, dir);
+	}
 	@Override
 	public void fillSpace(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		super.fillSpace(world, x, y, z, dir, o);
 
-		x = x + dir.offsetX * o;
-		z = z + dir.offsetZ * o;
-
-		ForgeDirection d2 = dir.getRotation(ForgeDirection.UP);
-		dir = dir.getOpposite();
-
-		for(int i = 0; i < 5; i += 4) {
-			this.makeExtra(world, x, y + i, z);
-			this.makeExtra(world, x + dir.offsetX, y + i, z + dir.offsetZ);
-			this.makeExtra(world, x + d2.offsetX, y + i, z + d2.offsetZ);
-			this.makeExtra(world, x + dir.offsetX + d2.offsetX, y + i, z + dir.offsetZ + d2.offsetZ);
+		for(int[] offset : getAllPorts(dir)) {
+			this.makeExtra(world, x + offset[0], y + offset[1], z + offset[2]);
 		}
 	}
 
@@ -117,6 +121,14 @@ public class MachineOrbus extends BlockDummyable implements IPersistentInfoProvi
 	public void addInformation(ItemStack stack, NBTTagCompound persistentTag, EntityPlayer player, List list, boolean ext) {
 		FluidTank tank = new FluidTank(Fluids.NONE, 0);
 		tank.readFromNBT(persistentTag, "tank");
-		list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.orbus.mb", tank.getFill(), tank.getMaxFill(), tank.getTankType().getLocalizedName()));
+		list.add((EnumChatFormatting.YELLOW) + ("" + (tank.getFill()) + "/" + (tank.getMaxFill()) + "mB " + (tank.getTankType().getLocalizedName())));
+	}
+
+	@Override
+	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
+		list.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("tile.fluid_barrel.capacity", "512,000mB"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.hotFluids"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.strongCorrosives"));
+		list.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("desc.misc.tank.antimatter"));
 	}
 }

@@ -18,18 +18,26 @@ import com.hbm.inventory.gui.GUIWatz;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemWatzPellet;
 import com.hbm.items.machine.ItemWatzPellet.EnumWatzType;
+import com.hbm.items.machine.ItemCustomFuel;
+import com.hbm.items.machine.customfuel.CustomFuelMix;
+import com.hbm.items.machine.customfuel.CustomFuelModel;
+import com.hbm.items.machine.customfuel.CustomFuelModel.WatzProfile;
+import com.hbm.items.machine.customfuel.CustomFuelSpent;
+import com.hbm.items.machine.customfuel.CustomFuelSpent.Reactor;
+import com.hbm.lib.Library;
 import com.hbm.main.MainRegistry;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 import com.hbm.util.Compat;
 import com.hbm.util.EnumUtil;
-import com.hbm.util.fauxpointtwelve.DirPos;
 import com.hbm.util.function.Function;
 
-import api.hbm.fluid.IFluidStandardTransceiver;
+import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.relauncher.Side;
@@ -49,10 +57,14 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.ForgeDirection;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityWatz extends TileEntityMachineBase implements IFluidStandardTransceiver, IControlReceiver, IGUIProvider, IFluidCopiable, CompatHandler.OCComponent, IRORValueProvider {
+public class TileEntityWatz extends TileEntityMachineBase implements IFluidStandardTransceiverMK2, IControlReceiver, IGUIProvider, IFluidCopiable, CompatHandler.OCComponent, IRORValueProvider {
+
+	@Override
+	protected boolean queryRedstonePower() {
+		return worldObj.getIndirectPowerLevelTo(xCoord, yCoord + 5, zCoord, 0) > 0;
+	}
 
 	public FluidTank[] tanks;
 	public FluidTank[] sharedTanks;
@@ -91,17 +103,40 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 		this.sharedTanks[2].setFill(tanks[2].getFill());
 	}
 
+	protected PortDef[] cachedPorts;
+
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord + 2, yCoord, zCoord, Library.NEG_Y),
+					PortDef.make(xCoord - 2, yCoord, zCoord, Library.NEG_Y),
+					PortDef.make(xCoord, yCoord, zCoord + 2, Library.NEG_Y),
+					PortDef.make(xCoord, yCoord, zCoord - 2, Library.NEG_Y),
+					PortDef.make(xCoord, yCoord, zCoord, Library.NEG_Y),
+					PortDef.make(xCoord + 2, yCoord + 2, zCoord, Library.POS_Y),
+					PortDef.make(xCoord - 2, yCoord + 2, zCoord, Library.POS_Y),
+					PortDef.make(xCoord, yCoord + 2, zCoord + 2, Library.POS_Y),
+					PortDef.make(xCoord, yCoord + 2, zCoord - 2, Library.POS_Y),
+					PortDef.make(xCoord, yCoord + 2, zCoord, Library.POS_Y),
+			};
+		}
+		return cachedPorts;
+	}
+
 	@Override
 	public void updateEntity() {
 
-		if(!worldObj.isRemote) resetSharedTanks();
+		if(!worldObj.isRemote) {
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
+			resetSharedTanks();
+		}
 
 		if(!worldObj.isRemote && !updateLock()) {
 
-			boolean turnedOn = worldObj.getBlock(xCoord, yCoord + 3, zCoord) == ModBlocks.watz_pump && worldObj.getIndirectPowerLevelTo(xCoord, yCoord + 5, zCoord, 0) > 0;
+			boolean turnedOn = worldObj.getBlock(xCoord, yCoord + 3, zCoord) == ModBlocks.watz_pump && isRedstonePowered();
 			List<TileEntityWatz> segments = new ArrayList();
 			segments.add(this);
-			this.subscribeToTop();
 
 			/* accumulate all segments */
 			for(int y = yCoord - 3; y >= 0; y -= 3) {
@@ -159,8 +194,6 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 				}
 			}
 
-			segments.get(segments.size() - 1).sendOutBottom();
-
 			/* explode on mud overflow */
 			if(sharedTanks[2].getFill() > 0) {
 				for(int x = -3; x <= 3; x++) {
@@ -215,11 +248,19 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 
 		if(turnedOn) {
 			List<ItemStack> pellets = new ArrayList();
+			List<ItemStack> customPellets = new ArrayList();
+			List<WatzProfile> customProfiles = new ArrayList();
 
 			for(int i = 0; i < 24; i++) {
 				ItemStack stack = slots[i];
 				if(stack != null && stack.getItem() == ModItems.watz_pellet) {
 					pellets.add(stack);
+				}
+				if(stack != null && stack.getItem() == ModItems.custom_fuel_watz) {
+					CustomFuelMix mix = CustomFuelMix.fromStack(stack);
+					if(mix == null) continue;
+					customPellets.add(stack);
+					customProfiles.add(CustomFuelModel.watz(mix, ItemCustomFuel.getWatzDepletion(stack)));
 				}
 			}
 
@@ -230,6 +271,7 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 				EnumWatzType type = EnumUtil.grabEnumSafely(EnumWatzType.class, stack.getItemDamage());
 				baseFlux += type.passive;
 			}
+			for(WatzProfile profile : customProfiles) baseFlux += profile.passive;
 
 			double inputFlux = baseFlux + fluxLastReaction;
 			double addedFlux = 0D;
@@ -247,6 +289,24 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 					addedFlux += burn;
 					addedHeat += type.heatEmission * burn;
 					tanks[2].setFill(tanks[2].getFill() + (int) Math.round(type.mudContent * burn));
+				}
+			}
+
+			for(int i = 0; i < customPellets.size(); i++) {
+				ItemStack stack = customPellets.get(i);
+				WatzProfile profile = customProfiles.get(i);
+				double burn = profile.burn(inputFlux, heat);
+				if(burn > 0) {
+					ItemCustomFuel.setWatzYield(stack, ItemCustomFuel.getWatzYield(stack) - burn / profile.lifetime);
+					addedFlux += burn;
+					addedHeat += profile.heatEmission * burn;
+					tanks[2].setFill(tanks[2].getFill() + (int) Math.round(profile.mudContent * burn));
+				}
+				double absorb = profile.absorb(baseFlux + fluxLastReaction);
+				if(absorb > 0) {
+					addedHeat += absorb;
+					ItemCustomFuel.setWatzYield(stack, ItemCustomFuel.getWatzYield(stack) - absorb / profile.lifetime);
+					tanks[2].setFill(tanks[2].getFill() + (int) Math.round(profile.mudContent * absorb));
 				}
 			}
 
@@ -280,6 +340,11 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 				slots[i] = new ItemStack(ModItems.watz_pellet_depleted, 1, stack.getItemDamage());
 				continue; // depleted pellets may persist for one tick
 			}
+
+			if(stack != null && stack.getItem() == ModItems.custom_fuel_watz && ItemCustomFuel.getWatzYield(stack) <= 0) {
+				CustomFuelMix mix = CustomFuelMix.fromStack(stack);
+				slots[i] = mix != null ? CustomFuelSpent.spent(Reactor.WATZ, mix) : null;
+			}
 		}
 
 		if(above != null) {
@@ -293,8 +358,8 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 					above.decrStackSize(i, stackTop.stackSize);
 				}
 
-				/* items switch places if the top slot is depleted */
-				if(stackBottom != null && stackBottom.getItem() == ModItems.watz_pellet && stackTop != null && stackTop.getItem() == ModItems.watz_pellet_depleted) {
+				/* items switch places if the top slot is depleted (spent pellets, or the waste direct-vanilla mode leaves when no vanilla pellet matches) */
+				if(isFreshPellet(stackBottom) && stackTop != null && !isFreshPellet(stackTop)) {
 					ItemStack buf = stackTop.copy();
 					above.slots[i] = stackBottom.copy();
 					slots[i] = buf;
@@ -330,32 +395,6 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 	/** Prevent manual updates when another segment is above this one */
 	public boolean updateLock() {
 		return Compat.getTileStandard(worldObj, xCoord, yCoord + 3, zCoord) instanceof TileEntityWatz;
-	}
-
-	protected void subscribeToTop() {
-		this.trySubscribe(tanks[0].getTankType(), worldObj, xCoord, yCoord + 3, zCoord, ForgeDirection.UP);
-		this.trySubscribe(tanks[0].getTankType(), worldObj, xCoord + 2, yCoord + 3, zCoord, ForgeDirection.UP);
-		this.trySubscribe(tanks[0].getTankType(), worldObj, xCoord - 2, yCoord + 3, zCoord, ForgeDirection.UP);
-		this.trySubscribe(tanks[0].getTankType(), worldObj, xCoord, yCoord + 3, zCoord + 2, ForgeDirection.UP);
-		this.trySubscribe(tanks[0].getTankType(), worldObj, xCoord, yCoord + 3, zCoord - 2, ForgeDirection.UP);
-	}
-
-	protected void sendOutBottom() {
-
-		for(DirPos pos : getSendingPos()) {
-			if(tanks[1].getFill() > 0) this.sendFluid(tanks[1], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-			if(tanks[2].getFill() > 0) this.sendFluid(tanks[2], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-		}
-	}
-
-	protected DirPos[] getSendingPos() {
-		return new DirPos[] {
-				new DirPos(xCoord, yCoord - 1, zCoord, ForgeDirection.DOWN),
-				new DirPos(xCoord + 2, yCoord - 1, zCoord, ForgeDirection.DOWN),
-				new DirPos(xCoord - 2, yCoord - 1, zCoord, ForgeDirection.DOWN),
-				new DirPos(xCoord, yCoord - 1, zCoord + 2, ForgeDirection.DOWN),
-				new DirPos(xCoord, yCoord - 1, zCoord - 2, ForgeDirection.DOWN)
-		};
 	}
 
 	@Override
@@ -410,7 +449,7 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 
 		if(data.hasKey("lock")) {
 
@@ -427,8 +466,24 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 		}
 	}
 
+	public static boolean isFreshPellet(ItemStack stack) {
+		return stack != null && (stack.getItem() == ModItems.watz_pellet || stack.getItem() == ModItems.custom_fuel_watz);
+	}
+
+	public static boolean isSpentPellet(ItemStack stack) {
+		return stack != null && (stack.getItem() == ModItems.watz_pellet_depleted || stack.getItem() == ModItems.custom_fuel_watz_depleted);
+	}
+
 	@Override
 	public boolean isItemValidForSlot(int i, ItemStack stack) {
+		if(stack.getItem() == ModItems.custom_fuel_watz) {
+			if(!CustomFuelMix.hasMix(stack)) return false;
+			if(!this.isLocked) return true;
+			// every custom mix is the same item, so lock on the composition (ignoring burn-up data like the yield)
+			if(this.locks[i] == null || this.locks[i].getItem() != stack.getItem()) return false;
+			CustomFuelMix locked = CustomFuelMix.fromStack(this.locks[i]);
+			return locked != null && locked.equals(CustomFuelMix.fromStack(stack));
+		}
 		if(stack.getItem() != ModItems.watz_pellet) return false;
 		if(!this.isLocked) return true;
 		return this.locks[i] != null && this.locks[i].getItem() == stack.getItem() && locks[i].getItemDamage() == stack.getItemDamage();
@@ -441,7 +496,7 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 
 	@Override
 	public boolean canExtractItem(int i, ItemStack stack, int j) {
-		return stack.getItem() != ModItems.watz_pellet;
+		return !isFreshPellet(stack);
 	}
 
 	@Override
@@ -649,13 +704,13 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 		throw new NoSuchMethodException();
 	}
 
-	public static final String[] ROR = new String[] { // not to be confused with RUR
+	public static final String[] ROR = RORFluidUtil.addFixedTankInfo(new String[] { // not to be confused with RUR
 		PREFIX_VALUE + "heat",
 		PREFIX_VALUE + "flux",
 		PREFIX_VALUE + "mud",
 		PREFIX_VALUE + "coolant_hot",
 		PREFIX_VALUE + "coolant_cold",
-	};
+	}, "mud", "coolant_hot", "coolant_cold");
 
 	@Override
 	public String[] getFunctionInfo() {
@@ -664,6 +719,13 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 
 	@Override
 	public String provideRORValue(String name) {
+		String tankValue = RORFluidUtil.getFixedTankValue(name, "mud", tanks[2]);
+		if(tankValue != null) return tankValue;
+		tankValue = RORFluidUtil.getFixedTankValue(name, "coolant_hot", tanks[1]);
+		if(tankValue != null) return tankValue;
+		tankValue = RORFluidUtil.getFixedTankValue(name, "coolant_cold", tanks[0]);
+		if(tankValue != null) return tankValue;
+
 		if((PREFIX_VALUE + "heat").equals(name))			return "" + this.heat;
 		if((PREFIX_VALUE + "flux").equals(name))			return "" + (int) (this.fluxLastBase + this.fluxLastReaction);
 		if((PREFIX_VALUE + "mud").equals(name))				return "" + this.tanks[2].getFill();

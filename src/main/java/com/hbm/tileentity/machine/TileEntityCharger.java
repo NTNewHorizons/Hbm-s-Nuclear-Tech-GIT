@@ -10,15 +10,17 @@ import api.hbm.energymk2.IEnergyReceiverMK2;
 import com.hbm.main.NTMSounds;
 import com.hbm.tileentity.IBufPacketReceiver;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.tileentity.TilePort.PortDef;
+
 import com.hbm.util.AE2Compat;
-import baubles.api.BaublesApi;
+import com.hbm.util.BackhandCompat;
+import com.hbm.util.BaublesCompat;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
-import xonin.backhand.api.core.BackhandUtils;
 
 public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyReceiverMK2, IBufPacketReceiver {
 
@@ -32,13 +34,28 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 	public int lastUsingTicks;
 	public static final int delay = 20;
 
+	protected PortDef[] cachedPorts;
+
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata()).getOpposite();
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord, yCoord, zCoord, dir)
+			};
+		}
+		return cachedPorts;
+	}
+
 	@Override
 	public void updateEntity() {
 
 		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata()).getOpposite();
 
 		if(!worldObj.isRemote) {
-			this.trySubscribe(worldObj, xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ, dir);
+			
+			this.setupPowerPorts(getPorts());
+			this.updateAllPorts();
+			this.receivePower();
 
 			players = worldObj.getEntitiesWithinAABB(EntityPlayer.class, AxisAlignedBB.getBoundingBox(xCoord + 0.5, yCoord, zCoord + 0.5, xCoord + 0.5, yCoord + 0.5, zCoord + 0.5).expand(0.5, 0.0, 0.5));
 
@@ -50,9 +67,9 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 					charge += getChargeDemand(player.getEquipmentInSlot(i));
 				}
 
-				charge += getChargeDemand(BackhandUtils.getOffhandItem(player));
+				charge += getChargeDemand(BackhandCompat.getOffhandItem(player));
 
-				IInventory baubles = BaublesApi.getBaubles(player);
+				IInventory baubles = BaublesCompat.getBaubles(player);
 				if(baubles != null) {
 					for(int i = 0; i < baubles.getSizeInventory(); i++) {
 						charge += getChargeDemand(baubles.getStackInSlot(i));
@@ -135,9 +152,9 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 				power = chargeStack(player.getEquipmentInSlot(i), power);
 			}
 
-			power = chargeStack(BackhandUtils.getOffhandItem(player), power);
+			power = chargeStack(BackhandCompat.getOffhandItem(player), power);
 
-			IInventory baubles = BaublesApi.getBaubles(player);
+			IInventory baubles = BaublesCompat.getBaubles(player);
 			if(baubles != null) {
 				for(int i = 0; i < baubles.getSizeInventory(); i++) {
 					power = chargeStack(baubles.getStackInSlot(i), power);
@@ -153,7 +170,7 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 
 		if(stack.getItem() instanceof IBatteryItem) {
 			IBatteryItem battery = (IBatteryItem) stack.getItem();
-			return Math.min(battery.getMaxCharge(stack) - battery.getCharge(stack), battery.getChargeRate(stack));
+			return Math.max(0, Math.min(battery.getMaxCharge(stack) - battery.getCharge(stack), battery.getChargeRate(stack)));
 		}
 
 		if(AE2Compat.isEnergyStorage(stack)) {
@@ -170,8 +187,9 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 			IBatteryItem battery = (IBatteryItem) stack.getItem();
 			long toCharge = Math.min(battery.getMaxCharge(stack) - battery.getCharge(stack), battery.getChargeRate(stack));
 			toCharge = Math.min(toCharge, Math.max(power / 5, 1));
+			if(toCharge <= 0) return power;
 			battery.chargeBattery(stack, toCharge);
-			if(toCharge > 0) lastOp = 4;
+			lastOp = 4;
 			return power - toCharge;
 		}
 

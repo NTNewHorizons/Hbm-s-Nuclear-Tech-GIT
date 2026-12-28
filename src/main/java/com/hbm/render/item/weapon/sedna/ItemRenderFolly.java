@@ -121,7 +121,7 @@ public class ItemRenderFolly extends ItemRenderWeaponBase {
 
 			if(System.currentTimeMillis() - timeAiming > 5000 && load[0] == 0) {
 				IMagazine mag = gun.getConfig(stack, 0).getReceivers(stack)[0].getMagazine(stack);
-				String msg = mag.getAmount(stack, player.inventory) > 0 ? "+" : I18nUtil.resolveKey("renderer.weapon.no_ammo");
+				String msg = mag.getAmount(stack, player.inventory) > 0 ? "+" : I18nUtil.resolveKey("renderer.weapon.noAmmo");
 				GL11.glPushMatrix();
 				float crosshairSize = 0.01F;
 				GL11.glTranslatef((font.getStringWidth(msg) / 2) * crosshairSize + 2, 1F + font.FONT_HEIGHT * crosshairSize / 2F, -2.75F);
@@ -238,22 +238,22 @@ public class ItemRenderFolly extends ItemRenderWeaponBase {
 		long now = System.currentTimeMillis();
 		int time = (int)((now - timeAiming));
 		if(time < 3000) {
-			if(time > 250) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.post_successful_code_0"));
-			if(time > 500) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.8_388_608_bytes_of_ram_installed"));
-			if(time > 500) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.5_187_427_bytes_available"));
-			if(time > 750) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.reticulating_splines"));
-			if(time > 1500) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.no_keyboard_found"));
-			if(time > 2000) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.booting_from_dev_sda1"));
+			if(time > 250) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.post"));
+			if(time > 500) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.memoryTotal"));
+			if(time > 500) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.memoryAvailable"));
+			if(time > 750) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.reticulatingSplines"));
+			if(time > 1500) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.noKeyboard"));
+			if(time > 2000) tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.bootDevice"));
 		}
 		if(time > 5000) {
 			EntityPlayer player = MainRegistry.proxy.me();
 			MovingObjectPosition mop = EntityDamageUtil.getMouseOver(player, 250);
-			String target = I18nUtil.resolveKey("item.folly.target");
-			if(mop.typeOfHit == mop.typeOfHit.MISS) target += "N/A";
-			if(mop.typeOfHit == mop.typeOfHit.BLOCK) target += mop.blockX + "/" + mop.blockY + "/" + mop.blockZ;
-			if(mop.typeOfHit == mop.typeOfHit.ENTITY) target += mop.entityHit.getCommandSenderName();
-			tty.add(target);
-			tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.angle") + ((int)(-player.rotationPitch * 100) / 100D));
+			String target = "";
+			if(mop.typeOfHit == mop.typeOfHit.MISS) target = "N/A";
+			if(mop.typeOfHit == mop.typeOfHit.BLOCK) target = mop.blockX + "/" + mop.blockY + "/" + mop.blockZ;
+			if(mop.typeOfHit == mop.typeOfHit.ENTITY) target = mop.entityHit.getCommandSenderName();
+			tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("item.folly.target", target));
+			tty.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.folly.angle", (int)(-player.rotationPitch * 100) / 100D));
 		}
 		return tty;
 	}

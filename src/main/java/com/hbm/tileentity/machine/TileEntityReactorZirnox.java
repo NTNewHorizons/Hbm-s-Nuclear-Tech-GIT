@@ -15,21 +15,29 @@ import com.hbm.handler.MultiblockHandlerXR;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.container.ContainerReactorZirnox;
+import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.gui.GUIReactorZirnox;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemZirnoxRod;
 import com.hbm.items.machine.ItemZirnoxRod.EnumZirnoxType;
+import com.hbm.items.machine.ItemCustomFuel;
+import com.hbm.items.machine.customfuel.CustomFuelMix;
+import com.hbm.items.machine.customfuel.CustomFuelModel;
+import com.hbm.items.machine.customfuel.CustomFuelModel.ZirnoxProfile;
+import com.hbm.items.machine.customfuel.CustomFuelSpent;
+import com.hbm.items.machine.customfuel.CustomFuelSpent.Reactor;
 import com.hbm.main.MainRegistry;
 import com.hbm.saveddata.satellites.SatelliteRayScan;
 import com.hbm.saveddata.satellites.SatelliteRayScan.RayEvent;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 import com.hbm.util.CompatEnergyControl;
 import com.hbm.util.EnumUtil;
 import com.hbm.util.fauxpointtwelve.BlockPos;
-import com.hbm.util.fauxpointtwelve.DirPos;
 
 import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import api.hbm.redstoneoverradio.IRORValueProvider;
@@ -67,6 +75,9 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 	public FluidTank carbonDioxide;
 	public FluidTank water;
 	protected int output;
+
+	// This is just for RoR to choose which slot to pull info from
+	private int rorSlot = 0;
 
 	private static final int[] slots_io = new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23 };
 
@@ -110,12 +121,12 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 	@Override
 	public boolean isItemValidForSlot(int i, ItemStack stack) {
-		return i < 24 && stack.getItem() instanceof ItemZirnoxRod;
+		return i < 24 && (stack.getItem() instanceof ItemZirnoxRod || (stack.getItem() == ModItems.custom_fuel_zirnox && CustomFuelMix.hasMix(stack)));
 	}
 
 	@Override
 	public boolean canExtractItem(int i, ItemStack stack, int j) {
-		return i < 24 && !(stack.getItem() instanceof ItemZirnoxRod);
+		return i < 24 && !(stack.getItem() instanceof ItemZirnoxRod) && stack.getItem() != ModItems.custom_fuel_zirnox;
 	}
 
 	@Override
@@ -185,24 +196,39 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 		return null;
 	}
+	
+	protected PortDef[] cachedPorts;
+
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset);
+			ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
+			
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord + rot.offsetX * 2, yCoord + 1, zCoord + rot.offsetZ * 2, rot),
+					PortDef.make(xCoord + rot.offsetX * 2, yCoord + 3, zCoord + rot.offsetZ * 2, rot),
+					PortDef.make(xCoord - rot.offsetX * 2, yCoord + 1, zCoord - rot.offsetZ * 2, rot.getOpposite()),
+					PortDef.make(xCoord - rot.offsetX * 2, yCoord + 3, zCoord - rot.offsetZ * 2, rot.getOpposite()),
+			};
+		}
+		return cachedPorts;
+	}
 
 	@Override
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
 			this.checkTilt(TiltType.CONFIG, true);
-			
-			if (redstonePowered) {
+
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
+
+			if(redstonePowered) {
 				isOn = true;
 			}
 			this.output = 0;
-
-			if(!tilted && worldObj.getTotalWorldTime() % 20 == 0) {
-				this.updateConnections();
-			}
-
-			carbonDioxide.loadTank(24, 26, slots);
-			water.loadTank(25, 27, slots);
+			
+			carbonDioxide.loadTank(24, 25, slots);
 
 			if(isOn) {
 				for(int i = 0; i < 24; i++) {
@@ -210,6 +236,8 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 					if(slots[i] != null) {
 						if(slots[i].getItem() instanceof ItemZirnoxRod)
 							decay(i);
+						else if(slots[i].getItem() == ModItems.custom_fuel_zirnox)
+							decayCustom(i);
 						else if(slots[i].getItem() == ModItems.meteorite_sword_bred)
 							slots[i] = new ItemStack(ModItems.meteorite_sword_irradiated);
 					}
@@ -232,16 +260,15 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 					SatelliteRayScan.reportEvent(worldObj, xCoord, yCoord, zCoord, RayEvent.INFO_NUCLEAR, 200);
 			}
 
-			if(!this.tilted) for(DirPos pos : getConPos()) {
-				this.tryProvide(steam, worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-			}
-
 			checkIfMeltdown();
 
 			this.networkPackNT(150);
 		}
 	}
-	
+
+	@Override public long getProviderSpeed(FluidType type, int pressure) { return this.tilted ? 0 : 1_000_000; }
+	@Override public long getReceiverSpeed(FluidType type, int pressure) { return this.tilted ? 0 : 1_000_000; }
+
 	@Override public int getFloorCount() { return 3 * 3; }
 	@Override public BlockPos getFloorPosFromIndex(int index) { return this.standardFloor5x5(index); }
 
@@ -295,6 +322,10 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 				final EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[id].getItemDamage());
 				return !num.breeding;
 			}
+			if(slots[id].getItem() == ModItems.custom_fuel_zirnox) {
+				CustomFuelMix mix = CustomFuelMix.fromStack(slots[id]);
+				return mix != null && !CustomFuelModel.zirnox(mix, 0D).breeding;
+			}
 		}
 
 		return false;
@@ -331,6 +362,51 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 			if(ItemZirnoxRod.getLifeTime(slots[id]) > num.maxLife) {
 				slots[id] = fuelMap.get(new ComparableStack(getStackInSlot(id))).copy();
+				break;
+			}
+		}
+	}
+
+	private static final String KEY_LIFE_SCALED = "lifeScaled";
+
+	private void decayCustom(int id) {
+		CustomFuelMix mix = CustomFuelMix.fromStack(slots[id]);
+		if(mix == null) return;
+
+		// whether the rod is a breeder is fixed when it goes in (same as hasFuelRod), otherwise a hybrid-model
+		// breeder that has bred past 1% fissile would switch to the fission branch and come out spent
+		ZirnoxProfile fresh = CustomFuelModel.zirnox(mix, 0D);
+		int maxLife = fresh.maxLife;
+		boolean breeding = fresh.breeding;
+
+		// rods that were burning before dilute fuel got shorter lifetimes counted their life against the longer one,
+		// scale it once so they keep their burned fraction instead of finishing on the next tick
+		if(!breeding && (!slots[id].hasTagCompound() || !slots[id].stackTagCompound.getBoolean(KEY_LIFE_SCALED))) {
+			int life = ItemCustomFuel.getLife(slots[id]);
+			if(life > 0) ItemCustomFuel.setLife(slots[id], (int) Math.round(life * CustomFuelModel.zirnoxLifetime(mix)));
+			if(!slots[id].hasTagCompound()) slots[id].stackTagCompound = new net.minecraft.nbt.NBTTagCompound();
+			slots[id].stackTagCompound.setBoolean(KEY_LIFE_SCALED, true);
+		}
+		ZirnoxProfile profile = CustomFuelModel.zirnox(mix, ItemCustomFuel.getZirnoxDepletion(slots[id]));
+		int decay = getNeighbourCount(id);
+
+		if(!breeding)
+			decay++;
+
+		for(int i = 0; i < decay; i++) {
+			this.heat += profile.heat;
+			int life = ItemCustomFuel.getLife(slots[id]) + 1;
+			ItemCustomFuel.setLife(slots[id], life);
+
+			if(life > maxLife) {
+				// a bred rod comes out as fresh fuel, everything else is spent
+				if(breeding) {
+					CustomFuelMix bred = mix.withBreeding(1D);
+					bred.fresh = bred.total();
+					slots[id] = bred.writeTo(new ItemStack(ModItems.custom_fuel_zirnox));
+				} else {
+					slots[id] = CustomFuelSpent.spent(Reactor.ZIRNOX, mix);
+				}
 				break;
 			}
 		}
@@ -411,25 +487,6 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 		}
 	}
 
-	private void updateConnections() {
-		for(DirPos pos : getConPos()) {
-			this.trySubscribe(water.getTankType(), worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-			this.trySubscribe(carbonDioxide.getTankType(), worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-		}
-	}
-
-	private DirPos[] getConPos() {
-		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset);
-		ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
-
-		return new DirPos[] {
-				new DirPos(this.xCoord + rot.offsetX * 3, this.yCoord + 1, this.zCoord + rot.offsetZ * 3, rot),
-				new DirPos(this.xCoord + rot.offsetX * 3, this.yCoord + 3, this.zCoord + rot.offsetZ * 3, rot),
-				new DirPos(this.xCoord + rot.offsetX * -3, this.yCoord + 1, this.zCoord + rot.offsetZ * -3, rot.getOpposite()),
-				new DirPos(this.xCoord + rot.offsetX * -3, this.yCoord + 3, this.zCoord + rot.offsetZ * -3, rot.getOpposite())
-		};
-	}
-
 	public List<FluidTank> getTanks() {
 		List<FluidTank> list = new ArrayList<FluidTank>();
 		list.add(steam);
@@ -454,7 +511,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("control") && !redstonePowered) {
 			this.isOn = !this.isOn;
 		}
@@ -523,14 +580,52 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 	@Callback(direct = true)
 	@Optional.Method(modid = "OpenComputers")
-	public Object[] isActive(Context context, Arguments args) {
-		return new Object[] {isOn};
+	public Object[] ventCarbonDioxide(Context context, Arguments args) {
+		int ventAmount = MathHelper.clamp_int(args.optInteger(0, 1000), 0, carbonDioxide.getMaxFill()); // Get how much CO2 to vent in mB (1000mB default), clamp between 0 and carbonDioxide's max fill.
+		int fill = this.carbonDioxide.getFill();
+		this.carbonDioxide.setFill(Math.max(fill - ventAmount, 0)); // Make sure it isn't a negative number.
+		return new Object[] {};
 	}
 
 	@Callback(direct = true)
 	@Optional.Method(modid = "OpenComputers")
-	public Object[] getInfo(Context context, Arguments args) {
-		return new Object[] {Math.round(heat * 1.0E-5D * 780.0D + 20.0D), Math.round(pressure * 1.0E-5D * 30.0D), water.getFill(), steam.getFill(), carbonDioxide.getFill(), isOn};
+	public Object[] getFuel(Context context, Arguments args) {
+		int i = args.checkInteger(0);
+		if (i >= 0 && i < 24 && hasFuelRod(i)) {
+			return new Object[] { getRodTypeName(i), getRodLife(i), getRodMaxLife(i) };
+		}
+		return new Object[] { "", 0, 0 };
+	}
+
+	// readouts for OC and ROR, custom rods keep their life and composition in NBT instead of the metadata enum
+	private boolean isCustomRod(int id) {
+		return slots[id] != null && slots[id].getItem() == ModItems.custom_fuel_zirnox;
+	}
+
+	private String getRodTypeName(int id) {
+		if(isCustomRod(id)) return "CUSTOM";
+		EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[id].getItemDamage());
+		return num.name();
+	}
+
+	private int getRodLife(int id) {
+		if(isCustomRod(id)) return ItemCustomFuel.getLife(slots[id]);
+		return ItemZirnoxRod.getLifeTime(slots[id]);
+	}
+
+	private int getRodMaxLife(int id) {
+		if(isCustomRod(id)) {
+			CustomFuelMix mix = CustomFuelMix.fromStack(slots[id]);
+			return mix != null ? CustomFuelModel.zirnox(mix, 0D).maxLife : 0;
+		}
+		EnumZirnoxType num = EnumUtil.grabEnumSafely(EnumZirnoxType.class, slots[id].getItemDamage());
+		return num.maxLife;
+	}
+
+	@Callback(direct = true)
+	@Optional.Method(modid = "OpenComputers")
+	public Object[] isActive(Context context, Arguments args) {
+		return new Object[] {isOn};
 	}
 
 	@Callback(direct = true, limit = 4)
@@ -542,26 +637,24 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 	@Callback(direct = true)
 	@Optional.Method(modid = "OpenComputers")
-	public Object[] ventCarbonDioxide(Context context, Arguments args) {
-		int ventAmount = MathHelper.clamp_int(args.optInteger(0, 1000), 0, carbonDioxide.getMaxFill()); // Get how much CO2 to vent in mB (1000mB default), clamp between 0 and carbonDioxide's max fill.
-		int fill = this.carbonDioxide.getFill();
-		this.carbonDioxide.setFill(Math.max(fill - ventAmount, 0)); // Make sure it isn't a negative number.
-		return new Object[] {};
+	public Object[] getInfo(Context context, Arguments args) {
+		return new Object[] {Math.round(heat * 1.0E-5D * 780.0D + 20.0D), Math.round(pressure * 1.0E-5D * 30.0D), water.getFill(), steam.getFill(), carbonDioxide.getFill(), isOn};
 	}
 
 	@Override
 	@Optional.Method(modid = "OpenComputers")
 	public String[] methods() {
 		return new String[] {
-				"getTemp",
-				"getPressure",
-				"getWater",
-				"getSteam",
-				"getCarbonDioxide",
-				"isActive",
-				"getInfo",
-				"setActive",
-				"ventCarbonDioxide"
+			"getTemp",
+			"getPressure",
+			"getWater",
+			"getSteam",
+			"getCarbonDioxide",
+			"ventCarbonDioxide",
+			"getFuel",
+			"isActive",
+			"setActive",
+			"getInfo"
 		};
 	}
 
@@ -579,14 +672,16 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 				return getSteam(context, args);
 			case ("getCarbonDioxide"):
 				return getCarbonDioxide(context, args);
-			case ("isActive"):
-				return isActive(context, args);
-			case ("getInfo"):
-				return getInfo(context, args);
-			case ("setActive"):
-				return setActive(context, args);
 			case ("ventCarbonDioxide"):
 				return ventCarbonDioxide(context, args);
+			case ("getFuel"):
+				return getFuel(context, args);
+			case ("isActive"):
+				return isActive(context, args);
+			case ("setActive"):
+				return setActive(context, args);
+			case ("getInfo"):
+				return getInfo(context, args);
 		}
 		throw new NoSuchMethodException();
 	}
@@ -613,31 +708,68 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 
 	@Override
 	public String[] getFunctionInfo() {
-		return new String[] {
-				PREFIX_VALUE + "heat",
-				PREFIX_VALUE + "pressure",
-				PREFIX_VALUE + "water",
-				PREFIX_VALUE + "steam",
-				PREFIX_VALUE + "co2",
-				PREFIX_VALUE + "state",
-				PREFIX_FUNCTION + "setstate" + NAME_SEPARATOR + "active (0 or 1)",
-				PREFIX_FUNCTION + "ventco2"
+		String[] info = new String[] {
+			PREFIX_VALUE + "heat",
+			PREFIX_VALUE + "pressure",
+			PREFIX_VALUE + "water",
+			PREFIX_VALUE + "steam",
+			PREFIX_VALUE + "co2",
+			PREFIX_VALUE + "state",
+			PREFIX_VALUE + "slottype",
+			PREFIX_VALUE + "slotdep",
+			PREFIX_VALUE + "slotmaxdep",
+			PREFIX_FUNCTION + "setslot" + NAME_SEPARATOR + "id (0 to 23)",
+			PREFIX_FUNCTION + "setstate" + NAME_SEPARATOR + "active (0 or 1)",
+			PREFIX_FUNCTION + "ventco2"
 		};
+		return RORFluidUtil.addFixedTankInfo(info, "water", "steam", "co2");
 	}
-	
+
 	@Override
 	public String provideRORValue(String name) {
+		String tankValue = RORFluidUtil.getFixedTankValue(name, "water", water);
+		if(tankValue != null) return tankValue;
+		tankValue = RORFluidUtil.getFixedTankValue(name, "steam", steam);
+		if(tankValue != null) return tankValue;
+		tankValue = RORFluidUtil.getFixedTankValue(name, "co2", carbonDioxide);
+		if(tankValue != null) return tankValue;
+
 		if((PREFIX_VALUE + "heat").equals(name))			return	"" + (int) Math.round(heat * 1.0E-5D * 780.0D + 20.0D);
 		if((PREFIX_VALUE + "pressure").equals(name))		return	"" + (int) Math.round(pressure * 1.0E-5D * 30.0D);
 		if((PREFIX_VALUE + "water").equals(name))			return	"" + water.getFill();
 		if((PREFIX_VALUE + "steam").equals(name))			return	"" + steam.getFill();
 		if((PREFIX_VALUE + "co2").equals(name))				return	"" + carbonDioxide.getFill();
 		if((PREFIX_VALUE + "state").equals(name))			return	"" + (isOn ? 1 : 0);
+
+		if((PREFIX_VALUE + "slottype").equals(name)) {
+			if (hasFuelRod(rorSlot)) {
+				return getRodTypeName(rorSlot);
+			} else {
+				return "";
+			}
+		}
+		if((PREFIX_VALUE + "slotmaxdep").equals(name)) {
+			if (hasFuelRod(rorSlot)) {
+				return "" + getRodMaxLife(rorSlot);
+			}
+		}
+		if((PREFIX_VALUE + "slotdep").equals(name)) {
+			if (hasFuelRod(rorSlot)) return "" + getRodLife(rorSlot);
+		}
+
 		return null;
 	}
 
 	@Override
 	public String runRORFunction(String name, String[] params) {
+		if((PREFIX_FUNCTION + "setslot").equals(name) && params.length > 0) {
+			if(redstonePowered) return null;
+			try {
+				int val = Integer.parseInt(params[0]);
+				if (val >= 0 && val < 24) this.rorSlot = val;
+			} catch(NumberFormatException e) {}
+			return null;
+		}
 		if((PREFIX_FUNCTION + "setstate").equals(name) && params.length > 0) {
 			if(redstonePowered) return null;
 			try {

@@ -10,10 +10,15 @@ import org.lwjgl.opengl.GL11;
 
 import com.hbm.util.fauxpointtwelve.BlockPos;
 import com.hbm.wiaj.WorldInAJar;
+import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.items.armor.jetpack.JetpackGuns;
+import com.hbm.items.armor.jetpack.JetpackPart;
+import com.hbm.items.weapon.sedna.Crosshair;
 import com.hbm.util.Clock;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.RenderHelper;
@@ -29,7 +34,9 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 
 public class RenderOverhead {
@@ -381,18 +388,42 @@ public class RenderOverhead {
 	private static boolean actionPreviewSuccess;
 
 	private static boolean clearPreview;
+	private static int actionPreviewList = -1;
+	private static boolean actionPreviewDirty;
+
+	private static MovingObjectPosition lastMop;
+	private static float lastYaw;
+	private static int lastSide;
+
+	/** Deduplication helper so the preview is only recomputed when the aimed block, side or yaw actually changes. */
+	public static boolean targetChanged(MovingObjectPosition mop, float yaw, int side) {
+
+		if(lastMop != null && mop.blockX == lastMop.blockX && mop.blockY == lastMop.blockY && mop.blockZ == lastMop.blockZ && side == lastSide && Math.abs(lastYaw - yaw) < 15) return false;
+
+		lastMop = mop;
+		lastYaw = yaw;
+		lastSide = side;
+		return true;
+	}
 
 	public static void setActionPreview(WorldInAJar wiaj, int x, int y, int z, boolean canAction) {
+		clearPreview = false;
 		actionPreviewWorld = wiaj;
 		offsetX = x;
 		offsetY = y;
 		offsetZ = z;
 		actionPreviewSuccess = canAction;
+		actionPreviewDirty = true;
 	}
 
 	// Prevents thread unsafe null exception
 	public static void clearActionPreview() {
 		clearPreview = true;
+		lastMop = null;
+	}
+
+	public static void invalidateActionPreview() {
+		actionPreviewDirty = true;
 	}
 
 	public static void renderActionPreview(float partialTicks) {
@@ -401,12 +432,36 @@ public class RenderOverhead {
 			clearPreview = false;
 		}
 
-		if(actionPreviewWorld == null) return;
+		if(actionPreviewWorld == null || !actionPreviewWorld.hasBlocks()) {
+			if(actionPreviewList != -1) {
+				GLAllocation.deleteDisplayLists(actionPreviewList);
+				actionPreviewList = -1;
+			}
+			actionPreviewDirty = false;
+			return;
+		}
 
-		RenderBlocks renderer = new RenderBlocks(actionPreviewWorld);
+		if(actionPreviewDirty || actionPreviewList == -1) {
+			if(actionPreviewList == -1) {
+				actionPreviewList = GLAllocation.generateDisplayLists(1);
+			}
+			RenderBlocks renderer = new RenderBlocks(actionPreviewWorld);
+			renderer.enableAO = true;
+			actionPreviewWorld.lightlevel = 15;
 
-		renderer.enableAO = true;
-		actionPreviewWorld.lightlevel = 15;
+			GL11.glNewList(actionPreviewList, GL11.GL_COMPILE);
+			try {
+				Tessellator.instance.startDrawingQuads();
+				Tessellator.instance.disableColor();
+				actionPreviewWorld.forEachBlock((ix, iy, iz, block) -> {
+					try { renderer.renderBlockByRenderType(block, ix, iy, iz); } catch(Exception ex) { }
+				});
+				Tessellator.instance.draw();
+			} finally {
+				GL11.glEndList();
+			}
+			actionPreviewDirty = false;
+		}
 
 		RenderHelper.disableStandardItemLighting();
 		GL11.glDisable(GL11.GL_BLEND);
@@ -423,27 +478,55 @@ public class RenderOverhead {
 
 			Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
 			GL11.glShadeModel(GL11.GL_SMOOTH);
-			Tessellator.instance.startDrawingQuads();
 
-			Tessellator.instance.disableColor();
 			if(actionPreviewSuccess) {
 				GL11.glColor3f(0, 1, 1);
 			} else {
 				GL11.glColor3f(1, 0, 0);
 			}
 
-			for(int ix = 0; ix < actionPreviewWorld.sizeX; ix++) {
-				for(int iy = 0; iy < actionPreviewWorld.sizeY; iy++) {
-					for(int iz = 0; iz < actionPreviewWorld.sizeZ; iz++) {
-						try { renderer.renderBlockByRenderType(actionPreviewWorld.getBlock(ix, iy, iz), ix, iy, iz); } catch(Exception ex) { }
-					}
-				}
-			}
-
-			Tessellator.instance.draw();
+			GL11.glCallList(actionPreviewList);
 			GL11.glShadeModel(GL11.GL_FLAT);
 
 		}
+		GL11.glPopMatrix();
+	}
+	
+	public static void renderJetpackCrosshairs(float partialTicks) {
+
+		EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+		if(player.onGround || player.capabilities.isFlying) return;
+		HbmPlayerProps props = HbmPlayerProps.getData(player);
+		if(!props.enableBackpack) return;
+		ItemStack jetpack = JetpackPart.getWornJetpack(player);
+		if(jetpack == null) return;
+		
+		GL11.glPushMatrix();
+		
+		double pitch = JetpackGuns.getPitch(player) - 90D;
+		double playerYaw = player.rotationYaw;
+		
+		GL11.glRotated(playerYaw, 0, -1, 0);
+		GL11.glRotated(pitch, -1, 0, 0);
+
+		Minecraft.getMinecraft().renderEngine.bindTexture(RenderScreenOverlay.misc);
+		Crosshair crs = Crosshair.L_BOX;
+		double minU = (crs.x + 1) / 256D;
+		double minV = (crs.y + 1) / 256D;
+		double maxU = minU + (crs.size - 2) / 256D;
+		double maxV = minV + (crs.size - 2) / 256D;
+		
+		GL11.glRotated(90, -1, 0, 0);
+		
+		Tessellator tess = Tessellator.instance;
+		tess.startDrawingQuads();
+		tess.setColorOpaque_F(0F, 1F, 0F);
+		tess.addVertexWithUV(1, -1, 10, maxU, minV);
+		tess.addVertexWithUV(-1, -1, 10, minU, minV);
+		tess.addVertexWithUV(-1, 1, 10, minU, maxV);
+		tess.addVertexWithUV(1, 1, 10, maxU, maxV);
+		tess.draw();
+		
 		GL11.glPopMatrix();
 	}
 }

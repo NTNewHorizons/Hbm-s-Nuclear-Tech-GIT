@@ -76,7 +76,7 @@ public class ItemRenderStinger extends ItemRenderWeaponBase {
 		OpenGlHelper.glBlendFunc(770, 771, 1, 0);
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
 
-		String label = I18nUtil.resolveKey("renderer.weapon.not_accurate");
+		String label = I18nUtil.resolveKey("renderer.weapon.inaccurate");
 		FontRenderer font = Minecraft.getMinecraft().fontRenderer;
 		float f3 = 0.04F;
 		GL11.glTranslatef(0.025F, -0.5F, (font.getStringWidth(label) / 2) * f3 - 3);

@@ -71,7 +71,7 @@ public class TileEntityCraneExtractor extends TileEntityCraneBase implements IGU
 				}
 			}
 			
-			if(worldObj.getTotalWorldTime() % delay == 0 && !this.worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) {
+			if(worldObj.getTotalWorldTime() % delay == 0 && !isRedstonePowered()) {
 				int amount = 1;
 				
 				if(slots[18] != null && slots[18].getItem() == ModItems.upgrade_stack) {
@@ -233,7 +233,11 @@ public class TileEntityCraneExtractor extends TileEntityCraneBase implements IGU
 
 	@Override
 	public boolean isItemValidForSlot(int i, ItemStack itemStack) {
-		return i > 8 && i < 18;
+		if(i == 18) return itemStack != null && itemStack.getItem() == ModItems.upgrade_stack;
+		if(i == 19) return itemStack != null && itemStack.getItem() == ModItems.upgrade_ejector;
+		boolean match = this.matchesFilter(itemStack);
+		
+		return i > 8 && i < 18 && ((isWhitelist && match) || (!isWhitelist && !match));
 	}
 
 	@Override
@@ -274,7 +278,7 @@ public class TileEntityCraneExtractor extends TileEntityCraneBase implements IGU
 	}
 
 	@Override
-	public void receiveControl(NBTTagCompound data) {
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("whitelist")) {
 			this.isWhitelist = !this.isWhitelist;
 		}

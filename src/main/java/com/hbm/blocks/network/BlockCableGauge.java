@@ -70,6 +70,22 @@ public class BlockCableGauge extends BlockContainer implements IBlockMultiPass, 
 	}
 
 	@Override
+	@SideOnly(Side.CLIENT)
+	public IIcon getIcon(int side, int meta) {
+
+		if(RenderBlockMultipass.currentPass == 0) {
+			return blockIcon;
+		}
+
+		return side == 3 ? this.overlayGauge : this.blockIcon;
+	}
+
+	@Override
+	public boolean shouldRenderItemMulti() {
+		return true;
+	}
+
+	@Override
 	public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase player, ItemStack stack) {
 		int l = BlockPistonBase.determineOrientation(world, x, y, z, player);
 		world.setBlockMetadataWithNotify(x, y, z, l, 2);
@@ -101,8 +117,8 @@ public class BlockCableGauge extends BlockContainer implements IBlockMultiPass, 
 		TileEntityCableGauge duct = (TileEntityCableGauge) te;
 
 		List<String> text = new ArrayList();
-		text.add(I18nUtil.resolveKey("overlay.cable_gauge.he_t", BobMathUtil.getShortNumber(duct.deltaTick)));
-		text.add(I18nUtil.resolveKey("overlay.cable_gauge.he", BobMathUtil.getShortNumber(duct.deltaLastSecond)));
+		text.add(("" + (BobMathUtil.getShortNumber(duct.deltaTick)) + "HE/t"));
+		text.add(("" + (BobMathUtil.getShortNumber(duct.deltaLastSecond)) + "HE/s"));
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
 

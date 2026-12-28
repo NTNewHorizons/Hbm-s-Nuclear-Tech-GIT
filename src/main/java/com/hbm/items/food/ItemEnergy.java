@@ -3,11 +3,16 @@ package com.hbm.items.food;
 import java.util.List;
 
 import com.hbm.config.VersatileConfig;
-import com.hbm.explosion.ExplosionLarge;
+import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
+import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
+import com.hbm.explosion.vanillant.standard.EntityProcessorCross;
+import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.interfaces.Spaghetti;
 import com.hbm.items.ModItems;
 import com.hbm.main.MainRegistry;
+import com.hbm.particle.helper.ExplosionCreator;
 import com.hbm.util.ContaminationUtil;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
@@ -120,7 +125,13 @@ public class ItemEnergy extends Item {
 				player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 60 * 20, 2));
 			}
 			if(this == ModItems.chocolate_milk) {
-				ExplosionLarge.explode(world, player.posX, player.posY, player.posZ, 50, true, false, false);
+				ExplosionCreator.composeEffectStandard(world, player.posX, player.posY + player.height / 2, player.posZ);
+				ExplosionVNT xnt = new ExplosionVNT(world, player.posX, player.posY + player.height / 2, player.posZ, 50);
+				xnt.setBlockAllocator(new BlockAllocatorStandard(32));
+				xnt.setBlockProcessor(new BlockProcessorStandard().setNoDrop());
+				xnt.setEntityProcessor(new EntityProcessorCross(5D));
+				xnt.setPlayerProcessor(new PlayerProcessorStandard());
+				xnt.explode();
 			}
 			if(this == ModItems.bottle_nuka) {
 				player.heal(4F);
@@ -249,62 +260,64 @@ public class ItemEnergy extends Item {
 	@SideOnly(Side.CLIENT)
 	public void addInformation(ItemStack p_77624_1_, EntityPlayer p_77624_2_, List list, boolean p_77624_4_) {
 		if(this == ModItems.can_smart) {
-			list.add(I18nUtil.resolveKey("item.energy.desc1"));
+			list.add(I18nUtil.resolveKey("item.can_smart.flavor"));
 		}
 		if(this == ModItems.can_creature) {
-			list.add(I18nUtil.resolveKey("item.energy.desc2"));
+			list.add(I18nUtil.resolveKey("item.can_creature.flavor"));
 		}
 		if(this == ModItems.can_redbomb) {
-			list.add(I18nUtil.resolveKey("item.energy.desc3"));
+			list.add(I18nUtil.resolveKey("item.can_redbomb.flavor"));
 		}
 		if(this == ModItems.can_mrsugar) {
-			list.add(I18nUtil.resolveKey("item.energy.desc4"));
+			list.add(I18nUtil.resolveKey("item.can_mrsugar.flavor"));
 		}
 		if(this == ModItems.can_overcharge) {
-			list.add(I18nUtil.resolveKey("item.energy.desc5"));
+			list.add(I18nUtil.resolveKey("item.can_overcharge.warning"));
 		}
 		if(this == ModItems.can_luna) {
-			list.add(I18nUtil.resolveKey("item.energy.desc6"));
+			list.add(I18nUtil.resolveKey("item.can_luna.flavor"));
 		}
 		if(this == ModItems.can_bepis) {
-			list.add(I18nUtil.resolveKey("item.energy.desc7"));
+			list.add(I18nUtil.resolveKey("item.can_bepis.flavor"));
 		}
 		if(this == ModItems.can_breen) {
-			list.add(I18nUtil.resolveKey("item.energy.desc8"));
-			list.add(I18nUtil.resolveKey("item.energy.desc9"));
+			for(String line : I18nUtil.resolveKeyArray("item.can_breen.desc")) {
+				list.add(line);
+			}
 		}
 		if(this == ModItems.chocolate_milk) {
-			list.add(I18nUtil.resolveKey("item.energy.desc10"));
-			list.add(I18nUtil.resolveKey("item.energy.desc11"));
+			for(String line : I18nUtil.resolveKeyArray("item.chocolate_milk.desc")) {
+				list.add(line);
+			}
 		}
 		if(this == ModItems.bottle_nuka) {
-			list.add(I18nUtil.resolveKey("item.energy.desc12"));
+			list.add(I18nUtil.resolveKey("item.bottle_nuka.flavor"));
 		}
 		if(this == ModItems.bottle_cherry) {
-			list.add(I18nUtil.resolveKey("item.energy.desc13"));
+			list.add(I18nUtil.resolveKey("item.bottle_cherry.flavor"));
 		}
 		if(this == ModItems.bottle_quantum) {
-			list.add(I18nUtil.resolveKey("item.energy.desc14"));
+			list.add(I18nUtil.resolveKey("item.bottle_quantum.flavor"));
 		}
 		if(this == ModItems.bottle2_korl) {
-			list.add(I18nUtil.resolveKey("item.energy.desc15"));
+			list.add(I18nUtil.resolveKey("item.bottle2_korl.flavor"));
 		}
 		if(this == ModItems.bottle2_fritz) {
-			list.add(I18nUtil.resolveKey("item.energy.desc16"));
+			list.add(I18nUtil.resolveKey("item.bottle2_fritz.flavor"));
 		}
 		if(this == ModItems.bottle_sparkle) {
 			if(MainRegistry.polaroidID == 11)
-				list.add(I18nUtil.resolveKey("item.energy.desc17"));
+				list.add(I18nUtil.resolveKey("item.bottle_sparkle.ingredients"));
 			else
-				list.add(I18nUtil.resolveKey("item.energy.desc18"));
+				list.add(I18nUtil.resolveKey("item.bottle_sparkle.flavor"));
 		}
 		if(this == ModItems.bottle_rad) {
 			if(MainRegistry.polaroidID == 11)
-				list.add(I18nUtil.resolveKey("item.energy.desc19"));
+				list.add(I18nUtil.resolveKey("item.bottle_rad.radiation"));
 			else
-				list.add(I18nUtil.resolveKey("item.energy.desc20"));
+				list.add(I18nUtil.resolveKey("item.bottle_rad.flavor"));
 		}
 
-		if(this.requiresOpener) list.add(I18nUtil.resolveKey("item.energy.desc21"));
+		if(this.requiresOpener) list.add("[" + I18nUtil.resolveKey("item.energy.openerRequired") + "]");
 	}
 }

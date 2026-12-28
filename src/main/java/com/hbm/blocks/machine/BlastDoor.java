@@ -1,5 +1,8 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TileEntityLoadedBase;
+import net.minecraft.block.Block;
+
 import com.hbm.interfaces.IBomb;
 import com.hbm.interfaces.IMultiblock;
 import com.hbm.items.ModItems;
@@ -16,6 +19,12 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 public class BlastDoor extends BlockContainer implements IBomb, IMultiblock {
+
+	@Override
+	public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+		super.onNeighborBlockChange(world, x, y, z, neighbor);
+		TileEntityLoadedBase.invalidateRedstone(world, x, y, z);
+	}
 
 	public BlastDoor(Material p_i45386_1_) {
 		super(p_i45386_1_);
@@ -112,12 +121,12 @@ public class BlastDoor extends BlockContainer implements IBomb, IMultiblock {
 		}
 		
 		//frame
-		if(!(te.placeDummy(x, y + 1, z) &&
-			te.placeDummy(x, y + 2, z) &&
-			te.placeDummy(x, y + 3, z) &&
-			te.placeDummy(x, y + 4, z) &&
-			te.placeDummy(x, y + 5, z) &&
-			te.placeDummy(x, y + 6, z)))
+		if(!(te.placeDummy(x, y + 1, z, false) &&
+			te.placeDummy(x, y + 2, z, false) &&
+			te.placeDummy(x, y + 3, z, false) &&
+			te.placeDummy(x, y + 4, z, false) &&
+			te.placeDummy(x, y + 5, z, false) &&
+			te.placeDummy(x, y + 6, z, false)))
 			world.func_147480_a(x, y, z, true);
 	}
 

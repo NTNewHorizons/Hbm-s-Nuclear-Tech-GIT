@@ -3,11 +3,12 @@ package com.hbm.tileentity.network;
 import com.hbm.blocks.network.IBlockFluidDuct;
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.HbmKeybinds;
+import com.hbm.handler.tinkers.SmelteryFluidReceiver;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 
 import api.hbm.fluidmk2.FluidNode;
-import api.hbm.fluidmk2.IFluidPipeMK2;
+import api.hbm.fluidmk2.IFluidPipeSingle;
 
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.tileentity.IFluidCopiable;
@@ -19,11 +20,12 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityPipeBaseNT extends TileEntityLoadedBase implements IFluidPipeMK2, IFluidCopiable {
+public class TileEntityPipeBaseNT extends TileEntityLoadedBase implements IFluidPipeSingle, IFluidCopiable {
 
 	protected FluidNode node;
 	protected FluidType type = Fluids.NONE;
@@ -50,6 +52,19 @@ public class TileEntityPipeBaseNT extends TileEntityLoadedBase implements IFluid
 					}
 				}
 			}
+
+			if(SmelteryFluidReceiver.isTinkersLoaded() && (worldObj.getTotalWorldTime() + xCoord + yCoord + zCoord) % 20 == 0) subscribeSmelteries();
+		}
+	}
+
+	private void subscribeSmelteries() {
+		if(this.type == Fluids.NONE || this.node == null || !this.node.hasValidNet()) return;
+
+		for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+			int x = xCoord + dir.offsetX, y = yCoord + dir.offsetY, z = zCoord + dir.offsetZ;
+			if(!worldObj.blockExists(x, y, z)) continue;
+			TileEntity tile = worldObj.getTileEntity(x, y, z);
+			if(SmelteryFluidReceiver.canConnect(tile, dir.getOpposite(), this.type)) this.node.net.addReceiver(new SmelteryFluidReceiver(tile, dir.getOpposite()));
 		}
 	}
 

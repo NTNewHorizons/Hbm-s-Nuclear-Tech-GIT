@@ -2,6 +2,7 @@ package com.hbm.entity.item;
 
 import java.util.List;
 
+import com.hbm.config.ServerConfig;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.ExplosionEffectTiny;
 import com.hbm.lib.Library;
@@ -34,11 +35,10 @@ public abstract class EntityMovingConveyorObject extends Entity {
 	@SideOnly(Side.CLIENT) protected double velocityZ;
 
 	public static final int CRAM_CHECK_TICKS = 1 * 20;
-	public static final int CRAM_CHECK_LIMIT = 25;
 	private boolean blocked = false;
 
 	public static boolean isCrammed(World world, int x, int y, int z) {
-		return getObjectsOnBlock(world, x, y, z).size() >= CRAM_CHECK_LIMIT;
+		return getObjectsOnBlock(world, x, y, z).size() >= ServerConfig.CONVEYOR_CRAM_MAX.get();
 	}
 
 	public static boolean canSendToConveyor(World world, int x, int y, int z, ForgeDirection dir, EntityMovingItem item) {
@@ -161,11 +161,10 @@ public abstract class EntityMovingConveyorObject extends Entity {
 			}
 
 			final boolean firstUpdate = ticksExisted == 6;
-			
+
 			int blockX = (int) Math.floor(posX);
 			int blockY = (int) Math.floor(posY);
 			int blockZ = (int) Math.floor(posZ);
-
 			Block block = worldObj.getBlock(blockX, blockY, blockZ);
 
 			if((firstUpdate || ((ticksExisted + this.getEntityId()) % CRAM_CHECK_TICKS == 0)) && block instanceof IConveyorBelt) {
@@ -173,10 +172,9 @@ public abstract class EntityMovingConveyorObject extends Entity {
 				if(dir != ForgeDirection.UNKNOWN) {
 					boolean isForwardCrammed = isCrammed(worldObj, blockX + dir.offsetX, blockY + dir.offsetY, blockZ + dir.offsetZ);
 
-					if (blocked != isForwardCrammed) {
+					if(blocked != isForwardCrammed) {
 						List<EntityMovingConveyorObject> objsHere = getObjectsOnBlock(worldObj, blockX, blockY, blockZ);
-
-						for (EntityMovingConveyorObject obj : objsHere) {
+						for(EntityMovingConveyorObject obj : objsHere) {
 							obj.blocked = isForwardCrammed;
 						}
 					}

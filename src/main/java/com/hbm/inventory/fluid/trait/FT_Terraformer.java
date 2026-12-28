@@ -32,7 +32,7 @@ public class FT_Terraformer extends FluidTrait {
 
 	@Override
 	public void addInfo(List<String> info) {
-		info.add(EnumChatFormatting.AQUA + I18nUtil.resolveKey("gui.ft_terraformer.terraforming"));
+		info.add(EnumChatFormatting.AQUA + "[" + I18nUtil.resolveKey("hbmfluid.trait.terraforming") + "]");
 	}
 
 	@Override

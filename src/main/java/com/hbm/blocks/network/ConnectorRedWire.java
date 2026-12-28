@@ -62,7 +62,7 @@ public class ConnectorRedWire extends PylonBase {
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.connection_type_single", EnumChatFormatting.YELLOW + "Single"));
-		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("tile.connection_range_10m", EnumChatFormatting.YELLOW + "10m"));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.connSingle", EnumChatFormatting.YELLOW));
+		list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.connRange", EnumChatFormatting.YELLOW + "10m"));
 	}
 }

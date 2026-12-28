@@ -95,10 +95,14 @@ public abstract class SerializableRecipe {
 		recipeHandlers.add(AssemblyMachineRecipes.INSTANCE);
 		recipeHandlers.add(ChemicalPlantRecipes.INSTANCE);
 		recipeHandlers.add(PUREXRecipes.INSTANCE);
+		recipeHandlers.add(MoxerRecipes.INSTANCE);
 		recipeHandlers.add(FusionRecipes.INSTANCE);
 		recipeHandlers.add(PrecAssRecipes.INSTANCE);
 		recipeHandlers.add(PlasmaForgeRecipes.INSTANCE);
 		recipeHandlers.add(BlastFurnaceRecipesNT.INSTANCE);
+		recipeHandlers.add(RockMillRecipes.INSTANCE);
+		recipeHandlers.add(SuperComputerRecipes.INSTANCE);
+		recipeHandlers.add(SpaceAssemblerRecipes.INSTANCE);
 
 		recipeHandlers.add(new MatDistribution());
 		recipeHandlers.add(new CryoRecipes());

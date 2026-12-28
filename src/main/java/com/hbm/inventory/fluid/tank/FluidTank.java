@@ -31,6 +31,7 @@ import com.hbm.util.i18n.I18nUtil;
 
 public class FluidTank implements Cloneable {
 
+	public static final FluidTank NONE_TANK = new FluidTank(Fluids.NONE, 1_000);
 	public static final FluidTank[] EMPTY_ARRAY = new FluidTank[0];
 
 	public static final List<FluidLoadingHandler> loadingHandlers = new ArrayList<FluidLoadingHandler>();
@@ -211,7 +212,7 @@ public class FluidTank implements Cloneable {
 
 		Minecraft.getMinecraft().getTextureManager().bindTexture(type.getTexture());
 
-		int i = (fluid * height) / maxFluid;
+		int i = (int) ((long) fluid * height / maxFluid);
 
 		double minX = x;
 		double maxX = x;
@@ -230,7 +231,7 @@ public class FluidTank implements Cloneable {
 		}
 
 		if(orientation == 1) {
-			i = (fluid * width) / maxFluid;
+			i = (int) ((long) fluid * width / maxFluid);
 			maxX += i;
 			maxY += height;
 
@@ -257,11 +258,11 @@ public class FluidTank implements Cloneable {
 
 			List<String> list = new ArrayList();
 			list.add(this.type.getLocalizedName());
-			list.add(I18nUtil.resolveKey("desc.item.fluid_tank.mb", fluid, maxFluid));
+			list.add(("" + (fluid) + "/" + (maxFluid) + "mB"));
 
 			if(this.pressure != 0) {
-				list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.item.fluid_tank.pressure_pu", this.pressure));
-				list.add(((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_RED)) + I18nUtil.resolveKey("desc.item.pressurized_compressor"));
+				list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("item.fluid_tank.pressure", this.pressure + "PU"));
+				list.add(((BobMathUtil.getBlink() ? EnumChatFormatting.RED : EnumChatFormatting.DARK_RED)) + I18nUtil.resolveKey("item.fluid_tank.pressurized"));
 			}
 
 			type.addInfo(list);

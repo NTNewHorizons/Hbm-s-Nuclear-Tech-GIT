@@ -14,6 +14,12 @@ public abstract class TileEntityPileDeviceBase extends TileEntityTickingBase {
 	}
 
 	@Override
+	protected boolean queryRedstonePower() {
+		ForgeDirection dir = this.getOrientation();
+		return worldObj.getIndirectPowerOutput(xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ, dir.getOpposite().ordinal());
+	}
+
+	@Override
 	public void serialize(ByteBuf buf) {
 		super.serialize(buf);
 		buf.writeInt(this.chanNum);

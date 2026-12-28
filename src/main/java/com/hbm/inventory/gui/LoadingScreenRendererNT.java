@@ -39,7 +39,7 @@ public class LoadingScreenRendererNT extends LoadingScreenRenderer {
 	}
 
 	private String chooseTip() {
-		if(HTTPHandler.tipOfTheDay.isEmpty()) return I18nUtil.resolveKey("gui.loading.fallback_tip");
+		if(HTTPHandler.tipOfTheDay.isEmpty()) return I18nUtil.resolveKey("gui.loading.fallbackTip");
 		return HTTPHandler.tipOfTheDay.get(new Random().nextInt(HTTPHandler.tipOfTheDay.size()));
 	}
 

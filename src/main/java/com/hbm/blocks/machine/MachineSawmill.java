@@ -57,18 +57,27 @@ public class MachineSawmill extends BlockDummyable implements ILookOverlay, IToo
 	public int getOffset() {
 		return 1;
 	}
-
+	@Override
+	public double[][] getAABBExtras() {
+		return new double[][] {
+			{0, 0, 0.5, -0.3, 0.4, -0.4, 1}
+		};
+	}
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{1, 0, 0, ForgeDirection.EAST.ordinal()},
+			{-1, 0, 0, ForgeDirection.WEST.ordinal()},
+			{0, 0, 1, ForgeDirection.SOUTH.ordinal()},
+			{0, 0, -1, ForgeDirection.NORTH.ordinal()}
+		}, dir);
+	}
 	@Override
 	public void fillSpace(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		super.fillSpace(world, x, y, z, dir, o);
-
-		x = x + dir.offsetX * o;
-		z = z + dir.offsetZ * o;
-
-		this.makeExtra(world, x + 1, y, z);
-		this.makeExtra(world, x - 1, y, z);
-		this.makeExtra(world, x, y, z + 1);
-		this.makeExtra(world, x, y, z - 1);
+		for(int[] offset : getAllPorts(dir)) {
+			this.makeExtra(world, x + offset[0], y + offset[1], z + offset[2]);
+		}
 	}
 
 	@Override
@@ -192,7 +201,7 @@ public class MachineSawmill extends BlockDummyable implements ILookOverlay, IToo
 		TileEntitySawmill stirling = (TileEntitySawmill) te;
 
 		List<String> text = new ArrayList();
-		text.add(I18nUtil.resolveKey("overlay.sawmill.tu_t", stirling.heat));
+		text.add(("" + (stirling.heat) + "TU/t"));
 
 		double percent = (double) stirling.heat / (double) 300;
 		int color = ((int) (0xFF - 0xFF * percent)) << 16 | ((int)(0xFF * percent) << 8);
@@ -223,11 +232,11 @@ public class MachineSawmill extends BlockDummyable implements ILookOverlay, IToo
 		}
 
 		if(stirling.heat > 300) {
-			text.add(I18nUtil.resolveKey("overlay.sawmill.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
+			text.add(I18nUtil.resolveKey("overlay.common.overspeed", (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00)));
 		}
 
 		if(!stirling.hasBlade) {
-			text.add(I18nUtil.resolveKey("overlay.sawmill.blade_missing", 0xff0000));
+			text.add(I18nUtil.resolveKey("overlay.sawmill.noBlade", 0xff0000));
 		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);

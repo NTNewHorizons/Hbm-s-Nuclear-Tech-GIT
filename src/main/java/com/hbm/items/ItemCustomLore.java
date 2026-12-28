@@ -27,7 +27,11 @@ public class ItemCustomLore extends Item {
 
 		boolean p11 = !I18nUtil.resolveKey(this.getUnlocalizedName() + ".desc.P11").equals(this.getUnlocalizedName() + ".desc.P11");
 
-		if(MainRegistry.polaroidID == 11 && p11) {
+		if(this == ModItems.key_red_cracked) {
+			list.add("???");
+		} else if(this == ModItems.key_red && MainRegistry.polaroidID == 11) {
+			list.add(EnumChatFormatting.DARK_RED + "e" + EnumChatFormatting.RESET);
+		} else if(MainRegistry.polaroidID == 11 && p11) {
 			String unlocP11 = this.getUnlocalizedName() + ".desc.P11";
 			String locP11 = I18nUtil.resolveKey(unlocP11);
 
@@ -55,7 +59,7 @@ public class ItemCustomLore extends Item {
 
 			try {
 				if(player.worldObj.rand.nextInt(10) == 0) {
-					list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("item.custom_lore.desc1"));
+					list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("item.custom_lore.undefined"));
 				} else {
 					Random rand = new Random(System.currentTimeMillis() / 500);
 
@@ -69,11 +73,11 @@ public class ItemCustomLore extends Item {
 					if(item != null) {
 						list.add(new ItemStack(item).getDisplayName());
 					} else {
-						list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.custom_lore.desc2", r));
+						list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("item.custom_lore.error", r));
 					}
 				}
 			} catch(Exception ex) {
-				list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("item.custom_lore.desc1"));
+				list.add(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("item.custom_lore.undefined"));
 			}
 		}
 	}

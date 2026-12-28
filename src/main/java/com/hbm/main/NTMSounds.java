@@ -80,22 +80,36 @@ public class NTMSounds {
 	public static final String GUN_TESLA_BLAST = "hbm:entity.ufoBlast"; // electric crackle sound explosion
 	public static final String GUN_MK108_FIRE = "hbm:weapon.fire.mk108";
 	public static final String GUN_ROCKET_FIRE = "hbm:weapon.rpgShoot";
+	public static final String GUN_ROCKET_FLAME = "hbm:weapon.rocketFlame";
 	public static final String GUN_EXTINGUISHER_FIRE = "hbm:weapon.extinguisher";
 	public static final String GUN_PLEASE_REMOVE_MY_EARDRUMS_THANKS = "hbm:weapon.fire.loudestNoiseOnEarth"; // folly fires
 	public static final String GUN_VYLET_PONY_CUTIEMARKS_AND_THE_THINGS_THAT_BIND_US_INTRO_JINGLE = "hbm:weapon.fire.vstar"; // you know how we do it
+	
+	/// JETPACK WEAPONS ///
+	public static final String JETPACK_GUN_LMG = "hbm:weapon.fire.jetpackLMG";
+	public static final String JETPACK_GUN_HMG = "hbm:weapon.fire.jetpackHMG";
 	
 	/// WEAPON SPECIAL EFFECTS ///
 	public static final String GUN_GO_GO_GADGET_FUCK_EVERYTHING_IN_THIS_GENERAL_DIRECTION = "hbm:alarm.trainHorn";
 	public static final String GUN_SOLDIER_TF2_BOAT_EXE_WAV_MP3 = "hbm:weapon.boat";
 	public static final String GUN_MINI_NUKE_EXPLOSION = "hbm:weapon.mukeExplosion";
+	public static final String GUN_BOMB_WHISTLE = "hbm:entity.bombWhistle";
 	
 	/// TURRETS ///
 	public static final String TURRET_50BMG = "hbm:turret.chekhov_fire";
 	public static final String TURRET_CIWS_RELOAD = "hbm:turret.howard_reload";
+	public static final String TURRET_CANNON = "hbm:turret.jeremy_fire";
+	public static final String TURRET_CANNON_RELOAD = "hbm:turret.jeremy_reload";
+	public static final String TURRET_ROCKET = "hbm:turret.richard_fire";
 	
 	/// PEEP NOISES ///
 	public static final String PLAYER_GULP = "hbm:player.gulp";
 	public static final String PLAYER_GROAN = "hbm:player.groan";
+	
+	/// ENTITIES ///
+	public static final String MASS_SCREAM = "hbm:entity.massScream";
+	public static final String PIPE_FAIL = "hbm:entity.pipefail";
+	public static final String PIPE_FAIL_RUBBER = "hbm:entity.pipefail_rubber";
 	
 	/// BLOCKS ///
 	public static final String BLOCK_PLUSHY = "hbm:block.squeakyToy"; // squee
@@ -103,6 +117,7 @@ public class NTMSounds {
 	public static final String BLOCK_FALLOUT_3_POPUP = "hbm:block.bobble";
 	public static final String LEVER_START = "hbm:block.leverStart";
 	public static final String LEVER_STOP = "hbm:block.leverStop";
+	public static final String NUKE_CHARGE = "hbm:block.nukeCharge"; // cool charging sound
 	public static final String SPARK = "hbm:block.spark";
 	
 	/// MACHINE SOUNDS, MOSTLY LOOPS ///

@@ -84,7 +84,7 @@ public class GasCentrifugeRecipeHandler extends TemplateRecipeHandler implements
 
 	@Override
 	public String getRecipeName() {
-		return I18nUtil.resolveKey("nei.gas_centrifuge.name");
+		return I18nUtil.resolveKey("container.gasCentrifuge");
 	}
 
 	@Override

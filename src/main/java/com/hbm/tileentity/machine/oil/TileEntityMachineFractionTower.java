@@ -1,17 +1,26 @@
 package com.hbm.tileentity.machine.oil;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
+import api.hbm.redstoneoverradio.RORFunctionException;
+
 import com.hbm.inventory.FluidStack;
+import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.recipes.FractionRecipes;
-import com.hbm.lib.Library;
 import com.hbm.tileentity.IBufPacketReceiver;
 import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.tileentity.TilePortShapes;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 import com.hbm.util.Tuple.Pair;
-import com.hbm.util.fauxpointtwelve.DirPos;
 
-import api.hbm.fluid.IFluidStandardTransceiver;
+import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
@@ -19,7 +28,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
-public class TileEntityMachineFractionTower extends TileEntityLoadedBase implements IBufPacketReceiver, IFluidStandardTransceiver, IFluidCopiable {
+public class TileEntityMachineFractionTower extends TileEntityLoadedBase implements IBufPacketReceiver, IFluidStandardTransceiverMK2, IFluidCopiable, IRORValueProvider, IRORInteractive {
 
 	public FluidTank[] tanks;
 
@@ -29,11 +38,17 @@ public class TileEntityMachineFractionTower extends TileEntityLoadedBase impleme
 		tanks[1] = new FluidTank(Fluids.BITUMEN, 4000);
 		tanks[2] = new FluidTank(Fluids.SMEAR, 4000);
 	}
+	
+	protected PortDef[] cachedPorts;
+	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.flare(xCoord, yCoord, zCoord); return cachedPorts; }
 
 	@Override
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
+
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
 
 			TileEntity stack = worldObj.getTileEntity(xCoord, yCoord + 3, zCoord);
 
@@ -60,12 +75,7 @@ public class TileEntityMachineFractionTower extends TileEntityLoadedBase impleme
 			}
 
 			setupTanks();
-			this.updateConnections();
-
-			if(worldObj.getTotalWorldTime() % 10 == 0)
-				fractionate();
-
-			this.sendFluid();
+			if(worldObj.getTotalWorldTime() % 10 == 0) fractionate();
 
 			networkPackNT(50);
 		}
@@ -81,30 +91,6 @@ public class TileEntityMachineFractionTower extends TileEntityLoadedBase impleme
 	public void deserialize(ByteBuf buf) {
 		for(int i = 0; i < 3; i++)
 			tanks[i].deserialize(buf);
-	}
-
-	private void updateConnections() {
-
-		for(DirPos pos : getConPos()) {
-			this.trySubscribe(tanks[0].getTankType(), worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-		}
-	}
-
-	private void sendFluid() {
-
-		for(DirPos pos : getConPos()) {
-			this.sendFluid(tanks[1], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-			this.sendFluid(tanks[2], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-		}
-	}
-
-	private DirPos[] getConPos() {
-		return new DirPos[] {
-				new DirPos(xCoord + 2, yCoord, zCoord, Library.POS_X),
-				new DirPos(xCoord - 2, yCoord, zCoord, Library.NEG_X),
-				new DirPos(xCoord, yCoord, zCoord + 2, Library.POS_Z),
-				new DirPos(xCoord, yCoord, zCoord - 2, Library.NEG_Z)
-		};
 	}
 
 	private void setupTanks() {
@@ -196,5 +182,72 @@ public class TileEntityMachineFractionTower extends TileEntityLoadedBase impleme
 	@Override
 	public FluidTank[] getAllTanks() {
 		return tanks;
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		String[] info = new String[] {
+				RORFluidUtil.SET_FLUID_INFO,
+		};
+		info = RORFluidUtil.addTankInfo(info, "input", 1);
+		info = RORFluidUtil.addTankInfo(info, "output", 2);
+		return info;
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		String fluidValue = RORFluidUtil.getTankValue(name, "input", tanks[0]);
+		if(fluidValue != null) return fluidValue;
+		fluidValue = RORFluidUtil.getTankValue(name, "output", tanks[1], tanks[2]);
+		if(fluidValue != null) return fluidValue;
+
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			setStackFluid(RORFluidUtil.parseFluid(params));
+		}
+		return null;
+	}
+
+	protected TileEntityMachineFractionTower getConnectedTower(int yOffset) {
+		if(worldObj == null) return null;
+		TileEntity tile = worldObj.getTileEntity(xCoord, yCoord + yOffset, zCoord);
+		return tile instanceof TileEntityMachineFractionTower ? (TileEntityMachineFractionTower) tile : null;
+	}
+
+	private void setStackFluid(FluidType type) {
+		Pair<FluidStack, FluidStack> fractions = FractionRecipes.getFractions(type);
+		if(fractions == null) throw new RORFunctionException("Exception: Invalid Fractionation Input");
+		// Repeated polling commands for the current recipe do not need to inspect the stack.
+		if(tanks[0].getTankType() == type && tanks[1].getTankType() == fractions.getKey().type
+				&& tanks[2].getTankType() == fractions.getValue().type) return;
+
+		// The bottom tower controls the stack. Validate every tank before changing any of them.
+		TileEntityMachineFractionTower bottom = this;
+		TileEntityMachineFractionTower below;
+		while((below = bottom.getConnectedTower(-3)) != null) bottom = below;
+
+		List<TileEntityMachineFractionTower> stack = new ArrayList<>();
+		for(TileEntityMachineFractionTower tower = bottom; tower != null; tower = tower.getConnectedTower(3)) {
+			if(tower.tanks[0].getTankType() != type && tower.tanks[0].getFill() != 0)
+				throw new RORFunctionException(RORFluidUtil.EX_TANK_EMPTY);
+			RORFluidUtil.requireEmptyForTypeChange(tower.tanks[1], fractions.getKey().type);
+			RORFluidUtil.requireEmptyForTypeChange(tower.tanks[2], fractions.getValue().type);
+			stack.add(tower);
+		}
+
+		// Update outputs as well, so the next tick cannot propagate stale output types upward.
+		for(TileEntityMachineFractionTower tower : stack) {
+			if(tower.tanks[0].getTankType() == type && tower.tanks[1].getTankType() == fractions.getKey().type
+					&& tower.tanks[2].getTankType() == fractions.getValue().type) continue;
+			tower.tanks[0].setTankType(type);
+			tower.tanks[1].setTankType(fractions.getKey().type);
+			tower.tanks[2].setTankType(fractions.getValue().type);
+			tower.markDirty();
+			if(tower.worldObj != null) tower.worldObj.markBlockForUpdate(tower.xCoord, tower.yCoord, tower.zCoord);
+		}
 	}
 }

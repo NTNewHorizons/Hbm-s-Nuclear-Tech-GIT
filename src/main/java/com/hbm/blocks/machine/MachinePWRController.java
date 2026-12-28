@@ -109,12 +109,12 @@ public class MachinePWRController extends BlockContainer implements ITooltipProv
 		floodFill(world, x + dir.offsetX, y, z + dir.offsetZ, player);
 
 		if(fuelRods.size() == 0){
-			sendError(world, x, y, z, "chat.fuel_rods_required", player);
+			sendError(world, x, y, z, "chat.pwr.fuelRods", player);
 			errored = true;
 		}
 
 		if(sources.size() == 0) {
-			sendError(world, x, y, z, "chat.neutron_sources_required", player);
+			sendError(world, x, y, z, "chat.pwr.neutronSources", player);
 			errored = true;
 		}
 
@@ -159,7 +159,7 @@ public class MachinePWRController extends BlockContainer implements ITooltipProv
 		if(assembly.containsKey(pos)) return;
 		if(assembly.size() >= maxSize) {
 			errored = true;
-			sendError(world, x, y, z, "chat.max_size_exceeded", player);
+			sendError(world, x, y, z, "chat.reactor.maxSize", player);
 			return;
 		}
 
@@ -183,7 +183,7 @@ public class MachinePWRController extends BlockContainer implements ITooltipProv
 			return;
 		}
 
-		sendError(world, x, y, z, "chat.non_reactor_block", player);
+		sendError(world, x, y, z, "chat.pwr.invalidBlock", player);
 		errored = true;
 	}
 

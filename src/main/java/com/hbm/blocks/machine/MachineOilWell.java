@@ -52,7 +52,15 @@ public class MachineOilWell extends BlockDummyable implements IPersistentInfoPro
 	public int getOffset() {
 		return 0;
 	}
-
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{0, 0, 0, ForgeDirection.EAST.ordinal()},
+			{0, 0, 0, ForgeDirection.WEST.ordinal()},
+			{0, 0, 0, ForgeDirection.SOUTH.ordinal()},
+			{0, 0, 0, ForgeDirection.NORTH.ordinal()}
+		}, dir);
+	}
 	@Override
 	protected boolean checkRequirement(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		return MultiblockHandlerXR.checkSpace(world, x, y, z, new int[] {1, -1, 0, 0, 0, 0}, x, y, z, dir) &&
@@ -99,11 +107,11 @@ public class MachineOilWell extends BlockDummyable implements IPersistentInfoPro
 
 	@Override
 	public void addInformation(ItemStack stack, NBTTagCompound persistentTag, EntityPlayer player, List list, boolean ext) {
-		list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.common.energy_value", BobMathUtil.getShortNumber(persistentTag.getLong("power"))));
+		list.add((EnumChatFormatting.GREEN) + ("" + (BobMathUtil.getShortNumber(persistentTag.getLong("power"))) + "HE"));
 		for(int i = 0; i < 2; i++) {
 			FluidTank tank = new FluidTank(Fluids.NONE, 0);
 			tank.readFromNBT(persistentTag, "t" + i);
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.oil_well.mb", tank.getFill(), tank.getMaxFill(), tank.getTankType().getLocalizedName()));
+			list.add((EnumChatFormatting.YELLOW) + ("" + (tank.getFill()) + "/" + (tank.getMaxFill()) + "mB " + (tank.getTankType().getLocalizedName())));
 		}
 	}
 

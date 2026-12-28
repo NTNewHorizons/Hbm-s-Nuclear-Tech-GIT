@@ -7,7 +7,7 @@ import com.hbm.potion.HbmPotion;
 import com.hbm.tileentity.machine.TileEntityLockableBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.Facing;
 import net.minecraft.world.World;
@@ -42,9 +42,7 @@ public class LogicBlockInteractions {
 
 		if(player.getHeldItem() != null && player.getHeldItem().getItem() == ModItems.key){
 			player.getHeldItem().stackSize--;
-			player.addChatMessage(new ChatComponentText(
-					EnumChatFormatting.LIGHT_PURPLE + "[RAD CONTAINMENT SYSTEM]" +
-						EnumChatFormatting.RESET + " Radiation treatment administered"));
+			player.addChatMessage(new ChatComponentTranslation("chat.logic_block.radContainment.treatment", EnumChatFormatting.LIGHT_PURPLE, EnumChatFormatting.RESET));
 			player.addPotionEffect(new PotionEffect(HbmPotion.radaway.getId(), 3 * 60 * 20, 4));
 			player.addPotionEffect(new PotionEffect(HbmPotion.radx.getId(), 3 * 60 * 20, 4));
 			logic.phase = 2;
@@ -69,13 +67,9 @@ public class LogicBlockInteractions {
 		}
 
 		if(handler == null || !(handler.getPower() > 500_000))
-				player.addChatMessage(new ChatComponentText(
-				EnumChatFormatting.LIGHT_PURPLE + "[POWER LOCK]" +
-					EnumChatFormatting.RESET + " Charge adjacent energy storage to at least 500KHE to release emergency lock"));
+				player.addChatMessage(new ChatComponentTranslation("chat.logic_block.powerLock.needCharge", EnumChatFormatting.LIGHT_PURPLE, EnumChatFormatting.RESET));
 		else {
-			player.addChatMessage(new ChatComponentText(
-				EnumChatFormatting.LIGHT_PURPLE + "[POWER LOCK]" +
-					EnumChatFormatting.RESET + " Power Restorted! Safe Unlocked!"));
+			player.addChatMessage(new ChatComponentTranslation("chat.logic_block.powerLock.restored", EnumChatFormatting.LIGHT_PURPLE, EnumChatFormatting.RESET));
 
 			TileEntityLockableBase safe = null;
 			for (int i1 = 0; i1 < 6; ++i1) {

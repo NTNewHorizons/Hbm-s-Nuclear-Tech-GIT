@@ -19,9 +19,11 @@ import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.recipes.loader.SerializableRecipe;
 import com.hbm.items.ItemEnums.EnumChunkType;
 import com.hbm.items.ModItems;
+import com.hbm.items.machine.ItemDrive.EnumDriveType;
 import com.hbm.items.special.ItemBedrockOre.EnumBedrockOre;
 import com.hbm.main.MainRegistry;
 import com.hbm.util.Compat;
+import com.hbm.util.CompatHarvestcraft;
 
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -92,6 +94,40 @@ public class ShredderRecipes extends SerializableRecipe {
 					putIfValid(stack, new ItemStack(ModItems.dust), name);
 				}
 			}
+		}
+
+		/* Pam's HarvestCraft compat: any grain can be ground into flour */
+		if(Loader.isModLoaded("harvestcraft")) {
+			registerOredictRecipe("listAllgrain", new ItemStack(ModItems.flour));
+			registerOredictRecipe("cropRice", new ItemStack(ModItems.flour));
+			registerOredictRecipe("cropCorn", new ItemStack(ModItems.flour));
+			ShredderRecipes.setRecipe(Items.potato, new ItemStack(ModItems.flour));
+
+			registerOredictRecipe("listAllfruit", new ItemStack(Items.sugar));
+			registerOredictRecipe("cropBeet", new ItemStack(Items.sugar));
+
+			/* former Quern recipes */
+			ItemStack cocoa = CompatHarvestcraft.stack("cocoapowderItem");
+			if(cocoa != null) ShredderRecipes.setRecipe(new ItemStack(Items.dye, 1, 3), cocoa);
+
+			String[][] spices = new String[][] {
+				{ "cinnamonItem", "groundcinnamonItem" },
+				{ "nutmegItem", "groundnutmegItem" },
+				{ "peppercornItem", "blackpepperItem" },
+				{ "curryleafItem", "currypowderItem" }
+			};
+
+			for(String[] spice : spices) {
+				Item in = CompatHarvestcraft.item(spice[0]);
+				ItemStack out = CompatHarvestcraft.stack(spice[1]);
+				if(in != null && out != null) ShredderRecipes.setRecipe(in, out);
+			}
+		}
+	}
+
+	private static void registerOredictRecipe(String dict, ItemStack out) {
+		for(ItemStack stack : OreDictionary.getOres(dict)) {
+			putIfValid(stack, out, dict);
 		}
 	}
 
@@ -232,6 +268,9 @@ public class ShredderRecipes extends SerializableRecipe {
 		ShredderRecipes.setRecipe(new ItemStack(ModBlocks.pvc_log), new ItemStack(ModItems.powder_pvc, 4));
 		ShredderRecipes.setRecipe(new ItemStack(ModBlocks.vinyl_planks), new ItemStack(ModItems.powder_rubber, 1));
 		ShredderRecipes.setRecipe(new ItemStack(ModBlocks.pvc_planks), new ItemStack(ModItems.powder_pvc, 1));
+
+		ShredderRecipes.setRecipe(new ItemStack(ModItems.drive, 1, EnumDriveType.FLASH_BROKEN.ordinal()), new ItemStack(ModItems.powder_polymer, 2));
+		ShredderRecipes.setRecipe(new ItemStack(ModItems.drive, 1, EnumDriveType.DISK_BROKEN.ordinal()), new ItemStack(ModItems.powder_polymer, 4));
 
 		List<ItemStack> logs = OreDictionary.getOres(OreDictManager.KEY_LOG);
 		List<ItemStack> planks = OreDictionary.getOres(OreDictManager.KEY_PLANKS);

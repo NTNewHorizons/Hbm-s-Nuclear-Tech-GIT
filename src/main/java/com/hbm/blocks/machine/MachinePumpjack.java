@@ -64,7 +64,15 @@ public class MachinePumpjack extends BlockDummyable implements IPersistentInfoPr
 				MultiblockHandlerXR.checkSpace(world, x + dir.offsetX * o, y + dir.offsetY * o, z + dir.offsetZ * o, new int[] {0, 0, -1, 1, -2, 4}, x, y, z, dir) &&
 				MultiblockHandlerXR.checkSpace(world, x + dir.offsetX * o, y + dir.offsetY * o, z + dir.offsetZ * o, new int[] {0, 0, 1, -1, -1, 5}, x, y, z, dir);
 	}
-
+	@Override
+	public int[][] getAllPorts(ForgeDirection dir) {
+		return rotatePorts(new int[][] {
+			{-2, 0, 1, ForgeDirection.SOUTH.ordinal()},
+			{-4, 0, 1, ForgeDirection.SOUTH.ordinal()},
+			{-2, 0, -1, ForgeDirection.NORTH.ordinal()},
+			{-4, 0, -1, ForgeDirection.NORTH.ordinal()}
+		}, dir);
+	}
 	@Override
 	public void fillSpace(World world, int x, int y, int z, ForgeDirection dir, int o) {
 		super.fillSpace(world, x, y, z, dir, o);
@@ -72,11 +80,10 @@ public class MachinePumpjack extends BlockDummyable implements IPersistentInfoPr
 		ForgeDirection rot = dir.getRotation(ForgeDirection.DOWN);
 		MultiblockHandlerXR.fillSpace(world, x + rot.offsetX * 3, y, z + rot.offsetZ * 3, new int[] {0, 0, -1, 1, 1, 1}, this, dir);
 		MultiblockHandlerXR.fillSpace(world, x + rot.offsetX * 3, y, z + rot.offsetZ * 3, new int[] {0, 0, 1, -1, 2, 2}, this, dir);
-
-		this.makeExtra(world, x + rot.offsetX * 3 + 1, y, z + rot.offsetZ * 3 + 1);
-		this.makeExtra(world, x + rot.offsetX * 3 + 1, y, z + rot.offsetZ * 3 - 1);
-		this.makeExtra(world, x + rot.offsetX * 3 - 1, y, z + rot.offsetZ * 3 + 1);
-		this.makeExtra(world, x + rot.offsetX * 3 - 1, y, z + rot.offsetZ * 3 - 1);
+		
+		for(int[] offset : getAllPorts(dir)) {
+			this.makeExtra(world, x + offset[0], y + offset[1], z + offset[2]);
+		}
 	}
 
 	@Override
@@ -105,11 +112,11 @@ public class MachinePumpjack extends BlockDummyable implements IPersistentInfoPr
 
 	@Override
 	public void addInformation(ItemStack stack, NBTTagCompound persistentTag, EntityPlayer player, List list, boolean ext) {
-		list.add((EnumChatFormatting.GREEN) + I18nUtil.resolveKey("overlay.common.energy_value", BobMathUtil.getShortNumber(persistentTag.getLong("power"))));
+		list.add((EnumChatFormatting.GREEN) + ("" + (BobMathUtil.getShortNumber(persistentTag.getLong("power"))) + "HE"));
 		for(int i = 0; i < 2; i++) {
 			FluidTank tank = new FluidTank(Fluids.NONE, 0);
 			tank.readFromNBT(persistentTag, "t" + i);
-			list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("tile.pumpjack.mb", tank.getFill(), tank.getMaxFill(), tank.getTankType().getLocalizedName()));
+			list.add((EnumChatFormatting.YELLOW) + ("" + (tank.getFill()) + "/" + (tank.getMaxFill()) + "mB " + (tank.getTankType().getLocalizedName())));
 		}
 	}
 }

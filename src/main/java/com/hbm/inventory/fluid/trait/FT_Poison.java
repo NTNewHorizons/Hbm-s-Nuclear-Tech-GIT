@@ -32,7 +32,7 @@ public class FT_Poison extends FluidTrait {
 
 	@Override
 	public void addInfoHidden(List<String> info) {
-		info.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey("gui.ft_poison.toxic_fumes"));
+		info.add(EnumChatFormatting.GREEN + "[" + I18nUtil.resolveKey("hbmfluid.trait.toxicFumes") + "]");
 	}
 
 	@Override public void serializeJSON(JsonWriter writer) throws IOException {

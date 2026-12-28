@@ -33,9 +33,9 @@ public class GUIMachineCentrifuge extends GuiInfoContainer {
 		
 		String[] upgradeText = new String[4];
 		upgradeText[0] = I18nUtil.resolveKey("desc.gui.upgrade");
-		upgradeText[1] = I18nUtil.resolveKey("desc.gui.upgrade.speed");
-		upgradeText[2] = I18nUtil.resolveKey("desc.gui.upgrade.power");
-		upgradeText[3] = I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
+		upgradeText[1] = " " + I18nUtil.resolveKey("desc.gui.upgrade.speed");
+		upgradeText[2] = " " + I18nUtil.resolveKey("desc.gui.upgrade.power");
+		upgradeText[3] = " " + I18nUtil.resolveKey("desc.gui.upgrade.overdrive");
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 160, guiTop + 16, 8, 8, mouseX, mouseY, upgradeText);
 	}
 

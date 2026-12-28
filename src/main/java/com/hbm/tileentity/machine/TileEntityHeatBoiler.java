@@ -23,10 +23,13 @@ import com.hbm.tileentity.IBufPacketReceiver;
 import com.hbm.tileentity.IConfigurableMachine;
 import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.tileentity.TileEntityLoadedBase;
-import com.hbm.util.fauxpointtwelve.DirPos;
+import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 
 import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import api.hbm.redstoneoverradio.IRORValueProvider;
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.RORFunctionException;
 import api.hbm.tile.IHeatSource;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -38,7 +41,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPacketReceiver, IFluidStandardTransceiverMK2, IConfigurableMachine, IFluidCopiable, IRORValueProvider {
+public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPacketReceiver, IFluidStandardTransceiverMK2, IConfigurableMachine, IFluidCopiable, IRORValueProvider, IRORInteractive {
 
 	public int heat;
 	public FluidTank[] tanks;
@@ -66,6 +69,9 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
+			
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
 
 			if(this.buf != null)
 				this.buf.release();
@@ -75,7 +81,6 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
 
 			if(!this.hasExploded) {
 				this.setupTanks();
-				this.updateConnections();
 				this.tryPullHeat();
 				int lastHeat = this.heat;
 
@@ -90,10 +95,6 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
 				this.isOn = false;
 				this.tryConvert();
 				tanks[1].serialize(buf);
-
-				if(this.tanks[1].getFill() > 0) {
-					this.sendFluid();
-				}
 			}
 
 			buf.writeBoolean(this.muffled);
@@ -259,28 +260,19 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
 			}
 		}
 	}
+	
+	protected PortDef[] cachedPorts;
 
-	private void updateConnections() {
-
-		for(DirPos pos : getConPos()) {
-			this.trySubscribe(tanks[0].getTankType(), worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
+	public PortDef[] getPorts() {
+		if(cachedPorts == null) {
+			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset).getRotation(ForgeDirection.UP);
+			cachedPorts = new PortDef[] {
+					PortDef.make(xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ, dir),
+					PortDef.make(xCoord - dir.offsetX, yCoord, zCoord - dir.offsetZ, dir.getOpposite()),
+					PortDef.make(xCoord, yCoord + 3, zCoord, Library.POS_Y),
+			};
 		}
-	}
-
-	private void sendFluid() {
-
-		for(DirPos pos : getConPos()) {
-			this.tryProvide(tanks[1], worldObj, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
-		}
-	}
-
-	private DirPos[] getConPos() {
-		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset).getRotation(ForgeDirection.UP);
-		return new DirPos[] {
-				new DirPos(xCoord + dir.offsetX * 2, yCoord, zCoord + dir.offsetZ * 2, dir),
-				new DirPos(xCoord - dir.offsetX * 2, yCoord, zCoord - dir.offsetZ * 2, dir.getOpposite()),
-				new DirPos(xCoord, yCoord + 4, zCoord, Library.POS_Y),
-		};
+		return cachedPorts;
 	}
 
 	@Override
@@ -362,14 +354,21 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
 
 	@Override
 	public String[] getFunctionInfo() {
-		return new String[] {
+		String[] info = new String[] {
 				PREFIX_VALUE + "input",
-				PREFIX_VALUE + "output"
+				PREFIX_VALUE + "output",
+				RORFluidUtil.SET_FLUID_INFO
 		};
+		return RORFluidUtil.addFixedTankInfo(info, "input", "output");
 	}
 
 	@Override
 	public String provideRORValue(String name) {
+		String tankValue = RORFluidUtil.getFixedTankValue(name, "input", hasExploded ? null : tanks[0]);
+		if(tankValue != null) return tankValue;
+		tankValue = RORFluidUtil.getFixedTankValue(name, "output", hasExploded ? null : tanks[1]);
+		if(tankValue != null) return tankValue;
+
 		if (hasExploded) {
 			if ((PREFIX_VALUE + "input").equals(name))		return "0";
 			if ((PREFIX_VALUE + "output").equals(name))		return "0";
@@ -377,6 +376,25 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
 		}
 		if ((PREFIX_VALUE + "input").equals(name))		return "" + tanks[0].getFill();
 		if ((PREFIX_VALUE + "output").equals(name))		return "" + tanks[1].getFill();
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if(RORFluidUtil.SET_FLUID.equals(name)) {
+			if(RORFluidUtil.setFluid(tanks[0], params, type -> {
+				if(!type.hasTrait(FT_Heatable.class)) throw new RORFunctionException("Exception: Invalid Boiler Input");
+				FT_Heatable trait = type.getTrait(FT_Heatable.class);
+				if(trait.getEfficiency(HeatingType.BOILER) <= 0) throw new RORFunctionException("Exception: Invalid Boiler Input");
+				HeatingStep entry = trait.getFirstStep();
+				int outputCapacity = tanks[0].getMaxFill() * entry.amountProduced / entry.amountReq;
+				RORFluidUtil.requireEmptyForTypeChange(tanks[1], entry.typeProduced, outputCapacity);
+			})) {
+				this.markDirty();
+				if(worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			}
+			return null;
+		}
 		return null;
 	}
 }

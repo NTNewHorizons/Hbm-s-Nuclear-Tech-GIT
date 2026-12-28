@@ -41,6 +41,9 @@ import com.hbm.inventory.gui.LoadingScreenRendererNT;
 import com.hbm.items.ItemCustomLore;
 import com.hbm.items.ModItems;
 import com.hbm.items.armor.*;
+import com.hbm.items.armor.jetpack.JetpackModular;
+import com.hbm.items.armor.jetpack.JetpackPart;
+import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
 import com.hbm.items.machine.ItemDepletedFuel;
 import com.hbm.items.machine.ItemFluidDuct;
 import com.hbm.items.machine.ItemRBMKPellet;
@@ -88,6 +91,7 @@ import cpw.mods.fml.common.eventhandler.Event.Result;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
+import cpw.mods.fml.common.gameevent.TickEvent.RenderTickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.WorldTickEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import cpw.mods.fml.relauncher.Side;
@@ -151,6 +155,15 @@ public class ModEventHandlerClient {
 	public static long shakeTimestamp;
 	public static final int rainbowDuration = 15_000;
 	public static long rainbowTimestamp;
+
+	/** Honestly fucking passing down the interp 50 layers down the stacktrace this shit is getting ridiculous */
+	public static float globalInterp = 0F;
+	
+	@SubscribeEvent
+	public void setInterp(RenderTickEvent event) {
+		if(event.phase == event.phase.START)
+			globalInterp = event.renderTickTime;
+	}
 
 	@SubscribeEvent
 	public void onOverlayRender(RenderGameOverlayEvent.Pre event) {
@@ -313,94 +326,6 @@ public class ModEventHandlerClient {
 
 				GL11.glColor4f(1F, 1F, 1F, 1F);
 			}
-
-			/*List<String> text = new ArrayList();
-			text.add(I18nUtil.resolveKey("overlay.armor_mod.impact", ImpactWorldHandler.getImpactForClient(world)));
-			text.add(I18nUtil.resolveKey("overlay.armor_mod.dust", ImpactWorldHandler.getDustForClient(world)));
-			text.add(I18nUtil.resolveKey("overlay.armor_mod.fire", ImpactWorldHandler.getFireForClient(world)));
-			ILookOverlay.printGeneric(event, I18nUtil.resolveKey("gui.weapon.quality.debug"), 0xffff00, 0x4040000, text);*/
-
-			/*if(mop != null && mop.typeOfHit == mop.typeOfHit.BLOCK) {
-				ScaledResolution resolution = event.resolution;
-				GL11.glPushMatrix();
-				int pX = resolution.getScaledWidth() / 2 + 8;
-				int pZ = resolution.getScaledHeight() / 2;
-				mc.fontRenderer.drawString(I18nUtil.resolveKey("gui.armor_mod.meta", world.getBlockMetadata(mop.blockX, mop.blockY, mop.blockZ)), pX, pZ - 3, 0xffff00);
-				GL11.glDisable(GL11.GL_BLEND);
-				GL11.glColor3f(1F, 1F, 1F);
-				GL11.glPopMatrix();
-				Minecraft.getMinecraft().renderEngine.bindTexture(Gui.icons);
-			}*/
-
-			/*List<String> text = new ArrayList();
-			MovingObjectPosition pos = Library.rayTrace(player, 500, 1, false, true, false);
-
-			for(int i = 0; i < 2; i++) if(pos != null && pos.typeOfHit == pos.typeOfHit.BLOCK) {
-
-				float yaw = player.rotationYaw;
-
-				Vec3 next = Vec3.createVectorHelper(pos.hitVec.xCoord, pos.hitVec.yCoord, pos.hitVec.zCoord);
-				int it = 0;
-
-				BlockPos anchor = new BlockPos(pos.blockX, pos.blockY, pos.blockZ);
-
-				double distanceToCover = 4D * (i == 0 ? 1 : -1);
-
-				if(distanceToCover < 0) {
-					distanceToCover *= -1;
-					yaw += 180;
-				}
-
-				do {
-
-					it++;
-
-					if(it > 30) {
-						world.createExplosion(player, pos.hitVec.xCoord, pos.hitVec.yCoord, pos.hitVec.zCoord, 5F, false);
-						break;
-					}
-
-					int x = anchor.getX();
-					int y = anchor.getY();
-					int z = anchor.getZ();
-					Block block = world.getBlock(x, y, z);
-
-					Vec3 rot = Vec3.createVectorHelper(0, 0, 1);
-					rot.rotateAroundY((float) (-yaw * Math.PI / 180D));
-
-					if(block instanceof IRailNTM) {
-						IRailNTM rail = (IRailNTM) block;
-						RailContext info = new RailContext();
-
-						boolean flip = distanceToCover < 0;
-
-						if(it == 1) {
-							Vec3 snap = next = rail.getTravelLocation(world, x, y, z, next.xCoord, next.yCoord, next.zCoord, rot.xCoord, rot.yCoord, rot.zCoord, 0, info, new MoveContext(RailCheckType.CORE, 0));
-							if(i == 0) world.spawnParticle("reddust", snap.xCoord, snap.yCoord + 0.25, snap.zCoord, 0.1, 1, 0.1);
-						}
-
-						Vec3 prev = next;
-						next = rail.getTravelLocation(world, x, y, z, prev.xCoord, prev.yCoord, prev.zCoord, rot.xCoord, rot.yCoord, rot.zCoord, distanceToCover, info, new MoveContext(i == 0 ? RailCheckType.FRONT : RailCheckType.BACK, 0));
-						distanceToCover = info.overshoot;
-						anchor = info.pos;
-						if(i == 0) world.spawnParticle("reddust", next.xCoord, next.yCoord + 0.25, next.zCoord, 0, distanceToCover != 0 ? 0.5 : 0, 0);
-						else world.spawnParticle("reddust", next.xCoord, next.yCoord + 0.25, next.zCoord, 0, distanceToCover != 0 ? 0.5 : 0, 1);
-
-						double deltaX = next.xCoord - prev.xCoord;
-						double deltaZ = next.zCoord - prev.zCoord;
-						double radians = -Math.atan2(deltaX, deltaZ);
-						yaw = (float) MathHelper.wrapAngleTo180_double(radians * 180D / Math.PI + (flip ? 180 : 0));
-
-						text.add(it + ": " + yaw);
-
-					} else {
-						break;
-					}
-
-				} while(distanceToCover != 0);
-
-				ILookOverlay.printGeneric(event, I18nUtil.resolveKey("gui.weapon.quality.debug"), 0xffff00, 0x4040000, text);
-			}*/
 		}
 
 		/// HANLDE ANIMATION BUSES ///
@@ -453,7 +378,7 @@ public class ModEventHandlerClient {
 		ItemStack helmet = player.inventory.armorInventory[3];
 
 		if(helmet != null && helmet.getItem() instanceof ArmorFSB) {
-			((ArmorFSB)helmet.getItem()).handleOverlay(event, player);
+			((ArmorFSB) helmet.getItem()).handleOverlay(event, player);
 		}
 		if(!event.isCanceled() && event.type == ElementType.HOTBAR) {
 
@@ -461,6 +386,15 @@ public class ModEventHandlerClient {
 			if(props.getDashCount() > 0) {
 				RenderScreenOverlay.renderDashBar(event.resolution, Minecraft.getMinecraft().ingameGUI, props);
 
+			}
+		}
+		
+		/// HANDLE JETPACK HUD ///
+		if(event.type == ElementType.HOTBAR) {
+			ItemStack jetpack = JetpackPart.getWornJetpack(player);
+			
+			if(jetpack != null) {
+				RenderScreenOverlay.renderJetpackHUD(event.resolution, Minecraft.getMinecraft().ingameGUI, jetpack);
 			}
 		}
 	}
@@ -492,8 +426,15 @@ public class ModEventHandlerClient {
 		if(stack.getItem() instanceof JetpackFueledBase) {
 			JetpackFueledBase jetpack = (JetpackFueledBase) stack.getItem();
 			float fuel = (float) JetpackFueledBase.getFuel(stack) / jetpack.maxFuel;
-
 			bars.add(new Tuple.Pair<Float, Integer>(fuel, jetpack.fuel.getColor()));
+		}
+
+		if(stack.getItem() instanceof JetpackModular) {
+			EnumJetpackPart tank = JetpackModular.getInstalledTank(stack);
+			if(tank != null) {
+				float fuel = (float) JetpackModular.getFuel(stack) / Math.max(JetpackModular.getMaxFuel(stack), 1);
+				bars.add(new Tuple.Pair<Float, Integer>(fuel, tank.tankType.getColor()));
+			}
 		}
 
 		return bars;
@@ -701,7 +642,10 @@ public class ModEventHandlerClient {
 
 			//because armor that isn't ItemArmor doesn't render at all
 			if(armor != null && armor.getItem() instanceof JetpackBase) {
-				((ItemArmorMod)armor.getItem()).modRender(event, armor);
+				((ItemArmorMod) armor.getItem()).modRender(event, armor);
+			}
+			if(armor != null && armor.getItem() instanceof JetpackModular) {
+				((ItemArmorMod) armor.getItem()).modRender(event, armor);
 			}
 
 			if(armor != null && armor.getItem() instanceof ItemModHeavyBoots) {
@@ -734,14 +678,34 @@ public class ModEventHandlerClient {
 			return;
 		}
 
-		// Replace the sound if we're not on Earth
 		WorldProvider provider = Minecraft.getMinecraft().theWorld.provider;
-		if(provider instanceof WorldProviderOrbit && provider.dimensionId != 0) {
+		ResourceLocation planetTrack = getPlanetTrack(provider.dimensionId);
+		boolean playPlanetTrack = planetTrack != null && provider.worldObj.rand.nextInt(PLANET_TRACK_CHANCE) == 0;
+
+		if(provider.dimensionId == 0) {
+			// Kerbin (Overworld): vanilla music, sometimes replaced by the Kerbin track
+			if(playPlanetTrack) event.result = currentSong = PositionedSoundRecord.func_147673_a(planetTrack);
+		} else if(provider instanceof WorldProviderOrbit) {
 			ResourceLocation track = provider.worldObj.rand.nextInt(16) == 0 ? MUSIC_LOCATION_ORBIT : MUSIC_LOCATION;
 			event.result = currentSong = PositionedSoundRecord.func_147673_a(track);
-		} else if(provider instanceof WorldProviderCelestial && provider.dimensionId != 0) {
-			event.result = currentSong = PositionedSoundRecord.func_147673_a(MUSIC_LOCATION);
+		} else if(provider instanceof WorldProviderCelestial) {
+			ResourceLocation track = playPlanetTrack ? planetTrack : MUSIC_LOCATION;
+			event.result = currentSong = PositionedSoundRecord.func_147673_a(track);
 		}
+	}
+
+	// 1 in N chance that a planet-exclusive track plays instead of the generic pool
+	private static final int PLANET_TRACK_CHANCE = 4;
+
+	private static ResourceLocation getPlanetTrack(int dim) {
+		if(dim == 0) return new ResourceLocation("hbm:music.game.kerbin");
+		if(dim == SpaceConfig.laytheDimension) return new ResourceLocation("hbm:music.game.laythe");
+		if(dim == SpaceConfig.eveDimension) return new ResourceLocation("hbm:music.game.eve");
+		if(dim == SpaceConfig.dunaDimension) return new ResourceLocation("hbm:music.game.duna");
+		if(dim == SpaceConfig.dresDimension) return new ResourceLocation("hbm:music.game.dres");
+		if(dim == SpaceConfig.mohoDimension) return new ResourceLocation("hbm:music.game.moho");
+		if(dim == SpaceConfig.minmusDimension) return new ResourceLocation("hbm:music.game.minmus");
+		return null;
 	}
 
 	@Spaghetti("please get this shit out of my face")
@@ -803,10 +767,10 @@ public class ModEventHandlerClient {
 		ItemStack stack = event.itemStack;
 		List<String> list = event.toolTip;
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_NAME_KEY) && !list.isEmpty()) {
-			list.set(0, I18nUtil.resolveKey(stack.getTagCompound().getString(I18nUtil.ITEM_NAME_KEY)));
+			list.set(0, I18nUtil.getStoredName(stack));
 		}
 		if(stack.hasTagCompound() && stack.getTagCompound().hasKey(I18nUtil.ITEM_LORE_KEY)) {
-			String[] lore = I18nUtil.resolveKeyArray(stack.getTagCompound().getString(I18nUtil.ITEM_LORE_KEY));
+			String[] lore = I18nUtil.resolveKeyArray(I18nUtil.getStoredKey(stack, I18nUtil.ITEM_LORE_KEY));
 			for(int i = lore.length - 1; i >= 0; i--) list.add(1, EnumChatFormatting.DARK_PURPLE + "" + EnumChatFormatting.ITALIC + lore[i]);
 		}
 
@@ -825,9 +789,7 @@ public class ModEventHandlerClient {
 				}
 			} else {
 
-				list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC +I18nUtil.resolveKey("gui.armor_mod.hold") +
-						EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.lshift") +
-						EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.to_display_protection_info"));
+				list.add(I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.item.armorMod.protection")));
 			}
 		}
 
@@ -841,13 +803,11 @@ public class ModEventHandlerClient {
 
 			if(!Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && !(Minecraft.getMinecraft().currentScreen instanceof GUIArmorTable)) {
 
-				list.add(EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC +I18nUtil.resolveKey("gui.armor_mod.hold") +
-						EnumChatFormatting.YELLOW + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.lshift") +
-						EnumChatFormatting.DARK_GRAY + "" + EnumChatFormatting.ITALIC + I18nUtil.resolveKey("gui.armor_mod.to_display_installed_armor_mods"));
+				list.add(I18nUtil.resolveKey("desc.misc.lshift", I18nUtil.resolveKey("desc.item.armorMod.display")));
 
 			} else {
 
-				list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.armor_mod.mods"));
+				list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.mods"));
 
 				ItemStack[] mods = ArmorModHandler.pryMods(stack);
 
@@ -868,7 +828,7 @@ public class ModEventHandlerClient {
 			List<String> names = ItemStackUtil.getOreDictNames(stack);
 
 			if(names.size() > 0) {
-				list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("desc.misc.ore_dict"));
+				list.add((EnumChatFormatting.BLUE) + I18nUtil.resolveKey("desc.misc.oreDict"));
 				for(String s : names) {
 					list.add(EnumChatFormatting.AQUA + " -" + s);
 				}
@@ -889,7 +849,7 @@ public class ModEventHandlerClient {
 				list.add(EnumChatFormatting.YELLOW + (rads2 + "RAD/s"));
 
 				if(stack.stackSize > 1) {
-					list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.armor_mod.stack", ((Math.floor(level * 1000 * stack.stackSize) / 1000) + "RAD/s")));
+					list.add((EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("desc.misc.stack", ((Math.floor(level * 1000 * stack.stackSize) / 1000) + "RAD/s")));
 				}
 			}
 		}
@@ -906,10 +866,10 @@ public class ModEventHandlerClient {
 					list.add("");
 
 				if(entry.entry == EnumEntryType.ADD)
-					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.adds_custom_nuke_stage", entry.value, entry.type));
+					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.nukeStage", entry.value, entry.type));
 
 				if(entry.entry == EnumEntryType.MULT)
-					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.armor_mod.line.01", entry.value, entry.type));
+					list.add((EnumChatFormatting.GOLD) + I18nUtil.resolveKey("desc.misc.nukeMultiplier", entry.value, entry.type));
 			}
 		}
 
@@ -924,7 +884,7 @@ public class ModEventHandlerClient {
 				qmawTimestamp = Clock.get_ms();
 			}
 		} catch(Exception ex) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.error_loading_cannery", ex.getLocalizedMessage()));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.canneryError", ex.getLocalizedMessage()));
 		}
 
 		try {
@@ -935,7 +895,7 @@ public class ModEventHandlerClient {
 				canneryTimestamp = Clock.get_ms();
 			}
 		} catch(Exception ex) {
-			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.error_loading_cannery", ex.getLocalizedMessage()));
+			list.add((EnumChatFormatting.RED) + I18nUtil.resolveKey("desc.misc.canneryError", ex.getLocalizedMessage()));
 		}
 
 		/*ItemStack copy = stack.copy();
@@ -960,6 +920,35 @@ public class ModEventHandlerClient {
 					list.add(EnumChatFormatting.AQUA + " - " + I18nUtil.resolveKey("body.kerbin"));
 				}
 			}
+		}
+
+		com.hbm.render.util.TooltipRenderer.reserve(stack, list);
+		com.hbm.render.util.TooltipRenderer.setPending(stack, list);
+	}
+
+	@SubscribeEvent
+	public void drawScreenPost(net.minecraftforge.client.event.GuiScreenEvent.DrawScreenEvent.Post event) {
+		boolean nei = Loader.isModLoaded("NotEnoughItems") && event.gui instanceof GuiContainer;
+		if(nei) {
+			// NEI draws graphs inline, after assembling and positioning its tooltip.
+			com.hbm.render.util.TooltipRenderer.clear();
+			return;
+		}
+
+		ItemStack pending = com.hbm.render.util.TooltipRenderer.peek();
+		if(pending == null) return;
+
+		// The graph stash is also set by ItemTooltipEvent calls that don't produce a real
+		// tooltip (NEI panel reads, dragged-stack reads). Only paint the pending graph when the
+		// stashed stack still matches the stack actually under the player's cursor; otherwise the
+		// last stashed fuel tooltip gets blitted into the inventory for a single frame.
+		ItemStack hovered = getMouseOverStack();
+		boolean valid = hovered != null && hovered.getItem() == pending.getItem() && hovered.getItemDamage() == pending.getItemDamage();
+
+		if(valid) {
+			com.hbm.render.util.TooltipRenderer.renderPending(Minecraft.getMinecraft().fontRenderer, event.gui.width, event.gui.height, event.mouseX, event.mouseY, 300D, nei);
+		} else {
+			com.hbm.render.util.TooltipRenderer.clear();
 		}
 	}
 
@@ -1076,7 +1065,7 @@ public class ModEventHandlerClient {
 			}
 
 			if(ArmorUtil.isWearingEmptyMask(mc.thePlayer)) {
-				MainRegistry.proxy.displayTooltip(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.armor_mod.your_mask_has_no_filter"), ServerProxy.ID_FILTER);
+				MainRegistry.proxy.displayTooltip(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.armor_mod.noFilter"), ServerProxy.ID_FILTER);
 			}
 
 			//prune other entities' muzzle flashes
@@ -1152,7 +1141,7 @@ public class ModEventHandlerClient {
 					ItemFluidDuct.class
 				);
 
-				String prefix = I18nUtil.resolveKey("gui.wiki_render.gun_prefix");
+				String prefix = I18nUtil.resolveKey("gui.wiki_render.gunPrefix") + " ";
 				//int gunScale = 16;
 				//int defaultScale = 1;
 				int slotScale = 16;
@@ -1364,7 +1353,30 @@ public class ModEventHandlerClient {
 				}
 			}
 		}*/
+
+		// slot clicky noises demo
+		/*if(event.phase == Phase.END) {
+			
+			if(mc.currentScreen instanceof GuiContainer) {
+				EntityPlayer player = mc.thePlayer;
+				ItemStack held = player.inventory.getItemStack();
+				
+				if(!ItemStack.areItemStacksEqual(prevHeld, held)) {
+					
+					int prevStack = prevHeld != null ? prevHeld.stackSize : 0;
+					int currStack = held != null ? held.stackSize : 0;
+					
+					mc.getSoundHandler().playSound(new PositionedSoundRecord(new ResourceLocation(NTMSounds.VANILLA_ORB), 0.1F, prevStack < currStack ? 1.0F : 0.75F, (float) player.posX, (float) player.posY, (float) player.posZ));
+					
+					prevHeld = held != null ? held.copy() : null;
+				}
+			} else {
+				prevHeld = null;
+			}
+		}*/
 	}
+	
+	//private static ItemStack prevHeld;
 
 	@SideOnly(Side.CLIENT)
 	@SubscribeEvent
@@ -1493,6 +1505,7 @@ public class ModEventHandlerClient {
 			if(thermalSights) RenderOverhead.renderThermalSight(event.partialTicks);
 		}
 
+		RenderOverhead.renderJetpackCrosshairs(event.partialTicks);
 		RenderOverhead.renderActionPreview(event.partialTicks);
 	}
 
@@ -1561,6 +1574,7 @@ public class ModEventHandlerClient {
 	@SubscribeEvent
 	public void postTextureStitch(TextureStitchEvent.Post event) {
 		CTStitchReceiver.receivers.forEach(x -> x.postStitch());
+		if(event.map.getTextureType() == 0) RenderOverhead.invalidateActionPreview();
 	}
 
 	private static final ResourceLocation poster = new ResourceLocation(RefStrings.MODID + ":textures/models/misc/poster.png");

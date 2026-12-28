@@ -18,7 +18,7 @@ public class CommandCustomize extends CommandBase {
 
 	@Override
 	public String getCommandUsage(ICommandSender sender) {
-		return "commands.customize.ntmcustomize";
+		return "/ntmcustomize";
 	}
 
 	@Override
@@ -34,14 +34,14 @@ public class CommandCustomize extends CommandBase {
 	@Override
 	public void processCommand(ICommandSender sender, String[] args) {
 		if(!(sender instanceof EntityPlayer)) {
-			sender.addChatMessage(new ChatComponentTranslation("commands.customize.customization_available_players").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.customize.playersOnly").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
 			return;
 		}
 
 		EntityPlayer player = (EntityPlayer) sender;
 
 		if(player.getHeldItem() == null || !(player.getHeldItem().getItem() instanceof ICustomizable)) {
-			sender.addChatMessage(new ChatComponentTranslation("commands.customize.text.02").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
+			sender.addChatMessage(new ChatComponentTranslation("commands.customize.itemRequired").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
 			return;
 		}
 
