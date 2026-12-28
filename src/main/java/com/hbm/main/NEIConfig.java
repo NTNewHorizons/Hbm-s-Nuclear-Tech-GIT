@@ -58,10 +58,8 @@ public class NEIConfig implements IConfigureNEI {
 		for(int i = 0; i < EnumIngotMetal.values().length; i++) API.hideItem(new ItemStack(ModItems.ingot_metal, 1, i));
 
 		// electronics rework: the digamma (cursed) branch of lithography is a secret
-		for(Item item : new Item[] {ModItems.circuit, ModItems.circuit_damaged}) {
-			ItemStack stack = new ItemStack(item, 1, com.hbm.items.machine.ItemCircuit.EnumCircuitType.CHIP_DIGAMMA.ordinal());
-			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
-		}
+		ItemStack cursedChip = new ItemStack(ModItems.circuit, 1, com.hbm.items.machine.ItemCircuit.EnumCircuitType.CHIP_DIGAMMA.ordinal());
+		if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(cursedChip)) API.hideItem(cursedChip);
 		for(int meta = 0; meta <= com.hbm.inventory.recipes.LithographyRecipes.crystalMaxMeta(); meta++) {
 			ItemStack stack = new ItemStack(ModItems.litho_crystal, 1, meta);
 			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
@@ -71,7 +69,7 @@ public class NEIConfig implements IConfigureNEI {
 			if(com.hbm.inventory.recipes.LithographyRecipes.isHiddenFromNEI(stack)) API.hideItem(stack);
 		}
 		if(!ElectronicsConfig.photolithography) {
-			for(Item item : new Item[] {ModItems.circuit_damaged, ModItems.litho_wafer, ModItems.litho_crystal}) API.hideItem(new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));
+			for(Item item : new Item[] {ModItems.litho_wafer, ModItems.litho_crystal}) API.hideItem(new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));
 			API.hideItem(new ItemStack(ModBlocks.struct_lithograph_core));
 			API.hideItem(new ItemStack(ModBlocks.machine_lithograph));
 		}

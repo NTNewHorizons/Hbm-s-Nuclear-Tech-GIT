@@ -37,8 +37,7 @@ public class OCQuality {
 
 	/**
 	 * Tier of the OC parts whose quality does something, and of the chips they are made from, by their OC item name
-	 * (li.cil.oc.api.Items). Everything else (cases, screens, cards, upgrades, ...) is neutral: it carries no quality,
-	 * and it takes no damaged parts, because the disassembler would give them back as good ones.
+	 * (li.cil.oc.api.Items). Everything else (cases, screens, cards, upgrades, ...) is neutral: it carries no quality.
 	 * RAM goes 1, 2, 2, 2, 3, 3 (ram2-4 are tier 1.5-2.5).
 	 */
 	private static final Map<String, Integer> TIERS = new HashMap<>();
@@ -65,24 +64,10 @@ public class OCQuality {
 		return tier(stack) >= 2;
 	}
 
-	/** An OC part made from damaged chips */
-	public static boolean isDamagedPart(ItemStack stack) {
-		return ElectronicsConfig.ocChipQuality && stack != null && stack.hasTagCompound() && ChipQuality.of(stack) == ChipQuality.DAMAGED && isOC(stack);
-	}
-
-	/**
-	 * Quality of what is made from the ingredients, NONE if it is neutral. Null if it does not take damaged ones: they
-	 * only fit tier 1-2 parts that carry a quality. Cursed (digamma) chips fit any OC part.
-	 */
+	/** Quality of what is made from the ingredients, NONE if it is neutral. Cursed (digamma) chips fit any OC part. */
 	public static ChipQuality forOutput(ItemStack output, ItemStack... ingredients) {
-		if(!ElectronicsConfig.ocChipQuality) return ChipQuality.NONE;
-		int tier = tier(output);
-		if(tier < 0) {
-			for(ItemStack stack : ingredients) if(isDamagedPart(stack)) return null;
-			return ChipQuality.NONE;
-		}
-		ChipQuality q = worst(ingredients);
-		return q == ChipQuality.DAMAGED && tier >= 3 ? null : q;
+		if(!ElectronicsConfig.ocChipQuality || tier(output) < 0) return ChipQuality.NONE;
+		return worst(ingredients);
 	}
 
 	/** Whether an ingredient can stand in for another one without changing what a recipe makes: OC parts need the same quality and overclock */
@@ -95,18 +80,15 @@ public class OCQuality {
 
 	/**
 	 * The one quality rule for everything crafted from a grid (crafting table, AE2 patterns): the result gets the
-	 * quality of its worst ingredient, whatever tag the recipe itself put on it; null if a damaged ingredient would go
-	 * into a part that does not accept it. The overclock recipe is the one exception, its result keeps its tags.
+	 * quality of its worst ingredient, whatever tag the recipe itself put on it. The overclock recipe is the one exception, its result keeps its tags.
 	 * Returns the result itself when nothing changes.
 	 */
 	public static ItemStack adjustCraftingResult(ItemStack result, net.minecraft.inventory.InventoryCrafting inv) {
 		if(!ElectronicsConfig.ocChipQuality || result == null || inv == null || !Loader.isModLoaded("OpenComputers")) return result;
 		ItemStack[] ingredients = new ItemStack[inv.getSizeInventory()];
 		for(int i = 0; i < ingredients.length; i++) ingredients[i] = inv.getStackInSlot(i);
-		ChipQuality q = forOutput(result, ingredients);
-		if(q == null) return null;
 		if(tier(result) < 0 || OVERCLOCK.getCraftingResult(inv) != null) return result;
-		ItemStack adjusted = ChipQuality.apply(result.copy(), q);
+		ItemStack adjusted = ChipQuality.apply(result.copy(), forOutput(result, ingredients));
 		return ItemStack.areItemStackTagsEqual(adjusted, result) ? result : adjusted;
 	}
 
@@ -136,7 +118,7 @@ public class OCQuality {
 	}
 
 	/**
-	 * Performance factor of an OC part. Perfect 125% (150% overclocked), imprecise (or no tag) 100%, damaged 60%,
+	 * Performance factor of an OC part. Perfect 125% (150% overclocked), imprecise (or no tag) 100%,
 	 * cursed 90% on average; a running machine with a cursed part makes its call budget fluctuate between 40% and 140%.
 	 */
 	public static double factor(ItemStack stack) {
@@ -145,7 +127,6 @@ public class OCQuality {
 		ChipQuality q = ChipQuality.byOrdinal(stack.stackTagCompound.getInteger(ChipQuality.NBT_KEY));
 		switch(q) {
 		case PERFECT: return ChipQuality.PERFECT.performance + (isOverclocked(stack) ? OVERCLOCK_BONUS : 0D);
-		case DAMAGED: return ChipQuality.DAMAGED.performance;
 		case CURSED: return ElectronicsConfig.cursedChips ? ChipQuality.CURSED.performance : 1D;
 		default: return 1D;
 		}

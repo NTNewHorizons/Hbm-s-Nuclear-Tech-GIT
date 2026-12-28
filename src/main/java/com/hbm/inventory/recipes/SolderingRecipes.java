@@ -427,18 +427,6 @@ public class SolderingRecipes extends SerializableRecipe {
 			new AStack[] {}
 		));
 
-		// tier 2 parts accept damaged logic chips, the result is damaged (60%)
-		if(ElectronicsConfig.ocChipQuality) recipes.add(new SolderingRecipe(
-			new ItemStack(GameRegistry.findItem("OpenComputers", "item"), 4, 25),
-			120, 200,
-			new AStack[] {
-				new ComparableStack(Items.redstone, 4),
-				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 8, 24),
-				new ComparableStack(GameRegistry.findItem("OpenComputers", "item"), 4, 23)},
-			new AStack[] {new ComparableStack(ModItems.circuit_damaged, 1, EnumCircuitType.CHIP_LOGIC)},
-			new AStack[] {}
-		));
-
 		// Recipe 13
 		recipes.add(new SolderingRecipe(
 			new ItemStack(GameRegistry.findItem("OpenComputers", "item"), 2, 26),

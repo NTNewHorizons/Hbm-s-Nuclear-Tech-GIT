@@ -191,11 +191,6 @@ public class LithographyRecipes {
 	/** Whether the kind has recipes at all */
 	private static boolean isEnabled(CrystalKind kind) { return ElectronicsConfig.cursedChips || !kind.isCursed(); }
 
-	/** Chips that come out of packaging, so there is a damaged version (the press makes plain microchips) */
-	public static boolean canBeDamaged(EnumCircuitType type) {
-		return ChipQuality.isChip(type.ordinal()) && type != EnumCircuitType.CHIP && (ElectronicsConfig.cursedChips || type != EnumCircuitType.CHIP_DIGAMMA);
-	}
-
 	private static ComparableStack wafer(CrystalKind kind, int layers, int phase, ChipQuality quality) {
 		return new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, layers, phase, quality));
 	}
@@ -231,10 +226,11 @@ public class LithographyRecipes {
 			for(ChipQuality quality : finalQualities(kind)) registerEtching(set, kind, kind.getLayers(), quality);
 		}
 
-		// a damaged wafer goes back to a bare wafer, part of the substrate is lost
+		// a wafer that did not turn out well goes back to a bare wafer, part of the substrate is lost
 		for(CrystalKind kind : CrystalKind.values()) {
 			if(!isEnabled(kind)) continue;
 			registerStripping(set, "chem.lithoStrip." + id(kind), kind, wafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.DAMAGED));
+			if(!kind.isCursed()) registerStripping(set, "chem.lithoStrip." + id(kind) + ".imprecise", kind, wafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.IMPRECISE));
 			registerStripping(set, "chem.lithoStrip." + id(kind) + ".scrap", kind, wafer(kind, 0, ItemLithoWafer.PHASE_EXPOSED, ChipQuality.DAMAGED));
 		}
 	}
@@ -307,10 +303,6 @@ public class LithographyRecipes {
 		return new EnumCircuitType[] {kind.getChip()};
 	}
 
-	private static boolean isGaAs(EnumCircuitType chip) {
-		return chip == EnumCircuitType.GASCHIP || chip == EnumCircuitType.HFCHIP || chip == EnumCircuitType.MOLYCHIP;
-	}
-
 	public static ChipQuality[] finalQualities(CrystalKind kind) {
 		if(kind.isCursed()) return new ChipQuality[] {ChipQuality.CURSED, ChipQuality.DAMAGED};
 		return new ChipQuality[] {ChipQuality.PERFECT, ChipQuality.IMPRECISE, ChipQuality.DAMAGED};
@@ -375,6 +367,7 @@ public class LithographyRecipes {
 
 	private static void registerPackaging(AssemblyMachineRecipes set, String name, String group, CrystalKind kind, EnumCircuitType chip, AStack... extra) {
 		for(ChipQuality quality : finalQualities(kind)) {
+			if(quality == ChipQuality.DAMAGED) continue; // can only be recycled
 			List<AStack> in = new ArrayList<>();
 			in.add(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, quality)));
 			in.add(new ComparableStack(ModItems.plate_polymer, 1));
@@ -387,9 +380,8 @@ public class LithographyRecipes {
 		}
 	}
 
-	/** Chip of a packaged crystal: damaged crystals make damaged chips, cursed ones the (untagged) digamma chip */
+	/** Chip of a packaged crystal, cursed ones make the (untagged) digamma chip */
 	public static ItemStack packagedChip(EnumCircuitType chip, ChipQuality q) {
-		if(q == ChipQuality.DAMAGED) return new ItemStack(ModItems.circuit_damaged, 1, chip.ordinal());
 		return ChipQuality.apply(new ItemStack(ModItems.circuit, 1, chip.ordinal()), q == ChipQuality.CURSED ? ChipQuality.NONE : q);
 	}
 
@@ -435,37 +427,38 @@ public class LithographyRecipes {
 	}
 
 	/*
-	 * Shredder: recycling of damaged wafers, crystals and chips. Defects are material for the next try, not a dead end.
+	 * Shredder: wafers and crystals, which are nothing but substrate. Imprecise ones too, for those who only want perfect chips.
 	 */
 	public static void registerShredder() {
 		if(!ElectronicsConfig.photolithography) return;
 		for(CrystalKind kind : CrystalKind.values()) {
 			if(!isEnabled(kind)) continue;
-			for(int[] state : damagedStates(kind)) {
-				ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, state[0], state[1], ChipQuality.DAMAGED)), substrate(kind == CrystalKind.GAAS, 4));
-			}
-			ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), substrate(kind == CrystalKind.GAAS, 1));
-		}
-		for(EnumCircuitType type : EnumCircuitType.values()) {
-			if(canBeDamaged(type)) ShredderRecipes.setRecipe(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), substrate(isGaAs(type), 1));
+			for(int[] state : damagedStates(kind)) shredWafer(kind, state[0], state[1], ChipQuality.DAMAGED);
+			shredCrystal(kind, ChipQuality.DAMAGED);
+			if(kind.isCursed()) continue;
+			shredWafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.IMPRECISE);
+			shredWafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_EXPOSED, ChipQuality.IMPRECISE);
+			shredCrystal(kind, ChipQuality.IMPRECISE);
 		}
 	}
 
+	private static void shredWafer(CrystalKind kind, int layers, int phase, ChipQuality quality) {
+		ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_wafer, 1, ItemLithoWafer.encode(kind, layers, phase, quality)), substrate(kind == CrystalKind.GAAS, 4));
+	}
+
+	private static void shredCrystal(CrystalKind kind, ChipQuality quality) {
+		ShredderRecipes.setRecipe(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, quality)), substrate(kind == CrystalKind.GAAS, 1));
+	}
+
 	/*
-	 * Centrifuge: full recycling of damaged crystals and chips. It only gives back what went in: a bare crystal is
-	 * silicon or gallium arsenide (the dopant of a whole wafer is spread over its crystals, too little to recover), a packaged chip also
-	 * returns the gold of its bond wires and the polymer of its case.
+	 * Centrifuge: finished chips, separated into substrate, bond wires and case. Never more than packaging took.
 	 */
 	public static void registerCentrifuge() {
 		if(!ElectronicsConfig.photolithography) return;
 		for(CrystalKind kind : CrystalKind.values()) {
-			if(!isEnabled(kind)) continue;
-			CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.litho_crystal, 1, encodeCrystal(kind, ChipQuality.DAMAGED)), new ItemStack[] {substrate(kind == CrystalKind.GAAS, 1)});
-		}
-		for(EnumCircuitType type : EnumCircuitType.values()) {
-			if(!canBeDamaged(type)) continue;
-			CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.circuit_damaged, 1, type.ordinal()), new ItemStack[] {
-					substrate(isGaAs(type), 1), new ItemStack(net.minecraft.init.Items.gold_nugget, 1), new ItemStack(ModItems.powder_polymer, 1)});
+			if(kind.isCursed()) continue;
+			for(EnumCircuitType type : getChips(kind)) CentrifugeRecipes.recipes.put(new ComparableStack(ModItems.circuit, 1, type.ordinal()), new ItemStack[] {
+					substrate(kind == CrystalKind.GAAS, 1), new ItemStack(net.minecraft.init.Items.gold_nugget, 1), new ItemStack(ModItems.plate_polymer, 1)});
 		}
 	}
 
@@ -542,7 +535,7 @@ public class LithographyRecipes {
 		int meta = stack.getItemDamage();
 		if(stack.getItem() == ModItems.litho_wafer) return ItemLithoWafer.getKind(meta) == CrystalKind.DIGAMMA;
 		if(stack.getItem() == ModItems.litho_crystal) return crystalKind(meta) == CrystalKind.DIGAMMA;
-		if(stack.getItem() == ModItems.circuit || stack.getItem() == ModItems.circuit_damaged) return meta == EnumCircuitType.CHIP_DIGAMMA.ordinal();
+		if(stack.getItem() == ModItems.circuit) return meta == EnumCircuitType.CHIP_DIGAMMA.ordinal();
 		return false;
 	}
 
@@ -585,7 +578,7 @@ public class LithographyRecipes {
 		ComparableStack in = (ComparableStack) recipe.inputItem[0];
 		if(in.item == ModItems.litho_crystal) {
 			ChipQuality quality = crystalQuality(in.meta);
-			return quality == ChipQuality.DAMAGED ? null : I18nUtil.resolveKey(quality.getUnlocalized()); // damaged chips have it in their name
+			return I18nUtil.resolveKey(quality.getUnlocalized());
 		}
 		if(in.item != ModItems.litho_wafer) return null;
 

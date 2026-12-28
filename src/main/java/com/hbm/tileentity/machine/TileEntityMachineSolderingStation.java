@@ -90,13 +90,12 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 	}
 
 	private SolderingRecipe recipe;
-	/** Quality the current output will get (OC parts only), null if it does not take these damaged chips */
+	/** Quality the current output will get (OC parts only) */
 	private ChipQuality pendingQuality = ChipQuality.NONE;
-	/** Why a found recipe does not run (synced for the GUI): 0 fine, 1 a damaged chip cannot go into this part, 2 the output slot holds a different quality */
+	/** Why a found recipe does not run (synced for the GUI): 0 fine, 1 the output slot holds a different quality */
 	public int blockReason;
 	public static final int BLOCK_NONE = 0;
-	public static final int BLOCK_QUALITY = 1;
-	public static final int BLOCK_OUTPUT = 2;
+	public static final int BLOCK_OUTPUT = 1;
 
 	@Override
 	public void updateEntity() {
@@ -182,7 +181,6 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 	public boolean canProcess(SolderingRecipe recipe) {
 
 		this.blockReason = BLOCK_NONE;
-		if(this.pendingQuality == null) { this.blockReason = BLOCK_QUALITY; return false; } // damaged chips only fit some parts
 		if(slots[6] != null && !ItemStack.areItemStackTagsEqual(slots[6], ChipQuality.apply(recipe.output.copy(), this.pendingQuality))) {
 			if(slots[6].isItemEqual(recipe.output) && !isLinkedCard(recipe.output)) this.blockReason = BLOCK_OUTPUT;
 			return false;
@@ -297,7 +295,7 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
 		if(recipe != null) {
 			buf.writeInt(Item.getIdFromItem(recipe.output.getItem()));
 			buf.writeInt(recipe.output.getItemDamage());
-			buf.writeByte((this.pendingQuality != null ? this.pendingQuality : ChipQuality.NONE).ordinal());
+			buf.writeByte(this.pendingQuality.ordinal());
 			buf.writeByte(this.blockReason);
 		}
 		this.tank.serialize(buf);

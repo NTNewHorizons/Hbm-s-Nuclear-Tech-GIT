@@ -89,8 +89,8 @@ public class ItemLithoWafer extends Item {
 		int layers = getLayers(meta);
 		int phase = getPhase(meta);
 		ChipQuality quality = getQuality(meta);
-		if(LithographyRecipes.isDiceable(meta)) return "lithography.next.dice";
 		if(quality == ChipQuality.DAMAGED && !LithographyRecipes.isEtchable(kind, meta)) return "lithography.next.scrap";
+		if(LithographyRecipes.isDiceable(meta)) return "lithography.next.dice";
 		if(phase == PHASE_CLEAN && layers == 0 && kind.needsImplantation()) return "lithography.next.implant";
 		if(LithographyRecipes.isCoatable(meta)) return "lithography.next.coat";
 		if(phase == PHASE_COATED) return "lithography.next.expose";

@@ -159,8 +159,9 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 		return new ItemRenderBase() {
 			@Override
 			public void renderInventory() {
-				GL11.glTranslated(0, -2, 0);
-				GL11.glScaled(2.65, 2.65, 2.65);
+				GL11.glTranslated(0, 2.3, 0);
+				GL11.glScaled(3.2, 3.2, 3.2);
+				GL11.glRotated(20, 0, 1, 0);
 			}
 
 			@Override

@@ -12,7 +12,7 @@ import net.minecraft.util.EnumChatFormatting;
  * <ul>
  * <li>Imprecise is the default: chips from the press and every old chip count as imprecise.</li>
  * <li>Perfect chips are regular circuits with the {@link #NBT_KEY} tag, so every recipe still accepts them.</li>
- * <li>Damaged chips are a separate item ({@code ModItems.circuit_damaged}), so no regular recipe accepts them.</li>
+ * <li>Damaged wafers and crystals cannot become chips, only be recycled.</li>
  * <li>Cursed is the quality of digamma chips.</li>
  * </ul>
  */
@@ -21,7 +21,7 @@ public enum ChipQuality {
 	NONE(0F, EnumChatFormatting.GRAY),
 	PERFECT(1.25F, EnumChatFormatting.AQUA),
 	IMPRECISE(1.0F, EnumChatFormatting.YELLOW),
-	DAMAGED(0.6F, EnumChatFormatting.RED),
+	DAMAGED(0F, EnumChatFormatting.RED),
 	CURSED(0.9F, EnumChatFormatting.DARK_RED);
 
 	public static final String NBT_KEY = "ntnhQuality";
@@ -79,7 +79,6 @@ public enum ChipQuality {
 	 */
 	public static ChipQuality of(ItemStack stack) {
 		if(stack == null) return NONE;
-		if(stack.getItem() == ModItems.circuit_damaged) return DAMAGED;
 		if(stack.hasTagCompound() && stack.stackTagCompound.hasKey(NBT_KEY)) return byOrdinal(stack.stackTagCompound.getInteger(NBT_KEY));
 		if(stack.getItem() == ModItems.circuit) {
 			int meta = stack.getItemDamage();
