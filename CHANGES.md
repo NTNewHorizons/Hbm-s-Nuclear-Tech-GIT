@@ -65,6 +65,7 @@
 **Performance**
 - Optimized entity and machine chunkloading to reduce unnecessary chunk operations.
 - Optimized machine redstone handling to avoid unnecessary polling.
+- Fixed atmospheric vents leaking atmosphere blobs on chunk unload and fixed threading deadlocks and off-thread world mutations in atmosphere calculations.
 
 **Development**
 - Migrated to GTNH Gradle, using the JDK 25 compiler while maintaining Java 8 runtime compatibility.

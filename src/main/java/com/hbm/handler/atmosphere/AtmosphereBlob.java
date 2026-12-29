@@ -1,16 +1,21 @@
 package com.hbm.handler.atmosphere;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Set;
 import java.util.Stack;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.config.GeneralConfig;
@@ -45,19 +50,47 @@ public class AtmosphereBlob implements Runnable {
 	protected IAtmosphereProvider handler;
 
 
-	private static ThreadPoolExecutor pool = new ThreadPoolExecutor(2, 16, 60, TimeUnit.SECONDS, new LinkedBlockingQueue<>(32));
+	private static final class AtmosphereWorkerThread extends Thread {
+		AtmosphereWorkerThread(Runnable target, String name) {
+			super(target, name);
+			setDaemon(true);
+		}
+	}
 
-	private static HashMap<Block, Boolean> fullBounds = new HashMap<Block, Boolean>();
+	private static final AtomicInteger WORKER_ID = new AtomicInteger(1);
+
+	private static final ThreadPoolExecutor pool = new ThreadPoolExecutor(
+			2, 16, 60, TimeUnit.SECONDS,
+			new LinkedBlockingQueue<>(32),
+			new ThreadFactory() {
+				@Override
+				public Thread newThread(Runnable r) {
+					return new AtmosphereWorkerThread(r, "HBM-Atmosphere-Worker-" + WORKER_ID.getAndIncrement());
+				}
+			});
+
+	private static final ConcurrentHashMap<Block, Boolean> fullBounds = new ConcurrentHashMap<Block, Boolean>();
 
 
-	private boolean executing;
-	private ThreeInts blockPos;
+	private volatile boolean executing;
+	private volatile boolean invalidated;
+	private volatile ThreeInts blockPos;
+	private volatile boolean taskRunDepress;
+	private volatile ForgeDirection taskDepressDir = ForgeDirection.UP;
 
 	// If true, run depressurization effects on blobbing failure
-	public boolean runDepress;
-	public ForgeDirection depressDir = ForgeDirection.UP;
+	public volatile boolean runDepress;
+	public volatile ForgeDirection depressDir = ForgeDirection.UP;
 
-	private LinkedHashMap<ThreeInts, Integer> plants = new LinkedHashMap<>();
+	private final LinkedHashMap<ThreeInts, Integer> plants = new LinkedHashMap<>();
+
+	private static boolean isWorkerThread() {
+		return Thread.currentThread() instanceof AtmosphereWorkerThread;
+	}
+
+	public void invalidate() {
+		invalidated = true;
+	}
 
 	public AtmosphereBlob(IAtmosphereProvider handler) {
 		this.handler = handler;
@@ -160,19 +193,34 @@ public class AtmosphereBlob implements Runnable {
 	 * Recursively checks for contiguous blocks and adds them to the graph
 	 */
 	public void addBlock(ThreeInts blockPos) {
-		if(!this.contains(blockPos) &&
-				(this.graph.size() == 0 || this.contains(blockPos.getPositionAtOffset(ForgeDirection.UP)) || this.contains(blockPos.getPositionAtOffset(ForgeDirection.DOWN)) ||
-						this.contains(blockPos.getPositionAtOffset(ForgeDirection.EAST)) || this.contains(blockPos.getPositionAtOffset(ForgeDirection.WEST)) ||
-						this.contains(blockPos.getPositionAtOffset(ForgeDirection.NORTH)) || this.contains(blockPos.getPositionAtOffset(ForgeDirection.SOUTH)))) {
+		if(invalidated) return;
+
+		boolean shouldAdd;
+		synchronized (graph) {
+			shouldAdd = !graph.contains(blockPos) &&
+					(this.graph.size() == 0 || graph.contains(blockPos.getPositionAtOffset(ForgeDirection.UP)) || graph.contains(blockPos.getPositionAtOffset(ForgeDirection.DOWN)) ||
+							graph.contains(blockPos.getPositionAtOffset(ForgeDirection.EAST)) || graph.contains(blockPos.getPositionAtOffset(ForgeDirection.WEST)) ||
+							graph.contains(blockPos.getPositionAtOffset(ForgeDirection.NORTH)) || graph.contains(blockPos.getPositionAtOffset(ForgeDirection.SOUTH)));
+		}
+
+		if(shouldAdd) {
 			if(!executing) {
 				this.blockPos = blockPos;
+				this.taskRunDepress = this.runDepress;
+				this.taskDepressDir = this.depressDir;
 				executing = true;
 
 				if(GeneralConfig.enableThreadedAtmospheres) {
+					boolean submitted = false;
 					try {
 						pool.execute(this);
+						submitted = true;
 					} catch (RejectedExecutionException e) {
 						MainRegistry.logger.warn("Atmosphere calculation at " + this.getRootPosition() + " aborted due to oversize queue!");
+					} finally {
+						if(!submitted) {
+							executing = false;
+						}
 					}
 				} else {
 					this.run();
@@ -184,8 +232,9 @@ public class AtmosphereBlob implements Runnable {
 	private void addSingleBlock(ThreeInts blockPos) {
 		if(!graph.contains(blockPos)) {
 			graph.add(blockPos, getPositionsToAdd(blockPos));
-			if(handler.getWorld().getBlock(blockPos.x, blockPos.y, blockPos.z) instanceof IGrowable) {
-				addPlant(handler.getWorld(), blockPos.x, blockPos.y, blockPos.z);
+			World world = handler.getWorld();
+			if(world != null && world.blockExists(blockPos.x, blockPos.y, blockPos.z) && world.getBlock(blockPos.x, blockPos.y, blockPos.z) instanceof IGrowable) {
+				addPlant(world, blockPos.x, blockPos.y, blockPos.z);
 			}
 		}
 	}
@@ -205,11 +254,13 @@ public class AtmosphereBlob implements Runnable {
 	protected HashSet<ThreeInts> getPositionsToAdd(ThreeInts blockPos) {
 		HashSet<ThreeInts> set = new HashSet<>();
 
-		for(ForgeDirection direction : ForgeDirection.VALID_DIRECTIONS) {
+		synchronized (graph) {
+			for(ForgeDirection direction : ForgeDirection.VALID_DIRECTIONS) {
 
-			ThreeInts offset = blockPos.getPositionAtOffset(direction);
-			if(graph.contains(offset))
-				set.add(offset);
+				ThreeInts offset = blockPos.getPositionAtOffset(direction);
+				if(graph.contains(offset))
+					set.add(offset);
+			}
 		}
 
 		return set;
@@ -245,15 +296,31 @@ public class AtmosphereBlob implements Runnable {
 	 * @param blockPos
 	 */
 	public void removeBlock(ThreeInts blockPos) {
+		List<ThreeInts> removed = null;
 		synchronized (graph) {
 			graph.remove(blockPos);
 
 			for(ForgeDirection direction : ForgeDirection.VALID_DIRECTIONS) {
 
 				ThreeInts newBlock = blockPos.getPositionAtOffset(direction);
-				if(graph.contains(newBlock) && !graph.doesPathExist(newBlock, handler.getRootPosition()))
-					runEffectOnWorldBlocks(handler.getWorld(), graph.removeAllNodesConnectedTo(newBlock));
+				if(graph.contains(newBlock) && !graph.doesPathExist(newBlock, handler.getRootPosition())) {
+					if(removed == null) removed = new ArrayList<>();
+					removed.addAll(graph.removeAllNodesConnectedTo(newBlock));
+				}
 			}
+		}
+
+		synchronized (plants) {
+			plants.remove(blockPos);
+			if(removed != null) {
+				for(ThreeInts pos : removed) {
+					plants.remove(pos);
+				}
+			}
+		}
+
+		if(removed != null) {
+			runEffectOnWorldBlocks(handler.getWorld(), removed);
 		}
 	}
 
@@ -262,84 +329,127 @@ public class AtmosphereBlob implements Runnable {
 	 */
 	public void clearBlob() {
 		World world = handler.getWorld();
+		List<ThreeInts> locations;
 
-		runEffectOnWorldBlocks(world, getLocations());
+		synchronized (graph) {
+			locations = new ArrayList<>(graph.getKeys());
+			graph.clear();
+		}
 
-		graph.clear();
+		synchronized (plants) {
+			plants.clear();
+		}
+
+		if(!invalidated && !locations.isEmpty()) {
+			dispatchEffectOnWorldBlocks(world, locations);
+		}
 	}
 
 	/**
 	 * @return a set containing all locations
 	 */
 	public Set<ThreeInts> getLocations() {
-		return graph.getKeys();
+		synchronized (graph) {
+			return new HashSet<>(graph.getKeys());
+		}
 	}
 
 	/**
 	 * @return the number of elements in the blob
 	 */
 	public int getBlobSize() {
-		return graph.size();
+		synchronized (graph) {
+			return graph.size();
+		}
 	}
 
 	@Override
 	public void run() {
-		Stack<ThreeInts> stack = new Stack<>();
-		stack.push(blockPos);
+		try {
+			if(invalidated) return;
 
-		final int maxSize = this.getBlobMaxRadius();
-		final HashSet<ThreeInts> addableBlocks = new HashSet<>();
+			World world = handler.getWorld();
+			if(world == null) return;
 
-		// Breadth first search; non recursive
-		while(!stack.isEmpty()) {
-			ThreeInts stackElement = stack.pop();
-			addableBlocks.add(stackElement);
+			final ThreeInts startPos = this.blockPos;
+			final boolean doDepress = this.taskRunDepress;
+			final ForgeDirection dirDepress = this.taskDepressDir;
+			if(startPos == null) return;
 
-			for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-				ThreeInts searchNextPosition = stackElement.getPositionAtOffset(dir);
+			Stack<ThreeInts> stack = new Stack<>();
+			stack.push(startPos);
 
-				// Don't path areas we have already scanned
-				if(!graph.contains(searchNextPosition) && !addableBlocks.contains(searchNextPosition)) {
+			final int maxSize = this.getBlobMaxRadius();
+			final HashSet<ThreeInts> addableBlocks = new HashSet<>();
+			final boolean graphWasEmpty = this.getBlobSize() == 0;
 
-					try {
-						if(isPositionAllowed(handler.getWorld(), searchNextPosition)) {
-							if(searchNextPosition.getDistanceSquared(this.getRootPosition()) <= maxSize * maxSize) {
-								stack.push(searchNextPosition);
-								addableBlocks.add(searchNextPosition);
-							} else {
-								// BANG HISSS
-								if(runDepress) decompress(blockPos, depressDir);
+			// Breadth first search; non recursive
+			while(!stack.isEmpty()) {
+				if(invalidated) return;
 
-								// Failed to seal, void
-								clearBlob();
-								executing = false;
-								return;
+				ThreeInts stackElement = stack.pop();
+				addableBlocks.add(stackElement);
+
+				for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+					ThreeInts searchNextPosition = stackElement.getPositionAtOffset(dir);
+
+					// Don't path areas we have already scanned
+					if(!addableBlocks.contains(searchNextPosition) && (graphWasEmpty || !this.contains(searchNextPosition))) {
+
+						try {
+							if(isPositionAllowed(world, searchNextPosition)) {
+								if(searchNextPosition.getDistanceSquared(this.getRootPosition()) <= maxSize * maxSize) {
+									stack.push(searchNextPosition);
+									addableBlocks.add(searchNextPosition);
+								} else {
+									if(invalidated) return;
+
+									// BANG HISSS
+									if(doDepress) decompress(startPos, dirDepress);
+
+									// Failed to seal, void
+									clearBlob();
+									return;
+								}
 							}
-						}
-					} catch (Exception e){
-						// Catches errors with additional information
-						MainRegistry.logger.info("Error: AtmosphereBlob has failed to form correctly due to an error. \nCurrentBlock: " + stackElement + "\tNextPos: " + searchNextPosition + "\tDir: " + dir + "\tStackSize: " + stack.size());
-						e.printStackTrace();
+						} catch (Exception e){
+							if(invalidated) return;
 
-						// Failed to seal, void
-						clearBlob();
-						executing = false;
-						return;
+							// Catches errors with additional information
+							MainRegistry.logger.info("Error: AtmosphereBlob has failed to form correctly due to an error. \nCurrentBlock: " + stackElement + "\tNextPos: " + searchNextPosition + "\tDir: " + dir + "\tStackSize: " + stack.size());
+							e.printStackTrace();
+
+							// Failed to seal, void
+							clearBlob();
+							return;
+						}
 					}
 				}
 			}
-		}
 
-		//only one instance can editing this at a time because this will not run again b/c "worker" is not null
-		synchronized (graph) {
-			for(ThreeInts addableBlock : addableBlocks) {
-				addSingleBlock(addableBlock);
+			if(invalidated) return;
+
+			// Only one instance can edit this at a time because executing prevents re-entry
+			synchronized (graph) {
+				if(invalidated) return;
+
+				for(ThreeInts addableBlock : addableBlocks) {
+					addSingleBlock(addableBlock);
+				}
 			}
 
-			handler.onBlobCreated(this);
+			if(isWorkerThread()) {
+				ChunkAtmosphereManager.proxy.enqueueWorldAction(world, () -> {
+					if(!invalidated) {
+						handler.onBlobCreated(this);
+					}
+				});
+			} else {
+				handler.onBlobCreated(this);
+			}
+		} finally {
+			executing = false;
 		}
-
-		executing = false;
 	}
 
 
@@ -348,10 +458,35 @@ public class AtmosphereBlob implements Runnable {
 	 * @param blocks Collection containing affected locations
 	 */
 	protected void runEffectOnWorldBlocks(World world, Collection<ThreeInts> blocks) {
+		if(world == null || blocks == null || blocks.isEmpty()) return;
+
+		if(isWorkerThread()) {
+			dispatchEffectOnWorldBlocks(world, new ArrayList<>(blocks));
+		} else {
+			runEffectOnWorldBlocksImmediate(world, blocks);
+		}
+	}
+
+	private void dispatchEffectOnWorldBlocks(World world, List<ThreeInts> ownedBlocks) {
+		if(world == null || ownedBlocks == null || ownedBlocks.isEmpty()) return;
+
+		if(isWorkerThread()) {
+			ChunkAtmosphereManager.proxy.enqueueWorldAction(world, () -> {
+				if(!invalidated) {
+					runEffectOnWorldBlocksImmediate(world, ownedBlocks);
+				}
+			});
+		} else {
+			runEffectOnWorldBlocksImmediate(world, ownedBlocks);
+		}
+	}
+
+	private void runEffectOnWorldBlocksImmediate(World world, Collection<ThreeInts> blocks) {
 		ThreeInts root = handler.getRootPosition();
 		CBT_Atmosphere newAtmosphere = ChunkAtmosphereManager.proxy.getAtmosphere(world, root.x, root.y, root.z, this);
 
 		for(ThreeInts pos : blocks) {
+			if(!world.blockExists(pos.x, pos.y, pos.z)) continue;
 			final Block block = world.getBlock(pos.x, pos.y, pos.z);
 			ChunkAtmosphereManager.proxy.runEffectsOnBlock(newAtmosphere, world, block, pos.x, pos.y, pos.z);
 		}
@@ -359,6 +494,21 @@ public class AtmosphereBlob implements Runnable {
 
 	public void decompress(ThreeInts pos, ForgeDirection dir) {
 		World world = handler.getWorld();
+		if(world == null) return;
+
+		if(isWorkerThread()) {
+			ChunkAtmosphereManager.proxy.enqueueWorldAction(world, () -> {
+				if(!invalidated) {
+					decompressImmediate(world, pos, dir);
+				}
+			});
+		} else {
+			decompressImmediate(world, pos, dir);
+		}
+	}
+
+	private void decompressImmediate(World world, ThreeInts pos, ForgeDirection dir) {
+		if(!world.blockExists(pos.x, pos.y, pos.z)) return;
 
 		EntityDepress depress = new EntityDepress(world, dir.getOpposite(), 20);
 		depress.posX = pos.x + 0.5;
@@ -372,30 +522,44 @@ public class AtmosphereBlob implements Runnable {
 
 	public void checkGrowth() {
 		World world = handler.getWorld();
+		if(world == null) return;
 
-		Iterator<HashMap.Entry<ThreeInts, Integer>> iterator = plants.entrySet().iterator();
-		while(iterator.hasNext()) {
-			HashMap.Entry<ThreeInts, Integer> entry = iterator.next();
-			ThreeInts pos = entry.getKey();
-			int oldMeta = entry.getValue();
-			Block block = world.getBlock(pos.x, pos.y, pos.z);
+		int totalProduced = 0;
+		synchronized (plants) {
+			Iterator<HashMap.Entry<ThreeInts, Integer>> iterator = plants.entrySet().iterator();
+			while(iterator.hasNext()) {
+				HashMap.Entry<ThreeInts, Integer> entry = iterator.next();
+				ThreeInts pos = entry.getKey();
+				if(!world.blockExists(pos.x, pos.y, pos.z)) continue;
 
-			if(!(block instanceof IGrowable)) {
-				iterator.remove();
-				continue;
+				int oldMeta = entry.getValue();
+				Block block = world.getBlock(pos.x, pos.y, pos.z);
+
+				if(!(block instanceof IGrowable)) {
+					iterator.remove();
+					continue;
+				}
+
+				int newMeta = world.getBlockMetadata(pos.x, pos.y, pos.z);
+
+				if(newMeta != oldMeta) {
+					entry.setValue(newMeta);
+					totalProduced += Math.max(newMeta - oldMeta, 0) * ChunkAtmosphereHandler.CROP_GROWTH_CONVERSION;
+				}
 			}
+		}
 
-			int newMeta = world.getBlockMetadata(pos.x, pos.y, pos.z);
-
-			if(newMeta != oldMeta) {
-				entry.setValue(newMeta);
-				produce(Math.max(newMeta - oldMeta, 0) * ChunkAtmosphereHandler.CROP_GROWTH_CONVERSION);
-			}
+		if(totalProduced > 0) {
+			produce(totalProduced);
 		}
 	}
 
 	public void addPlant(World world, int x, int y, int z) {
-		plants.put(new ThreeInts(x, y, z), world.getBlockMetadata(x, y, z));
+		if(world == null || !world.blockExists(x, y, z)) return;
+		int meta = world.getBlockMetadata(x, y, z);
+		synchronized (plants) {
+			plants.put(new ThreeInts(x, y, z), meta);
+		}
 	}
 
 }

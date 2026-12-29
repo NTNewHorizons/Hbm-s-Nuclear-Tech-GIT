@@ -48,7 +48,7 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 	// Tile initialisation wait, for systems that run too fast and finish bubbling before chunks have time to load
 	private int registerWait = 10;
 
-	private AtmosphereBlob currentBlob;
+	private volatile AtmosphereBlob currentBlob;
 	private int airFill = 0; // How many blocks are filled with air in the blob
 	private int wasteFill = 0; // How many air blocks worth of waste gas has been produced
 	private int bonusFill = 0; // How much waste gas has been returned, is consumed before the tank
@@ -113,8 +113,8 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 				if(registerWait > 0) {
 					// do nothing
 				} else if(!registered) {
-					ChunkAtmosphereManager.proxy.registerAtmosphere(this);
 					registered = true;
+					ChunkAtmosphereManager.proxy.registerAtmosphere(this);
 
 					if(airFill > 1) {
 						recovering = 100;
@@ -201,6 +201,7 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 			ChunkAtmosphereManager.proxy.unregisterAtmosphere(this);
 			registered = false;
 		}
+		currentBlob = null;
 	}
 
 	@Override
@@ -328,9 +329,12 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 
 	@Override
 	public double getFluidPressure() {
-		if(currentBlob == null || currentBlob.getBlobSize() == 0) return 0;
+		AtmosphereBlob blob = currentBlob;
+		if(blob == null) return 0;
+		int size = blob.getBlobSize();
+		if(size == 0) return 0;
 
-		return ((double)airFill / (double)currentBlob.getBlobSize()) * 0.2;
+		return ((double)airFill / (double)size) * 0.2;
 	}
 
 	public boolean hasSeal() {
@@ -339,7 +343,9 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 
 	@Override
 	public void onBlobCreated(AtmosphereBlob blob) {
-		currentBlob = blob;
+		if(registered && isLoaded && !isInvalid()) {
+			currentBlob = blob;
+		}
 	}
 
 	@Override
@@ -408,5 +414,11 @@ public class TileEntityAirPump extends TileEntityMachineBase implements IFluidSt
 	public void onChunkUnload() {
 		super.onChunkUnload();
 		this.moduleFluidPorts.destroy();
+
+		if(registered) {
+			ChunkAtmosphereManager.proxy.unregisterAtmosphere(this);
+			registered = false;
+		}
+		currentBlob = null;
 	}
 }
