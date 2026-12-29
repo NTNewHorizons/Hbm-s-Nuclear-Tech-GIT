@@ -34,6 +34,7 @@ public class GUIPWR extends GuiInfoContainer {
 	private final ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/reactors/gui_pwr.png");
 
 	private GuiTextField field;
+	private int jettisonPressTimer;
 
 	public GUIPWR(InventoryPlayer inventory, TileEntityPWRController controller) {
 		super(new ContainerPWR(inventory, controller));
@@ -59,14 +60,39 @@ public class GUIPWR extends GuiInfoContainer {
 	}
 
 	@Override
+	public void updateScreen() {
+		super.updateScreen();
+		if(this.jettisonPressTimer > 0) this.jettisonPressTimer--;
+	}
+
+	@Override
 	public void drawScreen(int x, int y, float interp) {
 		super.drawScreen(x, y, interp);
 
 		this.drawCustomInfoStat(x, y, guiLeft + 115, guiTop + 31, 18, 18, x, y, new String[] { I18nUtil.resolveKey("gui.pwr.core", String.format(Locale.US, "%,d", controller.coreHeat), String.format(Locale.US, "%,d", controller.coreHeatCapacity), "TU") });
 		this.drawCustomInfoStat(x, y, guiLeft + 151, guiTop + 31, 18, 18, x, y, new String[] { I18nUtil.resolveKey("gui.pwr.hull", String.format(Locale.US, "%,d", controller.hullHeat), String.format(Locale.US, "%,d", controller.hullHeatCapacityBase), "TU") });
 
-		this.drawCustomInfoStat(x, y, guiLeft + 52, guiTop + 31, 36, 18, x, y, new String[] { ((int) (controller.progress * 100 / controller.processTime)) + "%" });
+		int progressPercent = controller.processTime > 0 ? (int) (controller.progress * 100 / controller.processTime) : 0;
+		this.drawCustomInfoStat(x, y, guiLeft + 52, guiTop + 31, 36, 18, x, y, new String[] { progressPercent + "%" });
 		this.drawCustomInfoStat(x, y, guiLeft + 52, guiTop + 53, 54, 4, x, y, I18nUtil.resolveKey("gui.pwr.rodLevel", 100 - (Math.round(controller.rodLevel * 100)/100) + "%"));
+
+		if(controller.amountLoaded <= 0) {
+			this.drawCustomInfoStat(x, y, guiLeft + 115, guiTop + 4, 18, 18, x, y, new String[] {
+				EnumChatFormatting.RED + I18nUtil.resolveKey("gui.pwr.jettison"),
+				EnumChatFormatting.GRAY + I18nUtil.resolveKey("gui.pwr.jettison.empty")
+			});
+		} else if(!controller.canJettisonFuel()) {
+			this.drawCustomInfoStat(x, y, guiLeft + 115, guiTop + 4, 18, 18, x, y, new String[] {
+				EnumChatFormatting.RED + I18nUtil.resolveKey("gui.pwr.jettison"),
+				EnumChatFormatting.GOLD + I18nUtil.resolveKey("gui.pwr.jettison.tooHot", String.format(Locale.US, "%,d", controller.coreHeatCapacity / 10L), "TU")
+			});
+		} else {
+			this.drawCustomInfoStat(x, y, guiLeft + 115, guiTop + 4, 18, 18, x, y, new String[] {
+				EnumChatFormatting.RED + I18nUtil.resolveKey("gui.pwr.jettison"),
+				EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pwr.jettison.all"),
+				EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.pwr.jettison.single")
+			});
+		}
 
 		ItemStack display = controller.getLoadedDisplay();
 		if(display != null) {
@@ -106,7 +132,7 @@ public class GUIPWR extends GuiInfoContainer {
 	}
 
 	@Override
-	protected void drawGuiContainerBackgroundLayer(float p_146976_1_, int p_146976_2_, int p_146976_3_) {
+	protected void drawGuiContainerBackgroundLayer(float interp, int mouseX, int mouseY) {
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
@@ -114,7 +140,13 @@ public class GUIPWR extends GuiInfoContainer {
 		if(controller.hullHeat > controller.hullHeatCapacityBase * 0.8 || controller.coreHeat > controller.coreHeatCapacity * 0.8)
 			drawTexturedModalRect(guiLeft + 147, guiTop, 176, 14, 26, 26);
 
-		int p = (int) (controller.progress * 33 / controller.processTime);
+		if(this.jettisonPressTimer > 0) {
+			drawTexturedModalRect(guiLeft + 115, guiTop + 4, 194, 44, 18, 18);
+		} else if(controller.canJettisonFuel() && checkClick(mouseX, mouseY, 115, 4, 18, 18)) {
+			drawTexturedModalRect(guiLeft + 115, guiTop + 4, 176, 44, 18, 18);
+		}
+
+		int p = controller.processTime > 0 ? (int) (controller.progress * 33 / controller.processTime) : 0;
 		drawTexturedModalRect(guiLeft + 54, guiTop + 33, 176, 0, p, 14);
 
 		int c = (int) (controller.rodLevel * 52 / 100);
@@ -176,6 +208,14 @@ public class GUIPWR extends GuiInfoContainer {
 	protected void mouseClicked(int mouseX, int mouseY, int i) {
 		super.mouseClicked(mouseX, mouseY, i);
 		this.field.mouseClicked(mouseX, mouseY, i);
+
+		if(controller.canJettisonFuel() && isShiftKeyDown() && (i == 0 || i == 1) && checkClick(mouseX, mouseY, 115, 4, 18, 18)) {
+			NBTTagCompound control = new NBTTagCompound();
+			control.setBoolean("jettison", i == 0);
+			PacketDispatcher.wrapper.sendToServer(new NBTControlPacket(control, controller.xCoord, controller.yCoord, controller.zCoord));
+			this.click();
+			this.jettisonPressTimer = 3;
+		}
 
 		if(guiLeft + 88 <= mouseX && guiLeft + 88 + 18 > mouseX && guiTop + 58 < mouseY && guiTop + 58 + 18 >= mouseY) {
 
