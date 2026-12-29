@@ -6,7 +6,10 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.GeneralConfig;
@@ -46,7 +49,9 @@ public class ChunkAtmosphereHandler {
 	// ah who feckin cares, for all you need to know, this is _magic_
 	// Breathe easy, bub
 
-	private HashMap<Integer, HashMap<IAtmosphereProvider, AtmosphereBlob>> worldBlobs = new HashMap<>();
+	private final ConcurrentHashMap<Integer, ConcurrentHashMap<IAtmosphereProvider, AtmosphereBlob>> worldBlobs = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<Integer, World> loadedWorlds = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<Integer, ConcurrentLinkedQueue<Runnable>> deferredActions = new ConcurrentHashMap<>();
 	private final int MAX_BLOB_RADIUS = 256;
 
 	// How much CO2 is converted into O2 from various growing
@@ -70,7 +75,7 @@ public class ChunkAtmosphereHandler {
 
 	public CBT_Atmosphere getAtmosphere(World world, int x, int y, int z, AtmosphereBlob excludeBlob) {
 		ThreeInts pos = new ThreeInts(x, y, z);
-		HashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
+		Map<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
 		if(blobs == null) return null;
 
 		CBT_Atmosphere atmosphere = getCelestialAtmosphere(world);
@@ -107,7 +112,7 @@ public class ChunkAtmosphereHandler {
 		List<AtmosphereBlob> inBlobs = new ArrayList<AtmosphereBlob>();
 
 		ThreeInts pos = new ThreeInts(x, y, z);
-		HashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
+		Map<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
 
 		if(blobs == null) return inBlobs;
 
@@ -122,7 +127,7 @@ public class ChunkAtmosphereHandler {
 
 	public boolean hasAtmosphere(World world, int x, int y, int z) {
 		ThreeInts pos = new ThreeInts(x, y, z);
-		HashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
+		Map<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
 
 		if(blobs == null) return false;
 
@@ -140,7 +145,7 @@ public class ChunkAtmosphereHandler {
 	}
 
 	protected List<AtmosphereBlob> getBlobsWithinRadius(World world, ThreeInts pos, int radius) {
-		HashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
+		Map<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(world.provider.dimensionId);
 		List<AtmosphereBlob> list = new LinkedList<AtmosphereBlob>();
 
 		if(blobs == null) return list;
@@ -241,20 +246,41 @@ public class ChunkAtmosphereHandler {
 	 * Registration methods
 	 */
 	public void registerAtmosphere(IAtmosphereProvider handler) {
-		HashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(handler.getWorld().provider.dimensionId);
+		if(handler == null || handler.getWorld() == null || handler.getWorld().provider == null) return;
+		Map<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(handler.getWorld().provider.dimensionId);
 		if(blobs == null) return;
 		AtmosphereBlob blob = blobs.get(handler);
 
 		if(blob == null) {
 			blob = new AtmosphereBlob(handler);
-			blob.addBlock(handler.getRootPosition());
 			blobs.put(handler, blob);
+			blob.addBlock(handler.getRootPosition());
 		}
 	}
 
 	public void unregisterAtmosphere(IAtmosphereProvider handler) {
-		HashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(handler.getWorld().provider.dimensionId);
-		if(blobs != null) blobs.remove(handler);
+		if(handler == null || handler.getWorld() == null || handler.getWorld().provider == null) return;
+		Map<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(handler.getWorld().provider.dimensionId);
+		if(blobs != null) {
+			AtmosphereBlob removed = blobs.remove(handler);
+			if(removed != null) {
+				removed.invalidate();
+			}
+		}
+	}
+
+	public void enqueueWorldAction(World world, Runnable action) {
+		if(world == null || world.provider == null || action == null) return;
+		int dimId = world.provider.dimensionId;
+		if(loadedWorlds.get(dimId) != world) return;
+		ConcurrentLinkedQueue<Runnable> queue = deferredActions.get(dimId);
+		if(queue != null) {
+			queue.add(() -> {
+				if(loadedWorlds.get(dimId) == world) {
+					action.run();
+				}
+			});
+		}
 	}
 
 
@@ -313,14 +339,30 @@ public class ChunkAtmosphereHandler {
 	 */
 	public void receiveWorldLoad(WorldEvent.Load event) {
 		if(event.world.isRemote) return;
-		worldBlobs.put(event.world.provider.dimensionId, new HashMap<>());
-		growthMap.put(event.world.provider.dimensionId, new ArrayDeque<>());
+		int dimId = event.world.provider.dimensionId;
+		loadedWorlds.put(dimId, event.world);
+		worldBlobs.put(dimId, new ConcurrentHashMap<>());
+		growthMap.put(dimId, new ArrayDeque<>());
+		deferredActions.put(dimId, new ConcurrentLinkedQueue<>());
 	}
 
 	public void receiveWorldUnload(WorldEvent.Unload event) {
 		if(event.world.isRemote) return;
-		worldBlobs.remove(event.world.provider.dimensionId);
-		growthMap.remove(event.world.provider.dimensionId);
+		int dimId = event.world.provider.dimensionId;
+		World current = loadedWorlds.get(dimId);
+		if(current != null && current != event.world) return;
+		loadedWorlds.remove(dimId, event.world);
+		ConcurrentHashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.remove(dimId);
+		if(blobs != null) {
+			for(AtmosphereBlob blob : blobs.values()) {
+				blob.invalidate();
+			}
+		}
+		growthMap.remove(dimId);
+		ConcurrentLinkedQueue<Runnable> queue = deferredActions.remove(dimId);
+		if(queue != null) {
+			queue.clear();
+		}
 	}
 
 	public void receiveWorldTick(TickEvent.WorldTickEvent tick) {
@@ -330,7 +372,7 @@ public class ChunkAtmosphereHandler {
 
 		if(tick.world.getTotalWorldTime() % 20 != 0) return;
 
-		HashMap<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(tick.world.provider.dimensionId);
+		Map<IAtmosphereProvider, AtmosphereBlob> blobs = worldBlobs.get(tick.world.provider.dimensionId);
 		if(blobs != null) for(AtmosphereBlob blob : blobs.values()) {
 			blob.checkGrowth();
 		}
@@ -362,9 +404,21 @@ public class ChunkAtmosphereHandler {
 		explosions.add(new Pair<>(event, unsealingBlocks));
 	}
 
-	// If we stored any explosions, process them now
+	// Drain deferred atmosphere actions and process any stored explosions
 	public void receiveServerTick(TickEvent.ServerTickEvent tick) {
 		if(tick.phase == Phase.END) return;
+
+		for(ConcurrentLinkedQueue<Runnable> queue : deferredActions.values()) {
+			Runnable action;
+			while((action = queue.poll()) != null) {
+				try {
+					action.run();
+				} catch (Exception e) {
+					MainRegistry.logger.error("Error executing deferred atmosphere action", e);
+				}
+			}
+		}
+
 		if(explosions.isEmpty()) return;
 
 		for(Pair<ExplosionEvent.Detonate, List<ThreeInts>> pair : explosions) {
