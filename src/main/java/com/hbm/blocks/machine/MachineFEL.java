@@ -2,7 +2,7 @@ package com.hbm.blocks.machine;
 
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.main.MainRegistry;
-import com.hbm.tileentity.TileEntityProxyEnergy;
+import com.hbm.tileentity.TileEntityProxyCombo;
 import com.hbm.tileentity.machine.TileEntityFEL;
 
 import cpw.mods.fml.common.network.internal.FMLNetworkHandler;
@@ -25,7 +25,7 @@ public class MachineFEL extends BlockDummyable {
 			return new TileEntityFEL();
 		
 		if(meta >= extra)
-			return new TileEntityProxyEnergy();
+			return new TileEntityProxyCombo().power();
 		
 		return null;
 	}

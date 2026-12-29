@@ -24,6 +24,8 @@ import com.hbm.util.ContaminationUtil.HazardType;
 
 import api.hbm.block.IFELReceiverBlock;
 import api.hbm.energymk2.IEnergyReceiverMK2;
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
 import api.hbm.tile.IFELReceiver;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -45,7 +47,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityFEL extends TileEntityMachineBase implements IEnergyReceiverMK2, IGUIProvider {
+public class TileEntityFEL extends TileEntityMachineBase implements IEnergyReceiverMK2, IGUIProvider, IRORValueProvider, IRORInteractive {
 	
 	public long power;
 	public static final long maxPower = 20000000;
@@ -354,5 +356,37 @@ public class TileEntityFEL extends TileEntityMachineBase implements IEnergyRecei
 	@SideOnly(Side.CLIENT)
 	public Object provideGUI(int ID, EntityPlayer player, World world, int x, int y, int z) {
 		return new GUIFEL(player.inventory, this);
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		return new String[] {
+				PREFIX_VALUE + "state",
+				PREFIX_VALUE + "power",
+				PREFIX_VALUE + "wavelength",
+				PREFIX_VALUE + "crystal",
+				PREFIX_FUNCTION + "setstate" + NAME_SEPARATOR + "state",
+		};
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		if((PREFIX_VALUE + "state").equals(name))		return "" + (this.isOn ? 1 : 0);
+		if((PREFIX_VALUE + "power").equals(name))		return "" + this.power;
+		if((PREFIX_VALUE + "wavelength").equals(name))	return this.mode != null ? this.mode.name() : EnumWavelengths.NULL.name();
+		if((PREFIX_VALUE + "crystal").equals(name))		return (slots[1] != null && slots[1].getItem() instanceof ItemFELCrystal) ? ((ItemFELCrystal) slots[1].getItem()).wavelength.name() : EnumWavelengths.NULL.name();
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+
+		if((PREFIX_FUNCTION + "setstate").equals(name) && params.length > 0) {
+			this.isOn = IRORInteractive.parseBool(params[0]);
+			this.markChanged();
+			return null;
+		}
+
+		return null;
 	}
 }
