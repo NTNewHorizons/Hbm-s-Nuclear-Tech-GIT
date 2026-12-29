@@ -367,7 +367,9 @@ public class TileMappings {
 		put(TileEntityDiFurnaceRTG.class, "tileentity_rtg_difurnace");
 		put(TileEntityMachineRadiolysis.class, "tileentity_radiolysis");
 		put(TileEntityMachineAutosaw.class, "tileentity_autosaw");
+		put(TileEntityElectricAutosaw.class, "tileentity_electric_autosaw");
 		put(TileEntityMachineThresher.class, "tileentity_thresher");
+		put(TileEntityElectricThresher.class, "tileentity_electric_thresher");
 
 		put(TileEntityCondenser.class, "tileentity_condenser");
 		put(TileEntityTowerSmall.class, "tileentity_cooling_tower_small");

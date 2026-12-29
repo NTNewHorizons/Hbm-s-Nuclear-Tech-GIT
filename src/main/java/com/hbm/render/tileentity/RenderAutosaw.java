@@ -36,7 +36,7 @@ public class RenderAutosaw extends TileEntitySpecialRenderer implements IItemRen
 	private void renderCommon(double turn, double angle, double spin, double engine) {
 		
 		bindTexture(ResourceManager.autosaw_tex);
-		ResourceManager.autosaw.renderPart("Base");
+		ResourceManager.electric_autosaw.renderPart("Base");
 
 		GL11.glRotated(turn, 0, -1, 0);
 		ResourceManager.autosaw.renderPart("Main");
