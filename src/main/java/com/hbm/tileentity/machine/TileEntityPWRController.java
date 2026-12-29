@@ -639,12 +639,34 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		return this.isUseableByPlayer(player);
 	}
 
+	public boolean canJettisonFuel() {
+		return this.amountLoaded > 0 && this.coreHeat <= this.coreHeatCapacity / 10L;
+	}
+
+	public void jettisonFuel(boolean all) {
+		if(all || this.amountLoaded <= 1 || this.typeLoaded == -1 || (this.typeLoaded == TYPE_CUSTOM && this.customLoaded == null)) {
+			this.typeLoaded = -1;
+			this.customLoaded = null;
+			this.amountLoaded = 0;
+			this.progress = 0;
+			this.processTime = 0;
+		} else {
+			this.amountLoaded--;
+			this.progress = 0;
+		}
+		this.markChanged();
+	}
+
 	@Override
 	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 
 		if(data.hasKey("control")) {
 			this.rodTarget = MathHelper.clamp_int(data.getInteger("control"), 0, 100);
 			this.markChanged();
+		}
+
+		if(data.hasKey("jettison") && this.canJettisonFuel()) {
+			this.jettisonFuel(data.getBoolean("jettison"));
 		}
 	}
 
@@ -745,7 +767,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		if((PREFIX_VALUE + "coldbuf").equals(name))	return "" + this.tanks[0].getFill();
 		if((PREFIX_VALUE + "hotbuf").equals(name))	return "" + this.tanks[1].getFill();
 		if((PREFIX_VALUE + "flux").equals(name))		return "" + (int) this.flux;
-		if((PREFIX_VALUE + "depletion").equals(name))	return "" + (int) (this.progress * 100 / this.processTime);
+		if((PREFIX_VALUE + "depletion").equals(name))	return "" + (this.processTime > 0 ? (int) (this.progress * 100 / this.processTime) : 0);
 		return null;
 	}
 
@@ -760,11 +782,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		}
 
 		if((PREFIX_FUNCTION + "jettison").equals(name)) {
-			this.typeLoaded = -1;
-			this.customLoaded = null;
-			this.amountLoaded = 0;
-			this.progress = 0;
-			this.markChanged();
+			this.jettisonFuel(true);
 			return null;
 		}
 
