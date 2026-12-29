@@ -351,7 +351,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 			this.networkPackNT(150);
 		} else {
 
-			if(amountLoaded > 0) {
+			if(assembled && amountLoaded > 0) {
 
 				if(audio == null) {
 					audio = createAudioLoop();
@@ -405,6 +405,8 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 
 	@Override
 	public void onChunkUnload() {
+
+		super.onChunkUnload();
 
 		if(audio != null) {
 			audio.stopSound();
@@ -460,6 +462,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		}
 
 		super.serialize(buf);
+		buf.writeBoolean(this.assembled);
 		buf.writeInt(this.rodCount);
 		buf.writeLong(this.coreHeat);
 		buf.writeLong(this.hullHeat);
@@ -488,6 +491,7 @@ public class TileEntityPWRController extends TileEntityMachineBase implements IG
 		}
 
 		super.deserialize(buf);
+		this.assembled = buf.readBoolean();
 		this.rodCount = buf.readInt();
 		this.coreHeat = buf.readLong();
 		this.hullHeat = buf.readLong();

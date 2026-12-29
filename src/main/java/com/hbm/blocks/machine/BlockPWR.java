@@ -92,6 +92,7 @@ public class BlockPWR extends BlockContainer implements IBlockCT {
 				
 				if(controller instanceof TileEntityPWRController) {
 					((TileEntityPWRController) controller).assembled = false;
+					controller.markDirty();
 				}
 			}
 		} else {

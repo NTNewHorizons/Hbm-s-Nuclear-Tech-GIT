@@ -41,6 +41,7 @@
 - Extended ROR with crate item info and extra fluid tank info.
 - Added ROR `setfluid` support for some machines.
 - Added a fuel jettison button to the PWR controller GUI for clearing cooled fuel rods.
+- Fixed PWR reactor sound continuing to play after breaking a reactor block.
 - Looking at a working Arc Welder without eye protection now has consequences.
 
 **Mod Compatibility**
