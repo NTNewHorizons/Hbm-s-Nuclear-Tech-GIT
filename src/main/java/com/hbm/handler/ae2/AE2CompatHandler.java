@@ -7,6 +7,7 @@ import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Optional;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.ForgeDirection;
 
 public class AE2CompatHandler {
@@ -20,6 +21,7 @@ public class AE2CompatHandler {
     private static void registerHandler() {
         AEApi.instance().registries().externalStorage().addExternalStorageInterface(new MSUExternalStorageHandler());
 		AEApi.instance().registries().externalStorage().addExternalStorageInterface(new AFLExternalStorageHandler());
+		MinecraftForge.EVENT_BUS.register(new AE2FacadeHelper.InteractionHandler());
     }
 
     public static IInventory getPartInventory(TileEntity tile, ForgeDirection side) {

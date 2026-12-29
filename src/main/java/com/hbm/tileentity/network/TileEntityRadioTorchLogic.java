@@ -12,7 +12,14 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 
-public class TileEntityRadioTorchLogic extends TileEntityLoadedBase implements IControlReceiver {
+public class TileEntityRadioTorchLogic extends TileEntityLoadedBase implements IControlReceiver, IRadioTorchFacadeHost {
+
+	private final RadioTorchFacadeStorage facades = new RadioTorchFacadeStorage();
+
+	@Override
+	public RadioTorchFacadeStorage getFacades() {
+		return this.facades;
+	}
 
 	/** channel we're broadcasting on/listening to */
 	public String channel = "";
@@ -125,6 +132,7 @@ public class TileEntityRadioTorchLogic extends TileEntityLoadedBase implements I
 		this.channel = nbt.getString("c");
 		for(int i = 0; i < 16; i++) this.mapping[i] = nbt.getString("m" + i);
 		for(int i = 0; i < 16; i++) this.conditions[i] = nbt.getInteger("c" + i);
+		this.facades.readFromNBT(nbt);
 	}
 
 	@Override
@@ -137,6 +145,7 @@ public class TileEntityRadioTorchLogic extends TileEntityLoadedBase implements I
 		if(channel != null) nbt.setString("c", channel);
 		for(int i = 0; i < 16; i++) if(!mapping[i].equals("")) nbt.setString("m" + i, mapping[i]);
 		for(int i = 0; i < 16; i++) if(conditions[i] > 0) nbt.setInteger("c" + i, conditions[i]);
+		this.facades.writeToNBT(nbt);
 	}
 
 	@Override
@@ -161,14 +170,17 @@ public class TileEntityRadioTorchLogic extends TileEntityLoadedBase implements I
 	public Packet getDescriptionPacket() {
 		NBTTagCompound nbt = new NBTTagCompound();
 		nbt.setByte("l", (byte) this.lastState);
+		this.facades.writeToNBT(nbt);
 		return new S35PacketUpdateTileEntity(this.xCoord, this.yCoord, this.zCoord, 0, nbt);
 	}
 
 	@Override
 	public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+		NBTTagCompound nbt = pkt.func_148857_g();
 		int last = this.lastState;
-		this.lastState = pkt.func_148857_g().getByte("l");
-		if(this.lastState != last) {
+		this.lastState = nbt.getByte("l");
+		boolean facadesChanged = this.facades.readFromNBT(nbt);
+		if(this.lastState != last || facadesChanged) {
 			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 		}
 	}

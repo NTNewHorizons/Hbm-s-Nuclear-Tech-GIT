@@ -44,6 +44,7 @@
 
 **Mod Compatibility**
 - Added Forge Fluids integration, allowing NTM fluid systems to interact with other mods, including Applied Energistics 2.
+- Added Applied Energistics 2 facade support for all Redstone-over-Radio torches.
 - Added Baubles, Baubles Expanded, and Backhand compatibility for compatible equipment, chargers, and refuelers.
 - Added AgriCraft compatibility to the Automatic Thresher and Buzz Saw.
 - Expanded OpenComputers compatibility with additional recipes and component support.

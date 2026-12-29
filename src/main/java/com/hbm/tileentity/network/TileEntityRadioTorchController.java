@@ -21,11 +21,21 @@ import li.cil.oc.api.machine.Context;
 import li.cil.oc.api.network.SimpleComponent;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.util.ForgeDirection;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityRadioTorchController extends TileEntityLoadedBase implements IControlReceiver, SimpleComponent, CompatHandler.OCComponent {
+public class TileEntityRadioTorchController extends TileEntityLoadedBase implements IControlReceiver, SimpleComponent, CompatHandler.OCComponent, IRadioTorchFacadeHost {
+
+	private final RadioTorchFacadeStorage facades = new RadioTorchFacadeStorage();
+
+	@Override
+	public RadioTorchFacadeStorage getFacades() {
+		return this.facades;
+	}
 
 	public String channel = "";
 	public String prev;
@@ -108,6 +118,7 @@ public class TileEntityRadioTorchController extends TileEntityLoadedBase impleme
 		channel = nbt.getString("c");
 		this.prev = nbt.getString("prev");
 		this.receiving = nbt.hasKey("r") ? nbt.getBoolean("r") : !this.prev.isEmpty();
+		this.facades.readFromNBT(nbt);
 	}
 
 	@Override
@@ -117,6 +128,21 @@ public class TileEntityRadioTorchController extends TileEntityLoadedBase impleme
 		nbt.setString("c", channel);
 		if(prev != null) nbt.setString("prev", prev);
 		nbt.setBoolean("r", receiving);
+		this.facades.writeToNBT(nbt);
+	}
+
+	@Override
+	public Packet getDescriptionPacket() {
+		NBTTagCompound nbt = new NBTTagCompound();
+		this.facades.writeToNBT(nbt);
+		return new S35PacketUpdateTileEntity(this.xCoord, this.yCoord, this.zCoord, 0, nbt);
+	}
+
+	@Override
+	public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+		if(this.facades.readFromNBT(pkt.func_148857_g())) {
+			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+		}
 	}
 
 	private void setChannelName(String channel) {

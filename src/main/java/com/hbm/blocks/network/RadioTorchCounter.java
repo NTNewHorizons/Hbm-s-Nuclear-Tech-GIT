@@ -27,13 +27,12 @@ import java.util.List;
 public class RadioTorchCounter extends RadioTorchBase {
 
 	@Override
-	public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
-		if(!world.isRemote && !player.isSneaking()) {
+	protected boolean openTorchGui(World world, int x, int y, int z, EntityPlayer player) {
+		if(!world.isRemote) {
 			FMLNetworkHandler.openGui(player, MainRegistry.instance, 0, world, x, y, z);
 			return true;
-		} else {
-			return !player.isSneaking();
 		}
+		return true;
 	}
 
 	@Override
