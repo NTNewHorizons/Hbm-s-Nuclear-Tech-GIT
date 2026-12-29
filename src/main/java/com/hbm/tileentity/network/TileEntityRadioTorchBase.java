@@ -20,7 +20,14 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import java.util.Map;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityRadioTorchBase extends TileEntityLoadedBase implements IControlReceiver, SimpleComponent, CompatHandler.OCComponent {
+public class TileEntityRadioTorchBase extends TileEntityLoadedBase implements IControlReceiver, SimpleComponent, CompatHandler.OCComponent, IRadioTorchFacadeHost {
+
+	private final RadioTorchFacadeStorage facades = new RadioTorchFacadeStorage();
+
+	@Override
+	public RadioTorchFacadeStorage getFacades() {
+		return this.facades;
+	}
 
 	/** channel we're broadcasting on/listening to */
 	public String channel = "";
@@ -53,6 +60,7 @@ public class TileEntityRadioTorchBase extends TileEntityLoadedBase implements IC
 		this.lastUpdate = nbt.getLong("u");
 		this.channel = nbt.getString("c");
 		for(int i = 0; i < 16; i++) this.mapping[i] = nbt.getString("m" + i);
+		this.facades.readFromNBT(nbt);
 	}
 
 	@Override
@@ -64,6 +72,7 @@ public class TileEntityRadioTorchBase extends TileEntityLoadedBase implements IC
 		nbt.setLong("u", lastUpdate);
 		if(channel != null) nbt.setString("c", channel);
 		for(int i = 0; i < 16; i++) if(mapping[i] != null) nbt.setString("m" + i, mapping[i]);
+		this.facades.writeToNBT(nbt);
 	}
 
 	@Override
@@ -86,14 +95,17 @@ public class TileEntityRadioTorchBase extends TileEntityLoadedBase implements IC
 	public Packet getDescriptionPacket() {
 		NBTTagCompound nbt = new NBTTagCompound();
 		nbt.setByte("l", (byte) this.lastState);
+		this.facades.writeToNBT(nbt);
 		return new S35PacketUpdateTileEntity(this.xCoord, this.yCoord, this.zCoord, 0, nbt);
 	}
 
 	@Override
 	public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+		NBTTagCompound nbt = pkt.func_148857_g();
 		int last = this.lastState;
-		this.lastState = pkt.func_148857_g().getByte("l");
-		if(this.lastState != last) {
+		this.lastState = nbt.getByte("l");
+		boolean facadesChanged = this.facades.readFromNBT(nbt);
+		if(this.lastState != last || facadesChanged) {
 			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 		}
 	}

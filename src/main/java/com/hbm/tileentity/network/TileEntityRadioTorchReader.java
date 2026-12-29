@@ -17,11 +17,21 @@ import li.cil.oc.api.machine.Context;
 import li.cil.oc.api.network.SimpleComponent;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.util.ForgeDirection;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityRadioTorchReader extends TileEntityLoadedBase implements IControlReceiver, SimpleComponent, CompatHandler.OCComponent {
+public class TileEntityRadioTorchReader extends TileEntityLoadedBase implements IControlReceiver, SimpleComponent, CompatHandler.OCComponent, IRadioTorchFacadeHost {
+
+	private final RadioTorchFacadeStorage facades = new RadioTorchFacadeStorage();
+
+	@Override
+	public RadioTorchFacadeStorage getFacades() {
+		return this.facades;
+	}
 
 	public String[] channels = new String[8];
 	public String[] names = new String[8];
@@ -91,6 +101,7 @@ public class TileEntityRadioTorchReader extends TileEntityLoadedBase implements 
 		for(int i = 0; i < channels.length; i++) channels[i] = nbt.getString("c" + i);
 		for(int i = 0; i < names.length; i++) names[i] = nbt.getString("n" + i);
 		for(int i = 0; i < prev.length; i++) prev[i] = nbt.getString("p" + i);
+		this.facades.readFromNBT(nbt);
 	}
 
 	@Override
@@ -100,6 +111,21 @@ public class TileEntityRadioTorchReader extends TileEntityLoadedBase implements 
 		for(int i = 0; i < channels.length; i++) nbt.setString("c" + i, channels[i]);
 		for(int i = 0; i < names.length; i++) nbt.setString("n" + i, names[i]);
 		for(int i = 0; i < prev.length; i++) nbt.setString("p" + i, prev[i]);
+		this.facades.writeToNBT(nbt);
+	}
+
+	@Override
+	public Packet getDescriptionPacket() {
+		NBTTagCompound nbt = new NBTTagCompound();
+		this.facades.writeToNBT(nbt);
+		return new S35PacketUpdateTileEntity(this.xCoord, this.yCoord, this.zCoord, 0, nbt);
+	}
+
+	@Override
+	public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+		if(this.facades.readFromNBT(pkt.func_148857_g())) {
+			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+		}
 	}
 
 	@Override

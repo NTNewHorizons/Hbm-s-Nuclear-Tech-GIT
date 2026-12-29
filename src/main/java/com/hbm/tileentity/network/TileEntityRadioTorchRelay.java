@@ -13,8 +13,18 @@ import com.hbm.util.Calculator;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 
-public class TileEntityRadioTorchRelay extends TileEntityLoadedBase implements IControlReceiver {
+public class TileEntityRadioTorchRelay extends TileEntityLoadedBase implements IControlReceiver, IRadioTorchFacadeHost {
+
+	private final RadioTorchFacadeStorage facades = new RadioTorchFacadeStorage();
+
+	@Override
+	public RadioTorchFacadeStorage getFacades() {
+		return this.facades;
+	}
 
 	public boolean forceUpdate = false;
 	public boolean concat = false;
@@ -95,6 +105,7 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase implements I
 		this.lastState = nbt.getString("l");
 		
 		this.variables = nbt.getCompoundTag("v");
+		this.facades.readFromNBT(nbt);
 	}
 
 	@Override
@@ -108,6 +119,21 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase implements I
 		nbt.setString("l", lastState);
 		
 		nbt.setTag("v", variables);
+		this.facades.writeToNBT(nbt);
+	}
+
+	@Override
+	public Packet getDescriptionPacket() {
+		NBTTagCompound nbt = new NBTTagCompound();
+		this.facades.writeToNBT(nbt);
+		return new S35PacketUpdateTileEntity(this.xCoord, this.yCoord, this.zCoord, 0, nbt);
+	}
+
+	@Override
+	public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
+		if(this.facades.readFromNBT(pkt.func_148857_g())) {
+			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+		}
 	}
 
 	public void setChannel(String channel) {
