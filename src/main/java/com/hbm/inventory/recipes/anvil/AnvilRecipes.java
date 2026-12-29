@@ -426,12 +426,28 @@ public class AnvilRecipes extends SerializableRecipe {
 				}, new AnvilOutput(new ItemStack(ModBlocks.machine_autosaw))).setTier(2));
 
 		constructionRecipes.add(new AnvilConstructionRecipe(
+			new AStack[] {
+				new ComparableStack(ModItems.plate_desh, 4),
+				new OreDictStack(W.ingot(), 12),
+				new OreDictStack(DURA.ingot(), 2),
+				new ComparableStack(ModItems.circuit, 2, EnumCircuitType.BASIC.ordinal()),
+				new ComparableStack(ModItems.sawblade)
+			}, new AnvilOutput(new ItemStack(ModBlocks.electric_autosaw))).setTier(3));
+
+		constructionRecipes.add(new AnvilConstructionRecipe(
 				new AStack[] {
 						new OreDictStack(STEEL.plate(), 8),
 						new OreDictStack(IRON.ingot(), 12),
 						new OreDictStack(CU.ingot(), 2),
 						new ComparableStack(ModItems.circuit, 1, EnumCircuitType.VACUUM_TUBE.ordinal()),
 				}, new AnvilOutput(new ItemStack(ModBlocks.machine_thresher))).setTier(2));
+		constructionRecipes.add(new AnvilConstructionRecipe(
+			new AStack[] {
+				new ComparableStack(ModItems.plate_desh, 8),
+				new OreDictStack(W.ingot(), 12),
+				new OreDictStack(DURA.ingot(), 2),
+				new ComparableStack(ModItems.circuit, 1, EnumCircuitType.BASIC.ordinal()),
+			}, new AnvilOutput(new ItemStack(ModBlocks.electric_thresher))).setTier(3));
 
 		/*constructionRecipes.add(new AnvilConstructionRecipe(
 				new AStack[] {

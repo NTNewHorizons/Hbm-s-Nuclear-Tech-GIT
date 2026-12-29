@@ -344,7 +344,6 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase implement
 	@Override
 	public long getPower() {
 		return power;
-
 	}
 
 	@Override
