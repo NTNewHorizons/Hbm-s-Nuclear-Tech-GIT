@@ -9,8 +9,8 @@ import org.lwjgl.opengl.GL11;
 
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.container.ContainerMachineLithograph;
+import com.hbm.inventory.recipes.LithographyRecipes;
 import com.hbm.inventory.recipes.LithographyRecipes.CrystalKind;
-import com.hbm.items.machine.ItemLithoWafer;
 import com.hbm.lib.RefStrings;
 import com.hbm.module.machine.ModuleMachineBase;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph;
@@ -69,7 +69,7 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 		litho.coolantOut.renderTankInfo(this, mouseX, mouseY, guiLeft + 80, guiTop + 18, 16, 34);
 		this.drawElectricityInfo(this, mouseX, mouseY, guiLeft + 152, guiTop + 18, 16, 61, litho.power, litho.maxPower);
 
-		// beam screen: status, beam, layer, maturity
+		// beam screen: status, beam, step, maturity
 		List<String> screen = new ArrayList<>();
 		screen.add((litho.status == TileEntityMachineLithograph.STATUS_RUNNING ? EnumChatFormatting.GREEN : EnumChatFormatting.YELLOW) + I18nUtil.resolveKey("lithography.status." + litho.status));
 		if(litho.blockedSlot >= 0) {
@@ -77,16 +77,16 @@ public class GUIMachineLithograph extends GuiInfoContainerProcessor {
 			screen.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.reserve"));
 		}
 		screen.add(litho.hasBeam() ? litho.beam.textColor + I18nUtil.resolveKey(litho.beam.name) : EnumChatFormatting.RED + I18nUtil.resolveKey("lithography.status.2"));
-		screen.add(exposure != null ? I18nUtil.resolveKey("lithography.gui.layer", ItemLithoWafer.getLayers(litho.getStackInSlot(TileEntityMachineLithograph.SLOT_IN)) + 1, exposure.kind.getLayers()) : "-");
+		screen.add(exposure != null ? LithographyRecipes.getStepLabel(litho.getStackInSlot(TileEntityMachineLithograph.SLOT_IN).getItemDamage(), true) : "-");
 		if(litho.maturityKind >= 0 && litho.maturity > 0) {
 			String kind = I18nUtil.resolveKey(CrystalKind.byOrdinal(litho.maturityKind).getUnlocalized());
 			if(exposure == null || exposure.kind.ordinal() == litho.maturityKind) {
 				screen.add(I18nUtil.resolveKey("lithography.gui.maturity", litho.maturity, TileEntityMachineLithograph.MATURITY_CAP, kind, (int) (TileEntityMachineLithograph.maturityBonus(litho.maturity) * 100)));
+				screen.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.maturityDesc"));
 			} else {
 				screen.add(EnumChatFormatting.GOLD + I18nUtil.resolveKey("lithography.gui.maturityOther", litho.maturity, kind));
 			}
 		}
-		screen.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.gui.maturityDesc"));
 		this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 26, guiTop + 18, 34, 34, mouseX, mouseY, screen.toArray(new String[0]));
 
 		// quality gauges, shift for where the numbers come from
