@@ -91,8 +91,23 @@ public class ItemDuckFeather extends Item {
 		}
 	}
 
+	/** A golden egg that is guaranteed to be a goose */
+	public static ItemStack makeGooseEgg() {
+		ItemStack egg = new ItemStack(ModItems.spawn_duck);
+		egg.stackTagCompound = new NBTTagCompound();
+		egg.stackTagCompound.setBoolean(KEY_GOOSE, true);
+		return egg;
+	}
+
 	/** Copies the identity of the duck from one stack to another, i.e. from the feather to the egg */
 	public static void copyDuck(ItemStack from, ItemStack to) {
+		// the rite of the goose uses up an egg, if someone was in there then they get to be the goose
+		if(from != null && to != null && from.getItem() == ModItems.spawn_duck && isGoose(to)) {
+			if(!getString(from, KEY_NAME).isEmpty()) to.stackTagCompound.setString(KEY_NAME, getString(from, KEY_NAME));
+			if(!getString(from, KEY_OWNER).isEmpty()) to.stackTagCompound.setString(KEY_OWNER, getString(from, KEY_OWNER));
+			return;
+		}
+
 		if(from == null || to == null || !getString(from, KEY_RETURN).isEmpty() || from.getItem() != ModItems.duck_feather || to.getItem() != ModItems.spawn_duck) return;
 		String name = getString(from, KEY_NAME);
 		String owner = getString(from, KEY_OWNER);

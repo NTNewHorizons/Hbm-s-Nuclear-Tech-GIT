@@ -1,8 +1,11 @@
 package com.hbm.entity.mob;
 
 import com.hbm.config.GeneralConfig;
+import com.hbm.handler.GooseRiteHandler;
 import com.hbm.handler.threading.PacketThreading;
 import com.hbm.items.ModItems;
+import com.hbm.items.special.ItemClayTablet;
+import com.hbm.items.special.ItemDuckOutfit.DuckOutfit;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 
 import api.hbm.entity.IRadiationImmune;
@@ -13,9 +16,13 @@ import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.IBossDisplayData;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
@@ -67,6 +74,28 @@ public class EntityQuackos extends EntityDuck implements IBossDisplayData, IRadi
 		return true;
 	}
 
+	/** What the duck was called before it turned, the elder ones go by their own name */
+	private String formerName = "";
+
+	@Override
+	public void copyIdentity(EntityDuck duck) {
+		super.copyIdentity(duck);
+		this.formerName = duck.getCustomNameTag();
+		this.setCustomNameTag("");
+	}
+
+	@Override
+	public void writeEntityToNBT(NBTTagCompound nbt) {
+		super.writeEntityToNBT(nbt);
+		if(!formerName.isEmpty()) nbt.setString("duckFormerName", formerName);
+	}
+
+	@Override
+	public void readEntityFromNBT(NBTTagCompound nbt) {
+		super.readEntityFromNBT(nbt);
+		this.formerName = nbt.getString("duckFormerName");
+	}
+
 	private int killCounter = 0;
 
 	/**
@@ -97,6 +126,8 @@ public class EntityQuackos extends EntityDuck implements IBossDisplayData, IRadi
 	 * BOW
 	 */
 	public boolean interact(EntityPlayer player) {
+
+		if(this.acceptOffering(player, player.getHeldItem())) return true;
 
 		if(super.interact(player)) {
 			return true;
@@ -130,15 +161,38 @@ public class EntityQuackos extends EntityDuck implements IBossDisplayData, IRadi
 
 			dropItem(ModItems.spawn_duck, 3);
 
+			// wild ones are gone for good
+			if(this.ownerName.isEmpty()) this.setCustomNameTag("");
 			// if this used to be someone's duck then they get it back
 			if(!this.ownerName.isEmpty() || this.hasCustomNameTag()) {
 				EntityDuck duck = this.createSmallForm();
 				duck.setLocationAndAngles(posX, posY, posZ, rotationYaw, 0.0F);
 				duck.copyIdentity(this);
+				if(!formerName.isEmpty()) duck.setCustomNameTag(formerName);
 				worldObj.spawnEntityInWorld(duck);
 			}
 		}
 		this.isDead = true;
+	}
+
+	/** Knowledge in exchange for shiny things, he sticks around afterwards */
+	protected boolean acceptOffering(EntityPlayer player, ItemStack held) {
+		if(held == null) return false;
+
+		String rite = null;
+		if(held.getItem() == Items.diamond) rite = ItemClayTablet.RITE_DUCK;
+		if(held.getItem() == ModItems.egg_balefire) rite = ItemClayTablet.RITE_GOOSE;
+		if(rite == null) return false;
+
+		if(!worldObj.isRemote) {
+			if(!player.capabilities.isCreativeMode) held.stackSize--;
+			if(held.getItem() == ModItems.egg_balefire) GooseRiteHandler.setOffered(player);
+			// at the feet of the player, otherwise it ends up underneath the duck
+			player.entityDropItem(ItemClayTablet.withRite(rite), 0F);
+			player.addChatMessage(new ChatComponentTranslation("chat.quackos.offering").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+		}
+
+		return true;
 	}
 
 	/** What's left once the peas have been fed */
@@ -200,6 +254,14 @@ public class EntityQuackos extends EntityDuck implements IBossDisplayData, IRadi
 		super.moveEntityWithHeading(strafe, forward);
 	}
 
+	/** Keeps the legs of the rider out of the feathers, and on top of whatever the elder one is wearing */
+	protected float getSeatOffset() {
+		if(this.getOutfit().isArmor()) return 0.75F;
+		if(this.getOutfit() == DuckOutfit.CAPE) return 1.75F;
+		if(this.getOutfit() == DuckOutfit.ROYAL_CAPE) return 1.5F;
+		return 0.2F;
+	}
+
 	/**
 	 * BOW
 	 */
@@ -210,6 +272,7 @@ public class EntityQuackos extends EntityDuck implements IBossDisplayData, IRadi
 		float f1 = MathHelper.cos(this.renderYawOffset * (float) Math.PI / 180.0F);
 		float f2 = 0.1F;
 		float f3 = 0.0F;
+		f3 += this.getSeatOffset();
 		this.riddenByEntity.setPosition(this.posX + (double) (f2 * f), this.posY + (double) (this.height - 0.125F) + this.riddenByEntity.getYOffset() + (double) f3, this.posZ - (double) (f2 * f1));
 
 		if(this.riddenByEntity instanceof EntityLivingBase) {
@@ -237,6 +300,12 @@ public class EntityQuackos extends EntityDuck implements IBossDisplayData, IRadi
 		}
 
 		if(killCounter > 0) killCounter--;
+
+		// don't turn around to look at whoever is sitting on top
+		if(this.riddenByEntity != null) {
+			this.renderYawOffset = this.rotationYawHead = this.rotationYaw;
+			this.rotationPitch = 0F;
+		}
 	}
 
 	/**

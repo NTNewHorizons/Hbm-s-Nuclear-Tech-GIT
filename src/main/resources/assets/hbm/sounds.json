@@ -401,6 +401,7 @@
 	"entity.megaquacc": {"category": "hostile", "sounds": [{"name": "entity/megaquacc", "stream": false}]},
 	"entity.honk": {"category": "neutral", "sounds": ["entity/honk1", "entity/honk2"]},
 	"entity.megahonk": {"category": "hostile", "sounds": [{"name": "entity/megahonk", "stream": false}]},
+	"entity.royalDuck": {"category": "neutral", "sounds": [{"name": "entity/royalduck", "stream": false}]},
 	"entity.ufoBeam": {"category": "hostile", "sounds": [{"name": "entity/ufoBeamShort", "stream": false}]},
 	"entity.ufoBlast": {"category": "hostile", "sounds": [{"name": "entity/ufoBlast", "stream": false}]},
 	"entity.siegeIdle": {"category": "hostile", "sounds": ["entity/siegeIdle1"]},

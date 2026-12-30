@@ -11,7 +11,9 @@ import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.recipes.PedestalRecipes;
 import com.hbm.inventory.recipes.PedestalRecipes.PedestalRecipe;
 import com.hbm.items.ModItems;
+import com.hbm.items.special.ItemClayTablet;
 import com.hbm.lib.RefStrings;
+import com.hbm.util.i18n.I18nUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -59,6 +61,9 @@ public class GUIScreenClayTablet extends GuiScreen {
 		int tabletOffset = tabletMeta == 1 ? 84 : 0;
 		int iconOffset = tabletMeta == 1 ? 16 : 0;
 		float revealChance = tabletMeta == 1 ? 0.25F : 0.5F;
+		String rite = ItemClayTablet.getRite(player.getHeldItem());
+		ItemStack hovered = null;
+		if(rite != null) revealChance = 1F;
 		drawTexturedModalRect(guiLeft, guiTop, 0,  tabletOffset, xSize, ySize);
 		
 		ArrayList<PedestalRecipe> recipeSet = PedestalRecipes.recipeSets[Math.abs(tabletMeta) % PedestalRecipes.recipeSets.length];
@@ -66,6 +71,10 @@ public class GUIScreenClayTablet extends GuiScreen {
 		if(player.getHeldItem() != null && player.getHeldItem().hasTagCompound() && player.getHeldItem().stackTagCompound.hasKey("tabletSeed") && !recipeSet.isEmpty()) {
 			Random rand = new Random(player.getHeldItem().stackTagCompound.getLong("tabletSeed"));
 			PedestalRecipe recipe = recipeSet.get(rand.nextInt(recipeSet.size()));
+
+			// if there are several recipes for it, cycle through them
+			List<PedestalRecipe> riteRecipes = ItemClayTablet.getRiteRecipes(rite);
+			if(!riteRecipes.isEmpty()) recipe = riteRecipes.get((int) (Math.abs(System.currentTimeMillis() / 2000) % riteRecipes.size()));
 
 			if(recipe.extra == recipe.extra.FULL_MOON) drawTexturedModalRect(guiLeft + 120, guiTop + 62, 142 + iconOffset, 32, 16, 16);
 			if(recipe.extra == recipe.extra.NEW_MOON) drawTexturedModalRect(guiLeft + 120, guiTop + 62, 142 + iconOffset, 48, 16, 16);
@@ -100,6 +109,10 @@ public class GUIScreenClayTablet extends GuiScreen {
 						itemRender.renderItemOverlayIntoGUI(font, this.mc.getTextureManager(), input, guiLeft + 7 + r * 27, guiTop + 7 + l * 27, input.stackSize > 1 ? (input.stackSize + "") : null);
 						itemRender.zLevel = 0.0F;
 
+						int slotX = guiLeft + 7 + r * 27;
+						int slotY = guiTop + 7 + l * 27;
+						if(rite != null && i >= slotX && i < slotX + 16 && j >= slotY && j < slotY + 16) hovered = input;
+
 						GL11.glDisable(GL11.GL_LIGHTING);
 						this.mc.getTextureManager().bindTexture(texture);
 						this.zLevel = 300.0F;
@@ -127,7 +140,10 @@ public class GUIScreenClayTablet extends GuiScreen {
 
 			GL11.glDisable(GL11.GL_DEPTH_TEST);
 			String label = recipe.output.getDisplayName();
+			if(rite != null) label = I18nUtil.resolveKey("item.clay_tablet.rite." + rite);
 			font.drawString(label, guiLeft + (xSize - font.getStringWidth(label)) / 2, guiTop - 30, 0xffffff);
+
+			if(hovered != null) this.renderToolTip(hovered, i, j);
 			
 		} else {
 			

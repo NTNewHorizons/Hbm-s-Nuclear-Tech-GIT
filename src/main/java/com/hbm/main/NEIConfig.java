@@ -59,6 +59,7 @@ public class NEIConfig implements IConfigureNEI {
 			for(Item item : ItemGunBaseNT.secrets) API.hideItem(new ItemStack(item));
 			for(int i = 0; i < EnumAmmoSecret.values().length; i++) API.hideItem(new ItemStack(ModItems.ammo_secret, 1, i));
 			for(int i = 0; i < EnumSecretType.values().length; i++) API.hideItem(new ItemStack(ModItems.item_secret, 1, i));
+			API.hideItem(new ItemStack(ModItems.duck_royal_cape));
 		}
 
 		for(int i = 0; i < EnumIngotMetal.values().length; i++) API.hideItem(new ItemStack(ModItems.ingot_metal, 1, i));

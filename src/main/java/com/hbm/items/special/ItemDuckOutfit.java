@@ -23,7 +23,8 @@ public class ItemDuckOutfit extends ItemCustomLore {
 		SCHRABIDIUM(30F, 0.95F),
 		CROWN,
 		CAPE,
-		TOP_HAT;
+		TOP_HAT,
+		ROYAL_CAPE;
 
 		/** Same rules as for regular armor, see DamageResistanceHandler. Ducks are fragile, so these are rather generous. */
 		public final float threshold;

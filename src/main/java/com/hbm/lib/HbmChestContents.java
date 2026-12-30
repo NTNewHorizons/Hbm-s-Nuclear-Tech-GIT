@@ -17,6 +17,8 @@ public class HbmChestContents {
 	/** ITEMBOOKLORE SHIT */
 	//one downside of all this huge flexibility, make a wrapper if it's too annoying
 	public static ItemStack generateOfficeBook(Random rand) { //TODO rework this lore in general
+		if(rand.nextInt(7) < 2) return generateBirdBook(rand);
+
 		String key;
 		int pages;
 		switch(rand.nextInt(5)) {
@@ -31,7 +33,15 @@ public class HbmChestContents {
 		return ItemBookLore.createBook(key, pages, 0x6BC8FF, 0x0A0A0A);
 	}
 
+	/** Hints at what Quackos wants in exchange for his tablets */
+	public static ItemStack generateBirdBook(Random rand) {
+		if(rand.nextBoolean()) return ItemBookLore.createBook("quackos_duck", 5, 0xC89B2D, 0x303030);
+		return ItemBookLore.createBook("quackos_goose", 5, 0xE8E8E8, 0xE8882E);
+	}
+
 	public static ItemStack generateLabBook(Random rand) {
+		if(rand.nextInt(7) < 2) return generateBirdBook(rand);
+
 		String key;
 		int pages;
 
