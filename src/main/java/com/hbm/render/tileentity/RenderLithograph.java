@@ -20,7 +20,7 @@ import net.minecraftforge.client.IItemRenderer;
 
 public class RenderLithograph extends TileEntitySpecialRenderer implements IItemRendererProvider {
 
-	/** Aperture, mirrors and endpoint from the lithograph model, as (Y, Z) pairs on X = 0. */
+	// aperture, mirrors and endpoint as (Y, Z), X is always 0
 	private static final double[][] BEAM_PATH = {
 			{1.5, 5.5},
 			{1.5, 4.625},
@@ -29,6 +29,11 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 			{2.8125, 3.375},
 			{2.1875, 2.75},
 			{2.1875, 2.0625}
+	};
+	// from the projection optics down to the wafer
+	private static final double[][] WAFER_BEAM = {
+			{1.9375, -1.25},
+			{1.65625, -1.25}
 	};
 
 	@Override
@@ -100,15 +105,16 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 
 	private static void renderInternalBeam(EnumWavelengths wavelength, long ticks) {
 		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT);
-		for(int i = 1; i < BEAM_PATH.length; i++) {
-			double[] from = BEAM_PATH[i - 1];
-			double[] to = BEAM_PATH[i];
-			GL11.glPushMatrix();
-			GL11.glTranslated(0, from[0], from[1]);
-			RenderFEL.renderBeam(Vec3.createVectorHelper(0, to[0] - from[0], to[1] - from[1]), wavelength, ticks);
-			GL11.glPopMatrix();
-		}
+		for(int i = 1; i < BEAM_PATH.length; i++) renderSection(BEAM_PATH[i - 1], BEAM_PATH[i], wavelength, ticks);
+		renderSection(WAFER_BEAM[0], WAFER_BEAM[1], wavelength, ticks);
 		GL11.glPopAttrib();
+	}
+
+	private static void renderSection(double[] from, double[] to, EnumWavelengths wavelength, long ticks) {
+		GL11.glPushMatrix();
+		GL11.glTranslated(0, from[0], from[1]);
+		RenderFEL.renderBeam(Vec3.createVectorHelper(0, to[0] - from[0], to[1] - from[1]), wavelength, ticks);
+		GL11.glPopMatrix();
 	}
 
 	private static void renderFan(String part, double z, float anim) {

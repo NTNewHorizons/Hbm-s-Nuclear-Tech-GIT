@@ -30,13 +30,9 @@ public class ItemLithoWafer extends Item {
 	public static final int PHASE_CLEAN = 0;
 	public static final int PHASE_COATED = 1;
 	public static final int PHASE_EXPOSED = 2;
-	/** Doped by ion implantation in the cyclotron (528 bare wafer or an intermediate prep layer) */
 	public static final int PHASE_IMPLANTED = 3;
-	/** Heat treated in an electric furnace to repair the lattice and activate dopants */
 	public static final int PHASE_ANNEALED = 4;
-	/** Surface passivated in a chemical plant before the next layer */
 	public static final int PHASE_PASSIVATED = 5;
-	/** Planarized (CMP) in an assembly machine for the next layer */
 	public static final int PHASE_POLISHED = 6;
 
 	private static final int Q = ChipQuality.META_RANGE;

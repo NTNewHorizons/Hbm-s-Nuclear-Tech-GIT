@@ -81,7 +81,6 @@ public class BeamPronter {
 
 		for(int i = 0; i <= segments; i++) {
 
-			// Joined beams share their endpoint positions while their interiors move independently.
 			float offset = anchorEnds && (i == 0 || i == segments) ? 0F : size;
 			Vec3 spinner = Vec3.createVectorHelper(offset, 0, 0);
 

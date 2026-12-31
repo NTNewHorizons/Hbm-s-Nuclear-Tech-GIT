@@ -111,7 +111,6 @@ public class ItemCircuit extends ItemEnumMulti {
 		EnumCircuitType[] types = EnumCircuitType.values();
 		this.icons = new IIcon[types.length];
 		for(EnumCircuitType type : types) {
-			// the coated wafer reuses the existing lithography wafer texture instead of adding another icon
 			String texture = type == EnumCircuitType.COATED_SILICON_WAFER ? "litho_wafer_coated" : "circuit." + type.name().toLowerCase(Locale.US);
 			this.icons[type.ordinal()] = reg.registerIcon(RefStrings.MODID + ":" + texture);
 		}

@@ -153,7 +153,6 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 		this.register(new GenericRecipe("ass.filtercoal").setup(50, 100).outputItems(new ItemStack(ModItems.filter_coal, 1))
 				.inputItems(new OreDictStack(COAL.dust(), 4), new ComparableStack(Items.string, 2), new ComparableStack(Items.paper, 1)));
 
-		// pre-photolithography chips: coat a silicon wafer with resist before contact printing
 		if(ElectronicsConfig.photolithography) {
 			this.register(new GenericRecipe("ass.coatedwafer").setup(100, 500).outputItems(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.COATED_SILICON_WAFER))
 					.inputItems(new OreDictStack(SI.billet()))

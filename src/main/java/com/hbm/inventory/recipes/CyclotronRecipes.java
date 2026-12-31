@@ -135,7 +135,7 @@ public class CyclotronRecipes extends SerializableRecipe {
 		Map<Object[], Object> map = new HashMap<Object[], Object>();
 
 		for(Entry<Pair<ComparableStack, AStack>, Pair<ItemStack, Integer>> entry : recipes.entrySet()) {
-			if(LithographyRecipes.containsHidden(entry.getValue().getKey())) continue;
+			if(LithographyRecipes.containsHidden(entry.getKey().getKey()) || LithographyRecipes.containsHidden(entry.getValue().getKey())) continue;
 			List<ItemStack> stack = entry.getKey().getValue().extractForNEI();
 
 			for(ItemStack ingredient : stack) {

@@ -114,18 +114,17 @@ public class LithographyRecipes {
 			}
 		}
 
-		/** More advanced circuits need a more advanced process solvent for every etch */
 		public FluidType getSolvent() {
 			switch(this) {
-			case LOGIC: return Fluids.SOLVENT;
-			case BISMUTH: return Fluids.MINSOL;
+			case LOGIC:
+			case BISMUTH: return Fluids.SOLVENT;
 			case QUANTUM:
 			case GAAS: return Fluids.RADIOSOLVENT;
 			default: return Fluids.SCHRABIDIC;
 			}
 		}
 
-		/** Solvent consumed per etch in mB */
+		// mB per etch
 		public int getSolventAmount() {
 			switch(this) {
 			case LOGIC: return 250;
@@ -211,10 +210,7 @@ public class LithographyRecipes {
 		}
 	}
 
-	/**
-	 * Extra surface preparation needed before coating a certain layer. These steps sit between the etch of one layer
-	 * and the coat of the next, so advanced chips are no longer just the same coat/expose/etch loop repeated.
-	 */
+	// extra step between the etching of one layer and the coating of the next
 	public static enum Prep {
 		NONE(-1, null),
 		ANNEAL(ItemLithoWafer.PHASE_ANNEALED, "anneal"),
@@ -222,7 +218,6 @@ public class LithographyRecipes {
 		POLISH(ItemLithoWafer.PHASE_POLISHED, "polish"),
 		IMPLANT(ItemLithoWafer.PHASE_IMPLANTED, "implant");
 
-		/** Phase a wafer gets from this step (also the phase the coating recipe expects) */
 		public final int phase;
 		public final String key;
 
@@ -232,32 +227,25 @@ public class LithographyRecipes {
 		}
 	}
 
-	/**
-	 * The extra step required before coating the given layer of this kind, NONE if the clean wafer can be coated directly.
-	 * The order follows the real process: implant first, anneal after it to activate the dopants, planarize before the
-	 * next fine layer, and passivate the surface before a later layer goes on top.
-	 */
 	public static Prep prep(CrystalKind kind, int layer) {
 		if(layer == 0 && kind.needsImplantation()) return Prep.IMPLANT;
 		switch(kind) {
 		case LOGIC: return Prep.NONE;
-		// In 528 mode bismuth is implanted as a bare wafer, so this anneal activates that implant; otherwise it repairs etch damage.
 		case BISMUTH: return layer == 1 ? Prep.ANNEAL : Prep.NONE;
 		case QUANTUM:
 			switch(layer) {
-			case 1: return Prep.IMPLANT; // well doping
-			case 2: return Prep.ANNEAL; // activate the implant after the next layer
-			case 3: return Prep.POLISH; // planarize before the final fine layer
+			case 1: return Prep.IMPLANT;
+			case 2: return Prep.ANNEAL;
+			case 3: return Prep.POLISH;
 			default: return Prep.NONE;
 			}
-		// Sulfur passivation of the III-V surface before the second layer.
 		case GAAS: return layer == 1 ? Prep.PASSIVATE : Prep.NONE;
 		case DENSE:
 			switch(layer) {
-			case 1: return Prep.POLISH; // CMP after the first layer
-			case 2: return Prep.IMPLANT; // deep doping
-			case 3: return Prep.ANNEAL; // dopant activation after the implant
-			case 4: return Prep.PASSIVATE; // nitride/hydrogen passivation before the last layer
+			case 1: return Prep.POLISH;
+			case 2: return Prep.IMPLANT;
+			case 3: return Prep.ANNEAL;
+			case 4: return Prep.PASSIVATE;
 			default: return Prep.NONE;
 			}
 		case DIGAMMA: return layer == 0 ? Prep.IMPLANT : Prep.NONE;
@@ -265,19 +253,16 @@ public class LithographyRecipes {
 		}
 	}
 
-	/** Phase the wafer must have to be coated for the given layer */
 	public static int coatInputPhase(CrystalKind kind, int layer) {
 		Prep prep = prep(kind, layer);
-		if(prep != Prep.NONE) return prep.phase;
-		return ItemLithoWafer.PHASE_CLEAN;
+		return prep == Prep.NONE ? ItemLithoWafer.PHASE_CLEAN : prep.phase;
 	}
 
-	/** Machine passes from bare wafer assembly through dicing into crystals. */
 	public static String getStepLabel(int meta, boolean next) {
 		CrystalKind kind = ItemLithoWafer.getKind(meta);
 		int phase = ItemLithoWafer.getPhase(meta);
 		int layers = ItemLithoWafer.getLayers(meta);
-		// Exposed wafers already record the new layer, but still need etching.
+		// exposed wafers already count the new layer, but still need etching
 		int finishedLayers = phase == ItemLithoWafer.PHASE_EXPOSED ? layers - 1 : layers;
 		int step = stepsAfterEtching(kind, finishedLayers);
 		if(phase != ItemLithoWafer.PHASE_CLEAN) {
@@ -285,12 +270,12 @@ public class LithographyRecipes {
 			if(phase == ItemLithoWafer.PHASE_COATED) step++;
 			if(phase == ItemLithoWafer.PHASE_EXPOSED) step += 2;
 		}
-		int total = stepsAfterEtching(kind, kind.getLayers()) + 1; // Dicing
+		int total = stepsAfterEtching(kind, kind.getLayers()) + 1; // dicing
 		return I18nUtil.resolveKey("lithography.steps", step + (next ? 1 : 0), total);
 	}
 
 	private static int stepsAfterEtching(CrystalKind kind, int layers) {
-		int steps = 1 + layers * 3; // Bare wafer assembly, then coating, exposure and etching per layer
+		int steps = 1 + layers * 3; // bare wafer, then coating, exposure and etching per layer
 		for(int layer = 0; layer < layers; layer++) if(prep(kind, layer) != Prep.NONE) steps++;
 		return steps;
 	}
@@ -348,7 +333,6 @@ public class LithographyRecipes {
 		}
 	}
 
-	/** Auto switch group of an etch: both the etchant and the solvent decide which recipes can share a setup */
 	public static String etchGroup(CrystalKind kind) {
 		return "autoswitch.lithoEtch." + kind.getEtchant().getName().toLowerCase(Locale.US) + "." + kind.getSolvent().getName().toLowerCase(Locale.US);
 	}
@@ -365,15 +349,12 @@ public class LithographyRecipes {
 				.setGroup(etchGroup(kind), set));
 	}
 
-	/** Chemical plant passivation step before a special layer: clean wafer -> passivated wafer */
 	private static void registerPassivation(ChemicalPlantRecipes set, CrystalKind kind, int layer) {
 		FluidStack[] normal, expensive;
 		if(kind == CrystalKind.GAAS) {
-			// sulfur/ammonia passivation of the III-V surface
 			normal = new FluidStack[] {new FluidStack(Fluids.SOURGAS, 500), new FluidStack(Fluids.AMMONIA, 250)};
 			expensive = new FluidStack[] {new FluidStack(Fluids.SOURGAS, 1_000), new FluidStack(Fluids.AMMONIA, 500)};
 		} else {
-			// nitride/hydrogen passivation of high-density silicon
 			normal = new FluidStack[] {new FluidStack(Fluids.NITROGEN, 500), new FluidStack(Fluids.HYDROGEN, 250)};
 			expensive = new FluidStack[] {new FluidStack(Fluids.NITROGEN, 1_000), new FluidStack(Fluids.HYDROGEN, 500)};
 		}
@@ -397,7 +378,7 @@ public class LithographyRecipes {
 		return Arrays.asList(finalQualities(kind)).contains(q);
 	}
 
-	/** Wafer with layers still to go and in the phase its next layer's coating expects (clean, implanted/prepped, ...) */
+	/** Wafer with layers still to go that is ready for its next coat */
 	public static boolean isCoatable(int meta) {
 		CrystalKind kind = ItemLithoWafer.getKind(meta);
 		int layers = ItemLithoWafer.getLayers(meta);
@@ -491,7 +472,6 @@ public class LithographyRecipes {
 		}
 	}
 
-	/** Assembly machine planarization (CMP) before a special layer: clean wafer + water + quartz -> polished wafer */
 	private static void registerPolishing(AssemblyMachineRecipes set, CrystalKind kind, int layer) {
 		set.register(new GenericRecipe("ass.lithoPolish." + id(kind) + "." + layer).setup(100, 500).setNameWrapper("lithography.recipe.polish")
 				.inputItems(wafer(kind, layer, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE),
@@ -502,10 +482,9 @@ public class LithographyRecipes {
 				.setGroup("autoswitch.lithoPolish", set));
 	}
 
-	/** Anneal smelting is registered from {@link AssemblyMachineRecipes#registerPost()} so it also exists when the assembler recipes come from a config file */
 	private static boolean annealingRegistered = false;
 
-	/** Furnace annealing before a special layer: clean wafer -> annealed wafer */
+	// furnace recipes can't be reloaded, so only once
 	public static void registerAnnealing() {
 		if(!ElectronicsConfig.photolithography || annealingRegistered) return;
 		annealingRegistered = true;
@@ -555,8 +534,7 @@ public class LithographyRecipes {
 	}
 
 	/*
-	 * Cyclotron: ion implantation. Bare wafers need it in 528 mode (except logic and digamma), and some intermediate
-	 * layers of advanced chips need their own doping step even without 528.
+	 * Cyclotron: ion implantation of some layers, in 528 mode also of the bare wafers.
 	 */
 	public static void registerCyclotron() {
 		if(!ElectronicsConfig.photolithography) return;
@@ -580,7 +558,7 @@ public class LithographyRecipes {
 	}
 
 	/*
-	 * Shredder: recover substrate from etched wafers and scrap from failed exposures.
+	 * Shredder: substrate from wafers and damaged crystals.
 	 */
 	public static void registerShredder() {
 		if(!ElectronicsConfig.photolithography) return;
@@ -588,14 +566,18 @@ public class LithographyRecipes {
 			if(!kind.isEnabled()) continue;
 			shredWafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.DAMAGED);
 			shredWafer(kind, 0, ItemLithoWafer.PHASE_EXPOSED, ChipQuality.DAMAGED);
+			ShredderRecipes.setRecipe(ItemLithoCrystal.make(kind, ChipQuality.DAMAGED, 1), substrate(kind, 1));
 			if(kind.isCursed()) continue;
 			shredWafer(kind, kind.getLayers(), ItemLithoWafer.PHASE_CLEAN, ChipQuality.IMPRECISE);
 		}
 	}
 
 	private static void shredWafer(CrystalKind kind, int layers, int phase, ChipQuality quality) {
-		ItemStack substrate = new ItemStack(kind == CrystalKind.GAAS ? ModItems.nugget_gaas : ModItems.nugget_silicon, 4);
-		ShredderRecipes.setRecipe(wafer(kind, layers, phase, quality), substrate);
+		ShredderRecipes.setRecipe(wafer(kind, layers, phase, quality), substrate(kind, 4));
+	}
+
+	private static ItemStack substrate(CrystalKind kind, int amount) {
+		return new ItemStack(kind == CrystalKind.GAAS ? ModItems.nugget_gaas : ModItems.nugget_silicon, amount);
 	}
 
 	/** The FEL laser crystal a kind needs, for NEI */

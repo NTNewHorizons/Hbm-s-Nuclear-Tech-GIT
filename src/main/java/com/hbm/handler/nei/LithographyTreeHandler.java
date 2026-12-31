@@ -33,6 +33,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
 
 /**
  * The whole chain of a crystal kind as a flow diagram, top to bottom like the bedrock ore chart: the bare wafer, then
@@ -43,14 +44,13 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 
 	private static final String KEY = "ntmLithographyTree";
 
-	// process rows, input slots are packed 18px apart like the regular handler
+	// process rows
 	private static final int SLOT = 18, INPUT = 13;
 	private static final int RIGHT_EDGE = 166;
 	private static final int MACHINE = 61, OUTPUT = 87;
-	/** Base machine and output positions for three inputs, shifted right for wider rows */
+	// rows with three or more inputs
 	private static final int MACHINE_WIDE = 76, OUTPUT_WIDE = 103;
 	private static final int INPUTS_PER_ROW = 5;
-	/** Exposure has three packed input slots like the regular photolithography handler: coolant, crystal, wafer */
 	private static final int EXPOSE_FLUID = 13, EXPOSE_CRYSTAL = 31, EXPOSE_WAFER = 49, EXPOSE_MACHINE = 76, EXPOSE_OUTPUT = 103;
 	private static final int Y_TOP = 36, ROW_STEP = 34, LAYER_GAP = 58;
 
@@ -64,9 +64,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 		private final ChipQuality[] qualities;
 		private int y;
 		private int bottom;
-		/** Center of the output slot of the current row, exposure has its own columns */
 		private int outputX = OUTPUT;
-		/** Vertical room the current row needs, larger when inputs wrap onto a second line */
 		private int rowStep = ROW_STEP;
 
 		public Tree(CrystalKind kind) {
@@ -86,7 +84,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 
 			y = Y_TOP;
 			step(recipeInputs("ass.lithoWafer." + id(), AssemblyMachineRecipes.INSTANCE), ModBlocks.machine_assembly_machine,
-					"lithography.nei.bare", bare, "lithography.nei.bare", y);
+					"lithography.nei.bare", bare);
 
 			for(int layer = 0; layer < layers; layer++) {
 				nextLayer();
@@ -99,10 +97,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 
 				ItemStack coatIn = ItemLithoWafer.make(kind, layer, LithographyRecipes.coatInputPhase(kind, layer), ChipQuality.NONE);
 				ItemStack coated = ItemLithoWafer.make(kind, layer, ItemLithoWafer.PHASE_COATED, ChipQuality.NONE);
-				List<Object> coatInputs = new ArrayList<>();
-				coatInputs.add(coatIn);
-				coatInputs.addAll(recipeInputs("chem.lithoCoat." + id() + "." + layer, ChemicalPlantRecipes.INSTANCE));
-				step(coatInputs, ModBlocks.machine_chemical_plant, "lithography.nei.coat", coated, "lithography.nei.coat", y);
+				waferStep(coatIn, recipeInputs("chem.lithoCoat." + id() + "." + layer, ChemicalPlantRecipes.INSTANCE), ModBlocks.machine_chemical_plant, "lithography.nei.coat", coated);
 				advance(EXPOSE_WAFER);
 
 				Object exposed = exposedOutput(layer);
@@ -111,10 +106,7 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 
 				Object etched = etchedOutput(layer);
 				String etchName = "chem.lithoEtch." + id() + "." + (layer + 1 < layers ? String.valueOf(layer + 1) : LithographyRecipes.id(qualities[0]));
-				List<Object> etchInputs = new ArrayList<>();
-				etchInputs.add(exposed);
-				etchInputs.addAll(recipeInputs(etchName, ChemicalPlantRecipes.INSTANCE));
-				step(etchInputs, ModBlocks.machine_chemical_plant, "lithography.nei.etch", etched, "lithography.nei.etch", y);
+				waferStep(exposed, recipeInputs(etchName, ChemicalPlantRecipes.INSTANCE), ModBlocks.machine_chemical_plant, "lithography.nei.etch", etched);
 			}
 
 			addResults(y);
@@ -123,31 +115,51 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 		private void addPrep(Prep prep, int layer) {
 			ItemStack clean = ItemLithoWafer.make(kind, layer, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE);
 			ItemStack out = ItemLithoWafer.make(kind, layer, prep.phase, ChipQuality.NONE);
-			List<Object> inputs = new ArrayList<>();
-			inputs.add(clean);
 			switch(prep) {
 			case ANNEAL:
-				step(inputs, ModBlocks.machine_electric_furnace_off, "lithography.nei.anneal", out, "lithography.nei.anneal", y);
+				waferStep(clean, new ArrayList<>(), ModBlocks.machine_electric_furnace_off, "lithography.nei.anneal", out);
 				break;
 			case PASSIVATE:
-				inputs.addAll(recipeInputs("chem.lithoPassivate." + id() + "." + layer, ChemicalPlantRecipes.INSTANCE));
-				step(inputs, ModBlocks.machine_chemical_plant, "lithography.nei.passivate", out, "lithography.nei.passivate", y);
+				waferStep(clean, recipeInputs("chem.lithoPassivate." + id() + "." + layer, ChemicalPlantRecipes.INSTANCE), ModBlocks.machine_chemical_plant, "lithography.nei.passivate", out);
 				break;
 			case POLISH:
-				inputs.addAll(recipeInputs("ass.lithoPolish." + id() + "." + layer, AssemblyMachineRecipes.INSTANCE));
-				step(inputs, ModBlocks.machine_assembly_machine, "lithography.nei.polish", out, "lithography.nei.polish", y);
+				waferStep(clean, recipeInputs("ass.lithoPolish." + id() + "." + layer, AssemblyMachineRecipes.INSTANCE), ModBlocks.machine_assembly_machine, "lithography.nei.polish", out);
 				break;
 			case IMPLANT:
-				inputs.add(implantInput(layer));
-				step(inputs, ModBlocks.machine_cyclotron, "lithography.nei.implant", out, "lithography.nei.implant", y);
+				waferStep(clean, implantInputs(layer), ModBlocks.machine_cyclotron, "lithography.nei.implant", out);
 				break;
 			default:
 				break;
 			}
 		}
 
-		/** Each ingredient gets its own slot, followed by the machine and resulting wafer */
-		private void step(List<Object> inputs, Block machineBlock, String tooltip, Object output, String label, int rowY) {
+		private void waferStep(Object wafer, List<Object> ingredients, Block machineBlock, String label, Object output) {
+			if(ingredients == null) {
+				missingStep(wafer, machineBlock, label, output);
+				return;
+			}
+			List<Object> inputs = new ArrayList<>();
+			inputs.add(wafer);
+			inputs.addAll(ingredients);
+			step(inputs, machineBlock, label, output);
+		}
+
+		// no arrows: the recipe was taken out in the config
+		private void missingStep(Object wafer, Block machineBlock, String label, Object output) {
+			outputX = OUTPUT;
+			rowStep = ROW_STEP;
+			if(wafer != null) item(wafer, INPUT, y);
+			machine(machineBlock, label, MACHINE, y);
+			item(output, OUTPUT, y);
+			text(EnumChatFormatting.DARK_RED + I18nUtil.resolveKey("lithography.nei.noRecipe"), OUTPUT + 13, y - 4);
+		}
+
+		private void step(List<Object> inputs, Block machineBlock, String label, Object output) {
+			if(inputs == null) {
+				missingStep(null, machineBlock, label, output);
+				return;
+			}
+			int rowY = y;
 			int count = inputs.size();
 			int top = Math.min(count, INPUTS_PER_ROW);
 			int extraWidth = Math.max(0, top - 3) * SLOT;
@@ -168,14 +180,13 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 				int lastInputY = rowY + (count - 1) / INPUTS_PER_ROW * SLOT;
 				arrow(machineX, lastInputY, machineX, rowY + 9);
 			}
-			machine(machineBlock, tooltip, machineX, rowY);
+			machine(machineBlock, label, machineX, rowY);
 			arrow(machineX + 9, rowY, resultX - 9, rowY);
 			item(output, resultX, rowY);
 			if(rowY == Y_TOP) text(I18nUtil.resolveKey(label), INPUT - 9, rowY - 20);
 			else if(top <= 3) stepLabel(label, resultX + 13, rowY - 4);
 		}
 
-		/** Exposure row with three packed inputs: a slot cycling coolants, the laser crystal and the coated wafer */
 		private void exposeStep(ItemStack coated, Object output) {
 			outputX = EXPOSE_OUTPUT;
 			rowStep = ROW_STEP;
@@ -198,7 +209,6 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			text(label, x, y);
 		}
 
-		/** The wafer produced in this row is carried over into the next row */
 		private void advance() {
 			advance(INPUT);
 		}
@@ -207,7 +217,6 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			advanceTo(y + rowStep, waferX);
 		}
 
-		/** Next layer, to be called while y is the previous row */
 		private void nextLayer() {
 			advanceTo(y + Math.max(LAYER_GAP, rowStep), INPUT);
 		}
@@ -236,17 +245,21 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			return out;
 		}
 
-		/** The particle used by the cyclotron recipe for this wafer, read from the recipe since it can be configured */
-		private Object implantInput(int layer) {
+		/** Null if there is no such recipe */
+		private List<Object> implantInputs(int layer) {
 			int target = ItemLithoWafer.encode(kind, layer, ItemLithoWafer.PHASE_CLEAN, ChipQuality.NONE);
 			for(Map.Entry<Pair<ComparableStack, AStack>, Pair<ItemStack, Integer>> entry : CyclotronRecipes.recipes.entrySet()) {
 				AStack ingredient = entry.getKey().getValue();
 				if(ingredient instanceof ComparableStack) {
 					ComparableStack stack = (ComparableStack) ingredient;
-					if(stack.item == ModItems.litho_wafer && stack.meta == target) return entry.getKey().getKey().toStack();
+					if(stack.item == ModItems.litho_wafer && stack.meta == target) {
+						List<Object> list = new ArrayList<>();
+						list.add(entry.getKey().getKey().toStack());
+						return list;
+					}
 				}
 			}
-			return new ItemStack(kind == CrystalKind.DIGAMMA ? ModItems.part_plutonium : ModItems.part_carbon);
+			return null;
 		}
 
 		private void addResults(int lastRow) {
@@ -317,19 +330,18 @@ public class LithographyTreeHandler extends NEIDiagramHandler {
 			item(result, X_CRYSTAL, y);
 		}
 
-		/** Every ingredient of a recipe except the wafer itself, one entry per ingredient; alternatives cycle in their own slot */
+		/** Ingredients of a recipe without the wafer, null if there is no such recipe */
 		private List<Object> recipeInputs(String recipeName, GenericRecipes<GenericRecipe> set) {
-			List<Object> list = new ArrayList<>();
 			GenericRecipe recipe = set.recipeNameMap.get(recipeName);
-			if(recipe != null) {
-				if(recipe.inputItem != null) for(AStack stack : recipe.inputItem) {
-					if(stack instanceof ComparableStack && ((ComparableStack) stack).item == ModItems.litho_wafer) continue;
-					List<ItemStack> extracted = stack.extractForNEI();
-					if(extracted.size() == 1) list.add(extracted.get(0));
-					else if(extracted.size() > 1) list.add(extracted.toArray(new ItemStack[0]));
-				}
-				if(recipe.inputFluid != null) for(FluidStack fluid : recipe.inputFluid) list.add(ItemFluidIcon.make(fluid));
+			if(recipe == null) return null;
+			List<Object> list = new ArrayList<>();
+			if(recipe.inputItem != null) for(AStack stack : recipe.inputItem) {
+				if(stack instanceof ComparableStack && ((ComparableStack) stack).item == ModItems.litho_wafer) continue;
+				List<ItemStack> extracted = stack.extractForNEI();
+				if(extracted.size() == 1) list.add(extracted.get(0));
+				else if(extracted.size() > 1) list.add(extracted.toArray(new ItemStack[0]));
 			}
+			if(recipe.inputFluid != null) for(FluidStack fluid : recipe.inputFluid) list.add(ItemFluidIcon.make(fluid));
 			return list;
 		}
 
