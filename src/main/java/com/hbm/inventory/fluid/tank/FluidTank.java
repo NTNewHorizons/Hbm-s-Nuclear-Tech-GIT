@@ -43,12 +43,14 @@ public class FluidTank implements Cloneable {
 		loadingHandlers.add(new FluidLoaderInfinite());
 	}
 
+	protected final FluidType defaultType;
 	protected FluidType type;
 	protected int fluid;
 	protected int maxFluid;
 	protected int pressure = 0;
 
 	public FluidTank(FluidType type, int maxFluid) {
+		this.defaultType = type;
 		this.type = type;
 		this.maxFluid = maxFluid;
 	}
@@ -63,7 +65,13 @@ public class FluidTank implements Cloneable {
 		FluidType oldType = this.type;
 		int oldFill = this.fluid;
 		fluid = i;
+		this.restoreLostType();
 		FluidDebug.checkTank(this, "setFill", oldType, oldFill);
+	}
+	
+	// NONE can't hold fluid, a filled NONE tank had its type wiped by the old Forge fluid compat
+	private void restoreLostType() {
+		if(type == Fluids.NONE && fluid > 0) type = defaultType;
 	}
 	
 	public void setTankType(FluidType type) {
@@ -290,6 +298,9 @@ public class FluidTank implements Cloneable {
 		type = Fluids.fromNameCompat(nbt.getString(s + "_type")); //compat
 		if(type == Fluids.NONE)
 			type = Fluids.fromID(nbt.getInteger(s + "_type"));
+
+		this.restoreLostType();
+		if(type == Fluids.NONE) fluid = 0;
 
 		this.pressure = nbt.getShort(s + "_p");
 		FluidDebug.checkTank(this, "readFromNBT", null, -1);
