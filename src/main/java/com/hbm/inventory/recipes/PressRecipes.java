@@ -17,6 +17,7 @@ import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.inventory.recipes.loader.SerializableRecipe;
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.items.ItemEnums.EnumBriquetteType;
 import com.hbm.items.ItemEnums.EnumCasingType;
 import com.hbm.items.ItemEnums.EnumPages;
@@ -97,7 +98,11 @@ public class PressRecipes extends SerializableRecipe {
 			}
 		}
 
-		makeRecipe(StampType.CIRCUIT, new OreDictStack(SI.billet()),						DictFrame.fromOne(ModItems.circuit, EnumCircuitType.SILICON));
+		if(ElectronicsConfig.photolithography) {
+			makeRecipe(StampType.CIRCUIT, new ComparableStack(ModItems.circuit, 1, EnumCircuitType.COATED_SILICON_WAFER),	DictFrame.fromOne(ModItems.circuit, EnumCircuitType.SILICON));
+		} else {
+			makeRecipe(StampType.CIRCUIT, new OreDictStack(SI.billet()),						DictFrame.fromOne(ModItems.circuit, EnumCircuitType.SILICON));
+		}
 		makeRecipe(StampType.CIRCUIT, new OreDictStack(GAAS.billet()),						DictFrame.fromOne(ModItems.circuit, EnumCircuitType.GAAS));
 
 		makeRecipe(StampType.PRINTING1, new ComparableStack(Items.paper), DictFrame.fromOne(ModItems.page_of_, EnumPages.PAGE1));
@@ -113,9 +118,9 @@ public class PressRecipes extends SerializableRecipe {
 
 		// NTNH Recipes
 		if(Loader.isModLoaded("appliedenergistics2")) {
-			makeRecipe(StampType.FLAT, new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 10), new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 16));
+			makeRecipe(StampType.CIRCUIT, new ComparableStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 10), new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 16));
 			makeRecipe(StampType.CIRCUIT, new ComparableStack(Items.diamond), new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 17));
-			makeRecipe(StampType.CIRCUIT, new ComparableStack(ModItems.circuit, 1, 4), new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 20));
+			makeRecipe(StampType.FLAT, new ComparableStack(ModItems.circuit, 1, 4), new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 20));
 			makeRecipe(StampType.CIRCUIT, new ComparableStack(Items.gold_ingot), new ItemStack(GameRegistry.findItem("appliedenergistics2", "item.ItemMultiMaterial"), 1, 18));
 		}
 

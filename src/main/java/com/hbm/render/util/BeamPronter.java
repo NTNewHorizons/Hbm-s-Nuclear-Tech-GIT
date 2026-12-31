@@ -27,8 +27,12 @@ public class BeamPronter {
 	}
 
 	public static void prontBeamwithDepth(Vec3 skeleton, EnumWaveType wave, EnumBeamType beam, int outerColor, int innerColor, int start, int segments, float size, int layers, float thickness, float alpha) {
+		prontBeamwithDepth(skeleton, wave, beam, outerColor, innerColor, start, segments, size, layers, thickness, alpha, false);
+	}
+
+	public static void prontBeamwithDepth(Vec3 skeleton, EnumWaveType wave, EnumBeamType beam, int outerColor, int innerColor, int start, int segments, float size, int layers, float thickness, float alpha, boolean anchorEnds) {
 		depthMask = true;
-		prontBeam(skeleton, wave, beam, outerColor, innerColor, start, segments, size, layers, thickness, alpha);
+		prontBeam(skeleton, wave, beam, outerColor, innerColor, start, segments, size, layers, thickness, alpha, anchorEnds);
 		depthMask = false;
 	}
 
@@ -37,6 +41,10 @@ public class BeamPronter {
 	}
 
 	public static void prontBeam(Vec3 skeleton, EnumWaveType wave, EnumBeamType beam, int outerColor, int innerColor, int start, int segments, float size, int layers, float thickness, float alpha) {
+		prontBeam(skeleton, wave, beam, outerColor, innerColor, start, segments, size, layers, thickness, alpha, false);
+	}
+
+	private static void prontBeam(Vec3 skeleton, EnumWaveType wave, EnumBeamType beam, int outerColor, int innerColor, int start, int segments, float size, int layers, float thickness, float alpha, boolean anchorEnds) {
 
 		GL11.glPushMatrix();
 		GL11.glDepthMask(depthMask);
@@ -73,7 +81,8 @@ public class BeamPronter {
 
 		for(int i = 0; i <= segments; i++) {
 
-			Vec3 spinner = Vec3.createVectorHelper(size, 0, 0);
+			float offset = anchorEnds && (i == 0 || i == segments) ? 0F : size;
+			Vec3 spinner = Vec3.createVectorHelper(offset, 0, 0);
 
 			if(wave == EnumWaveType.SPIRAL) {
 				spinner.rotateAroundY((float) Math.PI * (float) start / 180F);

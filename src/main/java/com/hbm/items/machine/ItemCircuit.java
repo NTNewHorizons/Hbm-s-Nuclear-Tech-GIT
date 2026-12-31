@@ -1,16 +1,20 @@
 package com.hbm.items.machine;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.hbm.config.ElectronicsConfig;
 import com.hbm.items.ItemEnumMulti;
+import com.hbm.lib.RefStrings;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
 import com.hbm.util.ChipQuality;
 import com.hbm.util.i18n.I18nUtil;
 
@@ -34,6 +38,7 @@ public class ItemCircuit extends ItemEnumMulti {
 		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_BISMOID.ordinal()));
 		list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_QUANTUM.ordinal()));
 		if(ElectronicsConfig.photolithography) {
+			list.add(new ItemStack(item, 1, EnumCircuitType.COATED_SILICON_WAFER.ordinal()));
 			list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_LOGIC.ordinal()));
 			list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_DENSE.ordinal()));
 			if(ElectronicsConfig.cursedChips) list.add(new ItemStack(item, 1, EnumCircuitType.CHIP_DIGAMMA.ordinal()));
@@ -97,6 +102,18 @@ public class ItemCircuit extends ItemEnumMulti {
 		CHIP_LOGIC,
 		CHIP_DENSE,
 		CHIP_DIGAMMA,
+		COATED_SILICON_WAFER,
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void registerIcons(IIconRegister reg) {
+		EnumCircuitType[] types = EnumCircuitType.values();
+		this.icons = new IIcon[types.length];
+		for(EnumCircuitType type : types) {
+			String texture = type == EnumCircuitType.COATED_SILICON_WAFER ? "litho_wafer_coated" : "circuit." + type.name().toLowerCase(Locale.US);
+			this.icons[type.ordinal()] = reg.registerIcon(RefStrings.MODID + ":" + texture);
+		}
 	}
 
 	@Override

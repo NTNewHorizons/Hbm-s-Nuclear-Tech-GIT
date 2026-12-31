@@ -69,6 +69,11 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 	@Override public GenericRecipe instantiateRecipe(String name) { return new GenericRecipe(name); }
 
 	@Override
+	public void registerPost() {
+		LithographyRecipes.registerAnnealing();
+	}
+
+	@Override
 	public void registerDefaults() {
 		boolean no528 = !GeneralConfig.enable528;
 
@@ -147,6 +152,12 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 				.inputItems(new OreDictStack(ASBESTOS.ingot(), 1), new ComparableStack(Items.string, 8)));
 		this.register(new GenericRecipe("ass.filtercoal").setup(50, 100).outputItems(new ItemStack(ModItems.filter_coal, 1))
 				.inputItems(new OreDictStack(COAL.dust(), 4), new ComparableStack(Items.string, 2), new ComparableStack(Items.paper, 1)));
+
+		if(ElectronicsConfig.photolithography) {
+			this.register(new GenericRecipe("ass.coatedwafer").setup(100, 500).outputItems(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.COATED_SILICON_WAFER))
+					.inputItems(new OreDictStack(SI.billet()))
+					.inputFluids(new FluidStack(Fluids.PHOTORESIST, 250)));
+		}
 
 		// crafting parts
 		if(!GeneralConfig.enable528) { // precass otherwise

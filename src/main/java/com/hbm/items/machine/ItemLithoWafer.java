@@ -22,7 +22,7 @@ import net.minecraft.util.IIcon;
 /**
  * A wafer on its way through the lithography chain. The whole state lives in the metadata so that wafers stack,
  * work as plain {@code ComparableStack} recipe inputs and show up in NEI and AE2 as separate types.
- * <pre>meta = ((kind * 16 + layersDone) * 4 + phase) * 5 + quality</pre>
+ * The original four phases keep their metadata layout. New preparation phases use a separate range.
  * layersDone counts the exposures already made, quality is set by the last exposure only.
  */
 public class ItemLithoWafer extends Item {
@@ -30,11 +30,15 @@ public class ItemLithoWafer extends Item {
 	public static final int PHASE_CLEAN = 0;
 	public static final int PHASE_COATED = 1;
 	public static final int PHASE_EXPOSED = 2;
-	/** 528 only: a bare wafer doped by ion implantation in the cyclotron, required before the first coat */
 	public static final int PHASE_IMPLANTED = 3;
+	public static final int PHASE_ANNEALED = 4;
+	public static final int PHASE_PASSIVATED = 5;
+	public static final int PHASE_POLISHED = 6;
 
 	private static final int Q = ChipQuality.META_RANGE;
-	private static final int PHASES = 4;
+	private static final int LEGACY_PHASES = 4;
+	private static final int EXTRA_PHASES = 3;
+	private static final int EXTRA_PHASE_OFFSET = 16_000;
 	private static final int LAYERS = 16;
 
 	@SideOnly(Side.CLIENT) private IIcon[] phaseIcons;
@@ -46,17 +50,30 @@ public class ItemLithoWafer extends Item {
 	}
 
 	public static int encode(CrystalKind kind, int layers, int phase, ChipQuality quality) {
-		return ((kind.ordinal() * LAYERS + layers) * PHASES + phase) * Q + quality.ordinal();
+		int wafer = kind.ordinal() * LAYERS + layers;
+		if(phase < LEGACY_PHASES) return (wafer * LEGACY_PHASES + phase) * Q + quality.ordinal();
+		return EXTRA_PHASE_OFFSET + (wafer * EXTRA_PHASES + phase - LEGACY_PHASES) * Q + quality.ordinal();
 	}
 
 	public static ItemStack make(CrystalKind kind, int layers, int phase, ChipQuality quality) {
 		return new ItemStack(ModItems.litho_wafer, 1, encode(kind, layers, phase, quality));
 	}
 
-	public static CrystalKind getKind(int meta) { return CrystalKind.byOrdinal(meta / (Q * PHASES * LAYERS)); }
-	public static int getLayers(int meta) { return (Math.max(0, meta) / (Q * PHASES)) % LAYERS; }
-	public static int getPhase(int meta) { return (Math.max(0, meta) / Q) % PHASES; }
-	public static ChipQuality getQuality(int meta) { return ChipQuality.byOrdinal(meta % Q); }
+	private static int waferIndex(int meta) {
+		if(meta >= EXTRA_PHASE_OFFSET) return (meta - EXTRA_PHASE_OFFSET) / (Q * EXTRA_PHASES);
+		return Math.max(0, meta) / (Q * LEGACY_PHASES);
+	}
+
+	public static CrystalKind getKind(int meta) { return CrystalKind.byOrdinal(waferIndex(meta) / LAYERS); }
+	public static int getLayers(int meta) { return waferIndex(meta) % LAYERS; }
+	public static int getPhase(int meta) {
+		if(meta >= EXTRA_PHASE_OFFSET) return LEGACY_PHASES + ((meta - EXTRA_PHASE_OFFSET) / Q) % EXTRA_PHASES;
+		return (Math.max(0, meta) / Q) % LEGACY_PHASES;
+	}
+	public static ChipQuality getQuality(int meta) {
+		int payload = meta >= EXTRA_PHASE_OFFSET ? meta - EXTRA_PHASE_OFFSET : meta;
+		return ChipQuality.byOrdinal(payload % Q);
+	}
 
 	public static CrystalKind getKind(ItemStack stack) { return getKind(stack.getItemDamage()); }
 	public static int getLayers(ItemStack stack) { return getLayers(stack.getItemDamage()); }
@@ -72,11 +89,12 @@ public class ItemLithoWafer extends Item {
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean ext) {
 		CrystalKind kind = getKind(stack);
-		int layers = getLayers(stack);
 		int phase = getPhase(stack);
 		ChipQuality quality = getQuality(stack);
 		list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.phase." + phase));
-		list.add(EnumChatFormatting.GRAY + I18nUtil.resolveKey("lithography.layers", layers, kind.getLayers()));
+		if(phase != PHASE_EXPOSED || getLayers(stack) > 0) {
+			list.add(EnumChatFormatting.GRAY + LithographyRecipes.getStepLabel(stack.getItemDamage(), false));
+		}
 		if(quality != ChipQuality.NONE) list.add(quality.color + I18nUtil.resolveKey(quality.getUnlocalized()));
 		if(phase == PHASE_COATED) list.add(kind.wavelength.textColor + I18nUtil.resolveKey("lithography.wavelength", I18nUtil.resolveKey(kind.wavelength.name)));
 		String next = nextStep(stack.getItemDamage());
@@ -91,8 +109,11 @@ public class ItemLithoWafer extends Item {
 		ChipQuality quality = getQuality(meta);
 		if(quality == ChipQuality.DAMAGED && !LithographyRecipes.isEtchable(meta)) return "lithography.next.scrap";
 		if(LithographyRecipes.isDiceable(meta)) return "lithography.next.dice";
-		if(phase == PHASE_CLEAN && layers == 0 && kind.needsImplantation()) return "lithography.next.implant";
 		if(LithographyRecipes.isCoatable(meta)) return "lithography.next.coat";
+		if(layers < kind.getLayers() && phase != PHASE_COATED && phase != PHASE_EXPOSED) {
+			LithographyRecipes.Prep prep = LithographyRecipes.prep(kind, layers);
+			if(prep != LithographyRecipes.Prep.NONE && phase == PHASE_CLEAN) return "lithography.next." + prep.key;
+		}
 		if(phase == PHASE_COATED) return "lithography.next.expose";
 		if(phase == PHASE_EXPOSED) return "lithography.next.etch";
 		return null;
@@ -107,11 +128,18 @@ public class ItemLithoWafer extends Item {
 	@Override
 	@SideOnly(Side.CLIENT)
 	public void registerIcons(IIconRegister reg) {
+		IIcon clean = reg.registerIcon(RefStrings.MODID + ":litho_wafer_clean");
+		IIcon coated = reg.registerIcon(RefStrings.MODID + ":litho_wafer_coated");
+		IIcon exposed = reg.registerIcon(RefStrings.MODID + ":litho_wafer_exposed");
+		IIcon implanted = reg.registerIcon(RefStrings.MODID + ":litho_wafer_implanted");
 		this.phaseIcons = new IIcon[] {
-				reg.registerIcon(RefStrings.MODID + ":litho_wafer_clean"),
-				reg.registerIcon(RefStrings.MODID + ":litho_wafer_coated"),
-				reg.registerIcon(RefStrings.MODID + ":litho_wafer_exposed"),
-				reg.registerIcon(RefStrings.MODID + ":litho_wafer_implanted")
+				clean,
+				coated,
+				exposed,
+				implanted,
+				implanted, // annealed
+				coated, // passivated
+				clean // polished
 		};
 		this.markIcon = reg.registerIcon(RefStrings.MODID + ":litho_wafer_mark");
 		this.itemIcon = phaseIcons[0];

@@ -1,11 +1,10 @@
 package com.hbm.render.tileentity;
 
-import java.awt.Color;
-
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.item.ItemRenderBase;
 import com.hbm.tileentity.machine.TileEntityMachineLithograph;
@@ -16,9 +15,26 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.Vec3;
 import net.minecraftforge.client.IItemRenderer;
 
 public class RenderLithograph extends TileEntitySpecialRenderer implements IItemRendererProvider {
+
+	// aperture, mirrors and endpoint as (Y, Z), X is always 0
+	private static final double[][] BEAM_PATH = {
+			{1.5, 5.5},
+			{1.5, 4.625},
+			{2.75, 4.625},
+			{2.25, 4},
+			{2.8125, 3.375},
+			{2.1875, 2.75},
+			{2.1875, 2.0625}
+	};
+	// from the projection optics down to the wafer
+	private static final double[][] WAFER_BEAM = {
+			{1.9375, -1.25},
+			{1.65625, -1.25}
+	};
 
 	@Override
 	public void renderTileEntityAt(TileEntity tileEntity, double x, double y, double z, float interp) {
@@ -69,20 +85,7 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 			float lightY = OpenGlHelper.lastBrightnessY;
 			OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
 			GL11.glDisable(GL11.GL_LIGHTING);
-			if(beam) {
-				int color = machine.beam.renderedBeamColor;
-				if(color == 0) color = Color.HSBtoRGB(ticks / 50.0F, 0.5F, 0.1F);
-				float red = (color >> 16 & 255) / 255F;
-				float green = (color >> 8 & 255) / 255F;
-				float blue = (color & 255) / 255F;
-				GL11.glColor3f(red, green, blue);
-				ResourceManager.lithograph.renderPart("Beam");
-				GL11.glEnable(GL11.GL_BLEND);
-				GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-				GL11.glColor4f(red, green, blue, 0.28F);
-				ResourceManager.lithograph.renderPart("Halo");
-				GL11.glDisable(GL11.GL_BLEND);
-			}
+			if(beam) renderInternalBeam(machine.beam, ticks);
 			if(running) {
 				float pulse = (float) (0.85 + 0.15 * Math.sin(phase * 24));
 				GL11.glColor3f(1, pulse, pulse);
@@ -98,6 +101,20 @@ public class RenderLithograph extends TileEntitySpecialRenderer implements IItem
 		ResourceManager.lithograph.renderPart("Glass");
 		renderTerminal(machine, ticks, running);
 		GL11.glPopAttrib();
+	}
+
+	private static void renderInternalBeam(EnumWavelengths wavelength, long ticks) {
+		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT);
+		for(int i = 1; i < BEAM_PATH.length; i++) renderSection(BEAM_PATH[i - 1], BEAM_PATH[i], wavelength, ticks);
+		renderSection(WAFER_BEAM[0], WAFER_BEAM[1], wavelength, ticks);
+		GL11.glPopAttrib();
+	}
+
+	private static void renderSection(double[] from, double[] to, EnumWavelengths wavelength, long ticks) {
+		GL11.glPushMatrix();
+		GL11.glTranslated(0, from[0], from[1]);
+		RenderFEL.renderBeam(Vec3.createVectorHelper(0, to[0] - from[0], to[1] - from[1]), wavelength, ticks);
+		GL11.glPopMatrix();
 	}
 
 	private static void renderFan(String part, double z, float anim) {

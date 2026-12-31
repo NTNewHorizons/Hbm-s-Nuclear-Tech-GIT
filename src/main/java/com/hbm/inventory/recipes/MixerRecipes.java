@@ -14,6 +14,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
 import com.hbm.blocks.BlockEnums;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.config.ElectronicsConfig;
 import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
@@ -137,6 +138,10 @@ public class MixerRecipes extends SerializableRecipe {
 		register(Fluids.LITHYDRO, new MixerRecipe(1000, 100).setStack1(new FluidStack(Fluids.BRINE, 125)).setSolid(new ComparableStack(ModItems.powder_lithium, 3)));
 
 		register(Fluids.BITUMEN, new MixerRecipe(50, 20).setSolid(new OreDictStack(ANY_TAR.any())));
+
+		if(ElectronicsConfig.photolithography) {
+			register(Fluids.PHOTORESIST, new MixerRecipe(1_000, 60).setStack1(new FluidStack(Fluids.ETHANOL, 500)).setStack2(new FluidStack(Fluids.COALCREOSOTE, 250)));
+		}
 	}
 
 	@Override

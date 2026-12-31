@@ -39,20 +39,22 @@ public class RenderFEL extends TileEntitySpecialRenderer {
 		GL11.glShadeModel(GL11.GL_FLAT);
 		
 		TileEntityFEL fel = (TileEntityFEL) tileEntity;
-		int color = 0xffffff;
-		
-		if(fel.mode.renderedBeamColor == 0) {
-			color = Color.HSBtoRGB(fel.getWorldObj().getTotalWorldTime() / 50.0F, 0.5F, 0.1F) & 16777215;
-		} else {
-			color = fel.mode.renderedBeamColor;
-		}
 		int length = fel.distance - 3;
 		GL11.glTranslated(0, 1.5, -1.5);
 		if(fel.power > fel.powerReq * Math.pow(2, fel.mode.ordinal()) && fel.isOn && !(fel.mode == EnumWavelengths.NULL) && length > 0) {
-			BeamPronter.prontBeamwithDepth(Vec3.createVectorHelper(0, 0, -length - 1), EnumWaveType.SPIRAL, EnumBeamType.SOLID, color, color, 0, 1, 0F, 2, 0.0625F, 0.5F);
-			BeamPronter.prontBeamwithDepth(Vec3.createVectorHelper(0, 0, -length - 1), EnumWaveType.RANDOM, EnumBeamType.SOLID, color, color, (int)(tileEntity.getWorldObj().getTotalWorldTime() % 1000 / 2), (length / 2) + 1, 0.0625F, 2, 0.0625F, 0.5F);
+			renderBeam(Vec3.createVectorHelper(0, 0, -length - 1), fel.mode, fel.getWorldObj().getTotalWorldTime());
 		}
 		
 		GL11.glPopMatrix();
+	}
+
+	static void renderBeam(Vec3 path, EnumWavelengths wavelength, long ticks) {
+		int color = wavelength.renderedBeamColor;
+		if(color == 0) color = Color.HSBtoRGB(ticks / 50.0F, 0.5F, 0.1F) & 0xFFFFFF;
+
+		int seed = (int) (ticks % 1000 / 2);
+		int segments = Math.max(2, ((int) path.lengthVector() + 1) / 2);
+		BeamPronter.prontBeamwithDepth(path, EnumWaveType.SPIRAL, EnumBeamType.SOLID, color, color, 0, 1, 0F, 2, 0.0625F, 0.5F);
+		BeamPronter.prontBeamwithDepth(path, EnumWaveType.RANDOM, EnumBeamType.SOLID, color, color, seed, segments, 0.0625F, 2, 0.0625F, 0.5F, true);
 	}
 }
