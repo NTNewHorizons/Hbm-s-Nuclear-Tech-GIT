@@ -1,0 +1,33 @@
+{
+	"name": "RBMK Control Room",
+	"icon": [
+		"hbm:tile.rbmk_plant_panel",
+		1,
+		0
+	],
+	"trigger": [
+		[
+			"hbm:tile.rbmk_plant_panel"
+		],
+		[
+			"hbm:tile.rbmk_annunciator"
+		],
+		[
+			"hbm:tile.rbmk_mimic"
+		],
+		[
+			"hbm:tile.rbmk_switch"
+		],
+		[
+			"hbm:tile.rbmk_knob"
+		]
+	],
+	"title": {
+		"en_US": "RBMK Control Room",
+		"ru_RU": "Пульт управления РБМК"
+	},
+	"content": {
+		"en_US": "Everything in the power plant can be watched and controlled from one room. The RBMK Console Linking Device connects a panel to a machine: sneak and right-click the machine, then the panel.<br><br>§9Plant Panel§r - instruments and controls of one machine, or a summary of the reactor.<br>§9Alarm Annunciator§r - six alarm lamps that set themselves up. New alarms flash, right-click to acknowledge them.<br>§9Mimic Panel§r - wall diagram. Unlinked pieces are pipes, linked ones are live symbols.<br>§9Three-Position Lever§r and §9Knobs§r - send commands over Redstone-over-Radio, set up with a screwdriver. Hold right-click on a knob to turn it.<br><br>Use a hand drill to tilt any panel: 90 degrees is a desk, 60 or 30 a slanted console, -30 a display that hangs over you.",
+		"ru_RU": "За всей станцией можно следить и управлять ей из одной комнаты. Панель привязывается устройством для соединения консоли РБМК: Shift+ПКМ по машине, потом по панели.<br><br>§9Панель станции§r - приборы и управление одной машины или сводка по реактору.<br>§9Табло аварий§r - шесть ламп, которые настраиваются сами. Новая тревога мигает, ПКМ принимает её.<br>§9Мнемосхема§r - схема на стене. Непривязанные куски - трубы, привязанные - живые значки машин.<br>§9Рычаг на три положения§r и §9Крутилки§r - отправляют команды по редстоуну-по-радио, настраиваются отвёрткой. Крутилку поворачивают, удерживая ПКМ.<br><br>Ручной дрелью любую панель можно наклонить: 90 градусов - стол, 60 или 30 - наклонный пульт, -30 - табло, нависающее сверху."
+	}
+}

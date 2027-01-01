@@ -16,20 +16,28 @@ import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.TilePortShapes;
 import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.CompatEnergyControl;
+import com.hbm.util.RORFluidUtil;
 
+import api.hbm.energymk2.IEnergyReceiverMK2.ConnectionPriority;
 import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
+import api.hbm.redstoneoverradio.IRORValueProvider;
 import api.hbm.tile.IInfoProviderEC;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.EnumSkyBlock;
 
-public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidStandardTransceiverMK2, IInfoProviderEC, IConfigurableMachine, IBufPacketReceiver, IFluidCopiable {
+public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidStandardTransceiverMK2, IInfoProviderEC, IConfigurableMachine, IBufPacketReceiver, IFluidCopiable, IRORValueProvider {
 
 	public int age = 0;
 	public FluidTank[] tanks;
 
 	public int waterTimer = 0;
 	protected int throughput;
+	protected int returned;
+	protected double returnRemainder;
+	/** Towers from older saves keep returning all of the water */
+	protected boolean fullReturn = false;
+	public float syncedReturnRate = 1F;
 
 	public boolean vacuumOptimised = false;
 
@@ -76,8 +84,11 @@ public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidS
 			if(this.waterTimer > 0)
 				this.waterTimer--;
 
+			if(!fullReturn && getHotwellSize() > tanks[1].getMaxFill()) tanks[1].changeTankSize(getHotwellSize());
+
 			int convert = Math.min(tanks[0].getFill(), tanks[1].getMaxFill() - tanks[1].getFill());
 			this.throughput = convert;
+			this.returned = 0;
 
 			if(extraCondition(convert)) {
 				tanks[0].setFill(tanks[0].getFill() - convert);
@@ -94,9 +105,12 @@ public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidS
 				}
 				
 				if(shouldEvaporate) { // Make both steam and water evaporate during firestorms and in vacuums
-					tanks[1].setFill(tanks[1].getFill() - convert);
+					tanks[1].setFill(Math.max(tanks[1].getFill() - convert, 0));
 				} else {
-					tanks[1].setFill(tanks[1].getFill() + convert);
+					double exact = convert * (fullReturn ? 1D : getReturnRate()) + returnRemainder;
+					this.returned = (int) Math.floor(exact);
+					this.returnRemainder = exact - returned;
+					tanks[1].setFill(tanks[1].getFill() + returned);
 				}
 
 				postConvert(convert);
@@ -112,12 +126,19 @@ public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidS
 	public void packExtra(NBTTagCompound data) { }
 	public boolean extraCondition(int convert) { return true; }
 	public void postConvert(int convert) { }
+	/** Size of the basin that collects the condensate, towers from older saves keep their small tank */
+	public int getHotwellSize() { return 0; }
+	/** Condensate is used before water from a well, otherwise the basin overflows and the turbines lose their vacuum */
+	@Override public ConnectionPriority getProviderPriority() { return fullReturn ? ConnectionPriority.NORMAL : ConnectionPriority.HIGH; }
+	/** Share of the condensed steam that ends up as water, 0 to 1 */
+	public double getReturnRate() { return 1D; }
 
 	@Override
 	public void serialize(ByteBuf buf) {
 		this.tanks[0].serialize(buf);
 		this.tanks[1].serialize(buf);
 		buf.writeByte(this.waterTimer);
+		buf.writeFloat(this.fullReturn ? 1F : (float) this.getReturnRate());
 	}
 
 	@Override
@@ -125,6 +146,7 @@ public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidS
 		this.tanks[0].deserialize(buf);
 		this.tanks[1].deserialize(buf);
 		this.waterTimer = buf.readByte();
+		this.syncedReturnRate = buf.readFloat();
 	}
 
 	@Override
@@ -132,6 +154,8 @@ public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidS
 		super.readFromNBT(nbt);
 		tanks[0].readFromNBT(nbt, "water");
 		tanks[1].readFromNBT(nbt, "steam");
+		returnRemainder = nbt.getDouble("returnRemainder");
+		fullReturn = !nbt.hasKey("fullReturn") || nbt.getBoolean("fullReturn");
 	}
 
 	@Override
@@ -139,6 +163,8 @@ public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidS
 		super.writeToNBT(nbt);
 		tanks[0].writeToNBT(nbt, "water");
 		tanks[1].writeToNBT(nbt, "steam");
+		nbt.setDouble("returnRemainder", returnRemainder);
+		nbt.setBoolean("fullReturn", fullReturn);
 	}
 
 	@Override
@@ -159,7 +185,25 @@ public class TileEntityCondenser extends TileEntityLoadedBase implements IFluidS
 	@Override
 	public void provideExtraInfo(NBTTagCompound data) {
 		data.setDouble(CompatEnergyControl.D_CONSUMPTION_MB, throughput);
-		data.setDouble(CompatEnergyControl.D_OUTPUT_MB, throughput);
+		data.setDouble(CompatEnergyControl.D_OUTPUT_MB, returned);
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		return RORFluidUtil.addFixedTankInfo(new String[] {
+				PREFIX_VALUE + "consumption",
+				PREFIX_VALUE + "output",
+				PREFIX_VALUE + "hotwell"
+		}, "steam", "water");
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		if((PREFIX_VALUE + "consumption").equals(name))	return "" + this.throughput;
+		if((PREFIX_VALUE + "output").equals(name))		return "" + this.returned;
+		if((PREFIX_VALUE + "hotwell").equals(name))		return "" + (int) ((long) tanks[1].getFill() * 100 / Math.max(tanks[1].getMaxFill(), 1));
+		String value = RORFluidUtil.getFixedTankValue(name, "steam", tanks[0]);
+		return value != null ? value : RORFluidUtil.getFixedTankValue(name, "water", tanks[1]);
 	}
 
 	@Override

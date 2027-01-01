@@ -112,11 +112,24 @@ public class FluidNetMK2 extends NodeNet<IFluidReceiverMK2, IFluidProviderMK2, F
 
 		for(int p = 0; p <= IFluidUserMK2.HIGHEST_VALID_PRESSURE; p++) {
 
-			for(Pair<IFluidProviderMK2, Long> entry : providers[p]) {
-				double weight = (double) entry.getValue() / (double) fluidAvailable[p];
-				long toUse = (long) Math.max(received[p] * weight, 0D);
-				entry.getKey().useUpFluid(type, p, toUse);
-				notAccountedFor[p] -= toUse;
+			long left = received[p];
+
+			for(int i = ConnectionPriority.values().length - 1; i >= 0 && left > 0; i--) {
+
+				long available = 0;
+				for(Pair<IFluidProviderMK2, Long> entry : providers[p]) if(entry.getKey().getProviderPriority().ordinal() == i) available += entry.getValue();
+				if(available <= 0) continue;
+				long fromPriority = Math.min(left, available);
+
+				for(Pair<IFluidProviderMK2, Long> entry : providers[p]) {
+					if(entry.getKey().getProviderPriority().ordinal() != i) continue;
+					double weight = (double) entry.getValue() / (double) available;
+					long toUse = (long) Math.max(fromPriority * weight, 0D);
+					entry.getKey().useUpFluid(type, p, toUse);
+					notAccountedFor[p] -= toUse;
+				}
+
+				left -= fromPriority;
 			}
 		}
 

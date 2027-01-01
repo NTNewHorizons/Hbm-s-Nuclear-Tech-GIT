@@ -84,6 +84,7 @@ import com.hbm.render.model.ModelScutter;
 import com.hbm.render.model.ModelScuttlecrab;
 import com.hbm.render.model.ModelSifterEel;
 import com.hbm.render.tileentity.*;
+import com.hbm.render.util.GroundShake;
 import com.hbm.render.util.MissilePart;
 import com.hbm.render.util.RenderInfoSystem;
 import com.hbm.render.util.RenderInfoSystem.InfoEntry;
@@ -177,6 +178,7 @@ public class ClientProxy extends ServerProxy {
 
 		registerClientEventHandler(new ModEventHandlerClient());
 		registerClientEventHandler(new ModEventHandlerRenderer());
+		registerClientEventHandler(new GroundShake());
 		registerClientEventHandler(new EventHandlerParticleEngine());
 		registerClientEventHandler(new BlockTags());
 		registerClientEventHandler(RenderSkyEffects.RENDER_INSTANCE);
@@ -501,9 +503,14 @@ public class ClientProxy extends ServerProxy {
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKDisplay.class, new RenderRBMKDisplay());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKKeyPad.class, new RenderRBMKKeyPad());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKGauge.class, new RenderRBMKGauge());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKPlantPanel.class, new RenderRBMKPlantPanel());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKAnnunciator.class, new RenderRBMKAnnunciator());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKMimic.class, new RenderRBMKMimic());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKNumitron.class, new RenderRBMKNumitron());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKGraph.class, new RenderRBMKGraph());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKLever.class, new RenderRBMKLever());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKSwitch.class, new RenderRBMKSwitch());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKKnob.class, new RenderRBMKKnob());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKIndicator.class, new RenderRBMKIndicator());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKTerminal.class, new RenderRBMKTerminal());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRBMKRod.class, new RenderRBMKFuelChannel());
@@ -730,6 +737,7 @@ public class ClientProxy extends ServerProxy {
 		RenderingRegistry.registerEntityRenderingHandler(EntityFireworks.class, new RenderShrapnel());
 		RenderingRegistry.registerEntityRenderingHandler(EntityEMP.class, new RenderEmpty());
 		RenderingRegistry.registerEntityRenderingHandler(EntityRBMKDebris.class, new RenderRBMKDebris());
+		RenderingRegistry.registerEntityRenderingHandler(EntityRBMKShield.class, new RenderRBMKShield());
 		RenderingRegistry.registerEntityRenderingHandler(EntityZirnoxDebris.class, new RenderZirnoxDebris());
 		RenderingRegistry.registerEntityRenderingHandler(EntityArtilleryShell.class, new RenderArtilleryShell());
 		RenderingRegistry.registerEntityRenderingHandler(EntityArtilleryRocket.class, new RenderArtilleryRocket());
@@ -2325,6 +2333,11 @@ public class ClientProxy extends ServerProxy {
 		}
 
 		return false;
+	}
+
+	@Override
+	public void shakeGround(double amount) {
+		GroundShake.shake(amount);
 	}
 
 	@Override

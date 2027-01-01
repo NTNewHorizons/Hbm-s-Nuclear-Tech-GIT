@@ -13,16 +13,20 @@ import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.*;
 import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.util.RORFluidUtil;
 
 import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 
-public abstract class TileEntityMachinePumpBase extends TileEntityLoadedBase implements IFluidStandardTransceiverMK2, IBufPacketReceiver, IConfigurableMachine, IFluidCopiable {
+public abstract class TileEntityMachinePumpBase extends TileEntityLoadedBase implements IFluidStandardTransceiverMK2, IBufPacketReceiver, IConfigurableMachine, IFluidCopiable, IRORValueProvider, IRORInteractive {
 
 	public static final HashSet<Block> validBlocks = new HashSet<>();
 
@@ -54,6 +58,7 @@ public abstract class TileEntityMachinePumpBase extends TileEntityLoadedBase imp
 	public FluidTank water;
 
 	public boolean isOn = false;
+	public boolean enabled = true;
 	public float rotor;
 	public float lastRotor;
 	public boolean onGround = false;
@@ -103,7 +108,7 @@ public abstract class TileEntityMachinePumpBase extends TileEntityLoadedBase imp
 			}
 
 			this.isOn = false;
-			if(this.canOperate() && yCoord <= groundHeight && onGround) {
+			if(this.enabled && this.canOperate() && yCoord <= groundHeight && onGround) {
 				this.isOn = true;
 				this.operate();
 			}
@@ -166,6 +171,43 @@ public abstract class TileEntityMachinePumpBase extends TileEntityLoadedBase imp
 		this.isOn = buf.readBoolean();
 		this.onGround = buf.readBoolean();
 		water.deserialize(buf);
+	}
+
+	@Override
+	public void readFromNBT(NBTTagCompound nbt) {
+		super.readFromNBT(nbt);
+		this.enabled = !nbt.getBoolean("disabled");
+	}
+
+	@Override
+	public void writeToNBT(NBTTagCompound nbt) {
+		super.writeToNBT(nbt);
+		nbt.setBoolean("disabled", !this.enabled);
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		return RORFluidUtil.addFixedTankInfo(new String[] {
+				PREFIX_VALUE + "active",
+				PREFIX_VALUE + "enabled",
+				PREFIX_FUNCTION + "setenabled" + NAME_SEPARATOR + "true/false"
+		}, "water");
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		if((PREFIX_VALUE + "active").equals(name))	return this.isOn ? "1" : "0";
+		if((PREFIX_VALUE + "enabled").equals(name))	return this.enabled ? "1" : "0";
+		return RORFluidUtil.getFixedTankValue(name, "water", water);
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if((PREFIX_FUNCTION + "setenabled").equals(name) && params.length > 0) {
+			this.enabled = IRORInteractive.parseBool(params[0]);
+			this.markChanged();
+		}
+		return null;
 	}
 
 	protected abstract boolean canOperate();

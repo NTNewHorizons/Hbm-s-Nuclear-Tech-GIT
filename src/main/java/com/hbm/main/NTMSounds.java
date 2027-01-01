@@ -125,6 +125,8 @@ public class NTMSounds {
 	public static final String ENGINE_LOOP = "hbm:block.engine"; // diesel engine
 	public static final String TURBINE_LARGE_LOOP = "hbm:block.largeTurbineRunning";
 	public static final String TURBINE_LEVI_LOOP = "hbm:block.chungusTurbineRunning"; // big chungus
+	public static final String TURBINE_HUM_LOOP = "hbm:block.turbineHum"; // low hum that carries far
+	public static final String TURBINE_VIBRATION_LOOP = "hbm:block.turbineVibration";
 	public static final String FEL_LOOP = "hbm:block.fel";
 	public static final String ELECTRIC_HUM_LOOP = "hbm:block.electricHum";
 	public static final String FUSION_REACTOR_LOOP = "hbm:block.fusionReactorRunning";

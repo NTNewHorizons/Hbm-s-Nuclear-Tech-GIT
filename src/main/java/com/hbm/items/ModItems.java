@@ -778,6 +778,8 @@ public class ModItems {
 	public static Item turbine_syngas;
 	public static Item ring_starmetal;
 	public static Item flywheel_beryllium;
+	public static Item turbine_control_basic;
+	public static Item turbine_control_advanced;
 
 	public static Item gear_large;
 	public static Item sawblade;
@@ -2990,6 +2992,8 @@ public class ModItems {
 		FluidTank.noDualUnload.add(oxy_pinwheel);
 		ring_starmetal = new Item().setUnlocalizedName("ring_starmetal").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":ring_starmetal");
 		flywheel_beryllium = new Item().setUnlocalizedName("flywheel_beryllium").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":flywheel_beryllium");
+		turbine_control_basic = new ItemCustomLore().setUnlocalizedName("turbine_control_basic").setMaxStackSize(1).setCreativeTab(MainRegistry.controlTab).setTextureName(RefStrings.MODID + ":circuit.controller");
+		turbine_control_advanced = new ItemCustomLore().setUnlocalizedName("turbine_control_advanced").setMaxStackSize(1).setCreativeTab(MainRegistry.controlTab).setTextureName(RefStrings.MODID + ":circuit.controller_advanced");
 		deuterium_filter = new Item().setUnlocalizedName("deuterium_filter").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":deuterium_filter");
 		parts_legendary = new ItemEnumMulti(EnumLegendaryType.class, false, true).setUnlocalizedName("parts_legendary").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":parts_legendary");
 
@@ -5690,6 +5694,8 @@ public class ModItems {
 		GameRegistry.registerItem(turbine_tungsten, turbine_tungsten.getUnlocalizedName());
 		GameRegistry.registerItem(turbine_syngas, turbine_syngas.getUnlocalizedName());
 		GameRegistry.registerItem(flywheel_beryllium, flywheel_beryllium.getUnlocalizedName());
+		GameRegistry.registerItem(turbine_control_basic, turbine_control_basic.getUnlocalizedName());
+		GameRegistry.registerItem(turbine_control_advanced, turbine_control_advanced.getUnlocalizedName());
 		GameRegistry.registerItem(ducttape, ducttape.getUnlocalizedName());
 		GameRegistry.registerItem(catalyst_clay, catalyst_clay.getUnlocalizedName());
 		GameRegistry.registerItem(missile_assembly, missile_assembly.getUnlocalizedName());

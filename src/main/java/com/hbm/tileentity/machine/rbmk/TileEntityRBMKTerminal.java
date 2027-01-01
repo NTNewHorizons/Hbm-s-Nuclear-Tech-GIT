@@ -8,7 +8,6 @@ import com.hbm.handler.CompatHandler;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.gui.GUIScreenRBMKTerminal;
 import com.hbm.tileentity.IGUIProvider;
-import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.network.RTTYSystem;
 import com.hbm.util.BufferUtil;
 
@@ -25,7 +24,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityRBMKTerminal extends TileEntityLoadedBase implements IGUIProvider, IControlReceiver, SimpleComponent, CompatHandler.OCComponent, IRORInteractive {
+public class TileEntityRBMKTerminal extends TileEntityRBMKPanelBase implements IGUIProvider, IControlReceiver, SimpleComponent, CompatHandler.OCComponent, IRORInteractive {
 	
 	public String[] history = new String[17];
 	public String channel = "";
@@ -173,6 +172,7 @@ public class TileEntityRBMKTerminal extends TileEntityLoadedBase implements IGUI
 
 	@Override
 	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
+		if(this.receiveTilt(data)) return;
 		if(data.hasKey("cmd")) {
 			eval(data.getString("cmd"));
 			this.markChanged();

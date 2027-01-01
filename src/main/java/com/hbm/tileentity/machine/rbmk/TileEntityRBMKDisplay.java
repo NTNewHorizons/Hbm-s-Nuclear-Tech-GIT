@@ -1,6 +1,5 @@
 package com.hbm.tileentity.machine.rbmk;
 
-import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKConsole.ColumnType;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKConsole.RBMKColumn;
 import com.hbm.util.BufferUtil;
@@ -10,7 +9,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 
-public class TileEntityRBMKDisplay extends TileEntityLoadedBase {
+public class TileEntityRBMKDisplay extends TileEntityRBMKPanelBase {
 
 	private int targetX;
 	private int targetY;

@@ -5,10 +5,16 @@ import java.util.List;
 import com.google.common.collect.Multimap;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.machine.MachineChungus;
+import com.hbm.blocks.machine.MachineCondenserPowered;
+import com.hbm.blocks.machine.MachineTowerLarge;
+import com.hbm.blocks.machine.MachineTowerSmall;
+import com.hbm.blocks.machine.plant.BlockPlantMachine;
 import com.hbm.blocks.machine.rbmk.RBMKBase;
 import com.hbm.tileentity.machine.rbmk.TileEntityCraneConsole;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKConsole;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKDisplay;
+import com.hbm.tileentity.machine.rbmk.TileEntityRBMKLinkedPanel;
 import com.hbm.util.i18n.I18nUtil;
 
 import net.minecraft.block.Block;
@@ -30,7 +36,7 @@ public class ItemRBMKTool extends Item {
 		
 		Block b = world.getBlock(x, y, z);
 		
-		if(b instanceof RBMKBase) {
+		if(b instanceof RBMKBase || b instanceof BlockPlantMachine || b instanceof MachineChungus || b instanceof MachineTowerLarge || b instanceof MachineTowerSmall || b instanceof MachineCondenserPowered) {
 			
 			int[] pos = ((BlockDummyable)b).findCore(world, x, y, z);
 			
@@ -78,6 +84,18 @@ public class ItemRBMKTool extends Item {
 				int ty = stack.stackTagCompound.getInteger("posY");
 				int tz = stack.stackTagCompound.getInteger("posZ");
 				console.setTarget(tx, ty, tz);
+				player.addChatComponentMessage(new ChatComponentTranslation(this.getUnlocalizedName() + ".set").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
+			}
+			
+			return true;
+		}
+		
+		if((b == ModBlocks.rbmk_plant_panel || b == ModBlocks.rbmk_annunciator || b == ModBlocks.rbmk_mimic) && stack.hasTagCompound()) {
+			
+			if(!world.isRemote) {
+				
+				TileEntityRBMKLinkedPanel panel = (TileEntityRBMKLinkedPanel) world.getTileEntity(x, y, z);
+				panel.setTarget(stack.stackTagCompound.getInteger("posX"), stack.stackTagCompound.getInteger("posY"), stack.stackTagCompound.getInteger("posZ"));
 				player.addChatComponentMessage(new ChatComponentTranslation(this.getUnlocalizedName() + ".set").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
 			}
 			

@@ -7,7 +7,6 @@ import com.hbm.inventory.gui.GUIScreenRBMKLever;
 import com.hbm.main.NTMSounds;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.tileentity.IGUIProvider;
-import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.network.RTTYSystem;
 import com.hbm.util.BufferUtil;
 
@@ -25,7 +24,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityRBMKLever extends TileEntityLoadedBase implements IGUIProvider, IControlReceiver, SimpleComponent, CompatHandler.OCComponent {
+public class TileEntityRBMKLever extends TileEntityRBMKPanelBase implements IGUIProvider, IControlReceiver, SimpleComponent, CompatHandler.OCComponent {
 	
 	/*    __________
 	 *   /         /|
@@ -219,6 +218,7 @@ public class TileEntityRBMKLever extends TileEntityLoadedBase implements IGUIPro
 
 	@Override
 	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
+		if(this.receiveTilt(data)) return;
 
 		int active = data.getByte("active");
 		int polling = data.getByte("polling");

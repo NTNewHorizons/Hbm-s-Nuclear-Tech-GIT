@@ -1,0 +1,30 @@
+{
+	"name": "RBMK Power Plant",
+	"icon": [
+		"hbm:tile.machine_steam_drum",
+		1,
+		0
+	],
+	"trigger": [
+		[
+			"hbm:tile.machine_steam_drum"
+		],
+		[
+			"hbm:tile.machine_deaerator"
+		],
+		[
+			"hbm:tile.machine_circulation_pump"
+		],
+		[
+			"hbm:tile.machine_emergency_tank"
+		]
+	],
+	"title": {
+		"en_US": "RBMK Power Plant",
+		"ru_RU": "АЭС с РБМК"
+	},
+	"content": {
+		"en_US": "New [[steam channels|RBMK Steam Channel]] turn water into a steam-water mixture, which needs a whole power plant around the [[RBMK]]. Channels from before the update still make pure steam.<br><br>§lThe loop§r<br>1. Steam channels -> mixture -> §9Steam Drum§r, which splits it into 85% steam and 15% water.<br>2. Steam Drum -> water -> §9Circulation Pumps§r -> water at 1 PU -> steam channels. Keep this pipe separate from all other water.<br>3. Steam Drum -> steam -> [[Leviathan|Leviathan Steam Turbine]], and a bit of it -> §9Deaerator§r.<br>4. Leviathan -> low-pressure steam -> cooling towers, which lose 30% of the water, or high-power condensers, which need power.<br>5. Condensate and ground water -> Deaerator -> feedwater -> Steam Drum.<br><br>§lPressure§r<br>The drum keeps the reactor at 60 bar. If nobody takes the steam, its safety valve opens at 95 bar. That is loud and wastes water.<br><br>§lIf the pumps stop§r<br>A channel holds only seconds worth of water at full power. Dry channels let more neutrons through, so the reactor speeds up instead of slowing down. Drop the control rods. An §9Emergency Water Tank§r with nitrogen opens by itself and buys time for that.<br><br>§lSizes§r<br>One drum and one Leviathan handle 5,000 mB/t of water, one pump 2,000 mB/t. Build one pump more than you need.",
+		"ru_RU": "Новые [[паровые каналы|RBMK Steam Channel]] делают из воды пароводяную смесь, и для неё вокруг [[РБМК|RBMK]] нужна целая станция. Каналы, построенные до обновления, по-прежнему дают чистый пар.<br><br>§lКонтур§r<br>1. Каналы -> смесь -> §9Барабан-сепаратор§r, он делит её на 85% пара и 15% воды.<br>2. Сепаратор -> вода -> §9Циркуляционные насосы§r -> вода под 1 PU -> каналы. Эта труба не должна касаться другой воды.<br>3. Сепаратор -> пар -> [[Левиафан|Leviathan Steam Turbine]], и немного -> §9Деаэратор§r.<br>4. Левиафан -> пар низкого давления -> градирни (теряют 30% воды) или мощные конденсаторы (едят энергию).<br>5. Конденсат и грунтовая вода -> Деаэратор -> питательная вода -> Сепаратор.<br><br>§lДавление§r<br>Сепаратор держит в реакторе 60 бар. Если пар никто не забирает, при 95 бар открывается предохранительный клапан. Это громко, и вода теряется.<br><br>§lЕсли встали насосы§r<br>На полной мощности воды в канале хватает на считаные секунды. Сухие каналы хуже поглощают нейтроны, поэтому реактор не глохнет, а разгоняется. Опускайте стержни. §9Аварийный бак§r с азотом откроется сам и даст на это время.<br><br>§lРазмеры§r<br>Один сепаратор и один Левиафан рассчитаны на 5 000 мБ/т воды, один насос на 2 000 мБ/т. Стройте на один насос больше, чем нужно."
+	}
+}

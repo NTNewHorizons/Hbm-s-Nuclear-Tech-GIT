@@ -7,7 +7,6 @@ import com.hbm.main.ResourceManager;
 import com.hbm.render.tileentity.RenderArcFurnace;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKGauge;
 
-import api.hbm.block.IToolable;
 import cpw.mods.fml.common.network.internal.FMLNetworkHandler;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -15,7 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-public class RBMKGauge extends RBMKMiniPanelBase implements IToolable {
+public class RBMKGauge extends RBMKMiniPanelBase {
 
 	@Override
 	public TileEntity createNewTileEntity(World world, int meta) {
@@ -24,7 +23,7 @@ public class RBMKGauge extends RBMKMiniPanelBase implements IToolable {
 
 	@Override
 	public boolean onScrew(World world, EntityPlayer player, int x, int y, int z, int side, float fX, float fY, float fZ, ToolType tool) {
-		if(tool != ToolType.SCREWDRIVER) return false;
+		if(tool != ToolType.SCREWDRIVER) return super.onScrew(world, player, x, y, z, side, fX, fY, fZ, tool);
 		if(world.isRemote) FMLNetworkHandler.openGui(player, MainRegistry.instance, 0, world, x, y, z);
 		return true;
 	}

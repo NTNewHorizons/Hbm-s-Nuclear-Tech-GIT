@@ -8,6 +8,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.rbmk.RBMKBase;
 import com.hbm.entity.effect.EntitySpear;
 import com.hbm.entity.projectile.EntityRBMKDebris;
+import com.hbm.entity.projectile.EntityRBMKShield;
 import com.hbm.entity.projectile.EntityRBMKDebris.DebrisType;
 import com.hbm.handler.neutron.NeutronNodeWorld;
 import com.hbm.handler.neutron.RBMKNeutronHandler.RBMKType;
@@ -552,6 +553,13 @@ public abstract class TileEntityRBMKBase extends TileEntityLoadedBase {
 		int smallDim = Math.min(maxX - minX, maxZ - minZ);
 		int avgX = minX + (maxX - minX) / 2;
 		int avgZ = minZ + (maxZ - minZ) / 2;
+
+		if(smallDim >= 4 && Math.max(maxX - minX, maxZ - minZ) < 100) {
+			int[][] mask = new int[maxX - minX + 1][maxZ - minZ + 1];
+			for(int[] row : mask) Arrays.fill(row, -1);
+			for(TileEntityRBMKBase rbmk : columns) mask[rbmk.xCoord - minX][rbmk.zCoord - minZ] = rbmk.getConsoleType().ordinal();
+			worldObj.spawnEntityInWorld(new EntityRBMKShield(worldObj, (minX + maxX + 1) / 2D, yCoord + RBMKDials.getColumnHeight(worldObj) + 1, (minZ + maxZ + 1) / 2D, mask));
+		}
 
 		NBTTagCompound data = new NBTTagCompound();
 		data.setString("type", "rbmkmush");

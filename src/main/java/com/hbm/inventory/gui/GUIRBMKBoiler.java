@@ -3,11 +3,10 @@ package com.hbm.inventory.gui;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.inventory.container.ContainerRBMKGeneric;
-import com.hbm.inventory.fluid.FluidType;
-import com.hbm.inventory.fluid.Fluids;
 import com.hbm.lib.RefStrings;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toserver.NBTControlPacket;
+import com.hbm.tileentity.machine.plant.SteamGrade;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKBoiler;
 
 import net.minecraft.client.Minecraft;
@@ -36,6 +35,9 @@ public class GUIRBMKBoiler extends GuiInfoContainer {
 
 		boiler.feed.renderTankInfo(this, mouseX, mouseY, guiLeft + 126, guiTop + 24, 16, 56);
 		boiler.steam.renderTankInfo(this, mouseX, mouseY, guiLeft + 89, guiTop + 39, 8, 28);
+		
+		if(boiler.mixMode && boiler.feed.getFill() <= 0)
+			this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 126, guiTop + 24, 16, 56, mouseX, mouseY - 18, I18n.format("gui.rbmk_boiler.needsPump"));
 	}
 
 	@Override
@@ -75,10 +77,7 @@ public class GUIRBMKBoiler extends GuiInfoContainer {
 		
 		drawTexturedModalRect(guiLeft + 91, guiTop + 65 - j, 190, 24 - j, 4, j);
 		
-		FluidType type = boiler.steam.getTankType();
-		if(type == Fluids.STEAM) drawTexturedModalRect(guiLeft + 36, guiTop + 24, 194, 0, 14, 58);
-		if(type == Fluids.HOTSTEAM) drawTexturedModalRect(guiLeft + 36, guiTop + 24, 208, 0, 14, 58);
-		if(type == Fluids.SUPERHOTSTEAM) drawTexturedModalRect(guiLeft + 36, guiTop + 24, 222, 0, 14, 58);
-		if(type == Fluids.ULTRAHOTSTEAM) drawTexturedModalRect(guiLeft + 36, guiTop + 24, 236, 0, 14, 58);
+		SteamGrade grade = SteamGrade.fromFluid(boiler.steam.getTankType());
+		if(grade != null) drawTexturedModalRect(guiLeft + 36, guiTop + 24, 194 + grade.ordinal() * 14, 0, 14, 58);
 	}
 }
