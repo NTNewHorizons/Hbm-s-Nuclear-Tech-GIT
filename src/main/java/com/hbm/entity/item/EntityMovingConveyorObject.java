@@ -264,7 +264,8 @@ public abstract class EntityMovingConveyorObject extends Entity {
 	@SideOnly(Side.CLIENT)
 	public void setPositionAndRotation2(double x, double y, double z, float yaw, float pitch, int theNumberThree) {
 		this.syncPosX = x;
-		this.syncPosY = y;
+		double serverY = (double) this.serverPosY / 32.0D;
+		this.syncPosY = (y == serverY + 0.015625D) ? serverY : y;
 		this.syncPosZ = z;
 		this.turnProgress = theNumberThree + 2; //use 4-ply for extra smoothness
 		this.motionX = this.velocityX;

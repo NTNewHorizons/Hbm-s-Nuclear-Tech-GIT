@@ -123,8 +123,8 @@ public class EntityMappings {
 		addEntity(EntitySoyuzCapsule.class, "entity_soyuz_capsule", 1000);
 		addEntity(EntityCombatDropPod.class, "entity_combat_pod", 1000);
 		addEntity(EntityParachuteCrate.class, "entity_parachute_crate", 1000);
-		addEntity(EntityMovingItem.class, "entity_c_item", 1000);
-		addEntity(EntityMovingPackage.class, "entity_c_package", 1000);
+		addEntity(EntityMovingItem.class, "entity_c_item", 1000, false);
+		addEntity(EntityMovingPackage.class, "entity_c_package", 1000, false);
 		addEntity(EntityDeliveryDrone.class, "entity_delivery_drone", 250, false);
 		addEntity(EntityRequestDrone.class, "entity_request_drone", 250, false);
 		addEntity(EntityCloudTom.class, "entity_moonstone_blast", 1000);
