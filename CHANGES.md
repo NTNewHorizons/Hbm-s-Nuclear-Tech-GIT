@@ -34,6 +34,7 @@
 - Fixed AUTOCAL script opening on some computers.
 - Improved conveyors with lane preservation, balanced splitting, better routing, and safer overflow handling.
 - Conveyors now move entities.
+- Fixed conveyor items and packages visually bobbing up and down during periodic entity syncs, and disabled unnecessary velocity update packets for them.
 - Added GUIs for HE/RF converters with configurable energy buffers and HE input priority.
 - Improved machine upgrade handling with slot validation and detailed upgrade effect information.
 - Extended the Fluid Siphon to support partially filled fluid barrels.
