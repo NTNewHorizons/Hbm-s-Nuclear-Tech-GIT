@@ -126,6 +126,11 @@ public class Fluids {
 	public static FluidType COALGAS;			//coal-based gasoline
 	public static FluidType COALGAS_LEADED;
 	public static FluidType SPENTSTEAM;
+	public static FluidType STEAM_MIX;
+	public static FluidType HOTSTEAM_MIX;
+	public static FluidType SUPERHOTSTEAM_MIX;
+	public static FluidType ULTRAHOTSTEAM_MIX;
+	public static FluidType FEEDWATER;
 	public static FluidType FRACKSOL;
 	public static FluidType PLASMA_DT;
 	public static FluidType PLASMA_HD;
@@ -546,6 +551,11 @@ public class Fluids {
 		PHOTORESIST =			new FluidType("PHOTORESIST",		0xC8742A, 2, 1, 0, EnumSymbol.NONE).addTraits(LIQUID, VISCOUS);
 		if(ElectronicsConfig.photolithography) PHOTORESIST.addContainers(new CD_Canister(0xD8843A));
 		else PHOTORESIST.addTraits(NOCON, NOID);
+		STEAM_MIX =				new FluidType("STEAM_MIX",			0x9FB6E5, 3, 0, 0, EnumSymbol.NONE).setTemp(100).addTraits(NOCON, LIQUID, UNSIPHONABLE);
+		HOTSTEAM_MIX =			new FluidType("HOTSTEAM_MIX",		0xA9A6D6, 4, 0, 0, EnumSymbol.NONE).setTemp(300).addTraits(NOCON, LIQUID, UNSIPHONABLE);
+		SUPERHOTSTEAM_MIX =		new FluidType("SUPERHOTSTEAM_MIX",	0xB08BC4, 4, 0, 0, EnumSymbol.NONE).setTemp(450).addTraits(NOCON, LIQUID, UNSIPHONABLE);
+		ULTRAHOTSTEAM_MIX =		new FluidType("ULTRAHOTSTEAM_MIX",	0xB56FA8, 4, 0, 0, EnumSymbol.NONE).setTemp(600).addTraits(NOCON, LIQUID, UNSIPHONABLE);
+		FEEDWATER =				new FluidType("FEEDWATER",			0x3F7FE8, 1, 0, 0, EnumSymbol.NONE).setTemp(105).addTraits(NOCON, LIQUID, UNSIPHONABLE);
 		
 		// ^ ^ ^ ^ ^ ^ ^ ^
 		//ADD NEW FLUIDS HERE
@@ -575,6 +585,11 @@ public class Fluids {
 		metaOrder.add(SUPERHOTSTEAM);
 		metaOrder.add(ULTRAHOTSTEAM);
 		metaOrder.add(SPENTSTEAM);
+		metaOrder.add(STEAM_MIX);
+		metaOrder.add(HOTSTEAM_MIX);
+		metaOrder.add(SUPERHOTSTEAM_MIX);
+		metaOrder.add(ULTRAHOTSTEAM_MIX);
+		metaOrder.add(FEEDWATER);
 		//coolants
 		metaOrder.add(CARBONDIOXIDE);
 		metaOrder.add(COOLANT);

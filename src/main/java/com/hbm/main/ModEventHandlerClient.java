@@ -68,6 +68,7 @@ import com.hbm.render.util.RenderAccessoryUtility;
 import com.hbm.render.util.RenderOverhead;
 import com.hbm.render.util.RenderScreenOverlay;
 import com.hbm.render.util.SoyuzPronter;
+import com.hbm.sound.AudioDynamic;
 import com.hbm.sound.AudioWrapper;
 import com.hbm.sound.MovingSoundChopper;
 import com.hbm.sound.MovingSoundChopperMine;
@@ -104,6 +105,7 @@ import net.minecraft.block.BlockRedstoneOre;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.audio.SoundManager;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.GuiMainMenu;
@@ -139,6 +141,7 @@ import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 import net.minecraftforge.client.event.sound.PlaySoundEvent17;
+import net.minecraftforge.client.event.sound.SoundEvent.SoundSourceEvent;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.oredict.OreDictionary;
@@ -146,6 +149,8 @@ import net.minecraftforge.oredict.OreDictionary;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
+
+import paulscode.sound.SoundSystem;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -712,6 +717,13 @@ public class ModEventHandlerClient {
 	}
 
 	@Spaghetti("please get this shit out of my face")
+	@SubscribeEvent
+	public void onStartSource(SoundSourceEvent event) {
+		if(!(event.sound instanceof AudioDynamic)) return;
+		SoundSystem system = ReflectionHelper.getPrivateValue(SoundManager.class, event.manager, "sndSystem", "field_148620_e");
+		if(system != null) system.setDistOrRoll(event.uuid, 1_000_000F);
+	}
+
 	@SubscribeEvent
 	public void onPlaySound(PlaySoundEvent17 e) {
 

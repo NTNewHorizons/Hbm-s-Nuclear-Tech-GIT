@@ -24,6 +24,7 @@ public class RBMKNeutronHandler {
 	static double absorberEfficiency;
 	static int columnHeight;
 	static int fluxRange;
+	static double voidCoefficient = 0D;
 
 	public enum RBMKType {
 		ROD,
@@ -294,8 +295,10 @@ public class RBMKNeutronHandler {
 
 				RBMKType type = (RBMKType) targetNode.data.get("type");
 
-				if(type == RBMKType.OTHER || type == null) // pass right on by!
+				if(type == RBMKType.OTHER || type == null) { // pass right on by!
+					if(targetNode.tile instanceof TileEntityRBMKBoiler) fluxQuantity *= 1D + voidCoefficient * ((TileEntityRBMKBoiler) targetNode.tile).getVoid();
 					continue;
+				}
 
 				// we established earlier during `getNodes()` that they should all be RBMKBase TEs
 				// no issue with casting here!

@@ -77,6 +77,12 @@ public class NEIRegistry {
 		handlers.add(new PyroHandler());
 		handlers.add(new FractioningHandler());
 		handlers.add(new BoilingHandler());
+		handlers.add(new RBMKBoilingHandler());
+		handlers.add(new SteamDrumHandler());
+		handlers.add(new SteamTurbineHandler());
+		handlers.add(new CondensingHandler());
+		handlers.add(new DeaeratorHandler());
+		handlers.add(new CirculationPumpHandler());
 		handlers.add(new CombinationHandler());
 		handlers.add(new SawmillHandler());
 		handlers.add(new MixerHandler());

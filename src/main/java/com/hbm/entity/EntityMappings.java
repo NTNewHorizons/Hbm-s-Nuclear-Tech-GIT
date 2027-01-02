@@ -178,6 +178,7 @@ public class EntityMappings {
 		addEntity(EntityWaypoint.class, "entity_waypoint", 250, false);
 
 		addEntity(EntityDepress.class, "entity_depress", 250, false);
+		addEntity(EntityRBMKShield.class, "entity_rbmk_shield", 250);
 
 		addMob(EntityWarBehemoth.class, "entity_war_behemoth", 0x204131, 0x75CE00);
 		addMob(EntityTankbot.class, "entity_tankbot", 0x204131, 0x75CE00);

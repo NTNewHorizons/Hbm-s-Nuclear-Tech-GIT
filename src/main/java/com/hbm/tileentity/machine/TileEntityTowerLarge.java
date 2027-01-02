@@ -16,12 +16,14 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
 
 public class TileEntityTowerLarge extends TileEntityCondenser {
 	
 	//Configurable values
 	public static int inputTankSizeTL = 10_000;
 	public static int outputTankSizeTL = 10_000;
+	public static double waterReturnTL = 0.7D;
 	
 	public TileEntityTowerLarge() {
 		tanks = new FluidTank[2];
@@ -38,13 +40,21 @@ public class TileEntityTowerLarge extends TileEntityCondenser {
 	public void readIfPresent(JsonObject obj) {
 		inputTankSizeTL = IConfigurableMachine.grab(obj, "I:inputTankSize", inputTankSizeTL);
 		outputTankSizeTL = IConfigurableMachine.grab(obj, "I:outputTankSize", outputTankSizeTL);
+		waterReturnTL = MathHelper.clamp_double(IConfigurableMachine.grab(obj, "D:waterReturn", waterReturnTL), 0D, 1D);
 	}
 
 	@Override
 	public void writeConfig(JsonWriter writer) throws IOException {
 		writer.name("I:inputTankSize").value(inputTankSizeTL);
 		writer.name("I:outputTankSize").value(outputTankSizeTL);
+		writer.name("D:waterReturn").value(waterReturnTL);
 	}
+	
+	@Override
+	public double getReturnRate() { return waterReturnTL; }
+
+	@Override
+	public int getHotwellSize() { return outputTankSizeTL * 10; }
 	
 	@Override
 	public PortDef[] getPorts() { if(cachedPorts == null) cachedPorts = TilePortShapes.bigTower(xCoord, yCoord, zCoord); return cachedPorts; }

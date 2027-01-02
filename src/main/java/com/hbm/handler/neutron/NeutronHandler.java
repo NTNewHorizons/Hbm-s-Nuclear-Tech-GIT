@@ -40,6 +40,7 @@ public class NeutronHandler {
 			// IT'S NOT THE TOTAL HEIGHT IT'S THE AMOUNT OF BLOCKS ABOVE AAAAAAAAAAAAA
 			RBMKNeutronHandler.columnHeight = RBMKDials.getColumnHeight(world.getKey()) + 1;
 			RBMKNeutronHandler.fluxRange = RBMKDials.getFluxRange(world.getKey());
+			RBMKNeutronHandler.voidCoefficient = RBMKDials.getVoidCoefficient(world.getKey());
 
 			world.getValue().runStreamInteractions(world.getKey());
 			world.getValue().removeAllStreams();

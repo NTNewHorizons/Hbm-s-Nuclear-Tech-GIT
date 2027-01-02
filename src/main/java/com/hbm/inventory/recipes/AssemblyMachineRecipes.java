@@ -489,6 +489,10 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 		this.register(new GenericRecipe("ass.leviturbine").setup(600, 100).outputItems(new ItemStack(ModBlocks.machine_chungus, 1))
 				.inputItems(new OreDictStack(STEEL.shell(), 6), new OreDictStack(STEEL.plateWelded(), 16), new OreDictStack(TI.plate(), 12), new OreDictStack(ANY_RESISTANTALLOY.ingot(), 16), new ComparableStack(ModItems.turbine_tungsten, 5), new ComparableStack(ModItems.turbine_titanium, 3), new ComparableStack(ModItems.flywheel_beryllium, 1), new OreDictStack(GOLD.wireDense(), 48), new OreDictStack(DURA.pipe(), 16), new OreDictStack(STEEL.pipe(), 16))
 				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 8, EnumExpensiveType.HEAVY_FRAME), new ComparableStack(ModItems.item_expensive, 4, EnumExpensiveType.FERRO_PLATING), new ComparableStack(ModItems.turbine_tungsten, 5), new ComparableStack(ModItems.turbine_titanium, 12), new ComparableStack(ModItems.flywheel_beryllium, 1), new OreDictStack(GOLD.wireDense(), 64)));
+		this.register(new GenericRecipe("ass.turbinecontrolbasic").setup(200, 100).outputItems(new ItemStack(ModItems.turbine_control_basic, 1))
+				.inputItems(new OreDictStack(STEEL.plate(), 4), new OreDictStack(GOLD.wireFine(), 8), new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CONTROLLER), new ComparableStack(ModItems.circuit, 4, EnumCircuitType.BASIC)));
+		this.register(new GenericRecipe("ass.turbinecontroladvanced").setup(600, 1_000).outputItems(new ItemStack(ModItems.turbine_control_advanced, 1))
+				.inputItems(new ComparableStack(ModItems.turbine_control_basic, 1), new OreDictStack(BI.ingot(), 4), new OreDictStack(GOLD.wireDense(), 8), new ComparableStack(ModItems.circuit, 1, EnumCircuitType.CONTROLLER_ADVANCED)));
 		this.register(new GenericRecipe("ass.radgen").setup(400, 100).outputItems(new ItemStack(ModBlocks.machine_radgen, 1)).setPools(GenericRecipes.POOL_PREFIX_DISCOVER + "radgen")
 				.inputItems(new OreDictStack(STEEL.ingot(), 8), new OreDictStack(STEEL.plate(), 32), new ComparableStack(ModItems.coil_magnetized_tungsten, 6), new OreDictStack(MAGTUNG.wireFine(), 24), new ComparableStack(ModItems.circuit, 16, EnumCircuitType.BASIC), new ComparableStack(ModItems.reactor_core, 3), new OreDictStack(STAR.ingot(), 1), new OreDictStack(KEY_RED, 1))
 				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 4, EnumExpensiveType.HEAVY_FRAME), new ComparableStack(ModItems.coil_magnetized_tungsten, 16), new ComparableStack(ModItems.reactor_core, 3), new OreDictStack(STAR.ingot(), 1), new OreDictStack(KEY_RED, 1), new ComparableStack(ModItems.item_expensive, 3, EnumExpensiveType.CIRCUIT)));
@@ -497,6 +501,20 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 		this.register(new GenericRecipe("ass.hpcondenser").setup(600, 100).outputItems(new ItemStack(ModBlocks.machine_condenser_powered, 1))
 				.inputItems(new OreDictStack(STEEL.plateWelded(), 8), new OreDictStack(ANY_RESISTANTALLOY.plateWelded(), 4), new OreDictStack(CU.plate(), 16), new ComparableStack(ModItems.motor_desh, 3), new OreDictStack(STEEL.pipe(), 24), new OreDictStack(Fluids.LUBRICANT.getDict(1_000), 4))
 				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 4, EnumExpensiveType.FERRO_PLATING), new ComparableStack(ModItems.motor_desh, 5), new OreDictStack(STEEL.pipe(), 24), new OreDictStack(Fluids.LUBRICANT.getDict(1_000), 16)));
+
+		// nuclear power plant
+		this.register(new GenericRecipe("ass.steamdrum").setup(400, 100).outputItems(new ItemStack(ModBlocks.machine_steam_drum, 1))
+				.inputItems(new OreDictStack(STEEL.shell(), 8), new OreDictStack(STEEL.plateWelded(), 12), new OreDictStack(ANY_RESISTANTALLOY.plateWelded(), 2), new OreDictStack(STEEL.pipe(), 16))
+				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 6, EnumExpensiveType.FERRO_PLATING), new OreDictStack(STEEL.shell(), 8), new OreDictStack(STEEL.pipe(), 16)));
+		this.register(new GenericRecipe("ass.circulationpump").setup(300, 100).outputItems(new ItemStack(ModBlocks.machine_circulation_pump, 1))
+				.inputItems(new OreDictStack(STEEL.plateWelded(), 4), new OreDictStack(STEEL.shell(), 2), new OreDictStack(CU.plate(), 8), new ComparableStack(ModItems.motor_desh, 2), new OreDictStack(STEEL.pipe(), 8), new OreDictStack(Fluids.LUBRICANT.getDict(1_000), 1))
+				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 2, EnumExpensiveType.FERRO_PLATING), new ComparableStack(ModItems.motor_desh, 4), new OreDictStack(STEEL.pipe(), 8), new OreDictStack(Fluids.LUBRICANT.getDict(1_000), 4)));
+		this.register(new GenericRecipe("ass.deaerator").setup(400, 100).outputItems(new ItemStack(ModBlocks.machine_deaerator, 1))
+				.inputItems(new OreDictStack(STEEL.shell(), 6), new OreDictStack(STEEL.plateWelded(), 8), new OreDictStack(CU.plate(), 8), new OreDictStack(STEEL.pipe(), 16))
+				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 4, EnumExpensiveType.FERRO_PLATING), new OreDictStack(STEEL.shell(), 6), new OreDictStack(STEEL.pipe(), 16)));
+		this.register(new GenericRecipe("ass.emergencytank").setup(300, 100).outputItems(new ItemStack(ModBlocks.machine_emergency_tank, 1))
+				.inputItems(new OreDictStack(STEEL.shell(), 8), new OreDictStack(STEEL.plateWelded(), 8), new OreDictStack(STEEL.pipe(), 8), new OreDictStack(ANY_TAR.any(), 16))
+				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 4, EnumExpensiveType.FERRO_PLATING), new OreDictStack(STEEL.pipe(), 8), new OreDictStack(ANY_TAR.any(), 16)));
 
 		// batteries
 		this.register(new GenericRecipe("ass.capacitorgold").setup(100, 100).outputItems(new ItemStack(ModItems.battery_pack, 1, EnumBatteryPack.CAPACITOR_GOLD.ordinal()))

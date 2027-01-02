@@ -39,7 +39,9 @@ public class RBMKDials {
 		KEY_REFLECTOR_EFFICIENCY("dialReflectorEfficiency", 1.0),
 		KEY_DISABLE_DEPLETION("dialDisableDepletion", false),
 		KEY_DISABLE_XENON("dialDisableXenon", false),
-		KEY_ABSORBER_HEAT_CONVERSION("dialAbsorberHeatConversion", 0.05);
+		KEY_ABSORBER_HEAT_CONVERSION("dialAbsorberHeatConversion", 0.05),
+		KEY_STEAM_MIX("dialSteamMix", true),
+		KEY_VOID_COEFFICIENT("dialVoidCoefficient", 0.15);
 
 		public final String keyString;
 		public final Object defValue;
@@ -88,6 +90,10 @@ public class RBMKDials {
 			toRemove.clear();
 		}
 
+		// a missing boolean rule reads as false, worlds older than this dial need it created first
+		if(!world.getGameRules().hasRule(RBMKKeys.KEY_STEAM_MIX.keyString))
+			world.getGameRules().addGameRule(RBMKKeys.KEY_STEAM_MIX.keyString, String.valueOf(RBMKKeys.KEY_STEAM_MIX.defValue));
+
 		gameRules.get(RBMKKeys.KEY_PASSIVE_COOLING).add(new Tuple.Pair<>(world, GameRuleHelper.getDoubleMinimum(world, RBMKKeys.KEY_PASSIVE_COOLING, 0.0D)));
 		gameRules.get(RBMKKeys.KEY_PASSIVE_COOLING_INNER).add(new Tuple.Pair<>(world, GameRuleHelper.getDoubleMinimum(world, RBMKKeys.KEY_PASSIVE_COOLING_INNER, 0.0D)));
 		gameRules.get(RBMKKeys.KEY_COLUMN_HEAT_FLOW).add(new Tuple.Pair<>(world, GameRuleHelper.getClampedDouble(world, RBMKKeys.KEY_COLUMN_HEAT_FLOW, 0.0D, 1.0D)));
@@ -112,6 +118,8 @@ public class RBMKDials {
 		gameRules.get(RBMKKeys.KEY_REFLECTOR_EFFICIENCY).add(new Tuple.Pair<>(world, GameRuleHelper.getClampedDouble(world, RBMKKeys.KEY_REFLECTOR_EFFICIENCY, 0.0D, 1.0D)));
 		gameRules.get(RBMKKeys.KEY_DISABLE_DEPLETION).add(new Tuple.Pair<>(world, world.getGameRules().getGameRuleBooleanValue(RBMKKeys.KEY_DISABLE_DEPLETION.keyString)));
 		gameRules.get(RBMKKeys.KEY_DISABLE_XENON).add(new Tuple.Pair<>(world, world.getGameRules().getGameRuleBooleanValue(RBMKKeys.KEY_DISABLE_XENON.keyString)));
+		gameRules.get(RBMKKeys.KEY_VOID_COEFFICIENT).add(new Tuple.Pair<>(world, GameRuleHelper.getClampedDouble(world, RBMKKeys.KEY_VOID_COEFFICIENT, 0.0D, 1.0D)));
+		gameRules.get(RBMKKeys.KEY_STEAM_MIX).add(new Tuple.Pair<>(world, world.getGameRules().getGameRuleBooleanValue(RBMKKeys.KEY_STEAM_MIX.keyString)));
 	}
 
 	/**
@@ -372,5 +380,23 @@ public class RBMKDials {
 	 */
 	public static boolean getXenon(World world) {
 		return !((boolean) getGameRule(world, RBMKKeys.KEY_DISABLE_XENON));
+	}
+	
+	/**
+	 * Whether newly placed steam channels make a steam-water mixture for the steam drum instead of pure steam
+	 * @param world
+	 * @return
+	 */
+	public static boolean getSteamMix(World world) {
+		return (boolean) getGameRule(world, RBMKKeys.KEY_STEAM_MIX);
+	}
+	
+	/**
+	 * How much stronger the flux gets when it passes through a dry steam channel, as a share of the flux. Only affects channels that make a steam-water mixture.
+	 * @param world
+	 * @return [0;1]
+	 */
+	public static double getVoidCoefficient(World world) {
+		return (double) getGameRule(world, RBMKKeys.KEY_VOID_COEFFICIENT);
 	}
 }

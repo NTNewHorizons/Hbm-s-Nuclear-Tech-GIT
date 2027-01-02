@@ -7,6 +7,7 @@ import com.hbm.items.ModItems;
 import com.hbm.inventory.RecipesCommon;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.tileentity.machine.plant.SteamGrade;
 import com.hbm.handler.oc.RecipeOverclock;
 import com.hbm.inventory.recipes.AssemblyMachineRecipes;
 import com.hbm.inventory.recipes.RecipeNavigationUpgrade;
@@ -49,15 +50,8 @@ public class CompatHandler {
      * @return Object[] array containing an int with the "compression level"
      */
     public static Object[] steamTypeToInt(FluidType type) {
-		final int typeId = type.getID();
-		if(typeId == Fluids.HOTSTEAM.getID()) {
-			return new Object[]{1};
-		} else if(typeId == Fluids.SUPERHOTSTEAM.getID()) {
-			return new Object[]{2};
-		} else if(typeId == Fluids.ULTRAHOTSTEAM.getID()) {
-			return new Object[]{3};
-		}
-		return new Object[] {0};
+		SteamGrade grade = SteamGrade.fromFluid(type);
+		return new Object[] {grade != null ? grade.ordinal() : 0};
     }
 
     /**

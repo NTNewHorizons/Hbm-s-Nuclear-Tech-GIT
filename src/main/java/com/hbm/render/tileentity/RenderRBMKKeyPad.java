@@ -2,6 +2,7 @@ package com.hbm.render.tileentity;
 
 import org.lwjgl.opengl.GL11;
 
+import com.hbm.blocks.machine.rbmk.RBMKMiniPanelBase;
 import com.hbm.main.ResourceManager;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKKeyPad;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKKeyPad.KeyUnit;
@@ -28,6 +29,7 @@ public class RenderRBMKKeyPad extends TileEntitySpecialRenderer {
 		case 3: GL11.glRotatef(270, 0F, 1F, 0F); break;
 		case 5: GL11.glRotatef(0, 0F, 1F, 0F); break;
 		}
+		RBMKMiniPanelBase.applyTilt(te);
 		
 		TileEntityRBMKKeyPad keypad = (TileEntityRBMKKeyPad) te;
 		

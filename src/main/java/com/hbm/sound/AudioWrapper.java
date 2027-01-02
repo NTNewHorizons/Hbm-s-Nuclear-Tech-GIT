@@ -13,6 +13,9 @@ public class AudioWrapper {
 	public void updateVolume(float volume) { }
 	public void updateRange(float range) { }
 	
+	/** How much the sound of a big machine is spread over both ears, 0 is a single point */
+	public AudioWrapper setSpread(float spread) { return this; }
+
 	public void updatePitch(float pitch) { }
 
 	public float getVolume() { return 0F; }

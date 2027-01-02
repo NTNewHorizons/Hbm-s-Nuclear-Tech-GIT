@@ -12,6 +12,7 @@ import com.hbm.blocks.machine.*;
 import com.hbm.blocks.machine.albion.*;
 import com.hbm.blocks.machine.fusion.*;
 import com.hbm.blocks.machine.pile.*;
+import com.hbm.blocks.machine.plant.*;
 import com.hbm.blocks.machine.rbmk.*;
 import com.hbm.blocks.network.*;
 import com.hbm.blocks.network.pneumatic.*;
@@ -1107,6 +1108,10 @@ public class ModBlocks {
 	public static Block machine_tower_small;
 	public static Block machine_tower_large;
 	public static Block machine_condenser_powered;
+	public static Block machine_steam_drum;
+	public static Block machine_circulation_pump;
+	public static Block machine_deaerator;
+	public static Block machine_emergency_tank;
 
 	public static Block machine_deuterium_extractor;
 	public static Block machine_deuterium_tower;
@@ -1274,9 +1279,14 @@ public class ModBlocks {
 	public static Block rbmk_display;
 	public static Block rbmk_key_pad;
 	public static Block rbmk_gauge;
+	public static Block rbmk_plant_panel;
+	public static Block rbmk_annunciator;
+	public static Block rbmk_mimic;
 	public static Block rbmk_numitron;
 	public static Block rbmk_graph;
 	public static Block rbmk_lever;
+	public static Block rbmk_switch;
+	public static Block rbmk_knob;
 	public static Block rbmk_indicator;
 	public static Block rbmk_terminal;
 	public static Block rbmk_autoloader;
@@ -1284,6 +1294,7 @@ public class ModBlocks {
 	public static Block rbmk_steam_inlet;
 	public static Block rbmk_steam_outlet;
 	public static Block pribris;
+	public static Block rbmk_shield;
 	public static Block pribris_burning;
 	public static Block pribris_radiating;
 	public static Block pribris_digamma;
@@ -2498,9 +2509,14 @@ public class ModBlocks {
 		rbmk_display = new RBMKDisplay().setBlockName("rbmk_display").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_key_pad = new RBMKKeyPad().setBlockName("rbmk_key_pad").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_gauge = new RBMKGauge().setBlockName("rbmk_gauge").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
+		rbmk_plant_panel = new RBMKPlantPanel().setBlockName("rbmk_plant_panel").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
+		rbmk_annunciator = new RBMKAnnunciator().setBlockName("rbmk_annunciator").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
+		rbmk_mimic = new RBMKMimic().setBlockName("rbmk_mimic").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_numitron = new RBMKNumitron().setBlockName("rbmk_numitron").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_graph = new RBMKGraph().setBlockName("rbmk_graph").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_lever = new RBMKLever().setBlockName("rbmk_lever").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
+		rbmk_switch = new RBMKSwitch().setBlockName("rbmk_switch").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
+		rbmk_knob = new RBMKKnob().setBlockName("rbmk_knob").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_indicator = new RBMKIndicator().setBlockName("rbmk_indicator").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_terminal = new RBMKTerminal().setBlockName("rbmk_terminal").setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_display");
 		rbmk_autoloader = new RBMKAutoloader().setBlockName("rbmk_autoloader").setCreativeTab(MainRegistry.machineTab).setHardness(50.0F).setResistance(60.0F).setBlockTextureName(RefStrings.MODID + ":rbmk_autoloader");
@@ -2508,6 +2524,7 @@ public class ModBlocks {
 		rbmk_steam_inlet = new RBMKInlet(Material.iron).setBlockName("rbmk_steam_inlet").setCreativeTab(MainRegistry.machineTab).setHardness(50.0F).setResistance(60.0F).setBlockTextureName(RefStrings.MODID + ":rbmk_steam_inlet");
 		rbmk_steam_outlet = new RBMKOutlet(Material.iron).setBlockName("rbmk_steam_outlet").setCreativeTab(MainRegistry.machineTab).setHardness(50.0F).setResistance(60.0F).setBlockTextureName(RefStrings.MODID + ":rbmk_steam_outlet");
 		pribris = new RBMKDebris().setBlockName("pribris").setCreativeTab(MainRegistry.machineTab).setHardness(50.0F).setResistance(600.0F).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_debris");
+		rbmk_shield = new RBMKShield().setBlockName("rbmk_shield").setCreativeTab(MainRegistry.machineTab).setHardness(25.0F).setResistance(300.0F);
 		pribris_burning = new RBMKDebrisBurning().setBlockName("pribris_burning").setCreativeTab(MainRegistry.machineTab).setHardness(50.0F).setResistance(600.0F).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_debris_burning");
 		pribris_radiating = new RBMKDebrisRadiating().setBlockName("pribris_radiating").setCreativeTab(MainRegistry.machineTab).setHardness(50.0F).setResistance(600.0F).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_debris_radiating");
 		pribris_digamma = new RBMKDebrisDigamma().setBlockName("pribris_digamma").setCreativeTab(MainRegistry.machineTab).setHardness(50.0F).setResistance(600.0F).setBlockTextureName(RefStrings.MODID + ":rbmk/rbmk_debris_digamma");
@@ -2627,6 +2644,10 @@ public class ModBlocks {
 		machine_tower_small = new MachineTowerSmall(Material.iron).setBlockName("machine_tower_small").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":brick_concrete");
 		machine_tower_large = new MachineTowerLarge(Material.iron).setBlockName("machine_tower_large").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":concrete");
 		machine_condenser_powered = new MachineCondenserPowered(Material.iron).setBlockName("machine_condenser_powered").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel_machine");
+		machine_steam_drum = new MachineSteamDrum(Material.iron).setBlockName("machine_steam_drum").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel");
+		machine_circulation_pump = new MachineCirculationPump(Material.iron).setBlockName("machine_circulation_pump").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel");
+		machine_deaerator = new MachineDeaerator(Material.iron).setBlockName("machine_deaerator").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel");
+		machine_emergency_tank = new MachineEmergencyTank(Material.iron).setBlockName("machine_emergency_tank").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel");
 		machine_radiator = new MachineRadiator(Material.iron).setBlockName("machine_radiator").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":block_steel_machine");
 
 		machine_deuterium_extractor = new MachineDeuteriumExtractor(Material.iron).setBlockName("machine_deuterium_extractor").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":machine_deuterium_extractor_side");
@@ -3720,7 +3741,12 @@ public class ModBlocks {
 		register(rbmk_display);
 		register(rbmk_key_pad);
 		register(rbmk_lever);
+		register(rbmk_switch);
+		register(rbmk_knob);
 		register(rbmk_gauge);
+		register(rbmk_plant_panel);
+		register(rbmk_annunciator);
+		register(rbmk_mimic);
 		register(rbmk_indicator);
 		register(rbmk_numitron);
 		register(rbmk_graph);
@@ -3730,6 +3756,7 @@ public class ModBlocks {
 		register(rbmk_steam_inlet);
 		register(rbmk_steam_outlet);
 		GameRegistry.registerBlock(pribris, pribris.getUnlocalizedName());
+		register(rbmk_shield);
 		GameRegistry.registerBlock(pribris_burning, pribris_burning.getUnlocalizedName());
 		GameRegistry.registerBlock(pribris_radiating, pribris_radiating.getUnlocalizedName());
 		GameRegistry.registerBlock(pribris_digamma, pribris_digamma.getUnlocalizedName());
@@ -3876,6 +3903,10 @@ public class ModBlocks {
 		GameRegistry.registerBlock(machine_tower_small, machine_tower_small.getUnlocalizedName());
 		GameRegistry.registerBlock(machine_tower_large, machine_tower_large.getUnlocalizedName());
 		register(machine_condenser_powered);
+		register(machine_steam_drum);
+		register(machine_circulation_pump);
+		register(machine_deaerator);
+		register(machine_emergency_tank);
 		register(machine_radiator);
 		GameRegistry.registerBlock(machine_deuterium_extractor, machine_deuterium_extractor.getUnlocalizedName());
 		GameRegistry.registerBlock(machine_deuterium_tower, machine_deuterium_tower.getUnlocalizedName());

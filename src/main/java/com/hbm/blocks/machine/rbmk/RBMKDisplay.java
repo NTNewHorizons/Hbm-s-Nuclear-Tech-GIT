@@ -2,12 +2,11 @@ package com.hbm.blocks.machine.rbmk;
 
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKDisplay;
 
-import api.hbm.block.IToolable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-public class RBMKDisplay extends RBMKMiniPanelBase implements IToolable {
+public class RBMKDisplay extends RBMKMiniPanelBase {
 
 	@Override
 	public TileEntity createNewTileEntity(World world, int meta) {

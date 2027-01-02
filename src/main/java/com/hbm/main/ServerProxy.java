@@ -75,6 +75,9 @@ public class ServerProxy {
 		return false;
 	}
 
+	/** Shakes the camera of the local player until the next tick, 1 is a turbine about to trip right next to them */
+	public void shakeGround(double amount) { }
+
 	public EntityPlayer me() {
 		return null;
 	}

@@ -17,6 +17,8 @@ public class AudioDynamic extends MovingSound {
 	public int keepAlive;
 	public int timeSinceKA;
 	public boolean shouldExpire = false;
+	/** 0 is a single point, which can only be heard in one ear if it is right next to the player. Higher values spread big machines over both ears */
+	public float spread;
 	// shitty addition that should make looped sounds on tools and guns work right
 	// position updates happen automatically and if the parent is the client player, volume is always on max
 	public Entity parentEntity = null;
@@ -24,7 +26,9 @@ public class AudioDynamic extends MovingSound {
 	protected AudioDynamic(ResourceLocation loc) {
 		super(loc);
 		this.repeat = true;
-		this.field_147666_i = ISound.AttenuationType.NONE;
+		// the volume is calculated in here, ModEventHandlerClient turns the additional falloff of this type off.
+		// Sounds without attenuation count as interface sounds for other mods (Hodgepodge), which then ignore their position
+		this.field_147666_i = ISound.AttenuationType.LINEAR;
 		this.range = 10;
 	}
 
@@ -34,6 +38,18 @@ public class AudioDynamic extends MovingSound {
 		this.zPosF = z;
 	}
 
+	// a sound from above is the same for both ears, the real distance is already part of the volume
+	@Override
+	public float getYPosF() {
+		EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+		if(spread <= 0 || player == null) return yPosF;
+		return yPosF + (float) Math.sqrt(Math.pow(xPosF - player.posX, 2) + Math.pow(zPosF - player.posZ, 2)) * spread;
+	}
+
+	public void setSpread(float spread) {
+		this.spread = spread;
+	}
+
 	public void attachTo(Entity e) {
 		this.parentEntity = e;
 	}
@@ -41,22 +57,7 @@ public class AudioDynamic extends MovingSound {
 	@Override
 	public void update() {
 
-		EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
-		float f = 0;
-
-		if(parentEntity != null && player != parentEntity) {
-			this.setPosition((float) parentEntity.posX, (float) parentEntity.posY, (float) parentEntity.posZ);
-		}
-
-		// only adjust volume over distance if the sound isn't attached to this entity
-		if(player != null && player != parentEntity) {
-			f = (float)Math.sqrt(Math.pow(getXPosF() - player.posX, 2) + Math.pow(getYPosF() - player.posY, 2) + Math.pow(getZPosF() - player.posZ, 2));
-			volume = func(f);
-		} else {
-			// shitty hack that prevents stereo weirdness when using 0 0 0
-			if(player == parentEntity) this.setPosition((float) parentEntity.posX, (float) parentEntity.posY + 10, (float) parentEntity.posZ);
-			volume = maxVolume;
-		}
+		this.updateLoudness();
 
 		if(this.shouldExpire) {
 
@@ -68,7 +69,32 @@ public class AudioDynamic extends MovingSound {
 		}
 	}
 
+	private void updateLoudness() {
+
+		EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+		float f = 0;
+
+		if(parentEntity != null && player != parentEntity) {
+			this.setPosition((float) parentEntity.posX, (float) parentEntity.posY, (float) parentEntity.posZ);
+		}
+
+		// only adjust volume over distance if the sound isn't attached to this entity
+		if(player != null && player != parentEntity) {
+			f = (float)Math.sqrt(Math.pow(getXPosF() - player.posX, 2) + Math.pow((spread > 0 ? yPosF : getYPosF()) - player.posY, 2) + Math.pow(getZPosF() - player.posZ, 2));
+			volume = func(f);
+		} else {
+			// shitty hack that prevents stereo weirdness when using 0 0 0
+			if(player == parentEntity) this.setPosition((float) parentEntity.posX, (float) parentEntity.posY + 10, (float) parentEntity.posZ);
+			volume = maxVolume;
+		}
+	}
+
 	public void start() {
+		// otherwise the first tick is played at full volume, no matter how far away it is. Silent sounds would not be started at all
+		if(Minecraft.getMinecraft().thePlayer != null) {
+			this.updateLoudness();
+			this.volume = Math.max(volume, 0.001F);
+		}
 		Minecraft.getMinecraft().getSoundHandler().playSound(this);
 	}
 

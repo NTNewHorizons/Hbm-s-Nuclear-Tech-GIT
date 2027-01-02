@@ -470,6 +470,7 @@ public class TileEntityRBMKConsole extends TileEntityMachineBase implements ICon
 				stats.add(EnumChatFormatting.BLUE + I18nUtil.resolveKey("rbmk.boiler.water", this.data.getInteger("water"), this.data.getInteger("maxWater")));
 				stats.add(EnumChatFormatting.WHITE + I18nUtil.resolveKey("rbmk.boiler.steam", this.data.getInteger("steam"), this.data.getInteger("maxSteam")));
 				stats.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("rbmk.boiler.type", Fluids.fromID(this.data.getShort("type")).getLocalizedName()));
+				if(this.data.getInteger("venting") > 0) stats.add(EnumChatFormatting.RED + I18nUtil.resolveKey("rbmk.boiler.venting", this.data.getInteger("venting")));
 				break;
 			case CONTROL:
 
@@ -640,6 +641,7 @@ public class TileEntityRBMKConsole extends TileEntityMachineBase implements ICon
 				TileEntityRBMKBoiler boiler = (TileEntityRBMKBoiler)te;
 				data_table.put("water", boiler.feed.getFill());
 				data_table.put("steam", boiler.steam.getFill());
+				data_table.put("venting", boiler.venting);
 				data_table.put("steamType", Fluids.fromID(column_data.getShort("type")).getUnlocalizedName());
 			}
 

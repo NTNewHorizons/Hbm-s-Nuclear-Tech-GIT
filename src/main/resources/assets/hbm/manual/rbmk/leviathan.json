@@ -1,0 +1,21 @@
+{
+	"name": "Leviathan Steam Turbine",
+	"icon": [
+		"hbm:tile.machine_chungus",
+		1,
+		0
+	],
+	"trigger": [
+		[
+			"hbm:tile.machine_chungus"
+		]
+	],
+	"title": {
+		"en_US": "Leviathan Steam Turbine",
+		"ru_RU": "Паровая турбина «Левиафан»"
+	},
+	"content": {
+		"en_US": "A huge turbine that has to be started by hand, or by a control module. Put solid concrete under all of it, a bad foundation makes the vibration 60% worse. Turbines from before the update work as they used to.<br><br>§lStart§r<br>1. Turn on the auto bypass, it gets rid of steam that isn't needed yet.<br>2. Open the valve to 11%. Around 1200 and 2200 RPM the rotor shakes, and so does the ground around it. Don't stay there.<br>3. At 2700 RPM go back to 10%, the speed settles at 3000.<br>4. Press Sync while the needle of the synchroscope is at the top.<br>5. Open the valve, but never more than about 20% at once.<br><br>§lGood operation§r<br>The efficiency depends on the inlet pressure. Close the valve until the pressure is in the green zone, 65 to 90 bar. It then stays there by itself until the reactor power changes. A fully open valve wastes about 15% of the power.<br>If the condensers can't keep up, the vacuum is lost and the efficiency drops as well.<br><br>§lTrip§r<br>The protection stops the turbine when it shakes too much, spins too fast or when the exhaust is blocked. Without the protection it breaks instead.",
+		"ru_RU": "Огромная турбина, которую надо запускать вручную или модулем управления. Под всей турбиной нужен сплошной бетон, на плохом фундаменте вибрация на 60% сильнее. Турбины, построенные до обновления, работают по-старому.<br><br>§lЗапуск§r<br>1. Включите авто-байпас, он уберёт лишний пар.<br>2. Откройте клапан на 11%. Около 1200 и 2200 об/мин ротор трясёт, а с ним и землю вокруг, не задерживайтесь там.<br>3. На 2700 об/мин верните 10%, скорость остановится на 3000.<br>4. Нажмите Sync, когда стрелка синхроскопа наверху.<br>5. Открывайте клапан, но не больше чем на 20% за раз.<br><br>§lХорошая работа§r<br>КПД зависит от давления на входе. Прикройте клапан, пока давление не попадёт в зелёную зону, 65-90 бар. Дальше оно держится само, пока не изменится мощность реактора. Полностью открытый клапан теряет около 15% энергии.<br>Если конденсаторы не справляются, вакуум падает, и КПД тоже.<br><br>§lОтключение§r<br>Защита останавливает турбину, если она сильно трясётся, слишком разогналась или отработанному пару некуда идти. Без защиты она сломается."
+	}
+}

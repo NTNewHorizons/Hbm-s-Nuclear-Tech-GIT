@@ -50,6 +50,12 @@ public class AudioWrapperClient extends AudioWrapper {
 	}
 
 	@Override
+	public AudioWrapper setSpread(float spread) {
+		if(sound != null) sound.setSpread(spread);
+		return this;
+	}
+
+	@Override
 	public void updatePitch(float pitch) {
 		if(sound != null) sound.setPitch(pitch);
 	}

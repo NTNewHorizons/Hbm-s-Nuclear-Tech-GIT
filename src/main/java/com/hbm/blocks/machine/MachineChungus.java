@@ -12,6 +12,9 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.fluid.trait.FT_Coolable;
+import com.hbm.main.MainRegistry;
+import com.hbm.main.NTMSounds;
+import com.hbm.items.tool.ItemRBMKTool;
 import com.hbm.tileentity.IPersistentNBT;
 import com.hbm.tileentity.IRepairable;
 import com.hbm.tileentity.TileEntityProxyCombo;
@@ -20,11 +23,14 @@ import com.hbm.util.BobMathUtil;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.block.IToolable;
+import cpw.mods.fml.common.network.internal.FMLNetworkHandler;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
@@ -47,6 +53,8 @@ public class MachineChungus extends BlockDummyable implements ITooltipProvider, 
 	@Override
 	public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
 
+		if(player.getHeldItem() != null && player.getHeldItem().getItem() instanceof ItemRBMKTool) return false;
+
 		if(!player.isSneaking()) {
 
 			int[] pos = this.findCore(world, x, y, z);
@@ -57,6 +65,17 @@ public class MachineChungus extends BlockDummyable implements ITooltipProvider, 
 			TileEntityChungus entity = (TileEntityChungus) world.getTileEntity(pos[0], pos[1], pos[2]);
 			if(entity != null && !entity.damaged) {
 
+				int module = entity.classic ? 0 : TileEntityChungus.getModuleLevel(player.getHeldItem());
+				if(module > 0) {
+					if(!world.isRemote && module != entity.autoLevel) {
+						player.getHeldItem().stackSize--;
+						if(player.getHeldItem().stackSize <= 0) player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+						giveModule(player, entity.changeModule(module));
+						world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, NTMSounds.UPGRADE_PLUG, 1.0F, 1.0F);
+					}
+					return true;
+				}
+
 				ForgeDirection dir = ForgeDirection.getOrientation(entity.getBlockMetadata() - offset);
 				ForgeDirection turn = dir.getRotation(ForgeDirection.DOWN);
 
@@ -66,6 +85,11 @@ public class MachineChungus extends BlockDummyable implements ITooltipProvider, 
 				int iZ2 = entity.zCoord + dir.offsetZ * 2 + turn.offsetZ * 2;
 
 				if((x == iX || x == iX2) && (z == iZ || z == iZ2) && y < entity.yCoord + 2) {
+					if(!entity.classic && entity.rpm >= 100) {
+						if(!world.isRemote) player.addChatComponentMessage(new ChatComponentTranslation("chat.leviathan.leverLocked").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
+						return true;
+					}
+
 					world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, "hbm:block.chungusLever", 1.5F, 1.0F);
 
 					if(!world.isRemote) {
@@ -97,10 +121,21 @@ public class MachineChungus extends BlockDummyable implements ITooltipProvider, 
 
 					return true;
 				}
+
+				if(!entity.classic) {
+					if(world.isRemote) FMLNetworkHandler.openGui(player, MainRegistry.instance, 0, world, pos[0], pos[1], pos[2]);
+					return true;
+				}
 			}
 		}
 
 		return false;
+	}
+
+	private static void giveModule(EntityPlayer player, ItemStack module) {
+		if(module == null) return;
+		if(!player.inventory.addItemStackToInventory(module)) player.dropPlayerItemWithRandomChoice(module, false);
+		player.inventoryContainer.detectAndSendChanges();
 	}
 
 	@Override
@@ -127,7 +162,14 @@ public class MachineChungus extends BlockDummyable implements ITooltipProvider, 
 			{0, 2, 4, ForgeDirection.SOUTH.ordinal()},
 			{0, 0, -10, ForgeDirection.NORTH.ordinal()},
 			{2, 0, 0, ForgeDirection.EAST.ordinal()},
-			{-2, 0, 0, ForgeDirection.WEST.ordinal()}
+			{-2, 0, 0, ForgeDirection.WEST.ordinal()},
+			{1, 0, -2, ForgeDirection.EAST.ordinal()},
+			{-1, 0, -2, ForgeDirection.WEST.ordinal()},
+			// not connected to anything, leaves room for redstone-over-radio torches
+			{1, 1, -4, ForgeDirection.EAST.ordinal()},
+			{-1, 1, -4, ForgeDirection.WEST.ordinal()},
+			{1, 1, -6, ForgeDirection.EAST.ordinal()},
+			{-1, 1, -6, ForgeDirection.WEST.ordinal()}
 		}, dir);
 	}
 	@Override
@@ -177,6 +219,9 @@ public class MachineChungus extends BlockDummyable implements ITooltipProvider, 
 
 		List<String> text = new ArrayList<>();
 
+		String port = chungus.getPortKey(x, y, z);
+		if(port != null) text.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey(port));
+
 		FluidTank tankInput = chungus.tanks[0];
 		FluidTank tankOutput = chungus.tanks[1];
 
@@ -189,14 +234,41 @@ public class MachineChungus extends BlockDummyable implements ITooltipProvider, 
 
 		text.add((EnumChatFormatting.GREEN) + "-> " + EnumChatFormatting.RESET + ("" + (inputType.getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", tankInput.getFill())) + "/" + (String.format(Locale.US, "%,d", tankInput.getMaxFill())) + "mB"));
 		text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (outputType.getLocalizedName()) + ": " + (String.format(Locale.US, "%,d", tankOutput.getFill())) + "/" + (String.format(Locale.US, "%,d", tankOutput.getMaxFill())) + "mB"));
+
+		if(!chungus.classic) {
+			FluidTank tankBypass = chungus.tanks[2];
+			text.add(EnumChatFormatting.RED + "<- " + EnumChatFormatting.RESET + I18nUtil.resolveKey("gui.leviathan.bypass") + ": " + String.format(Locale.US, "%,d", tankBypass.getFill()) + "/" + String.format(Locale.US, "%,d", tankBypass.getMaxFill()) + "mB");
+			if(chungus.isBypassBlocked()) text.add(EnumChatFormatting.RED + I18nUtil.resolveKey("gui.leviathan.bypassBlocked"));
+		}
+
 		text.add((EnumChatFormatting.RED) + "<- " + EnumChatFormatting.RESET + ("" + (BobMathUtil.getShortNumber(chungus.powerBuffer)) + "HE"));
 
+		if(!chungus.classic) {
+			EnumChatFormatting vibration = chungus.vibration > TileEntityChungus.TRIP_VIBRATION ? EnumChatFormatting.RED : chungus.vibration > TileEntityChungus.TRIP_VIBRATION * 0.5D ? EnumChatFormatting.YELLOW : EnumChatFormatting.GREEN;
+			text.add(I18nUtil.resolveKey("gui.leviathan.rpm", String.format(Locale.US, "%,d", Math.round(chungus.rpm))));
+			text.add(I18nUtil.resolveKey("gui.leviathan.vibration", vibration + String.format(Locale.US, "%.1f", chungus.vibration) + EnumChatFormatting.RESET));
+			text.add(I18nUtil.resolveKey("gui.leviathan.valve", String.format(Locale.US, "%.1f", chungus.valve), String.format(Locale.US, "%.1f", chungus.valveTarget)));
+			text.add((chungus.tripped ? EnumChatFormatting.RED : chungus.synced ? EnumChatFormatting.GREEN : EnumChatFormatting.YELLOW) + I18nUtil.resolveKey(chungus.getStatusKey()));
+		}
 
 		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
 	}
 
 	@Override
 	public boolean onScrew(World world, EntityPlayer player, int x, int y, int z, int side, float fX, float fY, float fZ, ToolType tool) {
+		if(tool == ToolType.SCREWDRIVER && player.isSneaking()) {
+			int[] pos = this.findCore(world, x, y, z);
+			if(pos == null) return false;
+			TileEntity te = world.getTileEntity(pos[0], pos[1], pos[2]);
+			if(!(te instanceof TileEntityChungus) || ((TileEntityChungus) te).autoLevel <= 0) return false;
+
+			if(!world.isRemote) {
+				giveModule(player, ((TileEntityChungus) te).changeModule(0));
+				world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, NTMSounds.UPGRADE_PLUG, 1.0F, 0.75F);
+			}
+			return true;
+		}
+
 		if(tool != ToolType.TORCH) return false;
 		return IRepairable.tryRepairMultiblock(world, x, y, z, this, player);
 	}

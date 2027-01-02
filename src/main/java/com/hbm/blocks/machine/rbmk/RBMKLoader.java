@@ -8,6 +8,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.trait.FT_Coolable;
 import com.hbm.inventory.fluid.trait.FT_Heatable;
+import com.hbm.tileentity.machine.plant.SteamGrade;
 
 import api.hbm.fluidmk2.IFluidConnectorBlockMK2;
 import net.minecraft.block.material.Material;
@@ -25,7 +26,7 @@ public class RBMKLoader extends BlockGeneric implements IFluidConnectorBlockMK2,
 	@Override
 	public boolean canConnect(FluidType type, IBlockAccess world, int x, int y, int z, ForgeDirection dir) {
 		if(dir == ForgeDirection.UP) return type.hasTrait(FT_Heatable.class);
-		return type.hasTrait(FT_Coolable.class) || type == Fluids.PERFLUOROMETHYL;
+		return type.hasTrait(FT_Coolable.class) || type == Fluids.PERFLUOROMETHYL || SteamGrade.fromFluid(type) != null;
 	}
 
 	@Override
