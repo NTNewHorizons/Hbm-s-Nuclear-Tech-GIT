@@ -46,6 +46,13 @@ public class BlockConveyorChute extends BlockConveyorBase implements IToolable {
 	}
 
 	@Override
+	public ForgeDirection getExitDirection(World world, int x, int y, int z) {
+		Block below = world.getBlock(x, y - 1, z);
+		if(below instanceof IConveyorBelt || below instanceof IEnterableBlock) return ForgeDirection.DOWN;
+		return ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z)).getOpposite();
+	}
+
+	@Override
 	public ForgeDirection getTravelDirection(World world, int x, int y, int z, Vec3 itemPos) {
 
 		Block below = world.getBlock(x, y - 1, z);

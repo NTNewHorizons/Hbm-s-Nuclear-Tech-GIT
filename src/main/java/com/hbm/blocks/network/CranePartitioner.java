@@ -179,7 +179,7 @@ public class CranePartitioner extends BlockContainer implements IConveyorBelt, I
 					int amount = CrystallizerRecipes.getAmount(stack);
 					if(amount == 0) amount = stack.stackSize; // eject full stack if invalid type somehow ended up in the queue
 					
-					while(stack.stackSize >= amount) {
+					while(stack.stackSize >= amount && !EntityMovingConveyorObject.isCrammed(worldObj, xCoord, yCoord, zCoord)) {
 						ItemStack entityStack = stack.copy();
 						entityStack.stackSize = amount;
 						stack.stackSize -= amount;
