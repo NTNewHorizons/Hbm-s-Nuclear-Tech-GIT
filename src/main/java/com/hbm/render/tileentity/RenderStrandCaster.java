@@ -49,7 +49,7 @@ public class RenderStrandCaster extends TileEntitySpecialRenderer implements IIt
 		ResourceManager.strand_caster.renderPart("caster");
 
 
-		if (caster.amount != 0 && caster.getInstalledMold() != null) {
+		if (caster.amount != 0 && caster.type != null && caster.getInstalledMold() != null) {
 
 			double level = ((double) caster.amount / (double) caster.getCapacity()) * 0.675D;
 			double offset = ((double) caster.amount / (double) caster.getInstalledMold().getCost()) * 0.375D;

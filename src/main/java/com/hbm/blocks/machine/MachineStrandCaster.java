@@ -138,6 +138,9 @@ public class MachineStrandCaster extends BlockDummyable implements ICrucibleAcce
 		}
 
 		int[] coords = findCore(world, x, y, z);
+		if(coords == null) {
+			return false;
+		}
 		TileEntityMachineStrandCaster cast = (TileEntityMachineStrandCaster) world.getTileEntity(coords[0], coords[1], coords[2]);
 		if(cast != null) {
 			// insert mold
@@ -147,12 +150,13 @@ public class MachineStrandCaster extends BlockDummyable implements ICrucibleAcce
 				player.getHeldItem().stackSize--;
 				world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, "hbm:item.upgradePlug", 1.0F, 1.0F);
 				cast.markDirty();
+				world.markBlockForUpdate(coords[0], coords[1], coords[2]);
 				return true;
 
 			}
 
 			if(player.getHeldItem() != null && player.getHeldItem().getItem() instanceof ItemTool && player.getHeldItem().getItem().getToolClasses(player.getHeldItem()).contains("shovel")) {
-				if(cast.amount > 0) {
+				if(cast.amount > 0 && cast.type != null) {
 					ItemStack scrap = ItemScraps.create(new Mats.MaterialStack(cast.type, cast.amount));
 					if(!player.inventory.addItemStackToInventory(scrap)) {
 						EntityItem item = new EntityItem(world, x + 0.5, y + this.maxY, z + 0.5, scrap);
@@ -177,7 +181,7 @@ public class MachineStrandCaster extends BlockDummyable implements ICrucibleAcce
 		if(te instanceof TileEntityMachineStrandCaster) {
 			TileEntityMachineStrandCaster cast = (TileEntityMachineStrandCaster) te;
 
-			if(cast.amount > 0) {
+			if(cast.amount > 0 && cast.type != null) {
 				ItemStack scrap = ItemScraps.create(new Mats.MaterialStack(cast.type, cast.amount));
 				EntityItem item = new EntityItem(world, x + 0.5, y + this.maxY, z + 0.5, scrap);
 				world.spawnEntityInWorld(item);
@@ -221,9 +225,11 @@ public class MachineStrandCaster extends BlockDummyable implements ICrucibleAcce
 			return false;
 
 		int[] coords = findCore(world, x, y, z);
+		if(coords == null)
+			return false;
 		TileEntityMachineStrandCaster cast = (TileEntityMachineStrandCaster) world.getTileEntity(coords[0], coords[1], coords[2]);
 
-		if(cast.slots[0] == null)
+		if(cast == null || cast.slots[0] == null)
 			return false;
 
 		if(!player.inventory.addItemStackToInventory(cast.slots[0].copy())) {
@@ -235,6 +241,7 @@ public class MachineStrandCaster extends BlockDummyable implements ICrucibleAcce
 
 		cast.slots[0] = null;
 		cast.markDirty();
+		world.markBlockForUpdate(coords[0], coords[1], coords[2]);
 
 		return true;
 	}
