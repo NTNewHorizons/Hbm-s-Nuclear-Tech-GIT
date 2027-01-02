@@ -1,6 +1,7 @@
 package com.hbm.blocks.network;
 
 import api.hbm.conveyor.IConveyorBelt;
+import com.hbm.entity.item.EntityMovingConveyorObject;
 import com.hbm.entity.item.EntityMovingItem;
 import com.hbm.lib.RefStrings;
 import cpw.mods.fml.relauncher.Side;
@@ -105,6 +106,7 @@ public class BlockConveyorClassic extends Block implements IConveyorBelt {
 				item.setItemStack(((EntityItem) entity).getEntityItem().copy());
 				Vec3 pos = Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ);
 				Vec3 snap = this.getClosestSnappingPosition(world, x, y, z, pos);
+				if(!EntityMovingConveyorObject.canPickUpItem(world, x, y, z, snap)) return;
 				item.setPositionAndRotation(snap.xCoord, snap.yCoord, snap.zCoord, 0, 0);
 				world.spawnEntityInWorld(item);
 

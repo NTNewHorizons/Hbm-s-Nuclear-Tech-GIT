@@ -11,6 +11,8 @@ import com.hbm.util.fauxpointtwelve.BlockPos;
 
 import api.hbm.conveyor.IConveyorBelt;
 import api.hbm.conveyor.IEnterableBlock;
+import com.hbm.blocks.machine.MachineConveyorCombinator;
+import com.hbm.blocks.machine.MachineConveyorPress;
 import com.hbm.blocks.network.BlockConveyorBase;
 import com.hbm.blocks.network.CranePartitioner;
 import com.hbm.blocks.network.CraneSplitter;
@@ -35,10 +37,29 @@ public abstract class EntityMovingConveyorObject extends Entity {
 	@SideOnly(Side.CLIENT) protected double velocityZ;
 
 	public static final int CRAM_CHECK_TICKS = 1 * 20;
+	public static final int EMERGENCY_CRAM_CHECK_TICKS = 20 * 20;
+	public static final int EMERGENCY_CRAM_CHECK_MULTIPLIER = 4;
 	private boolean blocked = false;
+	private double lastX;
+	private double lastY;
+	private double lastZ;
 
 	public static boolean isCrammed(World world, int x, int y, int z) {
-		return getObjectsOnBlock(world, x, y, z).size() >= ServerConfig.CONVEYOR_CRAM_MAX.get();
+		return isCrammed(world, x, y, z, null);
+	}
+
+	public static boolean isCrammed(World world, int x, int y, int z, Object ignored) {
+		List<EntityMovingConveyorObject> objs = getObjectsOnBlock(world, x, y, z);
+		objs.remove(ignored);
+		return objs.size() >= ServerConfig.CONVEYOR_CRAM_MAX.get();
+	}
+
+	public static boolean canPickUpItem(World world, int x, int y, int z, Vec3 snap) {
+		if(isCrammed(world, x, y, z)) return false;
+		int snapX = (int) Math.floor(snap.xCoord);
+		int snapY = (int) Math.floor(snap.yCoord);
+		int snapZ = (int) Math.floor(snap.zCoord);
+		return snapX == x && snapY == y && snapZ == z || !isCrammed(world, snapX, snapY, snapZ);
 	}
 
 	public static boolean canSendToConveyor(World world, int x, int y, int z, ForgeDirection dir, EntityMovingItem item) {
@@ -58,11 +79,12 @@ public abstract class EntityMovingConveyorObject extends Entity {
 	public static boolean trySendToConveyor(World world, int x, int y, int z, ForgeDirection dir, EntityMovingItem item) {
 		if(!canSendToConveyor(world, x, y, z, dir, item)) return false;
 
-		world.spawnEntityInWorld(item);
 		Block block = world.getBlock(x, y, z);
 		if(block instanceof IEnterableBlock) {
 			((IEnterableBlock) block).onItemEnter(world, x, y, z, dir, item);
 			item.setDead();
+		} else {
+			world.spawnEntityInWorld(item);
 		}
 		return true;
 	}
@@ -70,11 +92,12 @@ public abstract class EntityMovingConveyorObject extends Entity {
 	public static boolean trySendToConveyor(World world, int x, int y, int z, ForgeDirection dir, EntityMovingPackage item) {
 		if(!canSendToConveyor(world, x, y, z, dir, item)) return false;
 
-		world.spawnEntityInWorld(item);
 		Block block = world.getBlock(x, y, z);
 		if(block instanceof IEnterableBlock) {
 			((IEnterableBlock) block).onPackageEnter(world, x, y, z, dir, item);
 			item.setDead();
+		} else {
+			world.spawnEntityInWorld(item);
 		}
 		return true;
 	}
@@ -96,11 +119,15 @@ public abstract class EntityMovingConveyorObject extends Entity {
 
 	public static ForgeDirection getConveyorOutputDirection(World world, Block block, int x, int y, int z, Vec3 itemPos) {
 		if(block instanceof BlockConveyorBase) {
-			return ((BlockConveyorBase) block).getOutputDirection(world, x, y, z);
+			return ((BlockConveyorBase) block).getExitDirection(world, x, y, z);
 		} else if(block instanceof CraneSplitter) {
 			return ((CraneSplitter) block).getTravelDirection(world, x, y, z, itemPos).getOpposite();
 		} else if(block instanceof CranePartitioner) {
 			return ((CranePartitioner) block).getTravelDirection(world, x, y, z, itemPos).getOpposite();
+		} else if(block instanceof MachineConveyorPress) {
+			return ((MachineConveyorPress) block).getTravelDirection(world, x, y, z, itemPos).getOpposite();
+		} else if(block instanceof MachineConveyorCombinator) {
+			return ((MachineConveyorCombinator) block).getTravelDirection(world, x, y, z, itemPos).getOpposite();
 		} else if(block instanceof IConveyorBelt) {
 			return ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z)).getOpposite();
 		}
@@ -154,29 +181,44 @@ public abstract class EntityMovingConveyorObject extends Entity {
 
 		if(!worldObj.isRemote) {
 
-			ticksExisted++;
-			
-			if(this.ticksExisted <= 5) {
+			if(this.ticksExisted <= 2) {
 				return;
 			}
 
-			final boolean firstUpdate = ticksExisted == 6;
+			final boolean firstUpdate = ticksExisted == 3;
 
 			int blockX = (int) Math.floor(posX);
 			int blockY = (int) Math.floor(posY);
 			int blockZ = (int) Math.floor(posZ);
 			Block block = worldObj.getBlock(blockX, blockY, blockZ);
 
+			if((ticksExisted + this.getEntityId()) % EMERGENCY_CRAM_CHECK_TICKS == 0) {
+				List<EntityMovingConveyorObject> objsHere = getObjectsOnBlock(worldObj, blockX, blockY, blockZ);
+				if(objsHere.size() / EMERGENCY_CRAM_CHECK_MULTIPLIER >= ServerConfig.CONVEYOR_CRAM_MAX.get()) {
+					MainRegistry.logger.warn("Fuck why did the conveyor cram check code break again let's just blow them up so the server doesn't die");
+					MainRegistry.logger.warn("Btw there were " + objsHere.size() + " items at /tpl " + blockX + " " + blockY + " " + blockZ + " " + this.dimension);
+
+					for(EntityMovingConveyorObject obj : objsHere) obj.setDead();
+
+					ExplosionVNT vnt = new ExplosionVNT(worldObj, posX, posY + 0.125, posZ, 1, this);
+					vnt.setSFX(new ExplosionEffectTiny());
+					vnt.explode();
+
+					if(block instanceof IConveyorBelt && this.ticksExisted > EMERGENCY_CRAM_CHECK_TICKS && ServerConfig.CONVEYOR_CRAM_EXPLODE.get()) {
+						worldObj.func_147480_a(blockX, blockY, blockZ, false);
+					}
+					return;
+				}
+			}
+
 			if((firstUpdate || ((ticksExisted + this.getEntityId()) % CRAM_CHECK_TICKS == 0)) && block instanceof IConveyorBelt) {
 				ForgeDirection dir = getConveyorOutputDirection(worldObj, block, blockX, blockY, blockZ, Vec3.createVectorHelper(posX, posY, posZ));
-				if(dir != ForgeDirection.UNKNOWN) {
-					boolean isForwardCrammed = isCrammed(worldObj, blockX + dir.offsetX, blockY + dir.offsetY, blockZ + dir.offsetZ);
+				boolean isForwardCrammed = dir != ForgeDirection.UNKNOWN && isForwardCrammed(blockX + dir.offsetX, blockY + dir.offsetY, blockZ + dir.offsetZ);
 
-					if(blocked != isForwardCrammed) {
-						List<EntityMovingConveyorObject> objsHere = getObjectsOnBlock(worldObj, blockX, blockY, blockZ);
-						for(EntityMovingConveyorObject obj : objsHere) {
-							obj.blocked = isForwardCrammed;
-						}
+				if(blocked != isForwardCrammed) {
+					List<EntityMovingConveyorObject> objsHere = getObjectsOnBlock(worldObj, blockX, blockY, blockZ);
+					for(EntityMovingConveyorObject obj : objsHere) {
+						obj.blocked = isForwardCrammed;
 					}
 				}
 			}
@@ -196,6 +238,9 @@ public abstract class EntityMovingConveyorObject extends Entity {
 				this.motionZ = target.zCoord - posZ;
 			}
 			
+			lastX = posX;
+			lastY = posY;
+			lastZ = posZ;
 			BlockPos lastPos = new BlockPos(posX, posY, posZ);
 			if (!blocked) this.moveEntity(motionX, motionY, motionZ);
 			BlockPos newPos = new BlockPos(posX, posY, posZ);
@@ -218,6 +263,14 @@ public abstract class EntityMovingConveyorObject extends Entity {
 					IEnterableBlock enterable = (IEnterableBlock) newBlock;
 					enterBlock(enterable, newPos, dir);
 					
+				} else if(newBlock instanceof IConveyorBelt) {
+
+					// Also check for cramming when moving between blocks so items pile up less
+					if(isCrammed(worldObj, newPos.getX(), newPos.getY(), newPos.getZ(), this)) {
+						this.retreatFromRejectedBlock();
+						this.blocked = true;
+					}
+
 				} else {
 					
 					if(!newBlock.getMaterial().isSolid()) {
@@ -237,8 +290,14 @@ public abstract class EntityMovingConveyorObject extends Entity {
 
 	public abstract void enterBlock(IEnterableBlock enterable, BlockPos pos, ForgeDirection dir);
 
+	private boolean isForwardCrammed(int x, int y, int z) {
+		Block block = worldObj.getBlock(x, y, z);
+		if(block instanceof CraneSplitter) return ((CraneSplitter) block).isFull(worldObj, x, y, z, this);
+		return isCrammed(worldObj, x, y, z);
+	}
+
 	protected void retreatFromRejectedBlock() {
-		this.setPosition(posX - motionX, posY - motionY, posZ - motionZ);
+		this.setPosition(lastX, lastY, lastZ);
 	}
 	
 	public void enterBlockFalling(IEnterableBlock enterable, BlockPos pos) {

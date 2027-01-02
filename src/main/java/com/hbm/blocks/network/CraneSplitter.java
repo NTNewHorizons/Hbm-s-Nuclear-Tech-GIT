@@ -92,21 +92,22 @@ public class CraneSplitter extends BlockDummyable implements IConveyorBelt, IEnt
 
 	@Override
 	public boolean canItemEnter(World world, int x, int y, int z, ForgeDirection dir, IConveyorItem entity) {
-		if(getTravelDirection(world, x, y, z, null) != dir) return false;
+		return getTravelDirection(world, x, y, z, null) == dir && !isFull(world, x, y, z, entity);
+	}
+
+	public boolean isFull(World world, int x, int y, int z, Object ignored) {
 		int[] core = this.findCore(world, x, y, z);
-		if(core == null) return false;
+		if(core == null) return true;
 		int coreX = core[0];
 		int coreY = core[1];
 		int coreZ = core[2];
 		TileEntity tile = world.getTileEntity(coreX, coreY, coreZ);
-		if(!(tile instanceof TileEntityCraneSplitter)) return false;
+		if(!(tile instanceof TileEntityCraneSplitter)) return true;
 		TileEntityCraneSplitter splitter = (TileEntityCraneSplitter) tile;
 		ForgeDirection rot = ForgeDirection.getOrientation(splitter.getBlockMetadata() - offset).getRotation(ForgeDirection.DOWN);
 
-		boolean leftCrammed = EntityMovingConveyorObject.isCrammed(world, coreX, coreY, coreZ);
-		boolean rightCrammed = EntityMovingConveyorObject.isCrammed(world, coreX + rot.offsetX, coreY, coreZ + rot.offsetZ);
-
-		return !leftCrammed || !rightCrammed;
+		return EntityMovingConveyorObject.isCrammed(world, coreX, coreY, coreZ, ignored)
+				&& EntityMovingConveyorObject.isCrammed(world, coreX + rot.offsetX, coreY, coreZ + rot.offsetZ, ignored);
 	}
 	@Override public boolean canPackageEnter(World world, int x, int y, int z, ForgeDirection dir, IConveyorPackage entity) { return false; }
 	@Override public void onPackageEnter(World world, int x, int y, int z, ForgeDirection dir, IConveyorPackage entity) { }
@@ -131,8 +132,8 @@ public class CraneSplitter extends BlockDummyable implements IConveyorBelt, IEnt
 		TileEntityCraneSplitter splitter = (TileEntityCraneSplitter) tile;
 		ForgeDirection rot = ForgeDirection.getOrientation(splitter.getBlockMetadata() - offset).getRotation(ForgeDirection.DOWN);
 
-		boolean leftCrammed = EntityMovingConveyorObject.isCrammed(world, x, y, z);
-		boolean rightCrammed = EntityMovingConveyorObject.isCrammed(world, x + rot.offsetX, y, z + rot.offsetZ);
+		boolean leftCrammed = EntityMovingConveyorObject.isCrammed(world, x, y, z, entity);
+		boolean rightCrammed = EntityMovingConveyorObject.isCrammed(world, x + rot.offsetX, y, z + rot.offsetZ, entity);
 
 		if(leftCrammed) {
 			spawnMovingItem(world, x + rot.offsetX, y, z + rot.offsetZ, entity.getItemStack().copy(), dir, laneOffset);

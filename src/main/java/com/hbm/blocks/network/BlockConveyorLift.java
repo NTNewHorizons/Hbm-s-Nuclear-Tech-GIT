@@ -32,6 +32,11 @@ public class BlockConveyorLift extends BlockConveyorBase implements IToolable {
 	}
 
 	@Override
+	public ForgeDirection getExitDirection(World world, int x, int y, int z) {
+		return this.getTravelDirection(world, x, y, z, null).getOpposite();
+	}
+
+	@Override
 	public ForgeDirection getTravelDirection(World world, int x, int y, int z, Vec3 itemPos) {
 
 		boolean bottom = !(world.getBlock(x, y - 1, z) instanceof IConveyorBelt);

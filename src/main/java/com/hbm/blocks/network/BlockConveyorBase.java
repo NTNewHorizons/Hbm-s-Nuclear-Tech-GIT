@@ -95,6 +95,10 @@ public abstract class BlockConveyorBase extends Block implements IConveyorBelt, 
 		return ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z)).getOpposite();
 	}
 
+	public ForgeDirection getExitDirection(World world, int x, int y, int z) {
+		return this.getOutputDirection(world, x, y, z);
+	}
+
 	public ForgeDirection getTravelDirection(World world, int x, int y, int z, Vec3 itemPos) {
 		return ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z));
 	}
@@ -131,6 +135,7 @@ public abstract class BlockConveyorBase extends Block implements IConveyorBelt, 
 				item.setItemStack(((EntityItem) entity).getEntityItem().copy());
 				Vec3 pos = Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ);
 				Vec3 snap = this.getClosestSnappingPosition(world, x, y, z, pos);
+				if(!EntityMovingConveyorObject.canPickUpItem(world, x, y, z, snap)) return;
 				item.setPositionAndRotation(snap.xCoord, snap.yCoord, snap.zCoord, 0, 0);
 				world.spawnEntityInWorld(item);
 
