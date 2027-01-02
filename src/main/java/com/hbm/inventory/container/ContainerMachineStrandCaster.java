@@ -55,7 +55,7 @@ public class ContainerMachineStrandCaster extends Container {
 
                 slot.onSlotChange(originalStack, stack);
 
-            } else if (!InventoryUtil.mergeItemStack(this.inventorySlots, originalStack, 1, 2, false)) {
+            } else if (!InventoryUtil.mergeItemStack(this.inventorySlots, originalStack, 0, 1, false)) {
                 return null;
             }
 

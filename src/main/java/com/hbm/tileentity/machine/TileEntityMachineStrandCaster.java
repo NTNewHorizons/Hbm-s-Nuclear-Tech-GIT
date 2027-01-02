@@ -33,7 +33,8 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 
 	public FluidTank water;
 	public FluidTank steam;
-	private long lastProgressTick = 0;
+	private static final int IDLE_FLUSH_TICKS = 200;
+	private int idleTicks = 0;
 
 	public String getName() {
 		return "container.machineStrandCaster";
@@ -54,63 +55,76 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 	public void updateEntity() {
 
 		if(!worldObj.isRemote) {
-			
-			this.setupAllPorts(getPorts());
-			this.updatePortFIFO();
 
-			if(this.lastType != this.type || this.lastAmount != this.amount) {
-				worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
-				this.lastType = this.type;
-				this.lastAmount = this.amount;
-			}
+			this.setupFluidPorts(getPorts());
+			this.updatePortFIFO();
 
 			// In case of overfill problems, spit out the excess as scrap
 			if(amount > getCapacity()) {
-				ItemStack scrap = ItemScraps.create(new Mats.MaterialStack(type, Math.max(amount - getCapacity(), 0)));
-				EntityItem item = new EntityItem(worldObj, xCoord + 0.5, yCoord + 2, zCoord + 0.5, scrap);
-				worldObj.spawnEntityInWorld(item);
+				if(type != null) {
+					ItemStack scrap = ItemScraps.create(new Mats.MaterialStack(type, amount - getCapacity()));
+					EntityItem item = new EntityItem(worldObj, xCoord + 0.5, yCoord + 2, zCoord + 0.5, scrap);
+					worldObj.spawnEntityInWorld(item);
+				}
 				this.amount = this.getCapacity();
 			}
 
-			if(this.amount == 0) {
+			if(this.amount <= 0) {
+				this.amount = 0;
 				this.type = null;
+				this.idleTicks = 0;
+			} else if(this.idleTicks < IDLE_FLUSH_TICKS) {
+				this.idleTicks++;
 			}
 
+			ItemMold.Mold mold = this.getInstalledMold();
 			int moldsToCast = maxProcessable();
-		
-			// Makes it flush the buffers after 10 seconds of inactivity, or when they're full
-			if (moldsToCast > 0 && (moldsToCast >= 9 || worldObj.getWorldTime() >= lastProgressTick + 200)) {
 
-				ItemMold.Mold mold = this.getInstalledMold();
-				
-				this.amount -= moldsToCast * mold.getCost();
+			// Makes it flush the buffers after 10 seconds of inactivity, or when they're full
+			if(moldsToCast > 0 && mold != null && (moldsToCast >= 9 || this.amount >= mold.getCost() * 9 || this.idleTicks >= IDLE_FLUSH_TICKS)) {
 
 				ItemStack out = mold.getOutput(type);
+				this.amount -= moldsToCast * mold.getCost();
+				if(this.amount <= 0) {
+					this.amount = 0;
+					this.type = null;
+				}
+
 				int remaining = out.stackSize * moldsToCast;
 				final int maxStackSize = out.getMaxStackSize();
 
-				for (int i = 1; i < 7; i++) {
-					if (remaining <= 0) {
+				for(int i = 1; i < 7; i++) {
+					if(remaining <= 0) {
 						break;
 					}
 
-					if (slots[i] == null) {
-						slots[i] = new ItemStack(out.getItem(), 0, out.getItemDamage());
+					if(slots[i] == null) {
+						slots[i] = out.copy();
+						slots[i].stackSize = 0;
 					}
 
-					if (slots[i].isItemEqual(out)) {
+					if(slots[i].isItemEqual(out) && ItemStack.areItemStackTagsEqual(slots[i], out)) {
 						int toDeposit = Math.min(remaining, maxStackSize - slots[i].stackSize);
-						slots[i].stackSize += toDeposit;
-						remaining -= toDeposit;
+						if(toDeposit > 0) {
+							slots[i].stackSize += toDeposit;
+							remaining -= toDeposit;
+						}
 					}
 				}
 
 				markChanged();
 
-				water.setFill(water.getFill() - getWaterRequired() * moldsToCast);
-				steam.setFill(steam.getFill() + getWaterRequired() * moldsToCast);
+				int waterUsed = getWaterRequired() * moldsToCast;
+				water.setFill(water.getFill() - waterUsed);
+				steam.setFill(steam.getFill() + waterUsed);
 
-				lastProgressTick = worldObj.getWorldTime();
+				this.idleTicks = 0;
+			}
+
+			if(this.lastType != this.type || this.lastAmount != this.amount) {
+				worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+				this.lastType = this.type;
+				this.lastAmount = this.amount;
 			}
 
 			networkPackNT(150);
@@ -119,27 +133,36 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 
 	private int maxProcessable() {
 		ItemMold.Mold mold = this.getInstalledMold();
-		if (type == null || mold == null || mold.getOutput(type) == null) {
+		if(type == null || mold == null) {
+			return 0;
+		}
+		int cost = mold.getCost();
+		if(cost <= 0) {
+			return 0;
+		}
+		ItemStack out = mold.getOutput(type);
+		if(out == null || out.stackSize <= 0) {
 			return 0;
 		}
 
 		int freeSlots = 0;
-		final int stackLimit = mold.getOutput(type).getMaxStackSize();
+		final int stackLimit = out.getMaxStackSize();
 
-		for (int i = 1; i < 7; i++) {
-			if (slots[i] == null) {
+		for(int i = 1; i < 7; i++) {
+			if(slots[i] == null) {
 				freeSlots += stackLimit;
-			} else if (slots[i].isItemEqual(mold.getOutput(type))) {
-				freeSlots += stackLimit - slots[i].stackSize;
+			} else if(slots[i].isItemEqual(out) && ItemStack.areItemStackTagsEqual(slots[i], out)) {
+				freeSlots += Math.max(0, stackLimit - slots[i].stackSize);
 			}
 		}
 
-		int moldsToCast = amount / mold.getCost();
-		moldsToCast = Math.min(moldsToCast, freeSlots / mold.getOutput(type).stackSize);
-		moldsToCast = Math.min(moldsToCast, water.getFill() / getWaterRequired());
-		moldsToCast = Math.min(moldsToCast, (steam.getMaxFill() - steam.getFill()) / getWaterRequired());
+		int waterReq = getWaterRequired();
+		int moldsToCast = amount / cost;
+		moldsToCast = Math.min(moldsToCast, freeSlots / out.stackSize);
+		moldsToCast = Math.min(moldsToCast, water.getFill() / waterReq);
+		moldsToCast = Math.min(moldsToCast, (steam.getMaxFill() - steam.getFill()) / waterReq);
 
-		return moldsToCast;
+		return Math.max(0, moldsToCast);
 	}
 
 	protected PortDef[] cachedPorts;
@@ -181,7 +204,8 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 
 	@Override
 	public int getMoldSize() {
-		return getInstalledMold().size;
+		ItemMold.Mold mold = getInstalledMold();
+		return mold != null ? mold.size : 0;
 	}
 
 	@Override
@@ -200,10 +224,13 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 
 	@Override
 	public boolean standardCheck(World world, int x, int y, int z, ForgeDirection side, Mats.MaterialStack stack) {
-		if(this.type != null && this.type != stack.material)
+		if(this.type != null && this.type != stack.material && this.amount > 0)
 			return false;
-		int limit = this.getInstalledMold() != null ? this.getInstalledMold().getCost() * 9 : this.getCapacity();
-		return !(this.amount >= limit || getInstalledMold() == null || getInstalledMold().getOutput(stack.material) == null);
+		ItemMold.Mold mold = this.getInstalledMold();
+		if(mold == null || mold.getOutput(stack.material) == null)
+			return false;
+		int limit = mold.getCost() * 9;
+		return this.amount < limit;
 	}
 
 	@Override
@@ -218,8 +245,18 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 
 	@Override
 	public Mats.MaterialStack standardAdd(World world, int x, int y, int z, ForgeDirection side, Mats.MaterialStack stack) {
+		if(stack.amount <= 0) {
+			return null;
+		}
+		ItemMold.Mold mold = this.getInstalledMold();
+		int limit = mold != null ? mold.getCost() * 9 : this.getCapacity();
+		if(this.amount >= limit) {
+			return stack;
+		}
+
 		this.type = stack.material;
-		int limit = this.getInstalledMold() != null ? this.getInstalledMold().getCost() * 9 : this.getCapacity();
+		this.idleTicks = 0;
+
 		if(stack.amount + this.amount <= limit) {
 			this.amount += stack.amount;
 			return null;
@@ -229,8 +266,6 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 		this.amount = limit;
 
 		stack.amount -= required;
-
-		lastProgressTick = world.getWorldTime();
 
 		return stack;
 	}
@@ -278,7 +313,7 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 		super.writeToNBT(nbt);
 		water.writeToNBT(nbt, "w");
 		steam.writeToNBT(nbt, "s");
-		nbt.setLong("t", lastProgressTick);
+		nbt.setInteger("idleTicks", idleTicks);
 	}
 
 	@Override
@@ -286,13 +321,13 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 		super.readFromNBT(nbt);
 		water.readFromNBT(nbt, "w");
 		steam.readFromNBT(nbt, "s");
-		lastProgressTick = nbt.getLong("t");
+		idleTicks = nbt.getInteger("idleTicks");
 	}
 
 	@Override
 	public boolean isItemValidForSlot(int i, ItemStack stack) {
 		if(i == 0)
-			return stack.getItem() == ModItems.mold;
+			return stack != null && stack.getItem() == ModItems.mold;
 		return false;
 	}
 
@@ -339,18 +374,5 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase 
 			bb = AxisAlignedBB.getBoundingBox(xCoord - 7, yCoord, zCoord - 7, xCoord + 7, yCoord + 3, zCoord + 7);
 		}
 		return bb;
-	}
-
-	public boolean isLoaded = true;
-
-	@Override
-	public boolean isLoaded() {
-		return isLoaded;
-	}
-
-	@Override
-	public void onChunkUnload() {
-		super.onChunkUnload();
-		this.isLoaded = false;
 	}
 }

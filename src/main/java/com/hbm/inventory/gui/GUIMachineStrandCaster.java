@@ -57,7 +57,7 @@ public class GUIMachineStrandCaster extends GuiInfoContainer {
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 
-		if(caster.amount != 0) {
+		if(caster.amount != 0 && caster.type != null) {
 
 			GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
 
