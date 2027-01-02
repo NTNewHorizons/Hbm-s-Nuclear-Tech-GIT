@@ -19,6 +19,8 @@ import com.hbm.items.ItemEnums.EnumChunkType;
 import com.hbm.items.ItemEnums.EnumSecretType;
 import com.hbm.items.food.ItemConserve.EnumFoodType;
 import com.hbm.items.ModItems;
+import com.hbm.items.special.ItemDuckFeather;
+import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo;
 import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmoSecret;
 import com.hbm.items.weapon.sedna.factory.GunFactory.EnumModSpecial;
@@ -104,6 +106,12 @@ public class PedestalRecipes extends SerializableRecipe {
 				new OreDictStack(GOLD.nugget()),	new ComparableStack(ModItems.duck_feather),	new OreDictStack(GOLD.nugget()),
 				new ComparableStack(Items.bread),	new ComparableStack(ModItems.peas),			new ComparableStack(Items.bread)));
 
+		// no luck required
+		register(new PedestalRecipe(ItemDuckFeather.makeGooseEgg(),
+				new OreDictStack(EUPH.ingot()),												new ComparableStack(ModItems.singularity, 1, EnumSingularityType.PROTO),	new OreDictStack(EUPH.ingot()),
+				new ComparableStack(ModItems.singularity, 1, EnumSingularityType.PROTO),	new ComparableStack(ModItems.spawn_duck),									new ComparableStack(ModItems.singularity, 1, EnumSingularityType.PROTO),
+				new OreDictStack(EUPH.ingot()),												new ComparableStack(ModItems.singularity, 1, EnumSingularityType.PROTO),	new OreDictStack(EUPH.ingot())));
+
 		register(new PedestalRecipe(new ItemStack(ModItems.gun_folly),
 				new ComparableStack(ModItems.item_secret, 4, EnumSecretType.FOLLY),	new ComparableStack(ModItems.item_secret, 2, EnumSecretType.CONTROLLER),	new ComparableStack(ModItems.item_secret, 4, EnumSecretType.FOLLY),
 				new OreDictStack(BSCCO.ingot(), 16),								new OreDictStack(STAR.block(), 64),											new OreDictStack(BSCCO.ingot(), 16),
@@ -144,6 +152,8 @@ public class PedestalRecipes extends SerializableRecipe {
 		recipes.add(recipe);
 		int set = Math.abs(recipe.recipeSet) % recipeSets.length;
 		recipeSets[set].add(recipe);
+		// those are only found on the tablets from Quackos, see ItemClayTablet
+		if(recipe.output.getItem() == ModItems.spawn_duck) recipeSets[set].remove(recipe);
 	}
 
 	@Override

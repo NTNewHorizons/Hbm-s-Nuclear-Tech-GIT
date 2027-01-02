@@ -7,6 +7,7 @@ import java.util.List;
 import com.hbm.dim.WorldProviderCelestial;
 import com.hbm.entity.mob.EntityMass;
 import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.handler.GooseRiteHandler;
 import com.hbm.inventory.recipes.PedestalRecipes;
 import com.hbm.inventory.recipes.PedestalRecipes.PedestalRecipe;
 import com.hbm.items.ModItems;
@@ -180,6 +181,12 @@ public class BlockPedestal extends BlockContainer {
 						if(pedestal == null && recipe.input[i] == null) continue;
 
 						if(!recipe.input[i].matchesRecipe(pedestal, true) || recipe.input[i].stacksize != pedestal.stackSize) continue outer;
+					}
+
+					/// OFFERING ///
+					if(GooseRiteHandler.isDenied(recipe.output, nearbyPlayers)) {
+						GooseRiteHandler.warn(world, x, y, z, nearbyPlayers);
+						return;
 					}
 
 					/// REMOVE ITEMS ///

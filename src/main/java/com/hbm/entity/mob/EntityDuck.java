@@ -7,14 +7,23 @@ import com.hbm.items.ModItems;
 import com.hbm.items.special.ItemDuckFeather;
 import com.hbm.items.special.ItemDuckOutfit;
 import com.hbm.items.special.ItemDuckOutfit.DuckOutfit;
+import com.hbm.sound.MovingSoundRoyalDuck;
 import com.hbm.util.DamageResistanceHandler;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityList;
+import net.minecraft.entity.effect.EntityLightningBolt;
+import net.minecraft.entity.item.EntityTNTPrimed;
+import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.projectile.EntityLargeFireball;
+import net.minecraft.entity.projectile.EntityWitherSkull;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -39,6 +48,9 @@ public class EntityDuck extends EntityChicken {
 	private static final int HOP_TIME = 8;
 	private static final double HOP_RANGE = 1.25D;
 	private int hopTimer = 0;
+	private static final double PANIC_RANGE = 10D;
+	private static final byte STATE_ROYAL = 66;
+	private int panicTimer = 0;
 
 	/** How far above the feet of a player the duck sits, just over eye level so that it never gets between them and the crosshair */
 	public static final double HEAD_OFFSET = 1.85D;
@@ -195,6 +207,9 @@ public class EntityDuck extends EntityChicken {
 
 	protected boolean interactPet(EntityPlayer player, ItemStack held) {
 
+		// has to be tamed first
+		if(held != null && held.getItem() instanceof ItemDuckOutfit && !this.isOwner(player)) return false;
+
 		if(held != null && held.getItem() instanceof ItemDuckOutfit) {
 			DuckOutfit outfit = ((ItemDuckOutfit) held.getItem()).outfit;
 			if(this.getOutfit() == outfit || !(this.isOwner(player) || this.isStray())) return false;
@@ -273,6 +288,34 @@ public class EntityDuck extends EntityChicken {
 		}
 	}
 
+	/** A cape that has been struck by lightning turns into something greater, and lightning can't hurt whoever is wearing that */
+	@Override
+	public void onStruckByLightning(EntityLightningBolt bolt) {
+		if(this.getOutfit() == DuckOutfit.CAPE) {
+			if(worldObj.isRemote) return;
+			this.setOutfit(DuckOutfit.ROYAL_CAPE);
+			this.spawnMoodParticles("fireworksSpark");
+			worldObj.setEntityState(this, STATE_ROYAL);
+		}
+
+		if(this.getOutfit() != DuckOutfit.ROYAL_CAPE) super.onStruckByLightning(bolt);
+	}
+
+	/** The sound has to be played by the client in order to stay with the duck */
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void handleHealthUpdate(byte state) {
+		if(state == STATE_ROYAL) Minecraft.getMinecraft().getSoundHandler().playSound(new MovingSoundRoyalDuck(this));
+		else super.handleHealthUpdate(state);
+	}
+
+	/** Neither can fire or lava */
+	@Override
+	public boolean attackEntityFrom(DamageSource source, float amount) {
+		if(source.isFireDamage() && this.getOutfit() == DuckOutfit.ROYAL_CAPE) return false;
+		return super.attackEntityFrom(source, amount);
+	}
+
 	public boolean canBeCarried() {
 		return true;
 	}
@@ -289,8 +332,37 @@ public class EntityDuck extends EntityChicken {
 			this.updateHopOn();
 			// has to happen before the radiation effects are handled, or else one big burst would go right through the suit
 			if(this.getOutfit() == DuckOutfit.HAZMAT) HbmLivingProps.setRadiation(this, 0F);
+			if(this.getOutfit() == DuckOutfit.ROYAL_CAPE) this.extinguish();
 		}
 		super.onUpdate();
+	}
+
+	/** Whether this duck is on the move with something nearby that is about to blow up. The running itself is up to other mods, this is for the looks. */
+	public boolean isFleeingExplosion() {
+		double x = this.posX - this.prevPosX;
+		double z = this.posZ - this.prevPosZ;
+		if(this.ridingEntity != null || x * x + z * z < 0.0025D) return false;
+
+		for(Object o : worldObj.getEntitiesWithinAABBExcludingEntity(this, this.boundingBox.expand(PANIC_RANGE, PANIC_RANGE, PANIC_RANGE))) {
+			if(o instanceof EntityTNTPrimed || o instanceof EntityLargeFireball || o instanceof EntityWitherSkull) return true;
+			if(o instanceof EntityCreeper && ((EntityCreeper) o).getCreeperState() > 0) return true;
+		}
+		return false;
+	}
+
+	/** Runs for its life with the wings going, even though the feet never leave the ground */
+	@Override
+	public void onLivingUpdate() {
+		super.onLivingUpdate();
+		if(!worldObj.isRemote) return;
+
+		if(this.panicTimer > 0) this.panicTimer--;
+		if(this.panicTimer <= 5 && this.isFleeingExplosion()) this.panicTimer = 10;
+
+		if(this.panicTimer > 0) {
+			this.destPos = Math.min(this.field_70884_g + 0.3F, 1F);
+			this.field_70889_i = 1F;
+		}
 	}
 
 	@Override

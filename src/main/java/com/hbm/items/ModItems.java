@@ -2275,6 +2275,7 @@ public class ModItems {
 	public static Item duck_crown;
 	public static Item duck_cape;
 	public static Item duck_top_hat;
+	public static Item duck_royal_cape;
 	public static Item spawn_angel;
 
 	public static Item key;
@@ -4387,6 +4388,7 @@ public class ModItems {
 		duck_crown = new ItemDuckOutfit(DuckOutfit.CROWN).setUnlocalizedName("duck_crown").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_crown");
 		duck_cape = new ItemDuckOutfit(DuckOutfit.CAPE).setUnlocalizedName("duck_cape").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_cape");
 		duck_top_hat = new ItemDuckOutfit(DuckOutfit.TOP_HAT).setUnlocalizedName("duck_top_hat").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_top_hat");
+		duck_royal_cape = new ItemDuckOutfit(DuckOutfit.ROYAL_CAPE).setUnlocalizedName("duck_royal_cape").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":duck_royal_cape");
 		linker = new ItemTeleLink().setUnlocalizedName("linker").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":linker");
 		reactor_sensor = new ItemReactorSensor().setUnlocalizedName("reactor_sensor").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":reactor_sensor");
 		oil_detector = new ItemOilDetector().setUnlocalizedName("oil_detector").setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":oil_detector");
@@ -6228,6 +6230,7 @@ public class ModItems {
 		GameRegistry.registerItem(duck_crown, duck_crown.getUnlocalizedName());
 		GameRegistry.registerItem(duck_cape, duck_cape.getUnlocalizedName());
 		GameRegistry.registerItem(duck_top_hat, duck_top_hat.getUnlocalizedName());
+		GameRegistry.registerItem(duck_royal_cape, duck_royal_cape.getUnlocalizedName());
 		GameRegistry.registerItem(spawn_angel, spawn_angel.getUnlocalizedName());
 
 		//Computer Tools

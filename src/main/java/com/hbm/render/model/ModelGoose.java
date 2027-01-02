@@ -65,6 +65,7 @@ public class ModelGoose extends ModelBase {
 		neck.render(scale);
 		head.render(scale);
 		bill.render(scale);
+		tail.showModel = !(entity instanceof EntityDuck) || ((EntityDuck) entity).getOutfit() != DuckOutfit.ROYAL_CAPE;
 		// stays under the cape
 		if(!(entity instanceof EntityDuck) || ((EntityDuck) entity).getOutfit() != DuckOutfit.CAPE) tail.render(scale);
 		wingRight.render(scale);
